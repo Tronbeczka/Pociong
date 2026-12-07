@@ -96,3 +96,10 @@ Moduł jezdni z pasami (199–203) i poziomy szerokości dróg zostają w histor
 - `pwt/t_v208.py` – `APP=v208.html python3 t_v208.py`: 6 rodzajów komunikatów na ekranach 320–414 px i poziomo, rozmiar interfejsu 0 i 2 – tekst w okienku, okienko na ekranie i nie pod przyciskami
 - `pwt/sigmeas.py` – pomiar przepełnienia okienka (do porównania wersji)
 - `pwt/t_v207.py` – numer wersji z `VER`
+
+## Wersja 209 – znaki i światła na mapie nie nakładają się po oddaleniu
+
+- `jz/patch209.py` – `python3 patch209.py wersja208.html wynik.html` (grupy świateł skrzyżowań, miejsce dla każdej ikony bez nakładania, odstęp i rodzaje znaków zależne od oddalenia, ikony z gotowych obrazków)
+- `pwt/t_v209.py` – `APP=v209.html REF=v208.html VER="wersja 209" python3 t_v209.py`: nakładanie ikon przy 6 przybliżeniach (płasko, pochylona, z trasą i bez, płynne oddalanie, jazda po trasie), miganie, grupy świateł, ustawienie gęstości znaków; z `REF` – porównanie liczby ikon, nakładań i czasu rysowania z poprzednią wersją (`REF=` pomija)
+- `pwt/tlmeas.py` – pierwszy pomiar nakładania się ikon świateł w v208 (do porównania)
+- uwaga: `t_dip`, `t_align`, `t_split` i `t_lanes` (części o płytach i pasach na jezdni z wersji 199–203) nie przechodzą od wersji 204 (cofnięcie dróg do v198) – tak samo w v208
