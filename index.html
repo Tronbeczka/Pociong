@@ -8,6 +8,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Przejazd – alert kolejowy</title>
 <meta name="theme-color" content="#0f7a3e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="48x48" href="ikony/favicon-48.png">
+<link rel="apple-touch-icon" href="ikony/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Przejazd">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" media="print" onload="this.media='all'">
 <style>
 /* Czcionki: Barlow © The Barlow Project Authors (github.com/jpt/barlow), licencja SIL Open Font License 1.1; wbudowany podzbiór łaciński (polskie litery) */
@@ -1348,6 +1355,7 @@ body.night #ownDlg #ownOk{background:#6aa9ff;color:#0b1220}
   <label style="font-size:.9rem"><input type="checkbox" id="dimOn" checked> Przyciemnij ekran w nocy</label>
   <button id="logan" class="sec">Analiza i odtworzenie logu jazdy</button><input id="logFile" type="file" accept="application/json" style="display:none">
   <button id="about" class="sec">O dokładności danych</button>
+  <button id="pwaInst" class="sec">Dodaj aplikację do ekranu głównego</button>
   <div id="liveDiag" class="sInfo" style="white-space:pre-line"></div>
   <button id="liveChk" class="sec">Sprawdź źródła opóźnień pociągów</button>
   <div id="d3Diag" class="sInfo" style="white-space:pre-line"></div>
@@ -1437,7 +1445,7 @@ body.night #ownDlg #ownOk{background:#6aa9ff;color:#0b1220}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 213</span> · Adresy: Photon · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 214</span> · Adresy: Photon · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -4221,7 +4229,7 @@ var setCat;   // przełącza kategorię ustawień ('' = lista)
   mv('drive',['hudBtn','eco']);
   mv('diag',['liveDiag','liveChk','d3Diag','d3Chk','liveRelayIn','logon','fpsOn','fpsCopy','logdl','errBtn','errClr','logan','logFile','expSet','impSet','impFile']);
   mv('data',['hist','xstat','xwatch','share','sharePos','parkSave','parkShow','dlarea','dlroute','dlast','wxMap','camShow']);
-  mv('about',['about','report','bbList']);
+  mv('about',['about','pwaInst','report','bbList']);
   G('adv').appendChild($('cfg'));
   // tytuły nad przełącznikami bez własnego opisu
   const mvLab={volTrain:'Głośność ostrzeżeń o pociągach'};
@@ -12625,6 +12633,28 @@ $('dlroute').onclick=async()=>{
 
 $('sigDens').value=sigDens;$('sigDens').onchange=()=>{sigDens=$('sigDens').value;sgViewAt={v:-1,lat:0,lon:0};try{localStorage.setItem('sigDens',sigDens)}catch{}};
 
+
+// ================= Wersja 214: aplikacja na ekranie głównym =================
+// Opis aplikacji (manifest.webmanifest) i ikony pozwalają dodać ją do ekranu głównego: uruchamia się wtedy z ikony, bez paska przeglądarki. Service worker (sw.js)
+// trzyma w telefonie kopię strony: z siecią zawsze ładuje się najnowsza wersja, bez sieci – zapisana. Przycisk w Ustawieniach → O aplikacji: na Androidzie
+// (Chrome, Edge, Samsung) otwiera okno instalacji przeglądarki, gdzie indziej (iPhone – Safari) mówi, jak dodać ikonę; w uruchomionej z ikony aplikacji jest ukryty.
+let pwaEvt=null;
+function pwaStandalone(){try{return navigator.standalone===true||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches}catch(e){return false}}
+function pwaBtn(){const b=$('pwaInst');if(b)b.style.display=pwaStandalone()?'none':''}
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();pwaEvt=e;pwaBtn()});
+window.addEventListener('appinstalled',()=>{pwaEvt=null;pwaBtn();note('Aplikacja jest na ekranie głównym','Uruchamiaj ją z ikony – otworzy się bez paska przeglądarki.')});
+$('pwaInst').onclick=async()=>{
+  if(pwaEvt){const e=pwaEvt;pwaEvt=null;try{await e.prompt();await e.userChoice}catch(err){}pwaBtn();return}
+  const ua=navigator.userAgent||'',ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  dlg({ic:'info',title:'Dodaj do ekranu głównego',left:true,ok:'Rozumiem',no:false,text:ios?
+    'W Safari dotknij „Udostępnij” (kwadrat ze strzałką w górę), przewiń w dół i wybierz „Do ekranu początkowego”, potem „Dodaj”.':
+    'W menu przeglądarki (⋮ w prawym górnym rogu) wybierz „Zainstaluj aplikację” albo „Dodaj do ekranu głównego”.'});
+};
+pwaBtn();
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){
+  const reg=()=>{try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}};
+  if(document.readyState==='complete')reg();else window.addEventListener('load',reg);
+}
 </script>
 </body>
 </html>
