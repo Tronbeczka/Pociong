@@ -38,9 +38,7 @@ async def main():
         t(VER,await pg.evaluate("document.getElementById('ver').textContent")==VER)
         # --- 1) 3D, widok jazdy, zdjęcia: mała ikona auta (prawdziwy rozmiar, najmniej 12 px) ---
         c=await pg.evaluate(CAR);P('3D 2,8 px/m:',{k:c[k] for k in ('s','k','top','vis','w','bw','show')})
-        CM=await pg.evaluate("typeof CARMIN!=='undefined'?CARMIN:12")   # najmniejsza szerokość auta (wersja 225: 12 px, od 226: 20 px)
-        exp=max(CM,1.8*c['vs']*c['k'])/.76
-        t('zdjęcia, 3D (2,8 px/m): ikona auta z tyłu, szerokość dopasowana do drogi (najmniej %d px auta = %.1f px ikony; dotąd ok. 96 px)'%(CM,exp),c['show'] and not c['top'] and c['vis']=='visible' and abs(c['w']-exp)<.3 and c['bw']<exp+2,c)
+        t('zdjęcia, 3D (2,8 px/m): ikona auta z tyłu w pierwotnym rozmiarze (od wersji 227 znów jak na mapie: 96 px bez trasy)',c['show'] and not c['top'] and c['vis']=='visible' and abs(c['bw']-96)<1,c)
         await pg.screenshot(path='/tmp/shots/v225_3d.png')
         # --- 2) bliższe przybliżenie: przycisk „+” do 40 px/m, dalej nie; „−” działa od razu ---
         ss=[]
@@ -51,9 +49,9 @@ async def main():
         await pg.evaluate("()=>$('zout').onclick()");await pg.wait_for_timeout(300);s1=await pg.evaluate("scaleTgt")
         t('„−” przy największym przybliżeniu od razu oddala (40 → %.1f px/m)'%s1,abs(s1-40/1.45)<.5,s1)
         await pg.evaluate("()=>{setZoom(20/scaleBase)}");await pg.wait_for_timeout(3000);await G.waitHR(pg,30);await pg.wait_for_timeout(600)
-        c=await pg.evaluate(CAR);exp=max(12,1.8*c['vs']*c['k'])/.76
+        c=await pg.evaluate(CAR)
         P('3D 20 px/m:',{k:c[k] for k in ('s','k','top','w','bw')})
-        t('zdjęcia, 3D (20 px/m): ikona w prawdziwym rozmiarze (auto 1,8 m = %.1f px)'%(exp*.76),not c['top'] and abs(c['w']-exp)<.3 and c['w']*.76>30,c)
+        t('zdjęcia, 3D (20 px/m): ikona w pierwotnym rozmiarze (od wersji 227)',not c['top'] and abs(c['bw']-96)<1,c)
         await pg.screenshot(path='/tmp/shots/v225_3d20.png')
         hz=await pg.evaluate("()=>{const S=$('rot').clientWidth,sh=vShift(S,vd.s,vd.cam),P=hrPlan(vd.cam,vd.s,S,vd.kx,sh,tiltDeg>8?1.25:1);return {z:P.z,zb:P.zb}}")
         REQ.clear();await pg.evaluate("()=>{setZoom(40/scaleBase)}");await pg.wait_for_timeout(3000);await G.waitHR(pg,30)
@@ -66,13 +64,13 @@ async def main():
         c=await pg.evaluate(CAR);W,L,cx,cy,ang=qinfo(c);sa=((c['lastH']+c['curRot'])+540)%360-180
         P('2D 20 px/m:',{k:c[k] for k in ('s','top','vis','hd','lastH','curRot')},'szer.',round(W,2),'dł.',round(L,2),'środek',(round(cx,1),round(cy,1)),'rzut auta',c['q'],'kąt',round(ang,1),'oczek.',round(sa,1))
         t('widok z góry: auto z góry (ikona z tyłu ukryta)',c['top'] and c['vis']=='hidden',c)
-        t('widok z góry: prawdziwy rozmiar auta (1,8 × 4,7 m przy 20 px/m: 36 × 94 px, ±1 px)',abs(W-1.8*c['vs'])<=1 and abs(L-4.7*c['vs'])<=1,(W,L,c['vs']))
+        t('widok z góry: auto z góry długie jak szeroka ikona (%.0f px, od wersji 227 – pierwotny rozmiar), proporcje modelu (1,8 × 4,7 m)'%c['w'],abs(L-c['w'])<=1 and abs(L/W-4.7/1.8)<.05,(W,L,c['w']))
         t('widok z góry: środek auta w jego miejscu na mapie (±1 px), przodem w kierunku jazdy (±2°)',math.hypot(cx-c['q'][0],cy-c['q'][1])<=1 and abs(((ang-sa)+540)%360-180)<=2,(cx,cy,c['q'],ang,sa))
         await pg.screenshot(path='/tmp/shots/v225_2d20.png')
         await pg.evaluate("()=>{setZoom(2.8/scaleBase)}");await pg.wait_for_timeout(2500)
         c=await pg.evaluate(CAR);W,L,cx,cy,ang=qinfo(c)
         P('2D 2,8 px/m:',round(W,2),round(L,2))
-        t('widok z góry, 2,8 px/m: auto najmniej %d px szerokości (proporcje zachowane)'%CM,c['top'] and abs(W-CM)<=.6 and abs(L/W-4.7/1.8)<.05,(W,L))
+        t('widok z góry, 2,8 px/m: auto z góry długie jak szeroka ikona (pierwotny rozmiar, %.0f px)'%c['w'],c['top'] and abs(L-c['w'])<=1 and abs(L/W-4.7/1.8)<.05,(W,L,c['w']))
         await pg.screenshot(path='/tmp/shots/v225_2d28.png')
         # --- 4) mapa przesunięta i obrócona: auto z góry zamiast strzałki, z histerezą ---
         await cam(pg,1.0,50);await pg.wait_for_timeout(2500)

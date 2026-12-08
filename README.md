@@ -183,3 +183,11 @@ Każda wersja: `jz/patchNNN.py` (`python3 patchNNN.py poprzednia.html wynik.html
 - `pwt/t_v225.py`, `pwt/t_v222.py` – najmniejszą szerokość odczytują z aplikacji (`CARMIN`; w wersji 225 – 12 px)
 - `pwt/x226.py` – zrzuty porównawcze 12 / 16 / 20 / 24 px (3D i z góry)
 - regresja wersji 226: t_v226, t_v225, t_v224, t_v223, t_v222, t_v221, t_v219, t_core, t_hold, t_junc – wszystko zaliczone
+
+## Wersja 227 – pierwotny rozmiar auta (także na zdjęciach)
+
+- `jz/patch227.py`, `pwt/t_v227.py` (`APP=v227.html VER="wersja 227" python3 t_v227.py`) – na zdjęciach ikona auta jak w wersji 224: bez trasy 96 × 77 px (przy 2,8 / 20 / 40 px/m), na trasie 80% szerokości rysowanej drogi (30–96 px); auto z góry tak długie, jak szeroka byłaby ikona; bez najmniejszej szerokości z wersji 226
+- `pwt/x227.py` – porównanie z wersją 224: te same wymiary ikony (96 × 77 bez trasy, 49 × 39 z trasą przy 2,8 px/m)
+- `pwt/t_v225.py`, `pwt/t_v222.py` – sprawdzenia rozmiaru auta na zdjęciach: od wersji 227 pierwotny rozmiar
+- `pwt/t_v226.py` – nieaktualny od wersji 227 (najmniejsza szerokość 20 px wycofana); nie wchodzi już do regresji
+- regresja wersji 227: t_v227, t_v225, t_v224, t_v223, t_v222, t_v221, t_v219, t_core, t_hold, t_junc, t_plates – wszystko zaliczone
