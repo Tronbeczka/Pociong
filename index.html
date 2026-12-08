@@ -1436,7 +1436,7 @@ body.night #ownDlg #ownOk{background:#6aa9ff;color:#0b1220}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 209</span> · Adresy: Photon · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 210</span> · Adresy: Photon · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -4534,19 +4534,7 @@ async function evVote(e,still){
   const u=evBase()+'/ev/'+evCell(e.lat,e.lon)+'/'+e.id;
   try{if(still)await fetch(u+'.json',{method:'PATCH',body:JSON.stringify({t:Date.now()})});else await fetch(u+'/g/'+evUid+'.json',{method:'PUT',body:'true'})}catch(x){}
 }
-function drawEvents(){
-  if(!vec&&!last)return;if(!$('evShow').checked||!(vf||last))return;
-  const car=vf&&vf.car?vf.car:last,W=window.innerWidth,H=window.innerHeight;
-  for(const e of evActive()){
-    if(dist(car.lat,car.lon,e.lat,e.lon)>3000)continue;
-    const q=proj(e.lat,e.lon);if(!q||q.x<-30||q.x>W+30||q.y<-30||q.y>H+30)continue;
-    const T=EV_TYPES[e.ty],u=Math.max(11,Math.min(18,13*q.k));
-    mx.save();mx.translate(q.x,q.y);
-    mx.beginPath();mx.arc(0,0,u,0,6.2832);mx.fillStyle=T.col;mx.fill();mx.lineWidth=Math.max(2,u*.2);mx.strokeStyle='#fff';mx.stroke();
-    icoDraw(mx,T.ik,0,0,u*1.3,'#fff',Math.max(1.8,2.1*u/13));
-    mx.restore();
-  }
-}
+// (Wersja 210: zdarzenia rysuje drawSignsAll – placeEvents, evGfx)
 $('evShow').onchange=()=>LSput('evShow',$('evShow').checked);
 $('evVoice').onchange=()=>LSput('evVoice',$('evVoice').checked);
 $('evDb').onchange=()=>{if(!OWNER)return;evDb=$('evDb').value.trim();LSput('evDb',evDb);ownBody();evRemote=[];evPollAt=0;$('evStat').textContent=evDb?'Zapisano. Sprawdź połączenie.':'Tryb lokalny (bez wspólnej bazy).'};
@@ -4851,22 +4839,7 @@ setInterval(()=>{   // także dla mapy przesuniętej palcem, podglądu trasy i o
   if(!$('camShow').checked||!vf||!vf.cam||scaleCur<.02)return;
   camAround(vf.cam.lat,vf.cam.lon,.045,.07,false);
 },1500);
-function drawCams(){
-  if(!cams.length||!$('camShow').checked||!vf)return;
-  const W=window.innerWidth,H=window.innerHeight,far=scaleCur<.03;
-  for(const c of cams){
-    if(far&&!(route&&routeHaz(c)===true))continue;   // z daleka tylko te na trasie
-    const q=proj(c.lat,c.lon);if(!q||q.x<-30||q.x>W+30||q.y<-30||q.y>H+30)continue;
-    const u=Math.max(10,Math.min(16,12*q.k));
-    mx.save();mx.translate(q.x,q.y);mx.beginPath();mx.arc(0,0,u,0,6.2832);mx.fillStyle=c.avg?'#e65100':'#c62828';mx.fill();mx.lineWidth=Math.max(2,u*.2);mx.strokeStyle='#fff';mx.stroke();
-    icoDraw(mx,'cam',0,0,u*1.25,'#fff',Math.max(1.8,2*u/12));
-    if(c.avg&&q.k>.55){   // podpis: odcinkowy pomiar prędkości (początek / koniec odcinka)
-      const t=c.role==='to'?'koniec odcinka':c.role==='from'?'początek odcinka':'odcinkowy pomiar';
-      mx.font='700 11px '+FONT_UI;mx.textAlign='center';mx.textBaseline='top';mx.lineWidth=3.5;mx.lineJoin='round';mx.strokeStyle='rgba(255,255,255,.95)';mx.strokeText(t,0,u+3);mx.fillStyle='#bf360c';mx.fillText(t,0,u+3);
-    }
-    mx.restore();
-  }
-}
+// (Wersja 210: fotoradary rysuje drawSignsAll – placeCams, camGfx)
 // ================= Pasek „co dalej na trasie” =================
 setInterval(()=>{
   const el=$('nextStrip'),pv=window.preview&&!window.browse,chips=[];
@@ -5537,23 +5510,7 @@ function drawSignIcon(kind,x,y,u,c){   // małe oznaczenia: u = promień w px; c
   }
   mx.restore();
 }
-function drawPoi(){
-  if(!poi.length||!route||!last)return;
-  const W=window.innerWidth,H=window.innerHeight,car=vf&&vf.car?vf.car:last;
-  for(const o of poi){
-    const d=dist(car.lat,car.lon,o.lat,o.lon);
-    if(o.kind==='parking'&&d>1100)continue;
-    if((o.kind==='fuel'||o.kind==='charge')&&d>1500)continue;
-    const q=proj(o.lat,o.lon);if(!q||q.x<-20||q.x>W+20||q.y<-20||q.y>H+20)continue;
-    const u=Math.max(7,Math.min(10.5,8.5*q.k));
-    mx.save();mx.translate(q.x,q.y);
-    mx.beginPath();mx.roundRect?mx.roundRect(-u,-u,u*2,u*2,u*.4):mx.rect(-u,-u,u*2,u*2);
-    mx.fillStyle=o.kind==='parking'?'#1a73e8':o.kind==='charge'?'#188038':'#e65100';mx.fill();mx.lineWidth=Math.max(1.4,u*.18);mx.strokeStyle='#fff';mx.stroke();
-    mx.fillStyle='#fff';mx.font='700 '+Math.round(u*1.4)+'px '+FONT_NUM;mx.textAlign='center';mx.textBaseline='middle';
-    mx.fillText(o.kind==='parking'?'P':o.kind==='charge'?'⚡':'⛽',0,u*.06);
-    mx.restore();
-  }
-}
+// (Wersja 210: parkingi i stacje rysuje drawSignsAll – placePoi, poiGfx)
 function signCheck(p){
   const el=$('sig');
   if(!signsBusy&&Date.now()>=signsNext)loadSigns(p.lat,p.lon);
@@ -6549,7 +6506,7 @@ var themeK='classic';try{themeK=localStorage.getItem('theme')||'classic'}catch(e
 function themePal(p){if(themeK!=='hc')return p;const nt={farm:null,grass:null,wood:null,wet:null,sand:null,resi:null,ind:null,inst:null,sport:null,cem:null,rland:null};return Object.assign({},p,nt,night?{bg:'#0b0e14',casing:'#000',rs:'#7a86aa',tr:'#8a96ba',sv:'#667090',lbl:'#fff',halo:'#000',plbl:'#fff'}:{bg:'#f6f4ee',casing:'#2f2b22',csSc:'#7a5b10',csPr:'#7a5b10',rs:'#ffffff',sv:'#ffffff',lbl:'#000',halo:'#fff',plbl:'#000',bld:'#d9d3c6',bldEdge:'#8a8372'})}
 var FONT_UI='Barlow,system-ui,sans-serif',FONT_NUM='"Barlow Semi Condensed",Barlow,system-ui,sans-serif';
 (function(){if(!document.fonts||!document.fonts.load)return;   // gdy czcionki się wczytają, mapa i etykiety rysują się od nowa
-  Promise.all(['400 14px Barlow','600 14px Barlow','700 14px Barlow','700 14px "Barlow Semi Condensed"'].map(f=>document.fonts.load(f))).then(()=>{vd=null}).catch(()=>{})})();
+  Promise.all(['400 14px Barlow','600 14px Barlow','700 14px Barlow','700 14px "Barlow Semi Condensed"'].map(f=>document.fonts.load(f))).then(()=>{vd=null;try{SG_SPR.clear();CAMLW.clear()}catch(e){}}).catch(()=>{})})();
 // ================= Wersja 151: wysokość terenu (DEM) =================
 // Kafelki wysokości „Terrarium” (AWS Terrain Tiles): wysokość [m] = R·256 + G + B/256 − 32768. Służą do (1) cieniowania rzeźby na mapie,
 // (2) profilu wzniesień trasy i (3) ostrzeżeń o stromych zjazdach. Zapis w pamięci urządzenia (IndexedDB 'dem|'), więc działają też bez internetu.
@@ -7579,29 +7536,103 @@ function sgWant(p){
 const SG_SPR=new Map(),SGP={prev:new Set(),cur:new Set(),G:new Map(),last:{r:0,a:0}};
 // obrys ikony (z obwódką) w jednostkach u: lewo, góra, prawo, dół
 const SG_BOX={lights:[-.66,-1,.66,1],stop:[-1.15,-1.15,1.15,1.15],give_way:[-1.22,-.98,1.22,1.13],bump:[-1.26,-1.2,1.26,1.01],works:[-1.26,-1.2,1.26,1.01],accident:[-1.26,-1.2,1.26,1.01],camera:[-1.08,-.78,1.08,.78],crossing:[-.98,-.98,.98,.98]};
-function sgSprite(kind,u){
-  const uq=Math.round(u*4)/4,r=Math.min(2,window.devicePixelRatio||1),key=kind+'|'+uq+'|'+r;let sp=SG_SPR.get(key);if(sp)return sp;
+function icSprite(key,u,draw,arg){   // gotowy obrazek ikonki: draw(c,u,arg) rysuje ją na płótnie c wokół punktu (0,0)
+  const uq=Math.round(u*4)/4,r=Math.min(2,window.devicePixelRatio||1),k=key+'|'+uq+'|'+r;let sp=SG_SPR.get(k);if(sp)return sp;
   if(SG_SPR.size>400)SG_SPR.clear();
   const half=Math.ceil(uq*1.45+3),cv=document.createElement('canvas');cv.width=cv.height=Math.ceil(2*half*r);
-  const c=cv.getContext('2d');c.setTransform(r,0,0,r,0,0);drawSignIcon(kind,half,half,uq,c);
-  sp={cv,half,r};SG_SPR.set(key,sp);return sp;
+  const c=cv.getContext('2d');c.setTransform(r,0,0,r,0,0);c.translate(half,half);draw(c,uq,arg);
+  sp={cv,half,r};SG_SPR.set(k,sp);return sp;
 }
-function sgPut(kind,x,y,u){const sp=sgSprite(kind,u),r=sp.r;mx.drawImage(sp.cv,Math.round((x-sp.half)*r)/r,Math.round((y-sp.half)*r)/r,sp.cv.width/r,sp.cv.height/r)}
+function icPut(sp,x,y){const r=sp.r;mx.drawImage(sp.cv,Math.round((x-sp.half)*r)/r,Math.round((y-sp.half)*r)/r,sp.cv.width/r,sp.cv.height/r)}
+function sgSprite(kind,u){return icSprite(kind,u,sgGfx,kind)}
+function sgGfx(c,u,kind){drawSignIcon(kind,0,0,u,c)}
+function sgPut(kind,x,y,u){icPut(sgSprite(kind,u),x,y)}
 const SG_TIER={accident:0,works:0,lights:0,stop:0};   // przy braku miejsca ważniejsze: światła, STOP, zdarzenia (przed ustąp, przejściami i progami)
 function sgMinS(kind){return kind==='lights'?.12:kind==='stop'?.3:.45}   // od jakiego przybliżenia (px na metr) rodzaj znaku jest na mapie okolicy
 function sgGap(){const s=scaleCur;return s>=.7?3:Math.min(22,3+(.7-s)*40)}   // odstęp między ikonami okolicy w px: rośnie przy oddalaniu
-// czy ikona mieści się bez nakładania na postawione (odstęp G px; ikona widoczna w poprzedniej klatce – o 2,5 px mniej); jeśli tak – zajmuje miejsce
-function sgFree(kind,x,y,u,key,G){
-  const b=SG_BOX[kind]||SG_BOX.lights,g=SGP.prev.has(key)?Math.max(.5,G-2.5):G,x0=x+b[0]*u-.6,y0=y+b[1]*u-.6,x1=x+b[2]*u+.6,y1=y+b[3]*u+.6,CS=40,c0=Math.floor(x/CS),r0=Math.floor(y/CS),n=g>4?2:1;
-  for(let i=c0-n;i<=c0+n;i++)for(let j=r0-n;j<=r0+n;j++){const a=SGP.G.get(i*8192+j);if(a)for(const p of a)if(x0-g<p[2]&&x1+g>p[0]&&y0-g<p[3]&&y1+g>p[1])return false}
-  const k=c0*8192+r0;let a=SGP.G.get(k);if(!a)SGP.G.set(k,a=[]);a.push([x0,y0,x1,y1]);SGP.cur.add(key);return true;
+// czy prostokąt ikonki mieści się bez nakładania na postawione (odstęp G px; ikonka widoczna w poprzedniej klatce – o 2,5 px mniej); jeśli tak – zajmuje miejsce.
+// Wersja 210: siatka trzyma prostokąty dowolnej wielkości (np. fotoradar z podpisem, etykieta przejazdu) – każdy w każdej komórce, na którą zachodzi.
+function sgFreeBox(x0,y0,x1,y1,key,G){
+  const g=key!=null&&SGP.prev.has(key)?Math.max(.5,G-2.5):G,CS=40,a0=Math.floor((x0-g)/CS),a1=Math.floor((x1+g)/CS),b0=Math.floor((y0-g)/CS),b1=Math.floor((y1+g)/CS);
+  for(let i=a0;i<=a1;i++)for(let j=b0;j<=b1;j++){const a=SGP.G.get(i*8192+j);if(a)for(const p of a)if(x0-g<p[2]&&x1+g>p[0]&&y0-g<p[3]&&y1+g>p[1])return false}
+  sgOcc(x0,y0,x1,y1);if(key!=null)SGP.cur.add(key);return true;
 }
+function sgOcc(x0,y0,x1,y1){const CS=40,b=[x0,y0,x1,y1];for(let i=Math.floor(x0/CS);i<=Math.floor(x1/CS);i++)for(let j=Math.floor(y0/CS);j<=Math.floor(y1/CS);j++){const k=i*8192+j;let a=SGP.G.get(k);if(!a)SGP.G.set(k,a=[]);a.push(b)}}
+function sgFree(kind,x,y,u,key,G){const b=SG_BOX[kind]||SG_BOX.lights;return sgFreeBox(x+b[0]*u-.6,y+b[1]*u-.6,x+b[2]*u+.6,y+b[3]*u+.6,key,G)}
+function sgPlaceAll(C,G){   // najpierw ikonki widoczne w poprzedniej klatce (bez migania), potem nowe – w kolejności pierwszeństwa
+  const out=[];
+  for(const c of C)if(SGP.prev.has(c.key)&&sgFreeBox(c.box[0],c.box[1],c.box[2],c.box[3],c.key,G))out.push(c);
+  for(const c of C)if(!SGP.prev.has(c.key)&&sgFreeBox(c.box[0],c.box[1],c.box[2],c.box[3],c.key,G))out.push(c);
+  return out;
+}
+// ================= Wersja 210: porządek wszystkich małych ikonek na mapie =================
+// Fotoradary, zdarzenia (wypadek, policja, awaria przejazdu…), znaki i światła oraz parkingi i stacje mają jeden wspólny układ bez nakładania się (dotąd
+// tylko znaki i światła). Kolejność przydziału miejsca: fotoradary (najpierw na trasie, potem bliższe autu), zdarzenia (bliższe najpierw), potem znaki przejazdów
+// kolejowych, ich etykiety i szpilki (zajmują miejsce – drobne ikonki ich nie zasłaniają; same są rysowane jak dawniej), podpisy odcinkowego pomiaru (tylko gdy
+// jest na nie miejsce), znaki na trasie, parkingi i stacje przy trasie (przy oddaleniu rzadziej), na końcu znaki i światła z okolicy. Ikonki to gotowe obrazki.
 function drawSignsAll(){
   SGP.prev=SGP.cur;SGP.cur=new Set();SGP.G.clear();
-  const R=placeRouteSigns(),A=placeAreaSigns();
+  const CA=placeCams(),EV=placeEvents();
+  for(const b of SGP.obs||[])sgOcc(b[0],b[1],b[2],b[3]);SGP.obs=null;   // znaki przejazdów, ich etykiety i szpilki (liczone w drawMarkers)
+  for(const it of CA)if(it.lab){const w=camLabW(it.lab)/2+2.5;if(!sgFreeBox(it.x-w,it.y+it.u+2.5,it.x+w,it.y+it.u+16.5,null,0))it.lab=null}   // podpis fotoradaru tylko, gdy nie wchodzi na przejazd i jego etykietę
+  const R=placeRouteSigns(),PO=placePoi(),A=placeAreaSigns();
   for(const it of A)sgPut(it.k,it.x,it.y,it.u);
-  for(let i=R.length-1;i>=0;i--){const it=R[i];sgPut(it.k,it.x,it.y,it.u)}   // trasa nad resztą
-  SGP.last={r:R.length,a:A.length};
+  for(const it of PO)icPut(icSprite('poi:'+it.kind,it.u,poiGfx,it.kind),it.x,it.y);
+  for(let i=R.length-1;i>=0;i--){const it=R[i];sgPut(it.k,it.x,it.y,it.u)}   // trasa nad okolicą
+  for(const it of EV)icPut(icSprite('ev:'+it.ty,it.u,evGfx,it.ty),it.x,it.y);
+  for(const it of CA){icPut(icSprite(it.avg?'cam:a':'cam:f',it.u,camGfx,it.avg),it.x,it.y);if(it.lab)camLab(it)}
+  SGP.last={r:R.length,a:A.length,c:CA.length,e:EV.length,p:PO.length};
+}
+function camGfx(c,u,avg){c.beginPath();c.arc(0,0,u,0,6.2832);c.fillStyle=avg?'#e65100':'#c62828';c.fill();c.lineWidth=Math.max(2,u*.2);c.strokeStyle='#fff';c.stroke();icoDraw(c,'cam',0,0,u*1.25,'#fff',Math.max(1.8,2*u/12))}
+const CAMLW=new Map();
+function camLabW(t){let w=CAMLW.get(t);if(w==null){mx.save();mx.font='700 11px '+FONT_UI;w=mx.measureText(t).width;mx.restore();CAMLW.set(t,w)}return w}
+function camLab(it){   // podpis: odcinkowy pomiar prędkości (początek / koniec odcinka)
+  mx.save();mx.translate(it.x,it.y);mx.font='700 11px '+FONT_UI;mx.textAlign='center';mx.textBaseline='top';mx.lineWidth=3.5;mx.lineJoin='round';
+  mx.strokeStyle='rgba(255,255,255,.95)';mx.strokeText(it.lab,0,it.u+3);mx.fillStyle='#bf360c';mx.fillText(it.lab,0,it.u+3);mx.restore();
+}
+function placeCams(){
+  if(!cams.length||!$('camShow').checked||!vf)return [];
+  const W=window.innerWidth,H=window.innerHeight,far=scaleCur<.03,car=vf.car||last,cl=car?Math.cos(rad(car.lat)):1,C=[];
+  for(const c of cams){
+    const q=proj(c.lat,c.lon);if(!q||q.x<-30||q.x>W+30||q.y<-30||q.y>H+30)continue;
+    const onR=!!route&&routeHaz(c)===true;
+    if(far&&!onR)continue;   // z daleka tylko te na trasie
+    const u=Math.max(10,Math.min(16,12*q.k)),lab=c.avg&&q.k>.55?(c.role==='to'?'koniec odcinka':c.role==='from'?'początek odcinka':'odcinkowy pomiar'):null;
+    const hw=u*1.1+.6,dy=car?(c.lat-car.lat)*111195:0,dx=car?(c.lon-car.lon)*111195*cl:0;
+    C.push({x:q.x,y:q.y,u,avg:!!c.avg,lab,box:[q.x-hw,q.y-hw,q.x+hw,q.y+hw],key:'cam'+c.id,pr:(onR?0:1e12)+dy*dy+dx*dx});
+  }
+  C.sort((a,b)=>a.pr-b.pr);return sgPlaceAll(C,3);
+}
+function evGfx(c,u,ty){const T=EV_TYPES[ty];c.beginPath();c.arc(0,0,u,0,6.2832);c.fillStyle=T.col;c.fill();c.lineWidth=Math.max(2,u*.2);c.strokeStyle='#fff';c.stroke();icoDraw(c,T.ik,0,0,u*1.3,'#fff',Math.max(1.8,2.1*u/13))}
+function placeEvents(){
+  if(!vec&&!last)return [];if(!$('evShow').checked||!(vf||last))return [];
+  const car=vf&&vf.car?vf.car:last,W=window.innerWidth,H=window.innerHeight,C=[];
+  for(const e of evActive()){
+    const d=dist(car.lat,car.lon,e.lat,e.lon);if(d>3000)continue;
+    const q=proj(e.lat,e.lon);if(!q||q.x<-30||q.x>W+30||q.y<-30||q.y>H+30)continue;
+    const u=Math.max(11,Math.min(18,13*q.k)),b=u*1.1+.6;
+    C.push({x:q.x,y:q.y,u,ty:e.ty,box:[q.x-b,q.y-b,q.x+b,q.y+b],key:'ev'+e.id,pr:d});
+  }
+  C.sort((a,b)=>a.pr-b.pr);return sgPlaceAll(C,3);
+}
+function poiGfx(c,u,kind){
+  c.beginPath();c.roundRect?c.roundRect(-u,-u,u*2,u*2,u*.4):c.rect(-u,-u,u*2,u*2);
+  c.fillStyle=kind==='parking'?'#1a73e8':kind==='charge'?'#188038':'#e65100';c.fill();c.lineWidth=Math.max(1.4,u*.18);c.strokeStyle='#fff';c.stroke();
+  c.fillStyle='#fff';c.font='700 '+Math.round(u*1.4)+'px '+FONT_NUM;c.textAlign='center';c.textBaseline='middle';
+  c.fillText(kind==='parking'?'P':kind==='charge'?'⚡':'⛽',0,u*.06);
+}
+function placePoi(){   // parkingi i stacje przy trasie: najbliższe autu najpierw; przy oddaleniu rzadziej (jak znaki z okolicy)
+  if(!poi.length||!route||!last)return [];
+  const W=window.innerWidth,H=window.innerHeight,car=vf&&vf.car?vf.car:last,C=[];
+  for(const o of poi){
+    const d=dist(car.lat,car.lon,o.lat,o.lon);
+    if(o.kind==='parking'&&d>1100)continue;
+    if((o.kind==='fuel'||o.kind==='charge')&&d>1500)continue;
+    const q=proj(o.lat,o.lon);if(!q||q.x<-20||q.x>W+20||q.y<-20||q.y>H+20)continue;
+    const u=Math.max(7,Math.min(10.5,8.5*q.k)),b=u*1.1+.6;
+    C.push({x:q.x,y:q.y,u,kind:o.kind,box:[q.x-b,q.y-b,q.x+b,q.y+b],key:'poi'+(o.id!=null?o.id:o.lat.toFixed(5)+','+o.lon.toFixed(5)),pr:d});
+  }
+  C.sort((a,b)=>a.pr-b.pr);return sgPlaceAll(C,sgGap());
 }
 // znaki na trasie: tuż za prawym brzegiem jezdni (przy oddaleniu i pochyleniu trzymają się trasy); gdy brak miejsca, zostaje ważniejszy, a z równie ważnych – bliższy
 function placeRouteSigns(){
@@ -10177,27 +10208,43 @@ function drawXMark(o,rank){
   mx.beginPath();mx.moveTo(-a,cy-a*.9);mx.lineTo(a,cy+a*.9);mx.moveTo(a,cy-a*.9);mx.lineTo(-a,cy+a*.9);mx.stroke();
   {const ru=u*.46,cx=u*1.12,cy=-u*1.05;mx.beginPath();mx.arc(cx,cy,ru,0,6.2832);mx.fillStyle='#1a73e8';mx.fill();mx.lineWidth=Math.max(1.5,u*.12);mx.strokeStyle='#fff';mx.stroke();
    mx.fillStyle='#fff';mx.font='700 '+Math.round(ru*1.5)+'px '+FONT_UI;mx.textAlign='center';mx.textBaseline='middle';mx.fillText('i',cx,cy+ru*.06)}   // znaczek: można dotknąć
-  if(rank&&rank.has(c.id)&&o.d>=35){   // przy samym przejeździe etykieta zasłaniałaby auto
-    const m=o.d,txt=(m>=1000?(m/1000).toFixed(1).replace('.',',')+' km':Math.round(m/10)*10+' m');
-    const lines=[['Przejazd · '+txt,'#8f1d1d']];
-    if(c.nb)lines.push(['bez zapór!','#c62828']);
-    const nx=xNext(c);
-    if(nx==null){if(!xTapped)lines.push(['dotknij: pociągi','#37474f','train'])}
-    else lines.push([nx<0?'brak kursów (3 h)':nx<=0?'pociąg teraz':'pociąg za '+(nx<60?nx+' min':Math.floor(nx/60)+' h '+(nx%60)+' min'),nx>=0&&nx<=5?'#8f1d1d':'#37474f','train']);
-    XLAB.push({x,y:y+Math.max(3.7,u*.22)+5,d:o.d,fs:Math.round(Math.max(13,Math.min(17,u*.86))),lines});
-  }
   mx.restore();
+}
+function xLabOf(o,rank){   // Wersja 210: etykieta przejazdu (odległość, brak zapór, najbliższy pociąg) – liczona przed rysowaniem, żeby ikonki ją omijały
+  const {x,y,k}=o.p,c=o.c,u=xU(k);
+  if(!(rank&&rank.has(c.id)&&o.d>=35))return null;   // przy samym przejeździe etykieta zasłaniałaby auto
+  const m=o.d,txt=(m>=1000?(m/1000).toFixed(1).replace('.',',')+' km':Math.round(m/10)*10+' m');
+  const lines=[['Przejazd · '+txt,'#8f1d1d']];
+  if(c.nb)lines.push(['bez zapór!','#c62828']);
+  const nx=xNext(c);
+  if(nx==null){if(!xTapped)lines.push(['dotknij: pociągi','#37474f','train'])}
+  else lines.push([nx<0?'brak kursów (3 h)':nx<=0?'pociąg teraz':'pociąg za '+(nx<60?nx+' min':Math.floor(nx/60)+' h '+(nx%60)+' min'),nx>=0&&nx<=5?'#8f1d1d':'#37474f','train']);
+  return ({x,y:y+Math.max(3.7,u*.22)+5,d:o.d,fs:Math.round(Math.max(13,Math.min(17,u*.86))),lines});
 }
 // etykiety przejazdów rysujemy po wszystkich znakach: najbliższe pierwsze, a etykieta, która nachodziłaby na wcześniejszą, jest pomijana
 const XLAB=[],XNC={'#8f1d1d':'#ff9d94','#c62828':'#ff7a6e','#37474f':'#cfd8dc'};   // XNC: jaśniejsze litery w nocy
 var xTapped=(()=>{try{return localStorage.getItem('xtap')==='1'}catch(e){return false}})();
 var uiTopLim=0;   // dolna krawędź górnych elementów (baner, chipy, podpowiedź) – aktualizuje fitUI
-function drawXLabels(){
-  if(!XLAB.length)return;
+function xObst(list,xK,xRank){   // Wersja 210: prostokąty zajęte przez znaki przejazdów (trójkąt z „i” i kropka), ich etykiety i szpilki
+  const W=window.innerWidth,H=window.innerHeight,B=[];
+  for(const o of list){
+    const {x,y,k}=o.p;if(x<-40||x>W+40||y<-40||y>H+40)continue;   // jak przy rysowaniu
+    if(o.t===0){const m=xK.get(o.c.id);
+      if(m===2){const u=xU(k);B.push([x-1.25*u-1,y-3.32*u-1.5,x+1.66*u+1,y+Math.max(3.5,u*.22)+1.5]);const L=xLabOf(o,xRank);if(L)XLAB.push(L)}
+      else{const r=(m===1?5:3.2)+1.5;B.push([x-r,y-r,x+r,y+r])}}
+    else if(o.t===2||o.t===3){const r=Math.max(10,Math.min(30,14*k));B.push([x-r*.9,y-r*2.65,x+r*.9,y+r*.3])}
+    else if(o.t===4){const r=Math.max(7,Math.min(15,8*k))+4;B.push([x-r,y-r,x+r,y+r])}
+  }
+  for(const b of xLabPlace())B.push([b.x0,b.y0,b.x1,b.y1]);
+  SGP.obs=B;
+}
+let XLABP=[];   // etykiety przejazdów z miejscem na ekranie (Wersja 210: liczone przed ikonkami, rysowane na końcu)
+function xLabPlace(){
+  XLABP=[];if(!XLAB.length)return [];
   XLAB.sort((a,b)=>a.d-b.d);
   const placed=[];
   const W=window.innerWidth;
-  mx.save();mx.textAlign='center';mx.textBaseline='top';mx.lineWidth=4;mx.lineJoin='round';
+  mx.save();
   for(const L of XLAB){
     if(L.x<-20||L.x>W+20||L.y<uiTopLim)continue;   // poza ekranem albo pod banerem/chipami   // znak poza ekranem
     const lh=Math.round(L.fs*1.25);mx.font='700 '+L.fs+'px '+FONT_UI;
@@ -10206,14 +10253,22 @@ function drawXLabels(){
     const cx=Math.max(w/2+6,Math.min(W-w/2-6,L.x));   // przy brzegu ekranu napis się przesuwa, zamiast być ucięty
     const bx={x0:cx-w/2-5,x1:cx+w/2+5,y0:L.y-2,y1:L.y+lh*L.lines.length+2};
     if(placed.some(q=>bx.x0<q.x1&&bx.x1>q.x0&&bx.y0<q.y1&&bx.y1>q.y0))continue;
-    placed.push(bx);
+    placed.push(bx);XLABP.push({L,cx,lh,IW});
+  }
+  mx.restore();XLAB.length=0;return placed;
+}
+function drawXLabels(){
+  if(!XLABP.length)return;
+  mx.save();mx.textAlign='center';mx.textBaseline='top';mx.lineWidth=4;mx.lineJoin='round';
+  for(const {L,cx,lh,IW} of XLABP){
+    mx.font='700 '+L.fs+'px '+FONT_UI;
     L.lines.forEach(([t,col,ic],i)=>{const yy=L.y+i*lh,halo=night?'rgba(10,13,18,.92)':'rgba(255,255,255,.96)',fc=night?(XNC[col]||col):col;
       mx.strokeStyle=halo;mx.fillStyle=fc;
       if(ic){const x0=cx-(mx.measureText(t).width+IW)/2;mx.textAlign='left';mx.strokeText(t,x0+IW,yy);mx.fillText(t,x0+IW,yy);mx.textAlign='center';
         const ix=x0+IW/2-1,iy=yy+L.fs*.5,isz=L.fs*1.12;icoDraw(mx,ic,ix,iy,isz,halo,4.6);icoDraw(mx,ic,ix,iy,isz,fc,2.2)}   // ikona z obwódką jak napis
       else{mx.strokeText(t,cx,yy);mx.fillText(t,cx,yy)}});
   }
-  mx.restore();XLAB.length=0;
+  mx.restore();XLABP=[];
 }
 function drawMarkers(){
   const W=window.innerWidth,H=window.innerHeight;
@@ -10226,8 +10281,6 @@ function drawMarkers(){
   drawBuildings3D();
   drawHeat();
   const rcut=routeCutBegin();try{drawAlts();drawRouteTop()}finally{routeCutEnd(rcut)}altLabels();drawTurnArrow();drawLaneArrow();drawJunction();
-  try{drawSignsAll()}catch(e){errNote('znaki na mapie',e)}   // Wersja 209: znaki i światła bez nakładania się
-  drawPoi();drawEvents();drawCams();drawFriends();drawWx();drawSeasonFx();
   if(false){   // (dawny niebieski znacznik – teraz auto zostaje tym samym modelem) z kierunkiem, gdy mapa jest przesunięta
     const cp=vec?(vf&&vf.car):last,q=cp&&P(cp.lat,cp.lon);
     if(q&&q.x>-40&&q.x<W+40&&q.y>-40&&q.y<H+40){
@@ -10257,6 +10310,10 @@ function drawMarkers(){
       const full=!xCmp||xRank.has(o.c.id),sep=full?Math.max(38,xU(o.p.k)*2.6):14;let ok=true;
       for(const q of acc)if(Math.abs(q.x-o.p.x)<Math.max(sep,q.s)&&Math.abs(q.y-o.p.y)<Math.max(sep,q.s)*1.4){ok=false;break}
       xK.set(o.c.id,ok?(full?2:1):0);if(ok)acc.push({x:o.p.x,y:o.p.y,s:sep})}}
+  // Wersja 210: znaki przejazdów, ich etykiety i szpilki zajmują miejsce, zanim dostaną je drobne ikonki (fotoradary i zdarzenia mają pierwszeństwo przed nimi)
+  try{xObst(list,xK,xRank)}catch(e){SGP.obs=null;errNote('miejsca przejazdów',e)}
+  try{drawSignsAll()}catch(e){errNote('ikonki na mapie',e)}   // Wersja 209/210: fotoradary, zdarzenia, znaki, światła, parkingi i stacje bez nakładania się
+  drawFriends();drawWx();drawSeasonFx();
   for(const o of list){
     const {x,y,k}=o.p;if(x<-40||x>W+40||y<-40||y>H+40)continue;
     if(o.t===2){pin(x,y,k);continue}
