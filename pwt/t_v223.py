@@ -45,7 +45,7 @@ async def main():
         # 2) zmiana przybliżenia (inny poziom kafelków), nowe kafelki opóźnione
         await pg.evaluate("()=>{recenter()}");await pg.wait_for_timeout(1200)
         n0=SLOW['n'];lz0=await pg.evaluate("HR.lz")
-        need=.2 if lz0==16 else .27
+        need=.2 if lz0==16 else .32   # z dala od progu z histerezą (płótno bywa malowane w skali o ~10% innej niż ustawiona)
         sd=await pg.evaluate("(m)=>1/(m*vq)",need)
         await pg.evaluate("(sd)=>{setZoom(sd/scaleBase)}",sd);await pg.wait_for_timeout(2500)
         st=await pg.evaluate("()=>{const S=$('rot').clientWidth,T=ortoPlan(vd.cam,vd.s,S,vd.kx,[0,0]);return {hz:T.hz,lz:HR.lz,lv:[...new Set(T.H.map(h=>h.z))],s:vd.s,vq}}")
@@ -53,8 +53,8 @@ async def main():
         P('zmiana przybliżenia: poziom przed',lz0,'po',st,'nowe zapytania',SLOW['n']-n0,'turkus',c,'purpura',m)
         t('po zmianie przybliżenia: nowy poziom zamawiany, a wczytane kafelki poprzedniego poziomu dalej rysowane',st['lz']!=lz0 and lz0 in st['lv'] and SLOW['n']>n0 and c and not m,(lz0,st,c,m))
         # 3) szybka jazda: nowych kafelków nie zamawiamy, ale wczytane zostają
-        st=await pg.evaluate("()=>{const g=gpsOk;gpsOk=Object.assign({},g,{speed:25});const S=$('rot').clientWidth,T=ortoPlan(vd.cam,vd.s,S,vd.kx,[0,0]);gpsOk=g;return {hz:T.hz,n:T.H.length}}")
-        t('szybka jazda: bez nowych zamówień, wczytane ostre zdjęcia dalej rysowane',st['hz']==0 and st['n']>0,st)
+        st=await pg.evaluate("()=>{const g=gpsOk,lz=HR.lz;gpsOk=Object.assign({},g,{speed:25});const S=$('rot').clientWidth,T=ortoPlan(vd.cam,vd.s,S,vd.kx,[0,0]);gpsOk=g;HR.lz=lz;return {hz:T.hz,n:T.H.length}}")
+        t('szybka jazda: najwyżej poziom 14 (od wersji 224 ostre zdjęcia są podkładem), wczytane ostre zdjęcia dalej rysowane',0<st['hz']<=14 and st['n']>0,st)
         # 4) malowanie z wyprzedzeniem przy oddalaniu (mniejsza skala): wczytane kafelki zostają
         st=await pg.evaluate("()=>{const S=$('rot').clientWidth,T=ortoPlan(vd.cam,vd.s*.55,S,vd.kx,[0,0]);return {hz:T.hz,n:T.H.length}}")
         t('oddalanie (malowanie w mniejszej skali): wczytane ostre zdjęcia dalej rysowane',st['n']>0,st)
@@ -64,10 +64,10 @@ async def main():
         P('poziomy przy zmianie przybliżenia (m/piksel → poziom):',st)
         t('poziom z histerezą (12% za progiem 0,115 m)',[x[1] for x in st]==[15,15,16,16,16,15],st)
         st=await pg.evaluate("()=>{const S=$('rot').clientWidth,T=ortoPlan(vd.cam,vd.s,S,vd.kx,[0,0]);let n=0;for(const o of ORTO.values())if(o.hr&&o.st===1)n++;return {drawn:T.H.length,cached:n}}")
-        t('rysowanych kafelków wysokiej rozdzielczości najwyżej 16 (jak okno; więcej spowalnia malowanie)',0<st['drawn']<=16,st)
+        t('rysowanych kafelków wysokiej rozdzielczości najwyżej 32 (od wersji 224: 16 bazowych + 16 okna; więcej spowalnia malowanie)',0<st['drawn']<=32,st)
         # 6) pamięć: najwyżej 40 kafelków wysokiej rozdzielczości, rysowane zostają
         st=await pg.evaluate("()=>{let n=0;for(const o of ORTO.values())if(o.hr)n++;return n}")
-        t('pamięć kafelków wysokiej rozdzielczości ograniczona (najwyżej 48 przed przycięciem)',st<=48,st)
+        t('pamięć kafelków wysokiej rozdzielczości ograniczona (od wersji 224 najwyżej 56 przed przycięciem do 48)',st<=56,st)
         t('brak błędów strony',not [l for l in logs if 'pageerror' in l],logs[:5])
         await b.close()
     t.end()

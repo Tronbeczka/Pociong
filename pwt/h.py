@@ -76,6 +76,8 @@ async def launch(p,w=390,h=844,lat=51.1079,lon=17.0385,night=False,dpr=2,ls=None
     L={'intro1':'1','autonight':'0'}
     if ls:L.update(ls)
     await ctx.add_init_script('(()=>{try{const L='+json.dumps(L)+';for(const k in L)if(localStorage.getItem(k)==null)localStorage.setItem(k,L[k])}catch(e){}})()')
+    NV='true' if night else 'false'   # tryb dzienny/nocny z parametru także po przeładowaniu strony (inaczej aplikacja bierze go z godziny testu – po 19:00 noc)
+    await ctx.add_init_script('addEventListener("DOMContentLoaded",()=>{try{if(typeof applyNight==="function"&&night!=='+NV+'){night='+NV+';applyNight()}}catch(e){}})')
     pg=await ctx.new_page();logs=[]
     pg.on('pageerror',lambda e:logs.append('pageerror: '+str(e)[:300]))
     pg.on('console',lambda m:logs.append('console: '+m.text[:300]) if m.type=='error' and 'net::ERR' not in m.text and 'Failed to load resource' not in m.text else None)

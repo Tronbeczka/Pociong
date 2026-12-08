@@ -11,10 +11,10 @@ from pyproj import Transformer
 t=T()
 APP=os.environ.get('APP','/tmp/app/v221.html');VER=os.environ.get('VER','wersja 221')
 TF=Transformer.from_crs('EPSG:4326','EPSG:2180',always_xy=True)
-RES={14:944.9423660714286*.00028,15:472.4711830357143*.00028,16:236.23559151785716*.00028}
+RES={8:94494.23660714286*.00028,9:47247.11830357143*.00028,10:23623.559151785714*.00028,11:9449.423660714287*.00028,12:4724.711830357143*.00028,13:1889.8847321428573*.00028,14:944.9423660714286*.00028,15:472.4711830357143*.00028,16:236.23559151785716*.00028}   # od wersji 224 także grubsze poziomy (warstwa bazowa)
 REQ=[];M={'hr':'mix','cors':True}
 TG=[]          # punkty kontrolne (lat, lon)
-KIND={}        # (z,r,c) -> 'blank' | 'half'
+KIND={}        # (z,r,c) -> 'blank' | 'half' (kafelek poziomu 16); od wersji 224 puste miejsca są puste na KAŻDYM poziomie (jak w prawdziwej usłudze)
 random.seed(7)
 NOISE=None
 def std_png(z,x,y):
@@ -25,10 +25,16 @@ def std_png(z,x,y):
         fx=((lo+180)/360*n-x)*256;fy=((1-math.log(math.tan(math.radians(la))+1/math.cos(math.radians(la)))/math.pi)/2*n-y)*256;r=5
         if -r<=fx<=256+r and -r<=fy<=256+r:d.ellipse([fx-r,fy-r,fx+r,fy+r],fill=(255,0,255))
     b=io.BytesIO();im.save(b,'JPEG',quality=92);return b.getvalue()
+def blankr():   # puste prostokąty (E0,E1,N0,N1) z KIND – kafelek 'blank' cały, 'half' – lewa połowa
+    out=[]
+    for (z,r,c),k in KIND.items():
+        T=512*RES[z];E0=100000+c*T;N1=850000-r*T
+        out.append((E0,E0+(T if k=='blank' else T/2),N1-T,N1))
+    return out
 def hr_png(z,r,c):
     global NOISE
     T=512*RES[z];E0=100000+c*T;N0=850000-r*T
-    k=KIND.get((z,r,c)) if M['hr']=='mix' else ('blank' if M['hr']=='blank' else None)
+    k='blank' if M['hr']=='blank' else None
     if k=='blank':im=Image.new('RGB',(512,512),(255,255,255))
     else:
         if NOISE is None:
@@ -39,7 +45,11 @@ def hr_png(z,r,c):
         for la,lo in TG:
             E,N=TF.transform(lo,la);u=(E-E0)/RES[z];v=(N0-N)/RES[z];rr=7
             if -rr<=u<=512+rr and -rr<=v<=512+rr:d.ellipse([u-rr,v-rr,u+rr,v+rr],fill=(0,235,235))
-        if k=='half':d.rectangle([0,0,255,511],fill=(255,255,255))
+        if M['hr']=='mix':
+            for a0,a1,b0,b1 in blankr():   # część kafelka (dowolnego poziomu) w pustym prostokącie – biała
+                u0=round((a0-E0)/RES[z]);u1=round((a1-E0)/RES[z]);v0=round((N0-b1)/RES[z]);v1=round((N0-b0)/RES[z])
+                if u1<=0 or u0>=512 or v1<=0 or v0>=512:continue
+                d.rectangle([max(0,u0),max(0,v0),min(512,u1)-1,min(512,v1)-1],fill=(255,255,255))
     b=io.BytesIO();im.save(b,'JPEG',quality=90);return b.getvalue()
 async def geo(route,req):
     u=req.url;REQ.append(u)
@@ -111,10 +121,10 @@ async def main():
         t('przy zdjęciach płótno gęstsze (2× zamiast 1,8× przy ekranie 2×)',vq0==1.8 and st['vq']==2 and st['w']==round(st['S']*2),(vq0,st))
         hz=[int(re.search(r'EPSG:2180:(\d+)&',u).group(1)) for u in REQ if 'HighResolution' in u]
         need=1/(st['s']*st['vq'])
-        t('przy dużym przybliżeniu (piksel płótna ok. %.2f m) zdjęcia wysokiej rozdzielczości poziomu 16 (6,6 cm)'%need,hz and set(hz)=={16} and st['hz'][0]==16,(set(hz),need))
+        t('przy dużym przybliżeniu (piksel płótna ok. %.2f m) zdjęcia wysokiej rozdzielczości poziomu 16 (6,6 cm); od wersji 224 pozostałe – grubsza warstwa bazowa'%need,hz and max(hz)==16 and st['hz'][0]==16,(set(hz),need))
         hs=await pg.evaluate("()=>{const e=document.getElementById('ortoHrSt');return e?{t:e.textContent,v:e.style.display!=='none',g:e.closest('[data-g]')?e.closest('[data-g]').dataset.g:null}:null}")
         if hs is not None:t('ustawienia: stan ostrzejszych zdjęć – działają (od wersji 222)',hs['v'] and hs['t'].startswith('Ostre zdjęcia') and hs['g']=='look',hs)
-        t('wysoka rozdzielczość: działa (CORS), okno najwyżej 4×4 kafelki',r['mode']==1 and 0<st['hz'][1]<=16 and len(hz)<=16,(r,st['hz'],len(hz)))
+        t('wysoka rozdzielczość: działa (CORS), okno najwyżej 4×4 kafelki (od wersji 224 + najwyżej 16 bazowych)',r['mode']==1 and 0<st['hz'][1]<=16 and hz.count(16)<=16 and len(hz)<=32,(r,st['hz'],len(hz)))
         zs=[int(re.search(r'EPSG:3857:(\d+)&',u).group(1)) for u in REQ[n0:] if 'StandardResolution' in u]
         zexp=min(19,math.ceil(math.log2(156543.03*math.cos(math.radians(la))*st['s']*st['vq'])-.15))
         t('zwykłe zdjęcia: poziom z zapasem (nie niższy niż piksel płótna)',max(zs)==zexp==st['hz'][2],(sorted(set(zs)),zexp,st['hz']))
@@ -158,7 +168,12 @@ async def main():
         t('białe tło pustych kafelków nie jest rysowane (widać zwykłe zdjęcia)',tot>500 and wh<=tot*.02,(wh,tot))
         cls=await pg.evaluate("()=>{const o={};for(const [k,v] of ORTO)if(v.hr)o[k]=v.st===3?'pusty':v.m?'maska':'pełny';return o}")
         P('kafelki wysokiej rozdzielczości:',cls)
-        t('klasyfikacja: pusty / z maską / pełne',cls.get(f'h16/{r1}/{c1+1}')=='pusty' and cls.get(f'h16/{r1+1}/{c1}')=='maska' and cls.get(f'h16/{r1}/{c1}')=='pełny' and list(cls.values()).count('pełny')>=len(cls)-2,cls)
+        BR=blankr()
+        def overl(key):   # kafelek zachodzi na pusty prostokąt
+            z_,r_,c_=map(int,key[1:].split('/'));T_=512*RES[z_];E_=100000+c_*T_;N_=850000-r_*T_
+            return any(E_<a1 and E_+T_>a0 and N_-T_<b1 and N_>b0 for a0,a1,b0,b1 in BR)
+        bad=[k_ for k_,v_ in cls.items() if (v_=='pełny')==overl(k_) and k_ not in (f'h16/{r1}/{c1+1}',)]
+        t('klasyfikacja: pusty / z maską / pełne (od wersji 224 – na każdym poziomie)',cls.get(f'h16/{r1}/{c1+1}')=='pusty' and cls.get(f'h16/{r1+1}/{c1}')=='maska' and cls.get(f'h16/{r1}/{c1}')=='pełny' and not bad,(cls,bad))
         # 3D z obrotem
         await fix(pg,la,lo,35,0);await cam(pg,2.4,50);await pg.wait_for_timeout(2500);await waitHR(pg,20);await pg.wait_for_timeout(800)
         q=await pshot(pg,'/tmp/shots/v221_3d.png',[pts[0]])
@@ -170,15 +185,15 @@ async def main():
         st=await pg.evaluate("()=>{const sh=vShift($('rot').clientWidth,vd.s,vd.cam),T=ortoPlan(vd.cam,vd.s,$('rot').clientWidth,vd.kx,sh);return {hz:T.hz,n:T.H.filter(h=>h.z==null||h.z===T.hz).length,s:vd.s,vq}}")
         P('widok jazdy:',st)
         nz=await pg.evaluate("""()=>{const seen=new Set(),o=hrTile;hrTile=function(z,r,c,load){if(load)seen.add(z+'/'+r+'/'+c);return o.apply(this,arguments)};
-          try{const sh=vShift($('rot').clientWidth,vd.s,vd.cam);ortoPlan(vd.cam,vd.s,$('rot').clientWidth,vd.kx,sh)}finally{hrTile=o}return seen.size}""")   # kafelki zamawiane w jednym planie (okno)
-        t('widok jazdy (ok. 2,8 px/m): poziom 15 (13 cm), zamawiane najwyżej 16 kafelków (okno 4×4)',st['hz']==15 and st['n']>0 and 0<nz<=16,(st,nz))
+          try{const sh=vShift($('rot').clientWidth,vd.s,vd.cam);ortoPlan(vd.cam,vd.s,$('rot').clientWidth,vd.kx,sh)}finally{hrTile=o}const a=[...seen].map(k=>+k.split('/')[0]);return [a.filter(z=>z===15).length,a.length]}""")   # kafelki zamawiane w jednym planie: okno (poziom 15) i warstwa bazowa
+        t('widok jazdy (ok. 2,8 px/m): poziom 15 (13 cm), zamawiane najwyżej 16 kafelków okna (4×4) i 16 bazowych',st['hz']==15 and st['n']>0 and 0<nz[0]<=16 and nz[1]<=32,(st,nz))
         await pg.screenshot(path='/tmp/shots/v221_drive.png')
-        # szybka jazda: bez wysokiej rozdzielczości
-        st=await pg.evaluate("()=>{const g=gpsOk;gpsOk=Object.assign({},g,{speed:25});const T=ortoPlan(vd.cam,vd.s,$('rot').clientWidth,vd.kx,null);gpsOk=g;return {hz:T.hz,n:T.H.length}}")
-        t('szybka jazda (90 km/h): bez nowych zdjęć wysokiej rozdzielczości (oszczędność danych; od wersji 223 wczytane zostają na ekranie)',st['hz']==0,st)
-        # oddalenie: zwykłe zdjęcia wystarczają
-        st=await pg.evaluate("()=>{const T=ortoPlan(vd.cam,.6,$('rot').clientWidth,vd.kx,null);return {hz:T.hz,n:T.H.length}}")
-        t('mapa oddalona (0,6 px/m): bez zdjęć wysokiej rozdzielczości',st['hz']==0,st)
+        # szybka jazda: bez najdrobniejszych kafelków (od wersji 224 ostre zdjęcia są podkładem – zamiast zwykłych, nie dodatkowo)
+        st=await pg.evaluate("()=>{const g=gpsOk,lz=HR.lz;gpsOk=Object.assign({},g,{speed:25});const T=ortoPlan(vd.cam,vd.s,$('rot').clientWidth,vd.kx,null);gpsOk=g;HR.lz=lz;return {hz:T.hz,n:T.H.length,L:T.L.length}}")
+        t('szybka jazda (90 km/h): najwyżej poziom 14 (oszczędność danych)',0<st['hz']<=14 and st['n']>0,st)
+        # oddalenie: ostre zdjęcia grubszego poziomu (od wersji 224)
+        st=await pg.evaluate("()=>{const lz=HR.lz;const T=ortoPlan(vd.cam,.6,$('rot').clientWidth,vd.kx,null);HR.lz=lz;return {hz:T.hz,n:T.H.length,L:T.L.length}}")
+        t('mapa oddalona (0,6 px/m): ostre zdjęcia grubszego poziomu (13)',st['hz']==13 and st['n']>0,st)
         # bez budynków (także gdy zdjęcia jeszcze nie pokrywają mapy), linie pasów liczone dalej
         rr=await pg.evaluate("""()=>{let b3=0,bl=0,lw=0;const a=bld3Draw,w=llWant;bld3Draw=function(){b3++;return a.apply(this,arguments)};llWant=function(){lw++;return w.apply(this,arguments)};
           const f=vctx.fill;vctx.fill=function(p){if(vecData&&vecData.P&&p===vecData.P.bld)bl++;return f.apply(this,arguments)};

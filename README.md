@@ -156,3 +156,14 @@ Każda wersja: `jz/patchNNN.py` (`python3 patchNNN.py poprzednia.html wynik.html
 - test: po przesunięciu mapy, zmianie przybliżenia, w szybkiej jeździe i przy malowaniu w mniejszej skali punkt kontrolny ma zostać ostry (nowe kafelki odpowiadają z opóźnieniem 4 s); na wersji 222 te sprawdzenia nie przechodzą (5/10) – tak test odtwarza zgłoszony błąd
 - rysowanych kafelków wysokiej rozdzielczości najwyżej 16: w Chromium powyżej ok. 16 obrazków 512 px malowanie mapy przestaje być odkładane (ok. 110–140 ms zamiast 2 ms)
 - `pwt/t_v221.py`, `pwt/t_v222.py` – liczenie kafelków bieżącego poziomu / okna (od wersji 223 rysowane są też wczytane kafelki spoza okna); przegląd z góry czeka na koniec oddalania
+
+## Wersja 224 – ostre zdjęcia jako podkład całej mapy
+
+- `jz/patch224.py` (+ `jz/hrplan224.js` – nowa funkcja hrPlan), `pwt/t_v224.py` (`APP=v224.html VER="wersja 224" python3 t_v224.py`; pyproj)
+- usługa HighResolution ma poziomy 0–16; ScaleDenominator poziomów 8–13 z GetCapabilities; GetFeatureInfo na poziomach 10, 12 i 13 (Wrocław, okolice Oleśnicy) zwraca kolor piksela zdjęcia – grube poziomy mają obraz (podglądy mozaiki), więc nadają się na podkład
+- test: świat w pełni pokryty ostrymi zdjęciami – od uruchomienia ani jednego zapytania o zwykłe zdjęcia i brak ich koloru na ekranie (3D aż po horyzont, 2D, oddalenie, duże oddalenie); po przesunięciu mapy (nowe kafelki opóźnione 3 s) też nie; świat „pół na pół” – na wschód od linii zwykłe zdjęcia, bez białego paska na granicy; awarie (błędy 503, brak odpowiedzi) – po chwili zwykłe zdjęcia; każdy widoczny wczytany kafelek bazowy jest rysowany (bez dziur)
+- `pwt/h.py` – tryb dzienny/nocny z parametru także po przeładowaniu strony (dotąd po 19:00 strona po przeładowaniu przechodziła w tryb nocny i sprawdzenia kolorów zawodziły)
+- `pwt/t_v221.py` – puste miejsca generatora są puste na każdym poziomie (jak w prawdziwej usłudze), generator zna poziomy 8–13; sprawdzenia: zapytania warstwy bazowej, szybka jazda – najwyżej poziom 14, oddalenie (0,6 px/m) – poziom 13
+- `pwt/t_v223.py` – szybka jazda: najwyżej poziom 14; rysowanych najwyżej 32 (16 bazowych + 16 okna); pamięć do 56 przed przycięciem do 48; zmiana przybliżenia dalej od progu histerezy
+- `pwt/x224.py` – pomiar malowania: wersja 224 (22–26 obrazków 512 px, bez zwykłych zdjęć) 1–2 ms; wersja 223 w tych samych widokach 82–106 ms (16 ostrych + ok. 90 zwykłych) – granica odkładania malowania w Chromium zależy od wszystkich obrazków, nie tylko ostrych
+- regresja wersji 224: t_v224, t_v221–t_v223, t_v219, t_v220, t_core, t_junc, t_hold, t_plates, t_v210, t_v216, t_v217, t_gest – wszystko zaliczone
