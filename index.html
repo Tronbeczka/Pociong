@@ -1456,7 +1456,7 @@ body.night #ownDlg #ownOk{background:#6aa9ff;color:#0b1220}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 225</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 226</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -11155,7 +11155,7 @@ for(const k in carCols){const v=carCols[k];if(!(v in CCOLS)||(LOCKS.col[v]&&!lkO
 function colOf(k){return carCols[k]||'default'}
 function setColOf(k,v){if(v==='default')delete carCols[k];else carCols[k]=v;try{localStorage.setItem('carcols',JSON.stringify(carCols))}catch(e){}}
 // ================= Wersja 225: auto dopasowane do drogi; auto widziane z góry zamiast strzałki =================
-// Na zdjęciach lotniczych auto ma prawdziwy rozmiar (osobowe ok. 1,8 m szerokości – mieści się w pasie; najmniej 12 px, żeby było je widać).
+// Na zdjęciach lotniczych auto ma prawdziwy rozmiar (osobowe ok. 1,8 m szerokości – mieści się w pasie; najmniej CARMIN px, żeby było je dobrze widać).
 // W widoku z góry oraz gdy mapa jest obrócona albo przesunięta tak, że auto jedzie w bok ekranu, rysujemy auto widziane z góry, leżące na drodze
 // (w 3D skrócone jak droga) – dotąd w tej sytuacji ikona auta zamieniała się w strzałkę. Wymiary i kształt dla każdego modelu, lakier jak na ikonie.
 var CTOP={   // L, W – długość i szerokość [m]; h – maska, t – bagażnik (ułamek długości); k – kształt; b, r – kolory nadwozia i dachu modeli bez wyboru lakieru
@@ -11169,7 +11169,7 @@ var CTOP={   // L, W – długość i szerokość [m]; h – maska, t – bagaż
  elektryk:{L:4.7,W:1.85,h:.27,t:.15,b:'#e6e9ee',r:'#cfd6df',x:'ev'},zloty:{L:4.6,W:1.85,h:.3,t:.17,b:'#d4a017',r:'#f5cf57',x:'crown'},
  weteran:{L:4.2,W:1.7,h:.32,t:.17,rr:.26}
 };
-var carTopOn=false,carAng=null,carHdG=0,carTopD=null,carFitW=0;
+var carTopOn=false,carAng=null,carHdG=0,carTopD=null,carFitW=0,CARMIN=20;   // Wersja 226: najmniejsza szerokość auta na zdjęciach 20 px (w wersji 225 – 12 px, za mało)
 function carTopSvg(k){   // auto z góry: przód u góry; jednostka 5 cm (W×20 na L×20), margines m na lusterka
   const o=CTOP[k]||CTOP.sedan,cr=CARS[k]||CARS.sedan,cc=cr.c?(CCOLS[colOf(k)]||cr.c):null,b=cc?cc[0]:(o.b||'#2b6cb0'),r=cc?cc[1]:(o.r||b);
   const W=Math.round(o.W*20),L=Math.round(o.L*20),m=Math.max(3,Math.round(W*.12)),G='#14202e',f=v=>String(Math.round(v*10)/10),dk=shadeC(b,.7),kind=o.k||'car',ln=' stroke="#0007" stroke-width=".8"';
@@ -11240,7 +11240,7 @@ function carFit(){   // po ustawieniu ikony auta (updCarSnap0): rozmiar na zdję
   if(carAng==null)carTopOn=false;else{const A=Math.abs(carAng);carTopOn=carTopOn?A>48:A>62}   // auto w bok ekranu – z histerezą, bez migania na granicy
   const ph=!!(vec&&ortoShow),q0=(vec&&vf&&carGeo&&!window.preview&&el.style.display!=='none')?proj(carGeo.lat,carGeo.lon):null,D=carTopD||carTopBuild();
   const hide=()=>{if(tw.style.display!=='none')tw.style.display='none';if(el.style.visibility)el.style.visibility=''};
-  if(q0&&ph&&D){const w=Math.max(12,D.W*vf.s*q0.k)/.76;el.style.width=w.toFixed(1)+'px';el.style.height=(w*.8).toFixed(1)+'px'}   // prawdziwa szerokość auta w jego miejscu (w 3D z perspektywą); koła ikony – ok. 76% jej szerokości
+  if(q0&&ph&&D){const w=Math.max(CARMIN,D.W*vf.s*q0.k)/.76;el.style.width=w.toFixed(1)+'px';el.style.height=(w*.8).toFixed(1)+'px'}   // prawdziwa szerokość auta w jego miejscu (w 3D z perspektywą); koła ikony – ok. 76% jej szerokości
   carAccFit(el,ph);
   if(!(q0&&D&&(!(tiltDeg>8)||carTopOn))){hide();return}
   // auto z góry: prostokąt auta na ziemi rzutowany na ekran (w 3D skrócony jak droga)
@@ -11251,7 +11251,7 @@ function carFit(){   // po ustawieniu ikony auta (updCarSnap0): rozmiar na zdję
   const a=P(Lm/2,-Wm/2),b=P(Lm/2,Wm/2),c=P(-Lm/2,-Wm/2);
   if(!a||!b||!c){hide();return}
   let ax=a.x,ay=a.y,ux=b.x-a.x,uy=b.y-a.y,vx=c.x-a.x,vy=c.y-a.y;
-  const wp=Math.hypot(ux,uy);if(ph&&wp>0&&wp<12){const k=12/wp;ax=q0.x+(a.x-q0.x)*k;ay=q0.y+(a.y-q0.y)*k;ux*=k;uy*=k;vx*=k;vy*=k}   // najmniej 12 px szerokości
+  const wp=Math.hypot(ux,uy);if(ph&&wp>0&&wp<CARMIN){const k=CARMIN/wp;ax=q0.x+(a.x-q0.x)*k;ay=q0.y+(a.y-q0.y)*k;ux*=k;uy*=k;vx*=k;vy*=k}   // najmniej CARMIN px szerokości
   const rc=$('carWrap').getBoundingClientRect(),m=D.m,A=ux/D.Wu,B=uy/D.Wu,C=vx/D.Lu,E=vy/D.Lu;
   const t=$('carTop'),tr='matrix('+A.toFixed(5)+','+B.toFixed(5)+','+C.toFixed(5)+','+E.toFixed(5)+','+(ax-rc.left-m*(A+C)).toFixed(2)+','+(ay-rc.top-m*(B+E)).toFixed(2)+')';
   if(t.style.transform!==tr)t.style.transform=tr;
