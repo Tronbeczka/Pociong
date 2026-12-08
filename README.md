@@ -149,3 +149,10 @@ Każda wersja: `jz/patchNNN.py` (`python3 patchNNN.py poprzednia.html wynik.html
 - test liczy położenie środka pasa niezależnie (tagi OSM drogi pod trasą) i porównuje z linią trasy narysowaną przez aplikację: drogi z danymi o pasach – do 0,1 m; bez danych – zgodnie z modelem względem osi drogi z kafelków mapy (ta oś bywa do ok. 0,75 m od osi w OSM)
 - `pwt/t_v221.py` – dodatkowo stan ostrzejszych zdjęć w ustawieniach (od wersji 222)
 - regresja wersji 222: t_core, t_junc, t_hold, t_plates, t_v205–t_v210, t_v216–t_v221, t_gest – wszystko zaliczone
+
+## Wersja 223 – ostre zdjęcia nie znikają po ruszeniu mapy
+
+- `jz/patch223.py` (+ `jz/hrplan223.js` – nowa funkcja hrPlan), `pwt/t_v223.py` (`APP=v223.html VER="wersja 223" python3 t_v223.py`)
+- test: po przesunięciu mapy, zmianie przybliżenia, w szybkiej jeździe i przy malowaniu w mniejszej skali punkt kontrolny ma zostać ostry (nowe kafelki odpowiadają z opóźnieniem 4 s); na wersji 222 te sprawdzenia nie przechodzą (5/10) – tak test odtwarza zgłoszony błąd
+- rysowanych kafelków wysokiej rozdzielczości najwyżej 16: w Chromium powyżej ok. 16 obrazków 512 px malowanie mapy przestaje być odkładane (ok. 110–140 ms zamiast 2 ms)
+- `pwt/t_v221.py`, `pwt/t_v222.py` – liczenie kafelków bieżącego poziomu / okna (od wersji 223 rysowane są też wczytane kafelki spoza okna); przegląd z góry czeka na koniec oddalania

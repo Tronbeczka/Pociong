@@ -106,7 +106,7 @@ async def main():
         await pg.evaluate("()=>{const e=$('ortoCb');e.checked=true;e.onchange()}")
         r=await waitHR(pg)
         P('stan:',r,'zapytań',len(REQ)-n0)
-        st=await pg.evaluate("()=>({vq,w:$('vmap').width,S:$('rot').clientWidth,s:vd&&vd.s,hz:(()=>{const T=ortoPlan(vd.cam,vd.s,$('rot').clientWidth,vd.kx,null);return [T.hz,T.H.length,T.zt]})()})")
+        st=await pg.evaluate("()=>({vq,w:$('vmap').width,S:$('rot').clientWidth,s:vd&&vd.s,hz:(()=>{const T=ortoPlan(vd.cam,vd.s,$('rot').clientWidth,vd.kx,null);return [T.hz,T.H.filter(h=>h.z==null||h.z===T.hz).length,T.zt]})()})")   # od wersji 223 rysowane są też wczytane kafelki spoza okna – liczymy kafelki bieżącego poziomu
         P('płótno:',st,'przed:',vq0)
         t('przy zdjęciach płótno gęstsze (2× zamiast 1,8× przy ekranie 2×)',vq0==1.8 and st['vq']==2 and st['w']==round(st['S']*2),(vq0,st))
         hz=[int(re.search(r'EPSG:2180:(\d+)&',u).group(1)) for u in REQ if 'HighResolution' in u]
@@ -167,13 +167,15 @@ async def main():
         t('3D z obrotem: zdjęcie wysokiej rozdzielczości zgodne z mapą (≤ 2 px)',c1_ and math.hypot(c1_[0]-q[0][0],c1_[1]-q[0][1])<=2,(q[0],c1_))
         # widok jazdy: poziom 15, okno 4×4
         await cam(pg,1.0,50);await pg.wait_for_timeout(2500);await waitHR(pg,20)
-        st=await pg.evaluate("()=>{const sh=vShift($('rot').clientWidth,vd.s,vd.cam),T=ortoPlan(vd.cam,vd.s,$('rot').clientWidth,vd.kx,sh);return {hz:T.hz,n:T.H.length,s:vd.s,vq}}")
+        st=await pg.evaluate("()=>{const sh=vShift($('rot').clientWidth,vd.s,vd.cam),T=ortoPlan(vd.cam,vd.s,$('rot').clientWidth,vd.kx,sh);return {hz:T.hz,n:T.H.filter(h=>h.z==null||h.z===T.hz).length,s:vd.s,vq}}")
         P('widok jazdy:',st)
-        t('widok jazdy (ok. 2,8 px/m): poziom 15 (13 cm), najwyżej 16 kafelków',st['hz']==15 and 0<st['n']<=16,st)
+        nz=await pg.evaluate("""()=>{const seen=new Set(),o=hrTile;hrTile=function(z,r,c,load){if(load)seen.add(z+'/'+r+'/'+c);return o.apply(this,arguments)};
+          try{const sh=vShift($('rot').clientWidth,vd.s,vd.cam);ortoPlan(vd.cam,vd.s,$('rot').clientWidth,vd.kx,sh)}finally{hrTile=o}return seen.size}""")   # kafelki zamawiane w jednym planie (okno)
+        t('widok jazdy (ok. 2,8 px/m): poziom 15 (13 cm), zamawiane najwyżej 16 kafelków (okno 4×4)',st['hz']==15 and st['n']>0 and 0<nz<=16,(st,nz))
         await pg.screenshot(path='/tmp/shots/v221_drive.png')
         # szybka jazda: bez wysokiej rozdzielczości
         st=await pg.evaluate("()=>{const g=gpsOk;gpsOk=Object.assign({},g,{speed:25});const T=ortoPlan(vd.cam,vd.s,$('rot').clientWidth,vd.kx,null);gpsOk=g;return {hz:T.hz,n:T.H.length}}")
-        t('szybka jazda (90 km/h): bez zdjęć wysokiej rozdzielczości (oszczędność danych)',st['hz']==0 and st['n']==0,st)
+        t('szybka jazda (90 km/h): bez nowych zdjęć wysokiej rozdzielczości (oszczędność danych; od wersji 223 wczytane zostają na ekranie)',st['hz']==0,st)
         # oddalenie: zwykłe zdjęcia wystarczają
         st=await pg.evaluate("()=>{const T=ortoPlan(vd.cam,.6,$('rot').clientWidth,vd.kx,null);return {hz:T.hz,n:T.H.length}}")
         t('mapa oddalona (0,6 px/m): bez zdjęć wysokiej rozdzielczości',st['hz']==0,st)

@@ -143,7 +143,11 @@ async def main():
         rt2=await pg.evaluate("window.__RT2");s_=await pg.evaluate("scaleCur")
         t('3D: tryb zdjęć, szerokość ok. 72% pasa (najmniej 4,5 px)',rt2['pm'] and abs(rt2['lw']*1.3-max(4.5,.72*rt2['pmW']*s_))<.05,(rt2,s_))
         # przegląd z góry (oddalenie): jak dotąd
-        await cam(pg,.15,0);await pg.wait_for_timeout(2500)
+        await cam(pg,.15,0);await pg.wait_for_timeout(1500)
+        for i in range(30):
+            if await pg.evaluate("scaleCur<.45&&tiltE()<8"):break
+            await pg.wait_for_timeout(300)
+        await pg.wait_for_timeout(600)
         rt2=await pg.evaluate("window.__RT2")
         t('przegląd z góry (mapa oddalona): zwykła linia trasy',rt2 and not rt2['pm'],rt2)
         await cam(pg,2.4,0);await pg.wait_for_timeout(2000)
