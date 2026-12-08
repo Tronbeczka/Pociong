@@ -1333,7 +1333,8 @@ body.night #ownDlg #ownOk{background:#6aa9ff;color:#0b1220}
   <button id="parkSave" class="sec">🅿️ Zapamiętaj miejsce parkowania</button>
   <button id="parkShow" class="sec">🅿️ Pokaż zaparkowane auto</button>
   <button id="dlarea" class="sec">Pobierz mapę okolicy (offline)</button>
-  <button id="dlroute" class="sec">Pobierz trasę offline (mapa, znaki, pasy, wysokość)</button><small id="dlast" style="display:block;padding:2px 0 8px"></small>
+  <button id="dlroute" class="sec">Pobierz trasę offline (mapa, przejazdy, znaki, pasy, fotoradary, wysokość)</button>
+  <select id="offAuto" class="sec"><option value="wifi">Mapa trasy offline: sama, przez Wi-Fi</option><option value="always">Mapa trasy offline: sama, zawsze</option><option value="off">Mapa trasy offline: tylko przyciskiem</option></select><small id="dlast" style="display:block;padding:2px 0 8px"></small>
   <label style="font-size:.9rem"><input type="checkbox" id="wxMap" checked> Pokazuj pogodę na mapie</label>
   <label style="font-size:.9rem"><input type="checkbox" id="camShow" checked> Pokazuj fotoradary na mapie i ostrzegaj</label>
   <button id="hist" class="sec">Historia przejazdów</button>
@@ -1445,7 +1446,7 @@ body.night #ownDlg #ownOk{background:#6aa9ff;color:#0b1220}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 214</span> · Adresy: Photon · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 215</span> · Adresy: Photon · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -2847,28 +2848,9 @@ async function loadPoi(R){
     }
   }catch(e){}
 }
-$('dlmap').onclick=async()=>{
+$('dlmap').onclick=async()=>{   // Wersja 215: to samo co „Pobierz trasę offline” w Ustawieniach – całość
   if(!route||$('dlmap').disabled)return;$('dlmap').disabled=true;const st=t=>{$('dlst').textContent=t};
-  try{
-    const tpl=await ofmUrl(),z=14,n=Math.pow(2,z),set=new Map();
-    for(let d=0;d<=route.len;d+=500){
-      const q=routeAt(route,d),fx=(q[1]+180)/360*n,fy=(1-Math.log(Math.tan(rad(q[0]))+1/Math.cos(rad(q[0])))/Math.PI)/2*n,tx=Math.floor(fx),ty=Math.floor(fy);
-      for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)set.set((tx+dx)+'/'+(ty+dy),[tx+dx,ty+dy]);
-    }
-    let list=[...set.values()];if(list.length>600){list=list.slice(0,600);st('Trasa jest długa – pobieram pierwsze 600 kafelków')}
-    let ok=0;
-    for(let k=0;k<list.length;k+=6){
-      await Promise.allSettled(list.slice(k,k+6).map(([x,y])=>tileBuf(tpl,z,x,y).then(()=>ok++)));
-      st('Mapa: '+ok+' / '+list.length+' kafelków');
-    }
-    const stR=await xStaticRoute(route.pts).catch(()=>null);   // Wersja 165: komórki własnej bazy zapisują się w pamięci urządzenia
-    if(stR&&stR.full)st('Przejazdy kolejowe: '+stR.elements.length+' na trasie (baza zapisana na urządzeniu)');
-    else for(let d=0,c=0;d<=route.len&&c<40;d+=6000,c++){   // przejazdy kolejowe wzdłuż trasy
-      const q=routeAt(route,d);try{await cachedOverpass('x|'+Math.round(q[0]*20)+'|'+Math.round(q[1]*13),'[out:json][timeout:20];node(around:4000,'+q[0]+','+q[1]+')["railway"="level_crossing"];out;')}catch(e){}
-      st('Przejazdy kolejowe: '+(c+1)+' / '+Math.min(40,Math.ceil(route.len/6000)+1));
-    }
-    st('Gotowe – mapa i przejazdy tej trasy będą dostępne bez internetu ('+ok+' kafelków)');
-  }catch(e){st('Nie udało się pobrać: '+e.message)}
+  try{await routeOffline(route,st)}catch(e){st('Nie udało się pobrać: '+e.message)}
   $('dlmap').disabled=false;
 };
 function clearRoute(){dropResume();planRoute.alts=null;planRoute.choice=null;nav=null;rerouting=false;route=null;viaPt=null;viaList=[];poi=[];wxTxt='';routeSeg=null;endPt=null;rCase.setLatLngs([]);rLine.setLatLngs([]);document.body.classList.remove('navr');if(ovw&&!window.preview)recenter();else ovwOff()}   // bez trasy nie ma przeglądu trasy: kamera wraca do auta
@@ -3122,7 +3104,7 @@ async function planRoute(){
     endPt=b;setRoute(r.geometry.coordinates,r.duration,r.steps,r.jam,r.delay,r.inc);
     places.recent=[{label:F.to.el.value,lat:b.lat,lon:b.lon}].concat(places.recent.filter(x=>x.label!==F.to.el.value)).slice(0,6);savePlaces();
     loadWeather(route);loadPoi(route);renderChips();$('dlmap').style.display='block';
-    startTrip(a,b,r);loadRouteCrossings(route,planRoute.dt);loadZones(route);fuelPlan();
+    startTrip(a,b,r);loadRouteCrossings(route,planRoute.dt);loadZones(route);fuelPlan();offAutoStart(route);   // Wersja 215: mapa trasy w telefonie sama
     info((planRoute.dt?'Prognoza na '+planRoute.dt.toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'})+' · ':'')+'Trasa: '+Math.round(r.duration/60)+' min · '+(r.distance/1000).toFixed(1).replace('.',',')+' km'+typicalTxt(a,b,r.duration)+pickNote+(()=>{const n=(r.inc||[]).filter(x=>x.kind==='accident').length,w=(r.inc||[]).filter(x=>x.kind==='works').length;return (n?' · wypadki na trasie: '+n:'')+(w?' · roboty drogowe: '+w:'')})()+(r.traffic?(r.delay>=120?' · korki +'+Math.round(r.delay/60)+' min':' · bez korków'):(ttKey?' · bez danych o ruchu ('+ttErr+')':' · (korki: dodaj klucz TomTom w ustawieniach)')));
     planRoute.r=r;planRoute.ab={a,b,sig};planRoute.alts=(r.alts&&r.alts.length>1)?r.alts.slice(0,3):null;
     if(!chosen)planRoute.choice=null;
@@ -4228,7 +4210,7 @@ var setCat;   // przełącza kategorię ustawień ('' = lista)
   mv('car',['cars','carCols']);
   mv('drive',['hudBtn','eco']);
   mv('diag',['liveDiag','liveChk','d3Diag','d3Chk','liveRelayIn','logon','fpsOn','fpsCopy','logdl','errBtn','errClr','logan','logFile','expSet','impSet','impFile']);
-  mv('data',['hist','xstat','xwatch','share','sharePos','parkSave','parkShow','dlarea','dlroute','dlast','wxMap','camShow']);
+  mv('data',['hist','xstat','xwatch','share','sharePos','parkSave','parkShow','dlarea','dlroute','dlast','offAuto','wxMap','camShow']);
   mv('about',['about','pwaInst','report','bbList']);
   G('adv').appendChild($('cfg'));
   // tytuły nad przełącznikami bez własnego opisu
@@ -5079,7 +5061,7 @@ function applyAlt(i){
   const L=planRoute.alts,ab=planRoute.ab;if(!L||!ab)return;const r=L[i];if(!r||planRoute.r===r)return;
   r.alts=L;planRoute.r=r;planRoute.choice={sig:ab.sig,dist:r.distance,dur:r.duration,t:Date.now()};
   setRoute(r.geometry.coordinates,r.duration,r.steps,r.jam,r.delay,r.inc);
-  loadWeather(route);loadPoi(route);startTrip(ab.a,ab.b,r);loadRouteCrossings(route,planRoute.dt);loadZones(route);fuelPlan();
+  loadWeather(route);loadPoi(route);startTrip(ab.a,ab.b,r);loadRouteCrossings(route,planRoute.dt);loadZones(route);fuelPlan();offAutoStart(route);
   $('rinfo').textContent='Wybrana trasa: '+Math.round(r.duration/60)+' min · '+(r.distance/1000).toFixed(1).replace('.',',')+' km';
   if(window.preview&&!window.browse)enterPreview(r);
   renderAlts();
@@ -12600,37 +12582,78 @@ $('bbList').onclick=()=>{$('menu').classList.remove('open');bbOpenList()};
 
 // ================= Wersja 146: trasa offline =================
 // Przed wyjazdem (na Wi-Fi): kafelki mapy wzdłuż całej trasy, znaki i światła oraz pasy ruchu – zapisane na telefonie (kafelki 30 dni, reszta 14 dni).
-$('dlroute').onclick=async()=>{
+$('dlroute').onclick=async()=>{   // Wersja 215: całość (wspólna z przyciskiem w planerze)
   const b=$('dlroute'),st=t=>{$('dlast').textContent=t};
   if(b.disabled)return;
   if(!route||!(route.len>0)){st('Najpierw wyznacz trasę, potem pobierz ją offline.');return}
   b.disabled=true;
-  try{
-    const R=route,tpl=await ofmUrl(),z=14,n=Math.pow(2,z),tiles=new Map(),cells=new Map();
-    for(let d=0;d<=R.len+300;d+=500){
-      const q=routeAt(R,Math.min(d,R.len)),fx=(q[1]+180)/360*n,fy=(1-Math.log(Math.tan(rad(q[0]))+1/Math.cos(rad(q[0])))/Math.PI)/2*n,tx=Math.floor(fx),ty=Math.floor(fy);
-      for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)tiles.set((tx+dx)+'/'+(ty+dy),[tx+dx,ty+dy]);
-      const iy=Math.floor(q[0]/SG_CELL.y),ix=Math.floor(q[1]/SG_CELL.x);cells.set(iy+'|'+ix,{iy,ix,k:iy+'|'+ix});
-    }
-    let tl=[...tiles.values()],cl=[...cells.values()],cut='';
-    if(tl.length>700){tl=tl.slice(0,700);cut=' (trasa jest bardzo długa – pobieram jej początek)'}
-    if(cl.length>45){cl=cl.slice(0,45)}
-    let ok=0;
-    for(let k=0;k<tl.length;k+=6){await Promise.allSettled(tl.slice(k,k+6).map(([x,y])=>tileBuf(tpl,z,x,y).then(()=>ok++)));st('Mapa trasy: '+ok+' / '+tl.length+' kafelków'+cut)}
-    let dn=0;try{st('Wysokość terenu wzdłuż trasy…');dn=await demPrefetchRoute(R)}catch{}   // Wersja 151: profil wzniesień i strome zjazdy także bez internetu
-    let so=0,lo=0;
-    for(let k=0;k<cl.length;k++){
-      const c=cl[k];st('Znaki i pasy: komórka '+(k+1)+' / '+cl.length+cut);
-      if(!sgCells.has(c.k)){try{while(signsBusy)await new Promise(r=>setTimeout(r,200));signsBusy=true;try{await sgFetchCell(c);so++}finally{signsBusy=false}}catch{}}
-      try{await lnLoadCell(c.ix,c.iy);lo++}catch{}
-    }
-    try{sgMerge(last?last.lat:0,last?last.lon:0)}catch{}
-    st(ok?('Gotowe: trasa zapisana offline – '+ok+' kafelków mapy, '+so+' komórek znaków, '+lo+' komórek pasów'+(dn?', '+dn+' kafelków wysokości':'')+'.'+cut):'Nie udało się pobrać mapy trasy.');
-    bbEv('offline','pobrano trasę: '+ok+' kafelków');
-  }catch(e){st('Błąd: '+e.message)}
+  try{const r=await routeOffline(route,st);if(r)bbEv('offline','pobrano trasę: '+r.tiles+' kafelków')}catch(e){st('Błąd: '+e.message)}
   b.disabled=false;
 };
-
+// ================= Wersja 215: pełna mapa trasy w telefonie, także sama =================
+// Dotąd były dwa przyciski i każdy pobierał co innego: w planerze mapę i przejazdy, w Ustawieniach mapę, znaki, pasy i wysokość terenu (bez przejazdów); żaden
+// nie pobierał widoku oddalonego mapy ani fotoradarów. Teraz oba pobierają całość: mapę z bliska (z14) i widok oddalony (z12, z10, z8), przejazdy kolejowe, znaki
+// i światła, pasy, fotoradary i wysokość terenu – wszystko zostaje w pamięci telefonu (mapa 30 dni). Nowe ustawienie „Mapa trasy offline”: sama przez Wi-Fi
+// (domyślnie), sama zawsze albo tylko przyciskiem – po wyznaczeniu trasy aplikacja pobiera ją w tle, więc bez zasięgu mapa i ostrzeżenia nie znikają.
+let offBusy=null;
+async function routeOffline(R,st){
+  st=st||(()=>{});
+  if(offBusy&&offBusy.R===R){offBusy.L.push(st);try{st(offBusy.last||'Pobieranie trasy trwa…')}catch(e){}return offBusy.p}   // to samo pobieranie już trwa (np. samoczynne) – czekamy na nie i pokazujemy jego postęp
+  const o={R,L:[st],last:''},say=t=>{o.last=t;for(const f of o.L)try{f(t)}catch(e){}};
+  o.p=routeOffline0(R,say);offBusy=o;
+  try{return await o.p}finally{if(offBusy===o)offBusy=null}
+}
+async function routeOffline0(R,st){
+  const tpl=await ofmUrl(),res={tiles:0,all:0,km:null,x:0,sg:0,ln:0,cam:0,dem:0};
+  const tid=(z,q)=>{const n=Math.pow(2,z);return [Math.floor((q[1]+180)/360*n),Math.floor((1-Math.log(Math.tan(rad(q[0]))+1/Math.cos(rad(q[0])))/Math.PI)/2*n)]};
+  for(const [z,step,rr,cap,nm] of [[14,500,1,700,'Mapa trasy'],[12,2000,1,160,'Mapa trasy – widok oddalony'],[10,6000,1,60,'Mapa trasy – widok całej trasy'],[8,20000,1,24,'Mapa trasy – widok całej trasy']]){
+    const set=new Map();
+    for(let d=0;d<=R.len+step;d+=step){
+      const [tx,ty]=tid(z,routeAt(R,Math.min(d,R.len)));let full=false;
+      for(let dy=-rr;dy<=rr;dy++)for(let dx=-rr;dx<=rr;dx++){if(set.size>=cap){full=true;break}set.set((tx+dx)+'/'+(ty+dy),[tx+dx,ty+dy])}
+      if(full){if(z===14)res.km=Math.max(1,Math.round(d/1000));break}
+    }
+    const L=[...set.values()];res.all+=L.length;let ok=0;
+    for(let k=0;k<L.length;k+=6){await Promise.allSettled(L.slice(k,k+6).map(([x,y])=>tileBuf(tpl,z,x,y).then(()=>ok++)));st(nm+': '+ok+' / '+L.length+' kafelków')}
+    res.tiles+=ok;
+  }
+  st('Przejazdy kolejowe wzdłuż trasy…');
+  const stR=await xStaticRoute(R.pts).catch(()=>null);   // komórki własnej bazy przejazdów zapisują się w pamięci urządzenia
+  if(stR&&stR.full)res.x=stR.elements.length;
+  else for(let d=0,c=0;d<=R.len&&c<40;d+=6000,c++){
+    const q=routeAt(R,d);try{await cachedOverpass('x|'+Math.round(q[0]*20)+'|'+Math.round(q[1]*13),'[out:json][timeout:20];node(around:4000,'+q[0]+','+q[1]+')["railway"="level_crossing"];out;');res.x=-1}catch(e){}
+    st('Przejazdy kolejowe: '+(c+1)+' / '+Math.min(40,Math.ceil(R.len/6000)+1));
+  }
+  const cells=new Map(),cc=new Map();
+  for(let d=0;d<=R.len+300;d+=500){const q=routeAt(R,Math.min(d,R.len));
+    const iy=Math.floor(q[0]/SG_CELL.y),ix=Math.floor(q[1]/SG_CELL.x);cells.set(iy+'|'+ix,{iy,ix,k:iy+'|'+ix});
+    const cx=Math.floor(q[1]/CAM_DLON),cy=Math.floor(q[0]/CAM_DLAT);cc.set(cx+'|'+cy,[cx,cy,cx+'|'+cy])}
+  const cl=[...cells.values()].slice(0,45);
+  for(let k=0;k<cl.length;k++){
+    const c=cl[k];st('Znaki, światła i pasy: '+(k+1)+' / '+cl.length);
+    if(!sgCells.has(c.k)){try{while(signsBusy)await new Promise(r=>setTimeout(r,200));signsBusy=true;try{await sgFetchCell(c);res.sg++}finally{signsBusy=false}}catch{}}else res.sg++;
+    try{await lnLoadCell(c.ix,c.iy);res.ln++}catch{}
+  }
+  try{sgMerge(last?last.lat:0,last?last.lon:0)}catch{}
+  const ccl=[...cc.values()].slice(0,40);
+  for(let k=0;k<ccl.length;k++){const [cx,cy,key]=ccl[k];st('Fotoradary: '+(k+1)+' / '+ccl.length);
+    const c=camCells.get(key);if(c&&c.ok){res.cam++;continue}
+    try{await camCell(cx,cy,key);if(camCells.get(key)&&camCells.get(key).ok)res.cam++}catch{}}
+  try{st('Wysokość terenu wzdłuż trasy…');res.dem=await demPrefetchRoute(R)||0}catch{}
+  const parts=[res.tiles+' kafelków mapy',res.x>0?res.x+' przejazdów kolejowych':res.x<0?'przejazdy kolejowe':'',res.sg?'znaki i światła':'',res.ln?'pasy':'',res.cam?'fotoradary':'',res.dem?'wysokość terenu':''].filter(Boolean);
+  st(res.tiles?'Gotowe – trasa jest w telefonie: '+parts.join(', ')+'.'+(res.km?' Trasa jest bardzo długa – mapa z bliska do ok. '+res.km+' km.':''):'Nie udało się pobrać mapy trasy (brak internetu?).');
+  R.offAt=Date.now();
+  return res;
+}
+var offAuto=LSget('offAuto','wifi');
+$('offAuto').value=offAuto;$('offAuto').onchange=()=>{offAuto=$('offAuto').value;LSput('offAuto',offAuto)};
+function offWifi(){try{const c=navigator.connection;return !!c&&!c.saveData&&(c.type==='wifi'||c.type==='ethernet')}catch(e){return false}}
+function offAutoStart(R){   // po wyznaczeniu trasy: pobieranie w tle (zgodnie z ustawieniem; bez oszczędzania danych; tylko z internetem)
+  if(!R||offAuto==='off'||navigator.onLine===false)return;
+  try{if(navigator.connection&&navigator.connection.saveData)return}catch(e){}
+  if(offAuto==='wifi'&&!offWifi())return;
+  setTimeout(()=>{if(route!==R||R.offAt)return;routeOffline(R,t=>{try{if(route===R)$('dlst').textContent=t}catch(e){}}).catch(()=>{})},4000);   // chwilę po starcie: najpierw trasa, przejazdy i pogoda
+}
 $('sigDens').value=sigDens;$('sigDens').onchange=()=>{sigDens=$('sigDens').value;sgViewAt={v:-1,lat:0,lon:0};try{localStorage.setItem('sigDens',sigDens)}catch{}};
 
 
