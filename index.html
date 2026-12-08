@@ -1437,7 +1437,7 @@ body.night #ownDlg #ownOk{background:#6aa9ff;color:#0b1220}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 211</span> · Adresy: Photon · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 212</span> · Adresy: Photon · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -2649,18 +2649,27 @@ function lnRender(L){
   }
   el.style.display='flex';
 }
-// słowna zapowiedź pasa: lewy / środkowy / prawy (numer 0 = pas skrajnie lewy); gdy wszystkie pasy prowadzą dalej albo wystarczy domyślny prawy pas – bez zapowiedzi
+// słowna wskazówka pasa (numer 0 = pas skrajnie lewy); gdy wszystkie pasy prowadzą dalej albo wystarczy domyślny prawy pas – bez wskazówki.
+// Wersja 212: dokładniej – ile pasów prowadzi do manewru („jeden z dwóch lewych pasów”, „drugi pas od lewej”); na rondzie, gdy każdy pas wjeżdża na rondo,
+// a zjazd jest w lewo lub dalszy – lewy pas (jak strzałka w panelu); pasy, które nie leżą obok siebie (rzadkie, niepewne dane) – bez wskazówki.
 function laneWords(L){
   const n=L.lanes.length,v=[];for(let k=0;k<n;k++)if(L.valid[k])v.push(k);
-  if(!v.length||v.length===n)return null;
-  const a=v[0],b=v[v.length-1],ord=['pierwszy','drugi','trzeci','czwarty','piąty','szósty'];
+  if(!v.length||n<2||n>6)return null;
+  const NUM=['','jeden','dwóch','trzech','czterech','pięciu'],ORD=['pierwszy','drugi','trzeci','czwarty','piąty','szósty'];
+  const w=ph=>({full:'Proszę zająć '+ph,short:'Proszę zająć '+ph,ph});   // jak zapowiedzi manewrów („proszę skręcić…”)
+  if(v.length===n)return L.side==='L'?w(n>2?'skrajny lewy pas':'lewy pas'):null;
+  const a=v[0],b=v[v.length-1],c=v.length;
+  if(b-a+1!==c)return null;
   if(b<n-1){   // prawy skrajny pas nie prowadzi dalej: trzeba przesunąć się w lewo
-    if(a===0)return (b===0&&n>2)?{full:'Proszę przygotować się do zjazdu na skrajny lewy pas',short:'Proszę zająć lewy pas'}:{full:'Proszę przygotować się do zmiany pasa na lewy',short:'Proszę zająć lewy pas'};
-    const sec=(a===b)?(n===3?'środkowy pas':'pas '+(ord[a]||(a+1)+'.')+' od lewej'):'środkowe pasy';
-    return {full:'Proszę przygotować się do zmiany pasa na '+sec,short:'Proszę zająć '+(a===b&&n===3?'środkowy pas':'pas '+(a+1)+' od lewej')};
+    if(a===0)return w(c===1?(n>2?'skrajny lewy pas':'lewy pas'):'jeden z '+NUM[c]+' lewych pasów');
+    return w(c===1?(n===3?'środkowy pas':ORD[a]+' pas od lewej'):'jeden ze środkowych pasów');
   }
-  if(a>0&&((a===b&&n>=3)||n>=4))return {full:'Proszę przygotować się do zjazdu na '+(a===b?'skrajny prawy pas':'prawe pasy'),short:'Proszę zająć prawy pas'};   // droga z kilkoma pasami: manewr tylko z prawych pasów
+  if(a>0&&((a===b&&n>=3)||n>=4))return w(c===1?'skrajny prawy pas':'jeden z '+NUM[c]+' prawych pasów');   // szersza droga: manewr tylko z prawych pasów
   return null;
+}
+function laneHint(s){   // wskazówka pasa do zapowiedzi manewru (raz na manewr)
+  if(!s||!s.lanes||s.laneSaid)return null;
+  const w=laneWords(s.lanes);if(w)s.laneSaid=1;return w;
 }
 function laneUpdate(st,i,d){
   const s=st[i];
@@ -2673,7 +2682,7 @@ function laneUpdate(st,i,d){
   }
   lnRender(s.lanes||null);
   const L=s.lanes;
-  if(L&&d<320&&!s.laneSaid){
+  if(L&&d<300&&d>50&&!s.laneSaid&&navSaid[i]){   // Wersja 212: dane o pasach przyszły już po zapowiedzi manewru – osobna, krótka wskazówka (wcześniej jest w zapowiedzi)
     const w=laneWords(L);
     if(w){s.laneSaid=1;say('lane'+i,w.full,[100,60,100],w.short)}
   }
@@ -2696,13 +2705,15 @@ function navUpdate(){
     const t=navSay(st[i]),dm=Math.max(50,Math.round(d/50)*50),sl=navSlot(st[i]);
     if(st[i].type==='arrive'){   // do celu jeszcze kawałek drogi: „dojechaliśmy” mówimy dopiero na miejscu (arriveSay)
       say('n'+i+'.'+route.sid,'Za '+dm+' metrów dojedziemy do '+(i<st.length-1?'przystanku':'celu'),[120],'Cel za '+dm+' metrów');return}
+    const lw=laneHint(st[i]);   // Wersja 212: pas w tej samej zapowiedzi
     if(clips[sl]&&$('voice').checked&&!voiceMuted&&!navOff()&&!window.preview){   // własne nagranie manewru
       spoken['n'+i+'.'+route.sid]=Date.now();if(navigator.vibrate)try{navigator.vibrate([120])}catch(e){}
       const a=[];if(st[i].type!=='depart')a.push({tts:'Za '+dm+' metrów'});
       a.push({clip:sl});if(st[i].name&&st[i].type!=='depart')a.push({tts:st[i].name});
+      if(lw)a.push({tts:lw.full});
       speakSeq(a,volNav);return;
     }
-    say('n'+i+'.'+route.sid,'Za '+dm+' metrów '+t.charAt(0).toLowerCase()+t.slice(1),[120],t);
+    say('n'+i+'.'+route.sid,'Za '+dm+' metrów '+t.charAt(0).toLowerCase()+t.slice(1)+(lw?'. '+lw.full:''),[120],t+(lw?'. '+lw.short:''));
   }
 }
 // dojazd na miejsce (do 40 m od celu): własne nagranie „arrive”, a bez niego głos
