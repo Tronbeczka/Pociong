@@ -1448,7 +1448,7 @@ body.night #ownDlg #ownOk{background:#6aa9ff;color:#0b1220}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 223</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 224</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -12877,7 +12877,7 @@ function olOffPx(R,al){const o=olAt(R,al,'off');return o==null?null:o*scaleCur} 
 function olLwAt(R,al){return olAt(R,al,'lw')}   // szerokość pasa [m]
 function ortoHrSt(){   // stan ostrzejszych zdjęć (wysoka rozdzielczość) pod przełącznikiem w ustawieniach
   const e=$('ortoHrSt');if(!e)return;
-  const t=!ortoOn?'':HR.mode===1?'Ostre zdjęcia (piksel 5–10 cm) są używane przy aucie tam, gdzie Geoportal je ma – zwykle w miastach.':HR.mode<0?'Ostrzejsze zdjęcia niedostępne: Geoportal nie pozwala aplikacji ich sprawdzić. Zostają zwykłe zdjęcia.':'';
+  const t=!ortoOn?'':HR.mode===1?'Ostre zdjęcia (piksel 5–10 cm) są podkładem mapy wszędzie, gdzie Geoportal je ma – zwykle w miastach; gdzie ich nie ma – zwykłe zdjęcia.':HR.mode<0?'Ostrzejsze zdjęcia niedostępne: Geoportal nie pozwala aplikacji ich sprawdzić. Zostają zwykłe zdjęcia.':'';
   if(e.textContent!==t)e.textContent=t;e.style.display=t?'':'none';
 }
 // ================= Wersja 221: ostrzejsze zdjęcia – ortofotomapa wysokiej rozdzielczości (GUGiK) =================
@@ -12890,8 +12890,8 @@ function ortoHrSt(){   // stan ostrzejszych zdjęć (wysoka rozdzielczość) pod
 // Tam, gdzie zdjęć wysokiej rozdzielczości nie ma (zwykle poza miastami), usługa zwraca jednolite tło – rozpoznajemy je w pikselach kafelka i wycinamy maską,
 // pod spodem zostają zwykłe zdjęcia. Odczyt pikseli wymaga zgody serwera (CORS); jeśli jej nie ma, warstwa wyłącza się sama i zostają zwykłe zdjęcia.
 var HR_URL='https://mapy.geoportal.gov.pl/wss/service/PZGIK/ORTO/WMTS/HighResolution?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=ORTOFOTOMAPA&STYLE=default&FORMAT=image/jpeg&TILEMATRIXSET=EPSG:2180&TILEMATRIX=EPSG:2180:{z}&TILEROW={y}&TILECOL={x}';
-var HR_RES={14:944.9423660714286*.00028,15:472.4711830357143*.00028,16:236.23559151785716*.00028},HR_E0=1e5,HR_N0=85e4;   // m/piksel (ScaleDenominator·0,28 mm), lewy górny róg siatki [m]
-var HR={mode:0,prb:0,cv:null,g:null,n:0,bg:null,lz:0,on:false};   // mode: 0 – jeszcze nie wiadomo, 1 – działa, -1 – wyłączona (serwer nie pozwala odczytać pikseli)
+var HR_RES={8:94494.23660714286*.00028,9:47247.11830357143*.00028,10:23623.559151785714*.00028,11:9449.423660714287*.00028,12:4724.711830357143*.00028,13:1889.8847321428573*.00028,14:944.9423660714286*.00028,15:472.4711830357143*.00028,16:236.23559151785716*.00028},HR_E0=1e5,HR_N0=85e4;   // m/piksel (ScaleDenominator·0,28 mm), lewy górny róg siatki [m]
+var HR={mode:0,prb:0,cv:null,g:null,n:0,bg:null,lz:0,on:false,errN:0,t0:0};   // mode: 0 – jeszcze nie wiadomo, 1 – działa, -1 – wyłączona (serwer nie pozwala odczytać pikseli)
 // PL-1992 (EPSG:2180): Gauss-Krüger na elipsoidzie GRS80, południk 19°, skala 0,9993, przesunięcia 500 000 / -5 300 000 m (szeregi Krügera 6. rzędu; zgodne z PROJ co do milimetra)
 var PL92=(()=>{const a=6378137,f=1/298.257222101,n=f/(2-f),n2=n*n,n3=n2*n,n4=n3*n,n5=n4*n,n6=n5*n,e=Math.sqrt(f*(2-f)),k0=.9993,FE=5e5,FN=-53e5,L0=19*Math.PI/180;
   const A=a/(1+n)*(1+n2/4+n4/64+n6/256),kA=k0*A;
@@ -12927,69 +12927,99 @@ function hrClass(img){   // puste miejsca kafelka (brak zdjęć wysokiej rozdzie
     for(let v=-1;v<=1&&ok;v++)for(let u=-1;u<=1;u++){const X=x+u,Y=y+v;if(X<0||Y<0||X>=C||Y>=C)continue;if(!cand[Y*C+X]){ok=false;break}}
     if(ok){bl[i]=1;nb++}}
   if(nb===0)return {b:false,m:null};
-  if(nb>=C*C-4)return {b:true,m:null};
+  const bk=new Uint8Array(C*C);let nk=0;   // Wersja 224: pusty obszar poszerzony o 2 komórki: z powrotem do granicy zdjęcia i o komórkę mieszanych (częściowo białych) pikseli na granicy – bez białego paska
+  for(let y=0;y<C;y++)for(let x=0;x<C;x++){let f=0;for(let v=-2;v<=2&&!f;v++){const Y=y+v;if(Y<0||Y>=C)continue;for(let u=-2;u<=2;u++){const X=x+u;if(X>=0&&X<C&&bl[Y*C+X]){f=1;break}}}if(f){bk[y*C+x]=1;nk++}}
+  if(nk>=C*C-4)return {b:true,m:null};
   const P=new Path2D(),cs=512/C;
-  for(let y=0;y<C;y++){let x=0;while(x<C){while(x<C&&bl[y*C+x])x++;const x0=x;while(x<C&&!bl[y*C+x])x++;if(x>x0)P.rect(x0*cs,y*cs,(x-x0)*cs,cs)}}
+  for(let y=0;y<C;y++){let x=0;while(x<C){while(x<C&&bk[y*C+x])x++;const x0=x;while(x<C&&!bk[y*C+x])x++;if(x>x0)P.rect(x0*cs,y*cs,(x-x0)*cs,cs)}}
   return {b:false,m:P};
 }
 function hrTile(z,r,c,load){
   const k='h'+z+'/'+r+'/'+c,now=performance.now();let o=ORTO.get(k);
-  if(o){if(o.st===2&&load&&Date.now()-o.t>45000){ORTO.delete(k);o=null}else{o.u=now;return o}}
+  let rt=0;if(o){if(o.st===2&&load&&Date.now()-o.t>45000){ORTO.delete(k);o=null;rt=1}else{o.u=now;return o}}
   if(!load||HR.mode<0)return null;
-  const img=new Image();img.crossOrigin='anonymous';o={img,st:0,t:Date.now(),u:now,dead:false,hr:1,m:null,z,r,c};ORTO.set(k,o);HR.n++;
+  if(!HR.t0)HR.t0=Date.now();
+  const img=new Image();img.crossOrigin='anonymous';o={img,st:0,t:Date.now(),u:now,dead:false,hr:1,m:null,z,r,c,rt};ORTO.set(k,o);HR.n++;
   const url=HR_URL.replace('{z}',z).replace('{x}',c).replace('{y}',r);
   img.onload=()=>{if(o.dead)return;if(!(img.naturalWidth>0)){o.st=2;o.t=Date.now();ortoBump();return}
     const q=hrClass(img);
     if(!q){HR.mode=-1;o.st=2;o.t=Date.now()}   // pikseli nie da się odczytać – warstwa wyłączona, zostają zwykłe zdjęcia
-    else{o.st=q.b?3:1;o.m=q.m;if(HR.mode===0)HR.mode=1}
+    else{o.st=q.b?3:1;o.m=q.m;HR.errN=0;if(HR.mode===0)HR.mode=1}
     ortoBump()};
-  img.onerror=()=>{if(o.dead)return;o.st=2;o.t=Date.now();
+  img.onerror=()=>{if(o.dead)return;o.st=2;o.t=Date.now();HR.errN=(HR.errN||0)+1;
     if(HR.mode===0&&!HR.prb){HR.prb=1;const p=new Image();p.onload=()=>{if(HR.mode===0)HR.mode=-1;HR.prb=2;ortoBump()};p.onerror=()=>{HR.prb=0};p.src=url}   // ten sam kafelek wczytany bez CORS: serwer działa, ale nie pozwala odczytać pikseli
     ortoBump()};
   img.src=url;return o;
 }
-function hrPlan(cam,s,S,kx,sh,kN){   // zdjęcia wysokiej rozdzielczości: {H – do rysowania, st(lat,lon) – stan kafelka okna w tym miejscu, req() – zamówienie brakujących}
-  // Wersja 223: rysowane są wczytane kafelki widoczne na płótnie – nie tylko te z bieżącego okna. Dotąd po ruszeniu mapy okno przesuwało się, a już wczytane kafelki
-  // spoza niego nie były rysowane – do czasu wczytania nowych było widać zwykłe, rozmyte zdjęcia; to samo przy zmianie przybliżenia (inny poziom kafelków),
-  // przy oddalaniu (malowanie z wyprzedzeniem w mniejszej skali) i w szybkiej jeździe. Kafelki innego poziomu niż bieżący są rysowane tylko tam, gdzie bieżący
-  // jeszcze nie leży (po wczytaniu bieżącego są niepotrzebne – i nie spowalniają malowania). Zamawiane są nadal tylko kafelki okna 4×4 wokół miejsca między autem
-  // a środkiem płótna; poziom kafelków z histerezą (bez przeskoków przy drobnej zmianie przybliżenia).
-  const out={H:[],z:0,st:null,req(){}};
+function hrPlan(cam,s,S,kx,sh,kN){   // zdjęcia wysokiej rozdzielczości: {H – do rysowania, st(lat,lon) – stan w tym miejscu (dla zwykłych zdjęć), req() – zamówienie brakujących}
+  // Wersja 224: ostre zdjęcia są BAZĄ całej mapy. Dwie warstwy z tej samej ortofotomapy wysokiej rozdzielczości:
+  //  • bazowa – całe płótno najwyżej 16 kafelkami (poziom tak dobrany; grubszy niż szczegółowy),
+  //  • szczegółowa – okno 4×4 kafelki przy aucie i przed nim (w widoku z góry – wokół środka ekranu); wczytane kafelki rysowane dalej po ruszeniu mapy.
+  // Zwykłe zdjęcia (StandardResolution) już nie są podkładem: używamy ich tylko tam, gdzie zdjęć wysokiej rozdzielczości nie ma (puste kafelki – zwykle wieś),
+  // gdzie się nie wczytały (błąd albo ponad 4 s) i gdy Geoportal w ogóle nie pozwala ich używać. W trakcie wczytywania pod spodem jest rysowana mapa.
+  const out={H:[],z:0,zb:0,st:null,req(){}};
   if(HR.mode<0)return out;
-  const needM=1/(s*vq*kN),sp=(gpsOk&&gpsOk.speed)||0;
+  const needM=1/(s*vq*kN),sp=(gpsOk&&gpsOk.speed)||0,now=performance.now();
   const px=(E,N)=>{const q=PL92.inv(E,N);return [S/2+s*(q[1]-cam.lon)*kx,S/2-s*(q[0]-cam.lat)*111195]};
   const quad=(z,r,c)=>{const T=512*HR_RES[z],E=HR_E0+c*T,N=HR_N0-r*T;return [px(E,N),px(E+T,N),px(E,N-T),px(E+T,N-T)]};
   const vis=Q=>!(Math.max(Q[0][0],Q[1][0],Q[2][0],Q[3][0])<0||Math.min(Q[0][0],Q[1][0],Q[2][0],Q[3][0])>S||Math.max(Q[0][1],Q[1][1],Q[2][1],Q[3][1])<0||Math.min(Q[0][1],Q[1][1],Q[2][1],Q[3][1])>S);
-  const she=sh?sh[0]:0,shn=sh?sh[1]:0,carX=S/2-she,carY=S/2+shn,cx=S/2-she/2,cy=S/2+shn/2;   // auto (kamera) i środek okna (w 3D przed autem)
-  const act=needM<=(HR.on?.336:.3);HR.on=act;   // histereza włączania
-  const lvl=m=>m>=.23?14:m>=.115?15:16;let z=0;
-  if(act){z=lvl(needM);if(HR.lz&&z!==HR.lz&&lvl(z>HR.lz?needM*1.12:needM/1.12)===HR.lz)z=HR.lz;HR.lz=z}   // zmiana poziomu dopiero 12% za progiem
-  if(needM<=1.2){
-    const now=performance.now(),C=[],full=(zz,r,c)=>{const o=ORTO.get('h'+zz+'/'+r+'/'+c);return !!(o&&o.st===1&&!o.m)};
-    const covered=o=>{if(!z||o.z===z)return false;const k=Math.abs(o.z-z),m=1<<k;   // kafelek innego poziomu w całości pod wczytanymi, pełnymi kafelkami bieżącego poziomu (siatki poziomów się pokrywają – połowienie)
-      if(o.z<z){for(let r=o.r*m;r<(o.r+1)*m;r++)for(let c=o.c*m;c<(o.c+1)*m;c++)if(!full(z,r,c))return false;return true}
-      return full(z,o.r>>k,o.c>>k)};
-    for(const o of ORTO.values()){if(!o.hr||o.st!==1||o.z==null)continue;if(512*HR_RES[o.z]*s<64)continue;   // kafelek mniejszy niż 64 px na płótnie – zwykłe zdjęcia wystarczą (a duży obrazek w małym miejscu kosztuje)
-      if(covered(o))continue;
-      const Q=quad(o.z,o.r,o.c);if(!vis(Q))continue;o.u=now;C.push({o,Q,d:Math.hypot((Q[0][0]+Q[3][0])/2-cx,(Q[0][1]+Q[3][1])/2-cy)})}
-    C.sort((p,q)=>p.d-q.d);if(C.length>16)C.length=16;   // najwyżej 16 kafelków (tyle co okno; najbliższe środka okna) – więcej (po 1 MB) spowalnia malowanie mapy
-    for(const {o,Q} of C){const a=Q[0],b=Q[1],d=Q[2],e=Q[3];out.H.push({z:o.z,img:o.img,m:o.m,T:[(b[0]-a[0])/512,(b[1]-a[1])/512,(d[0]-a[0])/512,(d[1]-a[1])/512,a[0],a[1]],Q:[a[0],a[1],b[0],b[1],e[0],e[1],d[0],d[1]]})}
-    out.H.sort((p,q)=>p.z-q.z)}   // grubsze pod spodem, ostrzejsze na wierzchu
-  if(!act||sp>22)return out;   // nowych kafelków nie zamawiamy: zwykłe zdjęcia wystarczają (mapa oddalona) albo szybka jazda (szkoda danych)
-  const res=HR_RES[z],T=512*res,nW=4;   // okno 4×4 kafelki (poziom 15: 270 m, 16: 135 m)
-  const cla=cam.lat-(cy-S/2)/s/111195,clo=cam.lon+(cx-S/2)/s/kx;
-  if(cla<ORTO_BB[1]||cla>ORTO_BB[3]||clo<ORTO_BB[0]||clo>ORTO_BB[2])return out;
-  const EN=PL92.fwd(cla,clo),c0=Math.round((EN[0]-HR_E0)/T-nW/2),r0=Math.round((HR_N0-EN[1])/T-nW/2),want=[];
-  out.z=z;
-  for(let r=r0;r<r0+nW;r++)for(let c=c0;c<c0+nW;c++){
-    const Q=quad(z,r,c);if(!vis(Q))continue;
-    want.push({r,c,d:Math.hypot((Q[0][0]+Q[3][0])/2-carX,(Q[0][1]+Q[3][1])/2-carY)});
-  }
-  out.st=(lat,lon)=>{const q=PL92.fwd(lat,lon),c=Math.floor((q[0]-HR_E0)/T),r=Math.floor((HR_N0-q[1])/T);   // 2 – pełny kafelek okna (rysowany), 1 – wczytuje się krócej niż 0,8 s albo zaraz będzie zamówiony, 0 – brak (pusty, błąd, poza oknem)
-    if(r<r0||r>=r0+nW||c<c0||c>=c0+nW)return 0;
-    const o=hrTile(z,r,c,false);if(!o)return 1;
-    return o.st===1&&!o.m?2:o.st===0&&Date.now()-o.t<800?1:0};
-  out.req=()=>{want.sort((p,q)=>p.d-q.d);let k=0;for(const q of want){if(HR.mode===0&&k>=2)break;const o=hrTile(z,q.r,q.c,true);if(o&&o.st===0)k++}};   // dopóki nie wiadomo, czy warstwa działa – najwyżej 2 kafelki naraz
+  const she=sh?sh[0]:0,shn=sh?sh[1]:0,carX=S/2-she,carY=S/2+shn,top=!(tiltDeg>8);let cx=S/2-she/2,cy=S/2+shn/2;   // auto (kamera) i środek okna: w 3D w połowie drogi do środka płótna (przed autem)
+  if(top){const b=rad(-rotV()),d=(cyCur-.5)*window.innerHeight;cx=carX+d*Math.sin(b);cy=carY-d*Math.cos(b)}   // w widoku z góry – środek ekranu (auto jest niżej)
+  const geo=(x,y)=>[cam.lat-(y-S/2)/s/111195,cam.lon+(x-S/2)/s/kx];
+  {const g=geo(cx,cy);if(g[0]<ORTO_BB[1]||g[0]>ORTO_BB[3]||g[1]<ORTO_BB[0]||g[1]>ORTO_BB[2])return out}   // poza Polską – zwykłe zdjęcia (i mapa)
+  let e0=1e18,e1=-1e18,n0=1e18,n1=-1e18;   // płótno w układzie PL-1992 (prostokąt opisany)
+  for(const [x,y] of [[0,0],[S/2,0],[S,0],[S,S/2],[S,S],[S/2,S],[0,S],[0,S/2]]){const g=geo(x,y),q=PL92.fwd(g[0],g[1]);if(q[0]<e0)e0=q[0];if(q[0]>e1)e1=q[0];if(q[1]<n0)n0=q[1];if(q[1]>n1)n1=q[1]}
+  const rng=L=>{const T=512*HR_RES[L];return [Math.max(0,Math.floor((e0-HR_E0)/T)),Math.floor((e1-HR_E0)/T),Math.max(0,Math.floor((HR_N0-n1)/T)),Math.floor((HR_N0-n0)/T)]};   // [kol. od, do, wiersz od, do]
+  // poziom szczegółowy (z histerezą: zmiana dopiero 12% za progiem)
+  const lvl=m=>m<.115?16:m<.23?15:m<.46?14:m<1.15?13:m<2.3?12:m<5.75?11:10;   // piksel zdjęcia najwyżej ok. 1,15 piksela płótna
+  const act=needM<=(HR.on?6.6:6);HR.on=act;
+  let z=0;
+  if(act){z=lvl(needM);if(HR.lz&&z!==HR.lz&&lvl(z>HR.lz?needM*1.12:needM/1.12)===HR.lz)z=HR.lz;
+    if(sp>22&&z>14)z=14;   // szybka jazda: bez najdrobniejszych kafelków (szkoda danych)
+    HR.lz=z}
+  // poziom bazowy: najdrobniejszy, przy którym całe płótno pokrywa najwyżej 16 kafelków; grubszy niż szczegółowy
+  let zb=0,RB=null;for(const L of [14,13,12,11,10,9,8]){if(z&&L>=z)continue;const R=rng(L);if((R[1]-R[0]+1)*(R[3]-R[2]+1)<=16){zb=L;RB=R;break}}
+  out.z=z;out.zb=zb;
+  // stan w punkcie dla zwykłych zdjęć: 2 – leży tam pełny kafelek bazowy (zwykłe zdjęcie niepotrzebne; także poza płótnem), 1 – kafelek bazowy się wczytuje (do 4 s)
+  // albo zaraz będzie zamówiony (zwykłego nie zamawiamy ani nie rysujemy), 0 – zdjęć wysokiej rozdzielczości tu nie ma (pusty kafelek, z dziurą, błąd) – zwykłe zdjęcie
+  const pend=()=>HR.mode===1||(HR.mode===0&&(HR.errN||0)<2&&Date.now()-(HR.t0||Date.now())<4000);   // zanim wiadomo, czy warstwa działa – czekamy najwyżej 4 s
+  const LV=[8,9,10,11,12,13,14,15,16];
+  const none=(E,N)=>{for(const L of LV){if(L===zb)continue;const T=512*HR_RES[L],o=ORTO.get('h'+L+'/'+Math.floor((HR_N0-N)/T)+'/'+Math.floor((E-HR_E0)/T));
+    if(o&&(o.st===3||o.st===2||(o.st===1&&o.m)))return true}return false};   // inny poziom już pokazał, że tu (w pobliżu) ostrych zdjęć nie ma – bez mrugania przy zmianie poziomu
+  out.st=(lat,lon)=>{if(!zb)return 0;const q=PL92.fwd(lat,lon),T=512*HR_RES[zb],c=Math.floor((q[0]-HR_E0)/T),r=Math.floor((HR_N0-q[1])/T);
+    if(r<RB[2]||r>RB[3]||c<RB[0]||c>RB[1])return 2;   // poza płótnem – nieważne
+    const o=ORTO.get('h'+zb+'/'+r+'/'+c);
+    if(o&&o.st===1)return o.m?0:2;
+    if(o&&o.st!==0)return 0;   // pusty albo błąd
+    if(none(q[0],q[1]))return 0;
+    if(!o)return pend()?1:0;
+    return !o.rt&&Date.now()-o.t<4000?1:0};   // wczytuje się (ponowna próba po błędzie – od razu zwykłe)
+  // rysowanie: wczytane kafelki widoczne na płótnie – bazowe (wszystkie) i pozostałe (najpierw okna, potem najbliższe jego środka; razem najwyżej 16); pozostały kafelek,
+  // który w całości leży pod pełnymi kafelkami okna albo bazowymi drobniejszymi od niego, pomijamy (niewidoczny); grubsze pod spodem, ostrzejsze na wierzchu
+  const full=(zz,r,c)=>{const o=ORTO.get('h'+zz+'/'+r+'/'+c);return !!(o&&o.st===1&&!o.m)};
+  const under=(o,L)=>{if(!L||o.z>=L)return false;const T=512*HR_RES[o.z],t=512*HR_RES[L],E=HR_E0+o.c*T,N=HR_N0-o.r*T;   // kafelek o w całości pod pełnymi kafelkami poziomu L
+    const ca=Math.floor((E-HR_E0)/t+1e-9),cb=Math.floor((E+T-HR_E0)/t-1e-9),ra=Math.floor((HR_N0-N)/t+1e-9),rb=Math.floor((HR_N0-(N-T))/t-1e-9);
+    if((cb-ca+1)*(rb-ra+1)>36)return false;
+    for(let r=ra;r<=rb;r++)for(let c=ca;c<=cb;c++)if(!full(L,r,c))return false;return true};
+  const BT=[];let bOk=0,b1=0;
+  if(zb)for(let r=RB[2];r<=RB[3];r++)for(let c=RB[0];c<=RB[1];c++){const Q=quad(zb,r,c);if(!vis(Q))continue;BT.push({r,c,Q});const o=ORTO.get('h'+zb+'/'+r+'/'+c);if(o&&(o.st===1||o.st===3))bOk++;if(o&&o.st===1)b1++}
+  out.nb=BT.length;out.nb1=b1;
+  const B=[],C=[];
+  for(const o of ORTO.values()){if(!o.hr||o.st!==1||o.z==null)continue;
+    const isB=o.z===zb&&RB&&o.r>=RB[2]&&o.r<=RB[3]&&o.c>=RB[0]&&o.c<=RB[1];
+    if(!isB&&512*HR_RES[o.z]*s<64)continue;   // kafelek mniejszy niż 64 px na płótnie – niepotrzebny (a duży obrazek w małym miejscu kosztuje)
+    if(!isB&&(under(o,z)||under(o,zb)))continue;   // bazowe rysujemy zawsze (pod nimi kafelki okna mogą nie zmieścić się w limicie – byłaby dziura)
+    const Q=quad(o.z,o.r,o.c);if(!vis(Q))continue;o.u=now;
+    (isB?B:C).push({o,Q,d:Math.hypot((Q[0][0]+Q[3][0])/2-cx,(Q[0][1]+Q[3][1])/2-cy)})}
+  C.sort((p,q)=>(p.o.z===z?0:1)-(q.o.z===z?0:1)||p.d-q.d);{const cap=bOk<BT.length?Math.max(16,32-B.length):16;if(C.length>cap)C.length=cap}   // razem najwyżej 32; dopóki warstwa bazowa się wczytuje (np. po zmianie przybliżenia) – więcej wcześniejszych kafelków
+  for(const {o,Q} of B.concat(C)){const a=Q[0],b=Q[1],d=Q[2],e=Q[3];out.H.push({z:o.z,img:o.img,m:o.m,T:[(b[0]-a[0])/512,(b[1]-a[1])/512,(d[0]-a[0])/512,(d[1]-a[1])/512,a[0],a[1]],Q:[a[0],a[1],b[0],b[1],e[0],e[1],d[0],d[1]]})}
+  out.H.sort((p,q)=>p.z-q.z);
+  // zamówienia: najpierw bazowe (od auta), potem okno szczegółowe
+  const want=[];
+  for(const {r,c,Q} of BT)want.push({z:zb,r,c,d:Math.hypot((Q[0][0]+Q[3][0])/2-carX,(Q[0][1]+Q[3][1])/2-carY)});
+  if(z){const T=512*HR_RES[z],g=geo(cx,cy),EN=PL92.fwd(g[0],g[1]),c0=Math.round((EN[0]-HR_E0)/T-2),r0=Math.round((HR_N0-EN[1])/T-2);
+    for(let r=r0;r<r0+4;r++)for(let c=c0;c<c0+4;c++){if(r<0||c<0)continue;const Q=quad(z,r,c);if(vis(Q))want.push({z,r,c,d:1e6+Math.hypot((Q[0][0]+Q[3][0])/2-carX,(Q[0][1]+Q[3][1])/2-carY)})}}
+  out.req=()=>{want.sort((p,q)=>p.d-q.d);let k=0;for(const q of want){if(HR.mode===0&&k>=2)break;const o=hrTile(q.z,q.r,q.c,true);if(o&&(o.st===0||o.st===2))k++}};   // dopóki nie wiadomo, czy warstwa działa – najwyżej 2 kafelki (wczytywane albo z błędem)
   return out;
 }
 // ================= Wersja 219: zdjęcia lotnicze (ortofotomapa GUGiK z Geoportalu) jako tło mapy =================
@@ -13012,10 +13042,10 @@ function ortoTile(z,x,y,load){
   img.src=ORTO_URL.replace('{z}',z).replace('{x}',x).replace('{y}',y);
   return o;
 }
-function ortoTrim(){   // najdawniej używane kafelki wyrzucamy (wczytywane – przerywamy); kafelków wysokiej rozdzielczości (512 px) najwyżej 40 (rysowane właśnie – najświeższe, zostają)
+function ortoTrim(){   // najdawniej używane kafelki wyrzucamy (wczytywane – przerywamy); kafelków wysokiej rozdzielczości (512 px) najwyżej 48 (rysowane właśnie – najświeższe, zostają)
   const a=[...ORTO.entries()].sort((p,q)=>p[1].u-q[1].u),drop=i=>{const o=a[i][1];o.dead=true;if(o.st===0)try{o.img.src=''}catch(e){}ORTO.delete(a[i][0])};
   let nh=0;for(const e of a)if(e[1].hr)nh++;
-  for(let i=0;i<a.length&&nh>40;i++)if(a[i][1].hr&&ORTO.has(a[i][0])){drop(i);nh--}
+  for(let i=0;i<a.length&&nh>48;i++)if(a[i][1].hr&&ORTO.has(a[i][0])){drop(i);nh--}
   const b=[...ORTO.entries()].sort((p,q)=>p[1].u-q[1].u);for(let i=0;i<b.length-220;i++){const o=b[i][1];o.dead=true;if(o.st===0)try{o.img.src=''}catch(e){}ORTO.delete(b[i][0])}
   HR.n=0;for(const o of ORTO.values())if(o.hr)HR.n++;
 }
@@ -13035,9 +13065,9 @@ function ortoPlan(cam,s,S,kx,sh){   // kafelki zdjęć dla płótna S×S px wok�
       const dx=S/2+s*(w0-cam.lon)*kx,dy=S/2-s*(n0-cam.lat)*111195,dw=s*(w1-w0)*kx,dh=s*(n0-n1)*111195;
       if(w1<ORTO_BB[0]||w0>ORTO_BB[2]||n0<ORTO_BB[1]||n1>ORTO_BB[3]){if(!fine)full=false;continue}   // poza zasięgiem zdjęć
       if(!fine)inN++;
-      if(HP.st){const s1=HP.st(n0,w0),s2=HP.st(n0,w1),s3=HP.st(n1,w0),s4=HP.st(n1,w1);   // Wersja 221: zwykły kafelek pod zdjęciami wysokiej rozdzielczości
-        if(s1===2&&s2===2&&s3===2&&s4===2){if(!fine)okN++;continue}   // w całości pod pełnymi – niepotrzebny (miejsce i tak pokryte)
-        if(fine&&(s1===1||s2===1||s3===1||s4===1)){const o=ortoTile(z,x,y,false);if(o&&o.st===1)L.push({img:o.img,sx:0,sy:0,sw:256,sh:256,dx,dy,dw,dh});continue}}   // tamte jeszcze się wczytują – zamówimy go dopiero, gdy okażą się puste
+      if(HP.st){const s1=HP.st(n0,w0),s2=HP.st(n0,w1),s3=HP.st(n1,w0),s4=HP.st(n1,w1);   // Wersja 224: zwykłe zdjęcia tylko tam, gdzie nie ma ostrych
+        if(s1===2&&s2===2&&s3===2&&s4===2){if(!fine)okN++;continue}   // w całości pod pełnymi ostrymi – niepotrzebny
+        if(s1&&s2&&s3&&s4){if(!fine)full=false;continue}}   // ostre się wczytują – zwykłego nie zamawiamy i nie rysujemy (pod spodem mapa)
       want.push({z,x,y,d:Math.hypot(dx+dw/2-S/2,dy+dh/2-S/2)+(fine?1e6:0)});
       const o=ortoTile(z,x,y,false);
       if(o&&o.st===1){L.push({img:o.img,sx:0,sy:0,sw:256,sh:256,dx,dy,dw,dh});if(!fine)okN++;continue}
@@ -13057,7 +13087,7 @@ function ortoPlan(cam,s,S,kx,sh){   // kafelki zdjęć dla płótna S×S px wok�
   }
   want.sort((a,b)=>a.d-b.d);for(const q of want)ortoTile(q.z,q.x,q.y,true);   // najpierw pokrycie całego płótna (od środka), potem ostrzejsze
   HP.req();
-  if(ORTO.size>300||HR.n>48)ortoTrim();
+  if(ORTO.size>300||HR.n>56)ortoTrim();
   return {L,full,z,zt,H:HP.H,hz:HP.z,cov:inN?okN/inN:0};
 }
 function ortoPaint(c,OT,night){
