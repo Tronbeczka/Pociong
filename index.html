@@ -243,6 +243,13 @@ body.night .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.85
 
 .tl{transition:fill .2s}
 #carIcon.bad .tl{fill:#ff3030;filter:drop-shadow(0 0 6px #f00)}
+#carTopW{position:absolute;left:0;top:0;width:0;height:0;overflow:visible;pointer-events:none;display:none;filter:drop-shadow(0 1px 1.5px #000b)}   /* Wersja 225: auto widziane z góry (leży na drodze) */
+#carTop{position:absolute;left:0;top:0;transform-origin:0 0}
+#carTop svg{display:block;width:100%;height:100%}
+#carTop.brk .tl,#carTop.bad .tl{fill:#ff3030}
+#carTopAcc{position:absolute;line-height:1;transform:translate(-50%,-50%);filter:drop-shadow(0 1px 1px #0007)}
+#carIcon.sm #carPlate{display:none!important}
+body.preview #carTopW{display:none!important}
 
 
 
@@ -1190,6 +1197,7 @@ body.night #pick #go{background:linear-gradient(180deg,#4a90f5,#2f78e0)}
 /* przed pierwszym odczytem GPS auto jest szare i przygaszone – widać, że pozycja jest jeszcze szacowana z ostatniego miejsca */
 #carIcon{transition:opacity .5s,filter .5s}
 body.nofix #carIcon{opacity:.4;filter:grayscale(1) drop-shadow(0 5px 5px #0009)!important}
+body.nofix #carTopW{opacity:.4;filter:grayscale(1)}
 /* ===== END Wersja 119 ===== */
 /* v122: ustawienia w zakładkach (lista kategorii → wybrana kategoria) */
 .setList{max-width:620px;margin:0 auto 18px;background:var(--card);border-radius:20px;box-shadow:0 0 0 1px var(--line),0 1px 3px rgba(16,24,40,.05);overflow:hidden}
@@ -1239,7 +1247,7 @@ body.night #ownDlg #ownOk{background:#6aa9ff;color:#0b1220}
 <div id="splash"><svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="24" fill="#fff"/><rect x="5" y="5" width="90" height="90" rx="19" fill="#fff" stroke="#d32f2f" stroke-width="7"/><g stroke="#d32f2f" stroke-width="12" stroke-linecap="butt"><path d="M24 24L76 76"/><path d="M76 24L24 76"/></g><circle class="lt" cx="31" cy="50" r="5" fill="#fff" stroke="#d32f2f" stroke-width="2"/><circle class="lt" cx="69" cy="50" r="5" fill="#fff" stroke="#d32f2f" stroke-width="2" style="animation-delay:.5s"/></svg><div class="nm">Przejazd</div><div class="sb">alert kolejowy</div><div class="bar"><i></i></div><div class="scn"><svg viewBox="0 0 260 70" aria-hidden="true"><line x1="0" y1="52" x2="260" y2="52" stroke="#6b7b93" stroke-width="3"/><line x1="0" y1="60" x2="260" y2="60" stroke="#6b7b93" stroke-width="3"/><g stroke="#4a5873" stroke-width="3"><line x1="6" y1="49" x2="6" y2="63"/><line x1="22" y1="49" x2="22" y2="63"/><line x1="38" y1="49" x2="38" y2="63"/><line x1="54" y1="49" x2="54" y2="63"/><line x1="70" y1="49" x2="70" y2="63"/><line x1="86" y1="49" x2="86" y2="63"/><line x1="102" y1="49" x2="102" y2="63"/><line x1="118" y1="49" x2="118" y2="63"/><line x1="134" y1="49" x2="134" y2="63"/><line x1="150" y1="49" x2="150" y2="63"/><line x1="166" y1="49" x2="166" y2="63"/><line x1="182" y1="49" x2="182" y2="63"/><line x1="198" y1="49" x2="198" y2="63"/><line x1="214" y1="49" x2="214" y2="63"/><line x1="230" y1="49" x2="230" y2="63"/><line x1="246" y1="49" x2="246" y2="63"/></g><g class="trn"><rect x="0" y="30" width="62" height="24" rx="6" fill="#e8eaed"/><rect x="0" y="43" width="62" height="5" fill="#d32f2f"/><rect x="40" y="34" width="16" height="10" rx="2" fill="#4da3ff"/><rect x="8" y="34" width="12" height="10" rx="2" fill="#4da3ff"/><rect x="24" y="34" width="12" height="10" rx="2" fill="#4da3ff"/><circle cx="14" cy="56" r="4" fill="#2b3446"/><circle cx="48" cy="56" r="4" fill="#2b3446"/><circle cx="60" cy="40" r="3" fill="#ffd54f"/></g><g class="brr"><line x1="196" y1="48" x2="196" y2="20" stroke="#fff" stroke-width="4"/></g><g class="arm"><rect x="196" y="16" width="52" height="5" rx="2" fill="#fff"/><rect x="210" y="16" width="8" height="5" fill="#d32f2f"/><rect x="226" y="16" width="8" height="5" fill="#d32f2f"/><rect x="242" y="16" width="6" height="5" fill="#d32f2f"/><circle class="lt" cx="198" cy="12" r="3.5" fill="#ff3b30"/></g></svg></div></div>
 <div id="view"><div id="rot"><div id="map"></div><canvas id="vmap"></canvas></div><div id="sky"></div></div>
 <canvas id="mk"></canvas>
-<div id="carWrap"><div id="carIcon"></div></div>
+<div id="carWrap"><div id="carIcon"></div><div id="carTopW"><div id="carTop"></div><div id="carTopAcc"></div></div></div>
 <div id="top">
  <div id="banner">
   <div id="bl"><svg id="bicon" viewBox="0 0 40 40"><path d="M9 5.5L31 25.5M31 5.5L9 25.5" stroke="rgba(0,0,0,.26)" stroke-width="7.8" stroke-linecap="round"/><path d="M9 5.5L31 25.5M31 5.5L9 25.5" stroke="#fff" stroke-width="5.2" stroke-linecap="round"/><circle cx="12.5" cy="34" r="4.5" fill="rgba(0,0,0,.28)"/><circle cx="27.5" cy="34" r="4.5" fill="rgba(0,0,0,.28)"/><circle class="lmA" cx="12.5" cy="34" r="3.3" fill="#fff"/><circle class="lmB" cx="27.5" cy="34" r="3.3" fill="#fff"/></svg><div id="dist"></div></div>
@@ -1448,7 +1456,7 @@ body.night #ownDlg #ownOk{background:#6aa9ff;color:#0b1220}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 224</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 225</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -2366,7 +2374,8 @@ function applyRot(){document.body.classList.toggle('flat',!tiltDeg)}
 // ręczne sterowanie mapą: przesuwanie jednym palcem, obrót i zbliżanie dwoma palcami, kółko myszy, przyciski +/−
 var freeCam=false,panE=0,panN=0,savedTilt=50,zoomMul=1,rotOff=0,scaleBase=1,zoomBase=17;
 const MINS=.0004;   // najmniejsza skala (px na metr): ok. 1000 km na szerokość ekranu – mieści się cała trasa na drugi koniec kraju (tło z kafelków z-5/z-6/z-8/z-10/z-12)
-const clampS=v=>Math.max(MINS,Math.min(5,v));
+const sMax=()=>(typeof ortoOn!=='undefined'&&ortoOn)?40:5;   // Wersja 225: na zdjęciach lotniczych przybliżenie do 40 px/m (ok. 10 m szerokości ekranu), na rysowanej mapie jak dotąd 5
+const clampS=v=>Math.max(MINS,Math.min(sMax(),v));
 function updRecenter(){$('recenter').style.display=(freeCam||Math.abs(rotOff)>3||(!window.preview&&Math.abs(Math.log(zoomMul))>.2))?'flex':'none'}   // wersja 180: także po zmianie przybliżenia (+/−, dwa palce, kółko) – przycisk przywraca przybliżenie jazdy
 function enterFree(){
   if(freeCam)return;freeCam=true;tgtRot=curRot;   // przesuwanie nie zmienia widoku: nachylenie i obrót zostają
@@ -2398,7 +2407,7 @@ function recenter(){
   updRecenter();
 }
 function setZoom(z){
-  zoomMul=Math.max(.0001,Math.min(4,z));
+  zoomMul=Math.max(.0001,Math.min(16,sMax()/Math.max(.05,scaleBase),z));   // Wersja 225: nie dalej niż największe przybliżenie (dotąd do 4× – przy 2,8 px/m pierwsze „−” po dojściu do granicy nic nie zmieniały)
   if(vec)scaleTgt=clampS(scaleBase*zoomMul);
   else try{map.setZoom(Math.max(10,Math.min(19,Math.round(zoomBase+Math.log2(zoomMul)))),{animate:false})}catch(e){}
 }
@@ -9387,7 +9396,7 @@ function checkSingleLane(){
   return singleLane;
 }
 var carGeo=null;   // Wersja 167: miejsce na ziemi, w którym jest narysowane auto (stąd wychodzi ślad)
-function updCarSnap(){
+function updCarSnap0(){
   const el=$('carIcon');carSnap=null;carGeo=vf&&vf.cam?{lat:vf.cam.lat,lon:vf.cam.lon}:null;
   const setOff=(la,lo)=>{camOff.lat+=(la-camOff.lat)*.35;camOff.lon+=(lo-camOff.lon)*.35;if(Math.abs(camOff.lat)<1e-9&&Math.abs(camOff.lon)<1e-9&&!la&&!lo){camOff.lat=0;camOff.lon=0}};
   const zf=Math.max(.36,Math.min(1,scaleCur/.85)),Rr=rw('tr',scaleCur),Wc=Math.round(Math.max(30,Math.min(96*zf,vec&&route?Rr*.8:96*zf)));   // rozmiar auta dopasowany do szerokości drogi (tylko na trasie)
@@ -9396,7 +9405,7 @@ function updCarSnap(){
   const free=!!(freeCam&&!window.preview&&vec&&vf&&vf.car);
   // Wersja 166: ikona auta to widok z tyłu – obrócona o więcej niż ok. 60° (mapa przesunięta albo obrócona, np. północą do góry przy jeździe na południe)
   // wyglądała jak auto do góry nogami. Przy dużym kącie pokazujemy więc strzałkę kierunku widzianą z góry (z histerezą, żeby nie migała na granicy).
-  const topMode=a=>{const t=el.classList.contains('top'),on=t?Math.abs(a)>48:Math.abs(a)>62;if(on!==t)el.classList.toggle('top',on);return on};
+  const topMode=a=>{carAng=a;return carTopOn};   // Wersja 225: przy dużym kącie auto widziane z góry (carFit) zamiast strzałki
   const angN=a=>((a%360)+540)%360-180;
   const plain=a=>{if(zf<1&&vec){el.style.width=Wc+'px';el.style.height=Math.round(Wc*.8)+'px'}else{el.style.width='';el.style.height=''}el.style.transform='';topMode(a||0)};
   // mapa przesunięta ręcznie: to samo auto (ten sam model) jedzie po swoim miejscu na mapie. Kotwica ikony to ta sama wysokość (--cy), co w widoku kierowcy – inaczej po powrocie auto skakałoby.
@@ -9406,7 +9415,7 @@ function updCarSnap(){
     const pr=el.offsetParent||document.body,rc=pr.getBoundingClientRect(),Wf=Math.round(Math.max(30,Math.min(96*zf,route?Rr*.8:70*zf))),Wi=Math.round(Wf+(Wc-Wf)*(panGlide&&!panGlide.fly?panGlide.k:0));
     el.style.width=Wi+'px';el.style.height=Math.round(Wi*.8)+'px';
     el.style.display=(q.x>-60&&q.x<window.innerWidth+60&&q.y>-60&&q.y<window.innerHeight+60)?'':'none';
-    const a=angN(lastH+curRot+yaw);topMode(a);
+    const a=angN(lastH+curRot+yaw);topMode(a);carHdG=lastH+yaw;
     el.style.transform='translate(calc(-50% + '+(q.x-(rc.left+rc.width*.5)).toFixed(1)+'px),calc(-80% + '+(q.y-(rc.top+rc.height*cyCur)).toFixed(1)+'px)) rotate('+a.toFixed(1)+'deg)';
     return true;
   };
@@ -9449,9 +9458,10 @@ function updCarSnap(){
   const q=proj(lat,lon),q0=proj(vf.cam.lat,vf.cam.lon);   // q0 = środek kamery (z przesunięciem camOff)
   if(!q||!q0){el.style.transform=base;return}
   setOff(camOff.lat+(lat-vf.cam.lat)*w,camOff.lon+(lon-vf.cam.lon)*w);   // kamera dąży do narysowanego auta – auto zostaje na środku ekranu
-  carGeo={lat:vf.cam.lat+(lat-vf.cam.lat)*w,lon:vf.cam.lon+(lon-vf.cam.lon)*w};
+  carGeo={lat:vf.cam.lat+(lat-vf.cam.lat)*w,lon:vf.cam.lon+(lon-vf.cam.lon)*w};carHdG=brg+laneYaw;
   el.style.transform='translate(calc(-50% + '+((q.x-q0.x)*w).toFixed(1)+'px),calc(-80% + '+((q.y-q0.y)*w).toFixed(1)+'px)) rotate('+laneYaw.toFixed(1)+'deg)';
 }
+function updCarSnap(){carAng=null;carHdG=lastH;updCarSnap0();try{carFit()}catch(e){errNote('auto na mapie',e)}}   // Wersja 225: po ustawieniu ikony – rozmiar na zdjęciach i auto z góry
 // budynki jako bryły 3D (ściany i dachy), rysowane nad płaską mapą – im większe nachylenie, tym wyższe wyglądają
 const shadeC=(hex,f)=>{const n=parseInt(hex.slice(1,7),16),c=v=>Math.max(0,Math.min(255,Math.round(v*f)));return 'rgb('+c(n>>16)+','+c((n>>8)&255)+','+c(n&255)+')'};
 let wallKey='',wallCol=null,bldCache=null,bldTick=0,wallH=[];
@@ -11144,12 +11154,118 @@ try{if(!localStorage.getItem('carcols')){const o=localStorage.getItem('carcol'),
 for(const k in carCols){const v=carCols[k];if(!(v in CCOLS)||(LOCKS.col[v]&&!lkOk(LOCKS.col[v])))delete carCols[k]}
 function colOf(k){return carCols[k]||'default'}
 function setColOf(k,v){if(v==='default')delete carCols[k];else carCols[k]=v;try{localStorage.setItem('carcols',JSON.stringify(carCols))}catch(e){}}
+// ================= Wersja 225: auto dopasowane do drogi; auto widziane z góry zamiast strzałki =================
+// Na zdjęciach lotniczych auto ma prawdziwy rozmiar (osobowe ok. 1,8 m szerokości – mieści się w pasie; najmniej 12 px, żeby było je widać).
+// W widoku z góry oraz gdy mapa jest obrócona albo przesunięta tak, że auto jedzie w bok ekranu, rysujemy auto widziane z góry, leżące na drodze
+// (w 3D skrócone jak droga) – dotąd w tej sytuacji ikona auta zamieniała się w strzałkę. Wymiary i kształt dla każdego modelu, lakier jak na ikonie.
+var CTOP={   // L, W – długość i szerokość [m]; h – maska, t – bagażnik (ułamek długości); k – kształt; b, r – kolory nadwozia i dachu modeli bez wyboru lakieru
+ sedan:{L:4.7,W:1.8,h:.28,t:.17},suv:{L:4.7,W:1.9,h:.27,t:.07,x:'rails'},silver:{L:4.6,W:1.8,h:.27,t:.06,b:'#b4bac4',r:'#d6dbe2',x:'rails'},
+ arrow:{L:4.4,W:2.6,k:'arrow'},moto:{L:2.1,W:.8,k:'moto'},sport:{L:4.5,W:1.95,h:.33,t:.15,x:'spoiler'},
+ truck:{L:10,W:2.5,k:'truck',b:'#e8ebef',r:'#cfd5dc'},bus:{L:12,W:2.55,k:'bus'},camper:{L:7,W:2.3,k:'camper'},pickup:{L:5.3,W:1.9,h:.27,k:'pickup'},
+ taxi:{L:4.7,W:1.8,h:.28,t:.17,x:'taxi'},hatch:{L:4,W:1.75,h:.27,t:.05},kombi:{L:4.8,W:1.8,h:.26,t:.04,x:'rails'},van:{L:5,W:1.95,h:.13,t:.03},
+ terenowy:{L:4.6,W:1.9,h:.27,t:.05,x:'rack'},retro:{L:3.05,W:1.38,h:.2,t:.22,rr:.32},coupe:{L:4.6,W:1.85,h:.33,t:.18},cabrio:{L:4.4,W:1.8,h:.32,t:.2,k:'open'},
+ nocny:{L:4.6,W:1.85,h:.3,t:.17,b:'#15171c',r:'#23262d',x:'neon'},limuzyna:{L:6,W:1.9,h:.25,t:.15,b:'#1b1d22',r:'#2b2e35'},
+ patrol:{L:4.8,W:1.85,h:.28,t:.12,b:'#f2f4f7',r:'#e2e6eb',x:'patrol'},dostawczy:{L:5.5,W:2,h:.13,t:.02,x:'cargo'},
+ elektryk:{L:4.7,W:1.85,h:.27,t:.15,b:'#e6e9ee',r:'#cfd6df',x:'ev'},zloty:{L:4.6,W:1.85,h:.3,t:.17,b:'#d4a017',r:'#f5cf57',x:'crown'},
+ weteran:{L:4.2,W:1.7,h:.32,t:.17,rr:.26}
+};
+var carTopOn=false,carAng=null,carHdG=0,carTopD=null,carFitW=0;
+function carTopSvg(k){   // auto z góry: przód u góry; jednostka 5 cm (W×20 na L×20), margines m na lusterka
+  const o=CTOP[k]||CTOP.sedan,cr=CARS[k]||CARS.sedan,cc=cr.c?(CCOLS[colOf(k)]||cr.c):null,b=cc?cc[0]:(o.b||'#2b6cb0'),r=cc?cc[1]:(o.r||b);
+  const W=Math.round(o.W*20),L=Math.round(o.L*20),m=Math.max(3,Math.round(W*.12)),G='#14202e',f=v=>String(Math.round(v*10)/10),dk=shadeC(b,.7),kind=o.k||'car',ln=' stroke="#0007" stroke-width=".8"';
+  const R=(x,y,w,h,rx,fill,ex)=>'<rect x="'+f(x)+'" y="'+f(y)+'" width="'+f(w)+'" height="'+f(h)+'" rx="'+f(rx||0)+'" fill="'+fill+'"'+(ex||'')+'/>';
+  const body=(rf,rb,fill,ex)=>'<path d="M'+f(rf)+' 0H'+f(W-rf)+'Q'+W+' 0 '+W+' '+f(rf)+'V'+f(L-rb)+'Q'+W+' '+L+' '+f(W-rb)+' '+L+'H'+f(rb)+'Q0 '+L+' 0 '+f(L-rb)+'V'+f(rf)+'Q0 0 '+f(rf)+' 0Z" fill="'+fill+'"'+(ex||'')+'/>';
+  const lt=(yf,yr,wf)=>{const lw=(wf||.22)*W,lh=Math.max(1.2,.02*L);return R(.1*W,yf,lw,lh,.6,'#fff3c4')+R(.9*W-lw,yf,lw,lh,.6,'#fff3c4')+R(.08*W,yr-lh,lw,lh,.6,'#a31515',' class="tl"')+R(.92*W-lw,yr-lh,lw,lh,.6,'#a31515',' class="tl"')};   // światła: przód, tył (stop)
+  let s='';
+  if(kind==='arrow')s='<polygon points="'+f(W/2)+',0 '+W+','+L+' '+f(W/2)+','+f(L*.78)+' 0,'+L+'" fill="#4285f4" stroke="#fff" stroke-width="'+f(W*.08)+'" stroke-linejoin="round"/>';
+  else if(kind==='moto'){
+    s=R(.36*W,.01*L,.28*W,.24*L,.14*W,'#111')+R(.36*W,.73*L,.28*W,.26*L,.14*W,'#111')
+     +'<path d="M'+f(.5*W)+' '+f(.08*L)+'Q'+f(.8*W)+' '+f(.2*L)+' '+f(.74*W)+' '+f(.42*L)+'L'+f(.64*W)+' '+f(.86*L)+'Q'+f(.5*W)+' '+f(.92*L)+' '+f(.36*W)+' '+f(.86*L)+'L'+f(.26*W)+' '+f(.42*L)+'Q'+f(.2*W)+' '+f(.2*L)+' '+f(.5*W)+' '+f(.08*L)+'Z" fill="#26282d" stroke="#ff9800" stroke-width=".8"/>'
+     +R(0,.24*L,W,.045*L,.6,'#1b1f25')+'<ellipse cx="'+f(.5*W)+'" cy="'+f(.5*L)+'" rx="'+f(.42*W)+'" ry="'+f(.11*L)+'" fill="#1b1f25"/>'
+     +'<circle cx="'+f(.5*W)+'" cy="'+f(.42*L)+'" r="'+f(.24*W)+'" fill="#2b2f36" stroke="#ff9800" stroke-width=".6"/>'
+     +R(.42*W,.88*L,.16*W,.025*L,.5,'#a31515',' class="tl"')+R(.42*W,.075*L,.16*W,.02*L,.5,'#fff3c4');
+  }else if(kind==='truck'){   // kabina i skrzynia
+    const cL=.19*L;
+    s=R(0,0,W,cL,.12*W,r,ln)+R(.07*W,.015*L,.86*W,.035*L,1,G)+R(-.08*W,.035*L,.08*W,.04*L,.8,'#333')+R(W,.035*L,.08*W,.04*L,.8,'#333')
+     +R(0,cL+.012*L,W,L-cL-.012*L,1.2,b,' stroke="#9aa3ae" stroke-width="1"');
+    for(let i=1;i<8;i++)s+=R(.02*W,cL+.012*L+i*(L-cL)/8,.96*W,.5,0,'#9aa3ae');
+    s+=lt(.6,L-.4,.2);
+  }else if(kind==='bus'){
+    s=body(.1*W,.08*W,b,ln)+R(.06*W,.008*L,.88*W,.032*L,1.2,G)+R(.07*W,.05*L,.86*W,.92*L,2,r)
+     +R(.01*W,.06*L,.05*W,.88*L,.6,G,' opacity=".8"')+R(.94*W,.06*L,.05*W,.88*L,.6,G,' opacity=".8"')
+     +R(.3*W,.18*L,.4*W,.05*L,1,'#9aa3ae')+R(.25*W,.4*L,.5*W,.13*L,2,'#cfd5dc',' stroke="#9aa3ae" stroke-width=".8"')+R(.3*W,.7*L,.4*W,.05*L,1,'#9aa3ae')+lt(.6,L-.6,.2);
+  }else if(kind==='camper'){
+    s=body(.2*W,.08*W,b,ln)+'<path d="M'+f(.14*W)+' '+f(.09*L)+'Q'+f(W/2)+' '+f(.075*L)+' '+f(.86*W)+' '+f(.09*L)+'L'+f(.84*W)+' '+f(.14*L)+'L'+f(.16*W)+' '+f(.14*L)+'Z" fill="'+G+'"/>'
+     +R(.04*W,.16*L,.92*W,.81*L,2,r,' stroke="#9aa3ae" stroke-width=".8"')+R(.3*W,.3*L,.4*W,.09*L,1,'#9fd3ff',' opacity=".85"')+R(.32*W,.6*L,.36*W,.1*L,1.5,'#cfd5dc',' stroke="#9aa3ae" stroke-width=".6"')
+     +R(-.06*W,.12*L,.06*W,.04*L,.8,'#333')+R(W,.12*L,.06*W,.04*L,.8,'#333')+lt(.6,L-.5,.2);
+  }else{   // osobowe (także kabriolet i pickup)
+    const rf=(o.rr||.22)*W,rb=(o.rr?o.rr*.85:.16)*W,y0=o.h*L,y1=y0+.1*L,yt=L*(1-(o.t||0)),y3=kind==='pickup'?y0+.36*L:yt,y2=y3-.085*L;
+    s=body(rf,rb,b,ln)+R(-.07*W,y0+.015*L,.08*W,.035*L,1,b,ln)+R(.99*W,y0+.015*L,.08*W,.035*L,1,b,ln);   // nadwozie, lusterka
+    s+='<path d="M'+f(.14*W)+' '+f(y0)+'Q'+f(W/2)+' '+f(y0-.025*L)+' '+f(.86*W)+' '+f(y0)+'L'+f(.82*W)+' '+f(y1)+'Q'+f(W/2)+' '+f(y1-.012*L)+' '+f(.18*W)+' '+f(y1)+'Z" fill="'+G+'"/>';   // przednia szyba
+    if(kind==='open'){   // kabriolet: fotele i dwie głowy
+      s+=R(.14*W,y1-.01*L,.72*W,yt-y1-.03*L,.1*W,'#2a2f37')+R(.19*W,y1+.05*L,.27*W,.13*L,2,r)+R(.54*W,y1+.05*L,.27*W,.13*L,2,r)+R(.19*W,y1+.24*L,.62*W,.1*L,2,r)
+        +'<circle cx="'+f(.325*W)+'" cy="'+f(y1+.09*L)+'" r="'+f(.11*W)+'" fill="#f1c9a5"/><circle cx="'+f(.675*W)+'" cy="'+f(y1+.09*L)+'" r="'+f(.11*W)+'" fill="#f1c9a5"/>';
+    }else{
+      s+=R(.18*W,y1,.64*W,Math.max(1,y2-y1),.07*W,r);   // dach
+      s+='<path d="M'+f(.18*W)+' '+f(y2)+'L'+f(.82*W)+' '+f(y2)+'L'+f(.85*W)+' '+f(y3)+'Q'+f(W/2)+' '+f(y3+.015*L)+' '+f(.15*W)+' '+f(y3)+'Z" fill="'+G+'"/>';   // tylna szyba
+      s+=R(.105*W,y0+.03*L,.05*W,Math.max(1,y3-y0-.06*L),.5,G,' opacity=".7"')+R(.845*W,y0+.03*L,.05*W,Math.max(1,y3-y0-.06*L),.5,G,' opacity=".7"');   // szyby boczne
+    }
+    if(kind==='pickup'){const bl=L-y3-.06*L;s+=R(.09*W,y3+.03*L,.82*W,bl,1.5,dk);for(let i=1;i<5;i++)s+=R(.12*W,y3+.03*L+i*bl/5,.76*W,.5,0,'#0005')}   // skrzynia
+    s+=lt(.6,L-.6);
+    const x=o.x,cy=(y1+y2)/2;
+    if(x==='rails')s+=R(.2*W,y1+.01*L,.035*W,Math.max(1,y2-y1-.02*L),.5,'#0006')+R(.765*W,y1+.01*L,.035*W,Math.max(1,y2-y1-.02*L),.5,'#0006');
+    else if(x==='rack'){s+=R(.21*W,y1+.02*L,.58*W,Math.max(2,(y2-y1)*.7),1,'none',' stroke="#222" stroke-width="1.2"');for(let i=1;i<4;i++)s+=R(.21*W,y1+.02*L+i*(y2-y1)*.7/4,.58*W,.6,0,'#222')}
+    else if(x==='spoiler')s+=R(.05*W,L-.075*L,.9*W,.03*L,1,dk);
+    else if(x==='taxi')s+=R(.34*W,cy-.03*L,.32*W,.06*L,1,'#fff',' stroke="#222" stroke-width=".8"');
+    else if(x==='patrol')s+=R(.2*W,y1+.012*L,.29*W,.035*L,1,'#ff3b30')+R(.51*W,y1+.012*L,.29*W,.035*L,1,'#1a73e8')+R(0,.2*L,.05*W,.6*L,0,'#1a73e8')+R(.95*W,.2*L,.05*W,.6*L,0,'#1a73e8');
+    else if(x==='neon')s+=R(.012*W,.12*L,.03*W,.76*L,.5,'#00e5ff')+R(.958*W,.12*L,.03*W,.76*L,.5,'#00e5ff');
+    else if(x==='ev'){const X=W/2,Y=y0*.5,u=W*.07;s+='<path d="M'+f(X+u)+' '+f(Y-2.4*u)+'L'+f(X-u)+' '+f(Y+.3*u)+'L'+f(X+.2*u)+' '+f(Y+.3*u)+'L'+f(X-.6*u)+' '+f(Y+2.4*u)+'L'+f(X+1.3*u)+' '+f(Y-.5*u)+'L'+f(X+.1*u)+' '+f(Y-.5*u)+'Z" fill="#19c37d"/>'}
+    else if(x==='crown'){const X=W/2,u=W*.06;s+='<path d="M'+f(X-2.5*u)+' '+f(cy+u)+'L'+f(X-2.5*u)+' '+f(cy-1.5*u)+'L'+f(X-1.2*u)+' '+f(cy-.2*u)+'L'+f(X)+' '+f(cy-2*u)+'L'+f(X+1.2*u)+' '+f(cy-.2*u)+'L'+f(X+2.5*u)+' '+f(cy-1.5*u)+'L'+f(X+2.5*u)+' '+f(cy+u)+'Z" fill="#fff0a0" stroke="#b8860b" stroke-width=".6"/>'}
+    else if(x==='cargo')s+=R(.07*W,y1+.015*L,.86*W,L-y1-.05*L,2,r,ln)+R(.07*W,(y1+L)/2-.04*L,.86*W,.08*L,0,'#e04a2a');
+  }
+  return {svg:'<svg viewBox="'+(-m)+' '+(-m)+' '+(W+2*m)+' '+(L+2*m)+'" preserveAspectRatio="none">'+s+'</svg>',W:o.W,L:o.L,Wu:W,Lu:L,m};
+}
+function carTopBuild(){   // przy zmianie modelu albo lakieru
+  const t=$('carTop');if(!t)return null;
+  const D=carTopSvg(carKind);t.innerHTML=D.svg;t.style.width=(D.Wu+2*D.m)+'px';t.style.height=(D.Lu+2*D.m)+'px';carTopD=D;return D;
+}
+function carAccFit(el,ph){   // na zdjęciach ikona bywa mała: dodatek (choinka itp.) proporcjonalnie mniejszy, tablica rejestracyjna dopiero od 40 px
+  const ac=$('carAcc'),w=parseFloat(el.style.width)||96;
+  if(ac){if(ph){const fs=Math.max(7,Math.min(19,w*.2));ac.style.fontSize=fs.toFixed(1)+'px';ac.style.top=(-10*fs/19).toFixed(1)+'px'}else if(ac.style.fontSize){ac.style.fontSize='';ac.style.top=''}}
+  const sm=ph&&w<40;if(el.classList.contains('sm')!==sm)el.classList.toggle('sm',sm);
+  if(!sm&&plate&&Math.abs(w-carFitW)>carFitW*.15){carFitW=w;try{fitPlate()}catch(e){}}
+}
+function carFit(){   // po ustawieniu ikony auta (updCarSnap0): rozmiar na zdjęciach i auto z góry
+  const el=$('carIcon'),tw=$('carTopW');if(!el||!tw)return;
+  if(carAng==null)carTopOn=false;else{const A=Math.abs(carAng);carTopOn=carTopOn?A>48:A>62}   // auto w bok ekranu – z histerezą, bez migania na granicy
+  const ph=!!(vec&&ortoShow),q0=(vec&&vf&&carGeo&&!window.preview&&el.style.display!=='none')?proj(carGeo.lat,carGeo.lon):null,D=carTopD||carTopBuild();
+  const hide=()=>{if(tw.style.display!=='none')tw.style.display='none';if(el.style.visibility)el.style.visibility=''};
+  if(q0&&ph&&D){const w=Math.max(12,D.W*vf.s*q0.k)/.76;el.style.width=w.toFixed(1)+'px';el.style.height=(w*.8).toFixed(1)+'px'}   // prawdziwa szerokość auta w jego miejscu (w 3D z perspektywą); koła ikony – ok. 76% jej szerokości
+  carAccFit(el,ph);
+  if(!(q0&&D&&(!(tiltDeg>8)||carTopOn))){hide();return}
+  // auto z góry: prostokąt auta na ziemi rzutowany na ekran (w 3D skrócony jak droga)
+  const h=rad(carHdG),fE=Math.sin(h),fN=Math.cos(h),rE=Math.cos(h),rN=-Math.sin(h),cl=111195*Math.cos(rad(carGeo.lat));
+  let Lm=D.L,Wm=D.W;
+  if(!ph){Lm=(parseFloat(el.style.width)||el.offsetWidth||96)/(vf.s*q0.k);Wm=Lm*D.W/D.L}   // na rysowanej mapie: auto tak długie, jak szeroka byłaby ikona (na skalę rysowanych dróg)
+  const P=(a,b)=>proj(carGeo.lat+(fN*a+rN*b)/111195,carGeo.lon+(fE*a+rE*b)/cl);
+  const a=P(Lm/2,-Wm/2),b=P(Lm/2,Wm/2),c=P(-Lm/2,-Wm/2);
+  if(!a||!b||!c){hide();return}
+  let ax=a.x,ay=a.y,ux=b.x-a.x,uy=b.y-a.y,vx=c.x-a.x,vy=c.y-a.y;
+  const wp=Math.hypot(ux,uy);if(ph&&wp>0&&wp<12){const k=12/wp;ax=q0.x+(a.x-q0.x)*k;ay=q0.y+(a.y-q0.y)*k;ux*=k;uy*=k;vx*=k;vy*=k}   // najmniej 12 px szerokości
+  const rc=$('carWrap').getBoundingClientRect(),m=D.m,A=ux/D.Wu,B=uy/D.Wu,C=vx/D.Lu,E=vy/D.Lu;
+  const t=$('carTop'),tr='matrix('+A.toFixed(5)+','+B.toFixed(5)+','+C.toFixed(5)+','+E.toFixed(5)+','+(ax-rc.left-m*(A+C)).toFixed(2)+','+(ay-rc.top-m*(B+E)).toFixed(2)+')';
+  if(t.style.transform!==tr)t.style.transform=tr;
+  if(tw.style.display!=='block')tw.style.display='block';if(el.style.visibility!=='hidden')el.style.visibility='hidden';
+  const br=el.classList.contains('brk'),bd=el.classList.contains('bad');if(t.classList.contains('brk')!==br)t.classList.toggle('brk',br);if(t.classList.contains('bad')!==bd)t.classList.toggle('bad',bd);
+  const ac=$('carTopAcc'),at=(($('carAcc')||{}).textContent)||'';if(ac.textContent!==at)ac.textContent=at;
+  if(at){ac.style.fontSize=Math.max(8,Math.min(19,Math.hypot(ux,uy)*.9)).toFixed(1)+'px';ac.style.left=(q0.x-rc.left).toFixed(1)+'px';ac.style.top=(q0.y-rc.top).toFixed(1)+'px'}
+}
 function carSvg(k){const c=CARS[k],cc=CCOLS[colOf(k)];if(!c.c||!cc)return c.svg;return c.svg.split(c.c[0]).join(cc[0]).split(c.c[1]).join(cc[1])}
 let carKind='sedan';try{carKind=localStorage.getItem('car')||'sedan'}catch(e){}
 if(!CARS[carKind]||!carOpen(carKind))carKind='sedan';   // zapisany, już usunięty model
 function showCar(){
   if(!CARS[carKind]||!carOpen(carKind))carKind='sedan';
-  $('carIcon').innerHTML=carSvg(carKind);plateEl();try{buildColRow()}catch(e){}
+  $('carIcon').innerHTML=carSvg(carKind);plateEl();try{buildColRow()}catch(e){}try{carTopBuild()}catch(e){}
   document.querySelectorAll('#cars button,#pickcars button').forEach(b=>{const on=b.dataset.k===carKind;b.classList.toggle('on',on);b.style.outline=on&&b.parentElement.id==='cars'?'3px solid #1a73e8':'none'});
 }
 function buildCars(){
@@ -12978,7 +13094,7 @@ function hrPlan(cam,s,S,kx,sh,kN){   // zdjęcia wysokiej rozdzielczości: {H �
     if(sp>22&&z>14)z=14;   // szybka jazda: bez najdrobniejszych kafelków (szkoda danych)
     HR.lz=z}
   // poziom bazowy: najdrobniejszy, przy którym całe płótno pokrywa najwyżej 16 kafelków; grubszy niż szczegółowy
-  let zb=0,RB=null;for(const L of [14,13,12,11,10,9,8]){if(z&&L>=z)continue;const R=rng(L);if((R[1]-R[0]+1)*(R[3]-R[2]+1)<=16){zb=L;RB=R;break}}
+  let zb=0,RB=null;for(const L of [15,14,13,12,11,10,9,8]){if(z&&L>=z)continue;const R=rng(L);if((R[1]-R[0]+1)*(R[3]-R[2]+1)<=16){zb=L;RB=R;break}}
   out.z=z;out.zb=zb;
   // stan w punkcie dla zwykłych zdjęć: 2 – leży tam pełny kafelek bazowy (zwykłe zdjęcie niepotrzebne; także poza płótnem), 1 – kafelek bazowy się wczytuje (do 4 s)
   // albo zaraz będzie zamówiony (zwykłego nie zamawiamy ani nie rysujemy), 0 – zdjęć wysokiej rozdzielczości tu nie ma (pusty kafelek, z dziurą, błąd) – zwykłe zdjęcie
@@ -13118,7 +13234,7 @@ function ortoLeaf(){   // tryb kafelków (Leaflet): zdjęcia nad mapą OSM (poza
   }
 }
 {const e=$('ortoCb');if(e){e.checked=ortoOn;e.onchange=()=>{
-  ortoOn=e.checked;LSput('ortoOn',ortoOn);ortoWarned=false;ortoErrN=0;ortoOkN=0;ortoFull=false;ortoShow=false;ortoVer++;vd=null;if(vec)sizeV();ortoHrSt();
+  ortoOn=e.checked;LSput('ortoOn',ortoOn);ortoWarned=false;ortoErrN=0;ortoOkN=0;ortoFull=false;ortoShow=false;ortoVer++;vd=null;if(vec)sizeV();ortoHrSt();if(vec)try{setZoom(zoomMul)}catch(_){}   // Wersja 225: inna granica przybliżenia ze zdjęciami i bez
   ortoLeaf();
   if(vec&&vecData)$('attr').textContent=vecAttr();
 }}}
