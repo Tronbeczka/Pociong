@@ -52,7 +52,9 @@ PLAN="""()=>{const S=$('rot').clientWidth,sh=vShift(S,vd.s,vd.cam),T=ortoPlan(vd
   return {z:P.z,zb:P.zb,H:T.H.length,nB,nb:P.nb,nb1:P.nb1,lv:[...new Set(T.H.map(h=>h.z))],L:T.L.length,full:T.full,s:vd.s,vq,mode:HR.mode,hrN:HR.n}}"""
 async def boot(p,la,lo,wu='load'):
     b,pg,logs=await launch(p,lat=la,lon=lo,app=APP,ls={'ortoOn':'true','wxMap':'false'})
+    await pg.evaluate("()=>{ortoOn=false}")   # pierwsze wczytanie strony (jeszcze bez podstawionego Geoportalu – zdjęcia wysokiej rozdzielczości zawodzą) nie zamawia już zdjęć; liczą się zapytania po przeładowaniu
     await pg.context.route('https://mapy.geoportal.gov.pl/**',geo)
+    REQ.clear()
     await pg.reload(wait_until=wu);await pg.wait_for_function("()=>{try{return typeof gpsOk!=='undefined'&&typeof onPos==='function'}catch(e){return false}}",timeout=20000)
     await pg.evaluate("()=>{if(night){night=false;applyNight()}}")   # tryb dzienny niezależnie od godziny testu
     return b,pg,logs
@@ -108,7 +110,7 @@ async def main():
         W['slow']=0
         await pg.evaluate("()=>recenter()");await pg.wait_for_timeout(1000)
         # 2D duże przybliżenie: okno szczegółowe obejmuje ekran, punkt kontrolny ostry i na miejscu
-        await cam(pg,2.4,0);await pg.wait_for_timeout(2500);await settleHR(pg,30)
+        await cam(pg,1.6,0);await pg.wait_for_timeout(2500);await settleHR(pg,30)   # ok. 4,5 px/m (od wersji 225 przybliżenie 2,4 daje na zdjęciach 6,7 px/m)
         st=await pg.evaluate(PLAN)
         q=await G.pshot(pg,'/tmp/shots/v224_2d.png',[list(T1)]);c=G.blob('/tmp/shots/v224_2d.png',q[0][0],q[0][1],14,G.CYA)
         n,tot=stdpx('/tmp/shots/v224_2d.png')

@@ -23,7 +23,7 @@ async def main():
         b,pg,logs=await launch(p,lat=la,lon=lo,app=APP,ls={'ortoOn':'true'})
         await pg.context.route('https://mapy.geoportal.gov.pl/**',geo)
         await pg.reload(wait_until='load');await pg.wait_for_function("()=>{try{return typeof gpsOk!=='undefined'&&typeof onPos==='function'}catch(e){return false}}",timeout=20000)
-        await goto(pg,la,lo,hd=0,speed=0,zoom=2.4,tilt=0,wait=800)
+        await goto(pg,la,lo,hd=0,speed=0,zoom=5/2.8,tilt=0,wait=800)   # 5 px/m (od wersji 225 na zdjęciach można przybliżyć bardziej – test zakłada dawną granicę)
         t(VER,await pg.evaluate("document.getElementById('ver').textContent")==VER)
         r=await G.waitHR(pg,40);await pg.wait_for_timeout(800)
         P('wczytane:',r)
@@ -51,7 +51,7 @@ async def main():
         st=await pg.evaluate("()=>{const S=$('rot').clientWidth,T=ortoPlan(vd.cam,vd.s,S,vd.kx,[0,0]);return {hz:T.hz,lz:HR.lz,lv:[...new Set(T.H.map(h=>h.z))],s:vd.s,vq}}")
         q,c,m=await look('zoom',10)
         P('zmiana przybliżenia: poziom przed',lz0,'po',st,'nowe zapytania',SLOW['n']-n0,'turkus',c,'purpura',m)
-        t('po zmianie przybliżenia: nowy poziom zamawiany, a wczytane kafelki poprzedniego poziomu dalej rysowane',st['lz']!=lz0 and lz0 in st['lv'] and SLOW['n']>n0 and c and not m,(lz0,st,c,m))
+        t('po zmianie przybliżenia: nowy poziom, punkt kontrolny dalej ostry, bez zwykłych zdjęć (od wersji 224 pod wczytywanymi kafelkami zawsze ostra warstwa bazowa – poprzedni poziom już nie jest potrzebny)',st['lz']!=lz0 and c and not m,(lz0,st,SLOW['n']-n0,c,m))
         # 3) szybka jazda: nowych kafelków nie zamawiamy, ale wczytane zostają
         st=await pg.evaluate("()=>{const g=gpsOk,lz=HR.lz;gpsOk=Object.assign({},g,{speed:25});const S=$('rot').clientWidth,T=ortoPlan(vd.cam,vd.s,S,vd.kx,[0,0]);gpsOk=g;HR.lz=lz;return {hz:T.hz,n:T.H.length}}")
         t('szybka jazda: najwyżej poziom 14 (od wersji 224 ostre zdjęcia są podkładem), wczytane ostre zdjęcia dalej rysowane',0<st['hz']<=14 and st['n']>0,st)

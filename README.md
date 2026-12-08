@@ -167,3 +167,12 @@ Każda wersja: `jz/patchNNN.py` (`python3 patchNNN.py poprzednia.html wynik.html
 - `pwt/t_v223.py` – szybka jazda: najwyżej poziom 14; rysowanych najwyżej 32 (16 bazowych + 16 okna); pamięć do 56 przed przycięciem do 48; zmiana przybliżenia dalej od progu histerezy
 - `pwt/x224.py` – pomiar malowania: wersja 224 (22–26 obrazków 512 px, bez zwykłych zdjęć) 1–2 ms; wersja 223 w tych samych widokach 82–106 ms (16 ostrych + ok. 90 zwykłych) – granica odkładania malowania w Chromium zależy od wszystkich obrazków, nie tylko ostrych
 - regresja wersji 224: t_v224, t_v221–t_v223, t_v219, t_v220, t_core, t_junc, t_hold, t_plates, t_v210, t_v216, t_v217, t_gest – wszystko zaliczone
+
+## Wersja 225 – auto dopasowane do drogi, bliższe przybliżenie, auto z góry zamiast strzałki
+
+- `jz/patch225.py` (+ `jz/cartop225.js` – auto z góry: wymiary i rysunki 25 modeli, dopasowanie ikony), `pwt/t_v225.py` (`APP=v225.html VER="wersja 225" python3 t_v225.py`)
+- test: na zdjęciach ikona 3D w prawdziwym rozmiarze (auto 1,8 m, najmniej 12 px); „+” do 40 px/m i nie dalej, „−” od razu (także po wyłączeniu zdjęć); auto z góry w widoku z góry: 36 × 94 px przy 20 px/m (±1 px), środek w miejscu auta (±1 px), przodem w kierunku jazdy (±2°), przy 2,8 px/m najmniej 12 px; mapa obrócona o 100° – auto z góry zamiast strzałki, histereza 55°/35°; światła stopu; wszystkie modele i lakier; bez zdjęć – ikona i granica 5 px/m jak dotąd
+- `pwt/t_v222.py` – rozmiar auta na zdjęciach: od wersji 225 prawdziwy
+- `pwt/t_v223.py`, `pwt/t_v224.py` – przybliżenie ustawione wprost (5 i ok. 4,5 px/m; „2,4” daje teraz na zdjęciach 6,7 px/m); t_v223 – po zmianie przybliżenia sprawdzany punkt kontrolny (ostry, bez zwykłych zdjęć), nie lista rysowanych poziomów; t_v224 – zapytania liczone od przeładowania strony (pierwsze wczytanie, jeszcze bez podstawionego Geoportalu, nie zamawia zdjęć)
+- `pwt/x225.py` (zrzuty na sztucznym zdjęciu dróg z trasą), `pwt/x225g.py` (galeria aut z góry)
+- regresja wersji 225: t_v225, t_v224, t_v223, t_v222, t_v221, t_v219, t_v220, t_core, t_junc, t_hold, t_plates, t_v210, t_v216, t_v217 – zaliczone na wersji ostatecznej; t_gest zaliczony na kompilacji różniącej się tylko wywołaniem setZoom przy przełączaniu zdjęć
