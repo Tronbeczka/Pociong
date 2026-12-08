@@ -124,3 +124,9 @@ Każda wersja: `jz/patchNNN.py` (`python3 patchNNN.py poprzednia.html wynik.html
 - `jz/patch218.py`, `pwt/t_v218.py` (`APP=v218.html PWA=pwa VER="wersja 218" python3 t_v218.py` – lokalny serwer; plik `wersja.json` zmieniany w teście)
 - w repozytorium aplikacji: `wersja.json` z numerem opublikowanej wersji – **przy każdej nowej wersji trzeba go zmienić** (aplikacja pyta wtedy o odświeżenie)
 - `pwt/t_v214.py` – sprawdzenie trybu aplikacji z ikony przyjmuje też zachowanie od wersji 218 (potwierdzenie zamiast ukrycia przycisku)
+
+## Wersja 219 – zdjęcia lotnicze (Geoportal, ortofotomapa GUGiK)
+
+- `jz/patch219.py`, `pwt/t_v219.py` (`APP=v219.html VER="wersja 219" python3 t_v219.py`)
+- Geoportal jest w testach nieosiągalny: kafelki WMTS (`TILEMATRIXSET=EPSG:3857`) zastępuje generator – szare tło i purpurowa kropka w znanym punkcie; test sprawdza, że kropka leży dokładnie tam, gdzie aplikacja rzutuje ten punkt (2D i 3D z obrotem)
+- regresja wersji 219: t_core, t_junc, t_hold, t_plates, t_v205–t_v210, t_v216–t_v218, t_gest – wszystko zaliczone
