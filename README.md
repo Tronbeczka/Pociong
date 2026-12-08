@@ -103,3 +103,18 @@ Moduł jezdni z pasami (199–203) i poziomy szerokości dróg zostają w histor
 - `pwt/t_v209.py` – `APP=v209.html REF=v208.html VER="wersja 209" python3 t_v209.py`: nakładanie ikon przy 6 przybliżeniach (płasko, pochylona, z trasą i bez, płynne oddalanie, jazda po trasie), miganie, grupy świateł, ustawienie gęstości znaków; z `REF` – porównanie liczby ikon, nakładań i czasu rysowania z poprzednią wersją (`REF=` pomija)
 - `pwt/tlmeas.py` – pierwszy pomiar nakładania się ikon świateł w v208 (do porównania)
 - uwaga: `t_dip`, `t_align`, `t_split` i `t_lanes` (części o płytach i pasach na jezdni z wersji 199–203) nie przechodzą od wersji 204 (cofnięcie dróg do v198) – tak samo w v208
+
+## Wersje 210–217 – osiem usprawnień (porządek ikonek, pomiar, pasy, aplikacja, mapa offline, skrzyżowania)
+
+Każda wersja: `jz/patchNNN.py` (`python3 patchNNN.py poprzednia.html wynik.html`) i test `pwt/t_vNNN.py` (`APP=… VER="wersja NNN" python3 t_vNNN.py`).
+
+- 210 – fotoradary, zdarzenia, parkingi i stacje w jednym układzie bez nakładania (z porównaniem rysowania przejazdów z v209: `REF=v209.html`)
+- 211 – licznik klatek z czasem warstw i „Kopiuj pomiar szybkości” (tryb właściciela)
+- 212 – wskazówka pasa w zapowiedzi manewru (16 układów pasów, jazda trasą z danymi o pasach)
+- 213 – ostrzeżenie o kończącym się pasie; `pwt/le_util.py` – trasy wzdłuż dróg z wyciągu OSM (`/tmp/wro/osm.pkl`), `pwt/le_survey.py` – przegląd ostrzeżeń na 6 trasach przez Wrocław
+- 214 – aplikacja na ekranie głównym: `pwa/` – `sw.js`, `manifest.webmanifest`, `ikony/` (w repozytorium aplikacji w katalogu głównym); test na lokalnym serwerze z prawdziwym service workerem (`PWA=pwa python3 t_v214.py`)
+- 215 – pełna mapa trasy w telefonie (oba przyciski to samo), samoczynne pobieranie (Wi-Fi / zawsze / przycisk)
+- 216 – trasa i auto na właściwym pasie (pasy z linii pasów, wersja 206)
+- 217 – powiększenie skrzyżowania: większe, wcześniej na szybkich drogach, z liniami pasów, strzałkami i trasą na pasie
+- `pwt/h.py`: przeglądarka testów blokuje service workery (`service_workers='block'`) – service worker aplikacji (od wersji 214) nie może przejmować zapytań testu
+- `pwt/reg.sh` – regresja: `bash reg.sh APP "wersja N" wynik.txt [testy…]`

@@ -1,0 +1,20 @@
+{
+  "name": "Przejazd – alert kolejowy",
+  "short_name": "Przejazd",
+  "description": "Nawigacja z ostrzeżeniami o przejazdach kolejowych i pociągach na trasie",
+  "lang": "pl",
+  "dir": "ltr",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0f7a3e",
+  "theme_color": "#0f7a3e",
+  "categories": ["navigation", "travel"],
+  "icons": [
+    {"src": "ikony/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "ikony/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "ikony/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
