@@ -134,3 +134,11 @@ Każda wersja: `jz/patchNNN.py` (`python3 patchNNN.py poprzednia.html wynik.html
 ## Wersja 220 – podpowiedzi adresów z TomTom, gdy Photon nie odpowiada
 
 - `jz/patch220.py`, `pwt/t_v220.py` (`APP=v220.html VER="wersja 220" python3 t_v220.py`) – Photon i TomTom zastąpione w teście; sprawdza awarię, zawieszenie (5 s), pomijanie Photona przez 5 min i adres przytrzymanego miejsca
+
+## Wersja 221 – ostrzejsze zdjęcia lotnicze, bez modeli budynków na zdjęciach
+
+- `jz/patch221.py`, `pwt/t_v221.py` (`APP=v221.html VER="wersja 221" python3 t_v221.py`; potrzebny pyproj – `pip install pyproj`)
+- ortofotomapa wysokiej rozdzielczości (WMTS HighResolution, EPSG:2180, kafelki 512 px): siatkę (początek E=100 000, N=850 000 m, piksel = ScaleDenominator·0,28 mm) i odwzorowanie PL-1992 sprawdzono zapytaniami GetFeatureInfo o arkusze ortofotomapy ±2 m od ich granic (Wrocław, Lublin); w teście kafelki generuje skrypt (położenie kropek liczy PROJ)
+- Playwright podaje odpowiedzi z pominięciem CORS – odmowę przeglądarki test odtwarza podmianą `img.src`
+- `pwt/t_v219.py` – od wersji 221 zapytania o zdjęcia wysokiej rozdzielczości (EPSG:2180) pomijane przy liczeniu poziomów; poziom zwykłych zdjęć może być o 1 wyższy
+- regresja wersji 221: t_core, t_junc, t_hold, t_plates, t_v205–t_v210, t_v216–t_v220, t_gest – wszystko zaliczone
