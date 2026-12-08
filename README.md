@@ -130,3 +130,7 @@ Każda wersja: `jz/patchNNN.py` (`python3 patchNNN.py poprzednia.html wynik.html
 - `jz/patch219.py`, `pwt/t_v219.py` (`APP=v219.html VER="wersja 219" python3 t_v219.py`)
 - Geoportal jest w testach nieosiągalny: kafelki WMTS (`TILEMATRIXSET=EPSG:3857`) zastępuje generator – szare tło i purpurowa kropka w znanym punkcie; test sprawdza, że kropka leży dokładnie tam, gdzie aplikacja rzutuje ten punkt (2D i 3D z obrotem)
 - regresja wersji 219: t_core, t_junc, t_hold, t_plates, t_v205–t_v210, t_v216–t_v218, t_gest – wszystko zaliczone
+
+## Wersja 220 – podpowiedzi adresów z TomTom, gdy Photon nie odpowiada
+
+- `jz/patch220.py`, `pwt/t_v220.py` (`APP=v220.html VER="wersja 220" python3 t_v220.py`) – Photon i TomTom zastąpione w teście; sprawdza awarię, zawieszenie (5 s), pomijanie Photona przez 5 min i adres przytrzymanego miejsca
