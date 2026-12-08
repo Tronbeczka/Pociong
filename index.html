@@ -1446,7 +1446,7 @@ body.night #ownDlg #ownOk{background:#6aa9ff;color:#0b1220}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 217</span> · Adresy: Photon · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 218</span> · Adresy: Photon · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -12742,10 +12742,13 @@ $('sigDens').value=sigDens;$('sigDens').onchange=()=>{sigDens=$('sigDens').value
 // (Chrome, Edge, Samsung) otwiera okno instalacji przeglądarki, gdzie indziej (iPhone – Safari) mówi, jak dodać ikonę; w uruchomionej z ikony aplikacji jest ukryty.
 let pwaEvt=null;
 function pwaStandalone(){try{return navigator.standalone===true||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches}catch(e){return false}}
-function pwaBtn(){const b=$('pwaInst');if(b)b.style.display=pwaStandalone()?'none':''}
+function pwaBtn(){   // Wersja 218: przycisk zawsze widoczny; w aplikacji uruchomionej z ikony – tylko potwierdzenie (dotąd był wtedy ukryty)
+  const b=$('pwaInst');if(!b)return;b.style.display='';b.textContent=pwaStandalone()?'Aplikacja jest na ekranie głównym':'Dodaj aplikację do ekranu głównego';
+}
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();pwaEvt=e;pwaBtn()});
 window.addEventListener('appinstalled',()=>{pwaEvt=null;pwaBtn();note('Aplikacja jest na ekranie głównym','Uruchamiaj ją z ikony – otworzy się bez paska przeglądarki.')});
 $('pwaInst').onclick=async()=>{
+  if(pwaStandalone()){dlg({ic:'check',title:'Aplikacja jest na ekranie głównym',text:'Korzystasz z aplikacji uruchomionej z ikony. Nowe wersje wczytują się same – gdy jakaś będzie, aplikacja zapyta o odświeżenie.',ok:'OK',no:false});return}
   if(pwaEvt){const e=pwaEvt;pwaEvt=null;try{await e.prompt();await e.userChoice}catch(err){}pwaBtn();return}
   const ua=navigator.userAgent||'',ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
   dlg({ic:'info',title:'Dodaj do ekranu głównego',left:true,ok:'Rozumiem',no:false,text:ios?
@@ -12757,6 +12760,35 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostnam
   const reg=()=>{try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}};
   if(document.readyState==='complete')reg();else window.addEventListener('load',reg);
 }
+
+// ================= Wersja 218: powiadomienie o nowej wersji aplikacji =================
+// Strona otwarta w przeglądarce potrafi zostać na starej wersji (telefon trzyma kartę w pamięci całymi dniami), więc nowe funkcje „nie przychodzą”. Aplikacja
+// sprawdza mały plik wersja.json (numer opublikowanej wersji): ok. 20 s po uruchomieniu, po każdym powrocie do aplikacji (najwyżej co 30 min) i co 3 godziny.
+// Gdy jest nowsza wersja, pyta o odświeżenie – nigdy w czasie nawigacji (dopiero po jej zakończeniu) ani gdy otwarte jest inne okienko. „Później” – nie pyta
+// o tę wersję do następnego uruchomienia; po „Odśwież” nie pyta ponownie przez 15 min (gdyby serwer jeszcze przez chwilę podawał starą stronę).
+const APPV=(()=>{const m=/(\d+)/.exec(($('ver')||{}).textContent||'');return m?+m[1]:0})();
+let verAt=0,verNew=0,verSkip=0,verAsking=false;
+async function verCheck(force){
+  const now=Date.now();if(!force&&now-verAt<30*60e3)return;verAt=now;
+  if(navigator.onLine===false||!/^https?:$/.test(location.protocol))return;
+  try{const r=await fetch('wersja.json?t='+now,{cache:'no-store'});if(!r.ok)return;const j=await r.json(),v=Math.floor(+j.v||0);if(v>APPV)verNew=v}catch(e){return}
+  verAsk();
+}
+async function verAsk(){
+  if(!verNew||verNew<=verSkip||verAsking||document.hidden)return;
+  if(route||window.preview)return;   // w czasie nawigacji nie przeszkadzamy
+  const d=$('dlg');if(d&&d.classList.contains('open'))return;
+  let la=null;try{la=JSON.parse(localStorage.getItem('verAsk')||'null')}catch(e){}
+  if(la&&la.v===verNew&&Date.now()-la.at<15*60e3)return;
+  verAsking=true;
+  const ok=await dlg({ic:'info',title:'Nowa wersja aplikacji',text:'Jest wersja '+verNew+' (masz '+APPV+'). Odświeżyć teraz? Ustawienia i zapisane dane zostaną.',ok:'Odśwież',no:'Później'});
+  verAsking=false;
+  if(ok){try{localStorage.setItem('verAsk',JSON.stringify({v:verNew,at:Date.now()}))}catch(e){}location.reload()}else verSkip=verNew;
+}
+setTimeout(()=>verCheck(true),20000);
+setInterval(()=>verCheck(false),3*3600e3);
+setInterval(verAsk,60e3);   // po zakończeniu nawigacji
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){verCheck(false);setTimeout(verAsk,1500)}});
 </script>
 </body>
 </html>
