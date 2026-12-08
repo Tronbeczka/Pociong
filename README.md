@@ -118,3 +118,9 @@ Każda wersja: `jz/patchNNN.py` (`python3 patchNNN.py poprzednia.html wynik.html
 - 217 – powiększenie skrzyżowania: większe, wcześniej na szybkich drogach, z liniami pasów, strzałkami i trasą na pasie
 - `pwt/h.py`: przeglądarka testów blokuje service workery (`service_workers='block'`) – service worker aplikacji (od wersji 214) nie może przejmować zapytań testu
 - `pwt/reg.sh` – regresja: `bash reg.sh APP "wersja N" wynik.txt [testy…]`
+
+## Wersja 218 – przycisk aplikacji zawsze widoczny, pytanie o nową wersję
+
+- `jz/patch218.py`, `pwt/t_v218.py` (`APP=v218.html PWA=pwa VER="wersja 218" python3 t_v218.py` – lokalny serwer; plik `wersja.json` zmieniany w teście)
+- w repozytorium aplikacji: `wersja.json` z numerem opublikowanej wersji – **przy każdej nowej wersji trzeba go zmienić** (aplikacja pyta wtedy o odświeżenie)
+- `pwt/t_v214.py` – sprawdzenie trybu aplikacji z ikony przyjmuje też zachowanie od wersji 218 (potwierdzenie zamiast ukrycia przycisku)

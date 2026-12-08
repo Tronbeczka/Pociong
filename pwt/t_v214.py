@@ -97,8 +97,8 @@ async def main():
         r=await pg.evaluate("""async()=>{let n=0;const e=new Event('beforeinstallprompt',{cancelable:true});e.prompt=()=>{n++;return Promise.resolve()};e.userChoice=Promise.resolve({outcome:'accepted'});
           window.dispatchEvent(e);$('pwaInst').click();await new Promise(r=>setTimeout(r,300));return {n,def:e.defaultPrevented,dlg:$('dlg').classList.contains('open')}}""")
         t('z oknem instalacji przeglądarki (Android Chrome): przycisk je otwiera',r['n']==1 and r['def'] and not r['dlg'],r)
-        hid=await pg.evaluate("()=>{const mm=window.matchMedia;window.matchMedia=q=>/display-mode: standalone/.test(q)?{matches:true,media:q,addEventListener(){},removeEventListener(){}}:mm.call(window,q);pwaBtn();const r=getComputedStyle($('pwaInst')).display==='none';window.matchMedia=mm;pwaBtn();return r&&getComputedStyle($('pwaInst')).display!=='none'}")   # tryb aplikacji (display-mode: standalone)
-        t('aplikacja uruchomiona z ikony: przycisku nie ma',hid,hid)
+        hid=await pg.evaluate("()=>{const mm=window.matchMedia;window.matchMedia=q=>/display-mode: standalone/.test(q)?{matches:true,media:q,addEventListener(){},removeEventListener(){}}:mm.call(window,q);pwaBtn();const b=$('pwaInst'),r=getComputedStyle(b).display==='none'||b.textContent==='Aplikacja jest na ekranie głównym';window.matchMedia=mm;pwaBtn();return r&&getComputedStyle(b).display!=='none'}")   # tryb aplikacji (display-mode: standalone): do wersji 217 przycisk ukryty, od 218 – potwierdzenie
+        t('aplikacja uruchomiona z ikony: przycisku nie ma (od wersji 218: potwierdzenie zamiast dodawania)',hid,hid)
         t('bez błędów strony',not logs,logs[:5])
         await c.close()
         # iPhone (Safari): podpowiedź dla iOS
