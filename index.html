@@ -1321,6 +1321,7 @@ body.night #ownDlg #ownOk{background:#6aa9ff;color:#0b1220}
   <label style="font-size:.9rem"><input type="checkbox" id="dmCb" checked> Widok kierowcy podczas trasy (szersze drogi, mgła, strzałki na trasie)</label>
   <label><input type="checkbox" id="laneCb"> Linie pasów na jezdni (dane z OpenStreetMap)</label>
   <label><input type="checkbox" id="ortoCb"> Zdjęcia lotnicze zamiast rysowanej mapy (Geoportal, tylko Polska; zużywa więcej danych)</label>
+  <div class="sInfo" id="ortoHrSt" style="display:none"></div>
   <label style="display:none!important"><input type="checkbox" id="leCb"> Auto na pasie, którym jedziesz (z GPS; przy słabym GPS – pas z trasy albo prawy)</label>
   <select id="sigDens" class="sec"><option value="all">Znaki na mapie: wszystkie</option><option value="main">Znaki na mapie: światła i STOP</option><option value="route">Znaki na mapie: tylko na trasie</option><option value="off">Znaki na mapie: ukryte</option></select>
   <select id="terrSel" class="sec"><option value="soft">Rzeźba terenu: delikatna</option><option value="strong">Rzeźba terenu: wyraźna</option><option value="off">Rzeźba terenu: wyłączona</option></select>
@@ -1447,7 +1448,7 @@ body.night #ownDlg #ownOk{background:#6aa9ff;color:#0b1220}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 221</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 222</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -3915,7 +3916,7 @@ function drawTurnArrow(){
   if(!(vec&&vf&&route&&nav&&nav.i>0&&!freeCam))return;
   const st=route.steps&&route.steps[nav.i];if(!st||!TURN_T.includes(st.type)||st.mod==='straight')return;
   const d=nav.d;if(!(d>8&&d<260))return;
-  const at=route.along+d,len=route.len,Rr=rw('tr',scaleCur),offF=dd=>{const p=singleLane?null:lnOffPx(route,dd);return (p==null?(singleLane?0:Rr/4):p)/scaleCur},al=Math.max(0,Math.min(1,(260-d)/100));
+  const at=route.along+d,len=route.len,Rr=rw('tr',scaleCur),offF=dd=>{if(ortoShow){const p=olOffPx(route,dd);return p==null?0:p/scaleCur}const p=singleLane?null:lnOffPx(route,dd);return (p==null?(singleLane?0:Rr/4):p)/scaleCur},al=Math.max(0,Math.min(1,(260-d)/100));
   const A0=routeAt(route,Math.max(0,at-30)),M=routeAt(route,Math.min(len,at)),B0=routeAt(route,Math.min(len,at+22));
   const turn=Math.abs(((bear(M[0],M[1],B0[0],B0[1])-bear(A0[0],A0[1],M[0],M[1])+540)%360)-180);   // 180° = prosto
   if(180-turn<20)return;   // łagodny łuk – bez strzałki
@@ -3924,7 +3925,7 @@ function drawTurnArrow(){
     const dd=Math.max(0,Math.min(len,at+q)),c=routeAt(route,dd),a=routeAt(route,Math.max(0,dd-4)),b=routeAt(route,Math.min(len,dd+4)),r=rad(bear(a[0],a[1],b[0],b[1])+90),off=offF(dd);
     const p=proj(c[0]+Math.cos(r)*off/111195,c[1]+Math.sin(r)*off/(111195*Math.cos(rad(c[0]))));if(!p)return;pts.push(p);
   }
-  const n=pts.length,kk=Math.max(.4,Math.min(1.25,pts[Math.floor(n/2)].k)),w=Math.max(5,Math.min(13,Rr*.3))*kk;
+  const n=pts.length,kk=Math.max(.4,Math.min(1.25,pts[Math.floor(n/2)].k)),w=(ortoShow?Math.max(3,Math.min(13,.3*(olLwAt(route,at)||3.25)*scaleCur)):Math.max(5,Math.min(13,Rr*.3)))*kk;   // Wersja 222: na zdjęciach strzałka mieści się w pasie
   const E=pts[n-1],P=pts[n-3],ang=Math.atan2(E.y-P.y,E.x-P.x),hl=w*2.2,hw=w*1.5,ux=Math.cos(ang),uy=Math.sin(ang);
   mx.save();mx.lineCap='butt';mx.lineJoin='round';
   for(const pass of [0,1]){
@@ -4237,7 +4238,7 @@ var setCat;   // przełącza kategorię ustawień ('' = lista)
 {
   const G=k=>document.querySelector('#settings .sc[data-g="'+k+'"]');
   const mv=(g,ids)=>ids.forEach(id=>{const e=$(id);if(!e)return;const n=e.tagName==='LABEL'||e.tagName==='SELECT'||e.tagName==='BUTTON'||e.tagName==='DIV'?e:(e.closest('label')||e);G(g).appendChild(n)});
-  mv('look',['night','mapmode','ortoCb','theme','uiSize','autonight','dimOn','dmCb','laneCb','leCb','sigDens','terrSel','det3Sel']);
+  mv('look',['night','mapmode','ortoCb','ortoHrSt','theme','uiSize','autonight','dimOn','dmCb','laneCb','leCb','sigDens','terrSel','det3Sel']);
   G('snd').prepend($('voice').closest('label'));
   mv('drive',['start']);
   mv('snd',['sndmode','vsel','vtest','vmode','vbose','sndsel','volTrain','volNav','volRoad','vcTrain','vcNav','vcRoad','sigsnd','alarmOn']);
@@ -5113,7 +5114,7 @@ function altPts(r,sc){
 function drawAlts(){
   const L=planRoute.alts;if(!L||L.length<2||!vf)return;
   if(!(window.preview||$('pick').style.display!=='none'))return;
-  const aw=Math.max(4.2,routeLw(vf.s,rw('tr',vf.s))*.68);   // wybrana trasa jest zawsze wyraźnie szersza od alternatyw
+  const aw=(ortoShow&&!(window.preview||(tiltE()<8&&scaleCur<.45)))?Math.max(3,.72*3.25*vf.s*.68):Math.max(4.2,routeLw(vf.s,rw('tr',vf.s))*.68);   // wybrana trasa jest zawsze wyraźnie szersza od alternatyw (Wersja 222: na zdjęciach – od linii na pasie)
   L.forEach((r,i)=>{
     if(r===planRoute.r)return;
     const co=altPts(r,vf.s);let on=false;
@@ -7123,7 +7124,7 @@ function paintVec(cam,sh,sp){   // cam – środek płótna; sh – o ile px ekr
   $('view').style.background=pal.bg;document.documentElement.style.setProperty('--sky',pal.bg);
   c.setTransform(vq,0,0,vq,0,0);
   c.fillStyle=pal.bg;c.fillRect(0,0,S,S);
-  const OT=ortoOn?ortoPlan(cam,s,S,kx,sh):null,OF=!!(OT&&OT.full);ortoFull=OF;   // Wersja 219: zdjęcia lotnicze; OF – zdjęcia pokrywają całe płótno, więc rysowanej mapy pod nimi nie malujemy
+  const OT=ortoOn?ortoPlan(cam,s,S,kx,sh):null,OF=!!(OT&&OT.full);ortoFull=OF;ortoShow=!!(OT&&(ortoShow?OT.cov>=.3:OT.cov>=.6));   // Wersja 222: ortoShow – zdjęcia widać (trasa w prawdziwych szerokościach pasów)   // Wersja 219: zdjęcia lotnicze; OF – zdjęcia pokrywają całe płótno, więc rysowanej mapy pod nimi nie malujemy
   const dm=dmA>.02;   // widok kierowcy: szersze drogi, cień jezdni, chodniki, wyraźne pasy, nocą poświata latarni
   const terr=Q=>{for(const k of TERR)if(Q[k]&&pal[k]){c.fillStyle=pal[k];c.fill(Q[k])}};
   // przy oddaleniu minimalna szerokość małych ulic maleje, a najmniejsze znikają – zamiast białych plam zostaje czytelna siatka
@@ -7423,11 +7424,13 @@ function drawRouteTop(){
     if((b[1]-a[1])*cx*(c[1]-b[1])*cx+(b[0]-a[0])*(c[0]-b[0])<0){pts.splice(1,1);jl.splice(0,1)}else break;
   }
   // niebieska linia tylko na naszym pasie: przesuwamy ją w bok tak jak samochód (blisko auta – jego bieżący pas, dalej – prawy pas albo środek)
-  const Rr=rw('tr',scaleCur),def=singleLane?0:Rr/4,lc=laneCur==null?def:laneCur;
+  const pm=!!(ortoShow&&!ovs);   // Wersja 222: na zdjęciach lotniczych – trasa na prawdziwym pasie, szerokość jak na zdjęciu (przegląd z góry – jak dotąd)
+  const Rr=rw('tr',scaleCur),def=pm?0:singleLane?0:Rr/4,lc=laneCur==null?def:laneCur;
+  if(pm)try{olPlan(R)}catch(e){R.olp=null;errNote('pas na zdjęciach',e)}
   try{lnPlan(R)}catch(e){R.lp=null}   // plan pasów: gdzie jest który pas i który pas wybrać przed manewrem
   let dcum=[0];
   for(let i=1;i<pts.length;i++)dcum.push(dcum[i-1]+dist(pts[i-1][0],pts[i-1][1],pts[i][0],pts[i][1]));
-  const offAt=d=>{const p=singleLane?null:lnOffPx(R,ca+d);if(p==null)return d<60?lc:d>140?def:lc+(def-lc)*(d-60)/80;const w=Math.min(1,d/45);return lc*(1-w)+p*w};   // dalej niż 45 m: pas z planu
+  const offAt=pm?(d=>{const p=olOffPx(R,ca+d),w=Math.min(1,d/45);return lc*(1-w)+(p==null?lc:p)*w}):d=>{const p=singleLane?null:lnOffPx(R,ca+d);if(p==null)return d<60?lc:d>140?def:lc+(def-lc)*(d-60)/80;const w=Math.min(1,d/45);return lc*(1-w)+p*w};   // dalej niż 45 m: pas z planu
   // Wersja 190: gładka linia trasy. Dotąd przesunięcie na pas liczone było tylko w wierzchołkach trasy, więc zmiana pasa w planie (inna liczba pasów na kolejnym
   // odcinku, chwilowe dopasowanie do drogi poprzecznej na skrzyżowaniu) dawała ostre załamania i zygzaki, a zakręty miały ostre narożniki. Teraz: trasa jest
   // próbkowana co 2,5 m (dalej rzadziej), przesunięcie bez pojedynczych skoków (mediana), zmienia się najwyżej o 0,35 m na metr drogi i jest wygładzone, a kierunek
@@ -7457,8 +7460,9 @@ function drawRouteTop(){
     pts.push(P);dcum.push(S[i]);JS.push(SG[i]);pr.push(proj(P[0],P[1]));
   }
   if(window.__dbgRt)window.__dbgRt({pts,pr});   // hak testowy (run138)
-  const lw=routeLw(scaleCur,Rr);
-  const lfAt=d=>{const q=singleLane?null:lnAt(R,ca+d);if(!q)return 1;const P=q[0],i=q[1],j=Math.min(P.n-1,i+1),m=P.mf[i]+(P.mf[j]-P.mf[i])*q[2];if(m<.02)return 1;
+  const pmW=pm?(olLwAt(R,ca+10)||3.25):0,lw=pm?Math.max(4.5,.72*pmW*scaleCur)/1.3:routeLw(scaleCur,Rr);   // Wersja 222: na zdjęciach linia z obrysem zajmuje ok. 72% szerokości pasa
+  if(window.__dbgRt2)window.__dbgRt2({pm,lw,pmW,lc,ca});   // hak testowy
+  const lfAt=pm?(d=>{const w=olLwAt(R,ca+d);return w?Math.round(w/pmW*25)/25:1}):d=>{const q=singleLane?null:lnAt(R,ca+d);if(!q)return 1;const P=q[0],i=q[1],j=Math.min(P.n-1,i+1),m=P.mf[i]+(P.mf[j]-P.mf[i])*q[2];if(m<.02)return 1;
     const fit=Math.max(.6,Math.min(1,rw(LN_K[P.kc[i]],scaleCur)/2*.78/(lw*1.55)));return Math.round((1-m*(1-fit))*25)/25};
   const pieces=[];
   for(let i=0;i<pr.length-1;i++){const a=pr[i],b=pr[i+1];if(!a||!b)continue;let v=0;for(let q=JS[i];q<=JS[i+1];q++)v=Math.max(v,jl[q]||0);pieces.push({a,b,lv:v,lf:lfAt((dcum[i]+dcum[i+1])/2)})}
@@ -7479,14 +7483,14 @@ function drawRouteTop(){
   const dm=dmA>.02,fadeA=r=>dm?Math.max(.22,Math.min(1,(r.ks/r.n-.26)/.5)):1;   // widok kierowcy: daleka część trasy blednie w mgle
   if(dm&&!ovs&&!ecoOn&&!lite){   // „dywan” trasy: miękka poświata pod linią (w kolorze natężenia ruchu)
     mx.lineCap='butt';   // przezroczyste kawałki nie mogą nakładać się zaokrąglonymi końcami (ciemniejsze kropki na złączeniach)
-    for(const [wm,al] of [[3.3,.10],[2.2,.16]])for(const r of runs){
+    for(const [wm,al] of pm?[[1.3/.72,.2]]:[[3.3,.10],[2.2,.16]])for(const r of runs){   // na zdjęciach: poświata na szerokość pasa
       mx.globalAlpha=al*fadeA(r)*dmA;mx.strokeStyle=r.lv?JC[r.lv]:pal.route;
       mx.beginPath();mx.moveTo(r.xy[0],r.xy[1]);for(let i=2;i<r.xy.length;i+=2)mx.lineTo(r.xy[i],r.xy[i+1]);
-      mx.lineWidth=lw*wm*(r.lf<1?r.lf*.72:1)*Math.max(.3,Math.min(1.25,r.ks/r.n));mx.stroke();   // na drodze z pasami poświata nie przykrywa sąsiednich pasów
+      mx.lineWidth=lw*wm*(pm?r.lf:r.lf<1?r.lf*.72:1)*Math.max(.3,Math.min(1.25,r.ks/r.n));mx.stroke();   // na drodze z pasami poświata nie przykrywa sąsiednich pasów
     }
     mx.globalAlpha=1;mx.lineCap='round';
   }
-  const layers=[[lw*1.55,dm&&!ovs?pal.rcaseD:pal.rcase],[lw*1.02,pal.route]];   // niebieska linia z ciemnym obrysem po bokach (w widoku kierowcy prawie czarnym – tam kontrastuje z liniami pasów)
+  const layers=pm?[[lw*1.3,pal.rcaseD],[lw,pal.route]]:[[lw*1.55,dm&&!ovs?pal.rcaseD:pal.rcase],[lw*1.02,pal.route]];   // Wersja 222: na zdjęciach cienki ciemny obrys   // niebieska linia z ciemnym obrysem po bokach (w widoku kierowcy prawie czarnym – tam kontrastuje z liniami pasów)
   if(ovs)layers.unshift([lw*1.55+3.4,pal.rhalo]);   // z góry/z daleka: jasna obwódka oddziela linię od ciemnych dróg i torów
   for(const [w,col] of layers){
     for(const r of runs){
@@ -7685,6 +7689,7 @@ function routeCutPolys(){   // pasy do wycięcia z rysowania trasy w bieżącej 
   return polys;
 }
 function routeCutBegin(){   // przycięcie rysowania trasy do obszaru poza jezdniami mostów, pod którymi trasa przejeżdża; zwraca 1, gdy trzeba wywołać routeCutEnd
+  if(ortoShow)return 0;   // Wersja 222: na zdjęciach bez przycinania (mosty z mapy są szersze niż na zdjęciu)
   let on=0;
   try{
     const polys=routeCutPolys();if(!polys.length)return 0;
@@ -9341,6 +9346,7 @@ function freeLanePos(){
 }
 // docelowe położenie auta w poprzek jezdni (px od osi drogi, + = w prawo): domyślnie prawy pas; przed skrętem w lewo / przy zmianie pasa – przesunięcie w lewo
 function laneTarget(Rr){
+  if(ortoShow&&route&&carAl!=null){try{olPlan(route)}catch(e){route.olp=null}const p=olOffPx(route,carAl+5);return p==null?0:p}   // Wersja 222: na zdjęciach – prawdziwy pas
   let tgt=Rr/4;
   if(checkSingleLane())return 0;   // jeden pas: auto na środku drogi
   if(route&&carAl!=null){const p=lnOffPx(route,carAl+5);if(p!=null)return p}   // znamy pasy tej drogi: pas z planu trasy
@@ -9428,7 +9434,7 @@ function updCarSnap(){
   const w=Math.max(0,Math.min(1,(30-m.off)/15)),c=dAt(route,m.along),a=dAt(route,Math.max(0,m.along-6)),b=dAt(route,Math.min(route.len,m.along+6));
   const brg=dist(a[0],a[1],b[0],b[1])>2?bear(a[0],a[1],b[0],b[1]):lastH;
   carAl=m.along;try{lnPlan(route)}catch(e){route.lp=null}
-  let tg=laneTarget(Rr);{const le=singleLane?null:leAtPx(c[0],c[1],brg);if(le!=null)tg=le}   // Wersja 187: pas z GPS (gdy pewny), inaczej pas z planu trasy
+  let tg=laneTarget(Rr);{const le=(singleLane||ortoShow)?null:leAtPx(c[0],c[1],brg);if(le!=null)tg=le}   // Wersja 187: pas z GPS (gdy pewny), inaczej pas z planu trasy
   if(laneCur==null)laneCur=tg;
   const prev=laneCur;laneCur+=(tg-laneCur)*.07;laneYaw+=(Math.max(-9,Math.min(9,(laneCur-prev)*14))-laneYaw)*.2;   // płynna zmiana pasa + lekkie wychylenie auta
   const lanePx=laneCur,laneM=lanePx/scaleCur;
@@ -12827,6 +12833,53 @@ setInterval(verAsk,60e3);   // po zakończeniu nawigacji
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){verCheck(false);setTimeout(verAsk,1500)}});
 
 
+
+// ================= Wersja 222: trasa na właściwym pasie na zdjęciach lotniczych =================
+// Rysowana mapa pokazuje drogi ok. 2,4 raza szersze niż w rzeczywistości, więc przesunięcia trasy na pas i jej szerokość były dobrane do tych szerokości.
+// Na zdjęciu jezdnia ma prawdziwą szerokość: trasa stała na środku drogi albo na poboczu i zakrywała kilka pasów. Teraz (gdy widać zdjęcia) położenie liczymy
+// w prawdziwych metrach: oś drogi z OSM leży na środku jezdni, pasy mają typową szerokość dla klasy drogi, środek pasa k (0 = lewy w naszym kierunku) leży
+// (−N/2 + pasy przeciwne + pasy środkowe + k + ½) · szerokość pasa na prawo od osi (N – wszystkie pasy). Pas: skrajnie prawy dostępny dla aut (bez buspasa),
+// przed skrętem – pas manewru (jak na mapie). Droga bez danych o pasach: dwukierunkowa – środek prawej połowy, jednokierunkowa lub serwisowa – środek drogi.
+// Linia trasy z obrysem ma ok. 72% szerokości pasa (zmieści się w nim także przy lekkim przesunięciu zdjęcia względem OSM).
+var OLP_ST=4;
+var olLW=k=>k==='mw'||k==='mwl'?3.6:k==='pr'?3.4:k==='sc'?3.25:k==='tr'?3.1:k==='rs'?2.9:2.7;   // typowa szerokość pasa [m] dla klasy drogi
+function olPlan(R){
+  if(!R||!(R.len>0))return null;
+  const al=R.along||0,now=performance.now();let P=R.olp;
+  if(P&&P.sid===R.sid&&P.sf===R.snapFor&&al>=P.a0+40&&al<=P.a0+(P.n-1)*OLP_ST-1000&&(P.lv===laneVer||now-P.at<700))return P;
+  const st=OLP_ST,a0=Math.max(0,al-60),a1=Math.min(R.len,al+1600),n=Math.max(2,Math.ceil((a1-a0)/st)+1);
+  const off=new Float32Array(n).fill(NaN),lw=new Float32Array(n).fill(NaN),man=[];
+  if(R.steps)for(let j=1;j<R.steps.length;j++){const s=R.steps[j];if(s.off<a0-10)continue;if(s.off>a1+260)break;if(s.type!=='arrive'&&s.type!=='depart')man.push(s)}
+  let mi=0;
+  for(let i=0;i<n;i++){
+    const a=a0+i*st,p=dAt(R,a),q1=dAt(R,Math.max(0,a-5)),q2=dAt(R,Math.min(R.len,a+5));
+    if(dist(q1[0],q1[1],q2[0],q2[1])<3)continue;
+    const brg=bear(q1[0],q1[1],q2[0],q2[1]),m=LANEW.size?lnMatch(p[0],p[1],brg,6,false):null;
+    if(m){const w=m.w,fwd=m.fwd,nt=fwd?w.nf:w.nb,no=fwd?w.nb:w.nf,mask=(fwd?w.xf:w.xb)|0,W=olLW(w.k);
+      if(nt>=1){
+        let kD=nt-1;while(kD>0&&(mask>>kD&1))kD--;   // skrajnie prawy pas dla zwykłych aut
+        const cen=k=>(-w.N/2+no+w.c+k+.5)*W;let o=cen(kD);
+        while(mi<man.length&&man[mi].off<a-4)mi++;
+        if(mi<man.length){const s=man[mi],dm=s.off-a;if(dm<=200){const k=llManLane(s,nt,mask);if(k!=null&&k!==kD){const t=dm<=70?1:llSm((200-dm)/130);o+=(cen(k)-o)*t}}}
+        // punkt trasy leży na osi drogi z kafelków mapy (uproszczonej, z dokładnością do ok. 0,5 m); przesunięcie liczymy od osi drogi w OSM (tej samej, co na zdjęciu)
+        const g=w.g,ii=m.i,kq=111195*Math.cos(rad(p[0])),ax=(g[2*ii+1]-p[1])*kq,ay=(g[2*ii]-p[0])*111195,dx=(g[2*ii+3]-p[1])*kq-ax,dy=(g[2*ii+2]-p[0])*111195-ay,L2=dx*dx+dy*dy;
+        let sd=0;if(L2>.01){let tt=-(ax*dx+ay*dy)/L2;tt=tt<0?0:tt>1?1:tt;const L=Math.sqrt(L2),qx=ax+dx*tt,qy=ay+dy*tt;let ux=dx/L,uy=dy/L;if(!fwd){ux=-ux;uy=-uy}sd=-qx*uy+qy*ux;if(Math.abs(sd)>3)sd=0}   // sd – punkt trasy względem osi OSM, + w prawo
+        off[i]=o-sd;lw[i]=W;continue}}
+    const r=roadAt(p[0],p[1],rad(brg));
+    if(r){const W=olLW(r.c);off[i]=(r.o||r.c==='sv')?0:W/2;lw[i]=W}
+  }
+  for(let i=1;i<n-1;i++)if(isNaN(off[i])&&!isNaN(off[i-1])){let b=i;while(b<n&&isNaN(off[b])&&b-i<5)b++;if(b<n&&!isNaN(off[b])&&b-i<5)for(let q=i;q<b;q++){const t=(q-i+1)/(b-i+1);off[q]=off[i-1]+(off[b]-off[i-1])*t;lw[q]=lw[i-1]+(lw[b]-lw[i-1])*t}}   // krótkie przerwy – uzupełnione
+  R.olp={sid:R.sid,sf:R.snapFor,a0,n,off,lw,lv:laneVer,at:now};return R.olp;
+}
+function olAt(R,al,A){const P=R&&R.olp;if(!P)return null;const f=(al-P.a0)/OLP_ST;if(f<0||f>P.n-1)return null;
+  const i=Math.floor(f),j=Math.min(P.n-1,i+1),t=f-i,a=P[A][i],b=P[A][j];if(isNaN(a)&&isNaN(b))return null;return isNaN(a)?b:isNaN(b)?a:a+(b-a)*t}
+function olOffPx(R,al){const o=olAt(R,al,'off');return o==null?null:o*scaleCur}   // przesunięcie trasy/auta w poprzek jezdni [px], + w prawo
+function olLwAt(R,al){return olAt(R,al,'lw')}   // szerokość pasa [m]
+function ortoHrSt(){   // stan ostrzejszych zdjęć (wysoka rozdzielczość) pod przełącznikiem w ustawieniach
+  const e=$('ortoHrSt');if(!e)return;
+  const t=!ortoOn?'':HR.mode===1?'Ostre zdjęcia (piksel 5–10 cm) są używane przy aucie tam, gdzie Geoportal je ma – zwykle w miastach.':HR.mode<0?'Ostrzejsze zdjęcia niedostępne: Geoportal nie pozwala aplikacji ich sprawdzić. Zostają zwykłe zdjęcia.':'';
+  if(e.textContent!==t)e.textContent=t;e.style.display=t?'':'none';
+}
 // ================= Wersja 221: ostrzejsze zdjęcia – ortofotomapa wysokiej rozdzielczości (GUGiK) =================
 // Zwykła warstwa zdjęć Geoportalu (StandardResolution, siatka map internetowych) ma piksel ok. 0,2 m i jest mocno skompresowana – drogi i linie na jezdni
 // są rozmyte. Geoportal udostępnia też ortofotomapę wysokiej rozdzielczości (piksel 5–10 cm; w miastach zwykle zdjęcia z ostatnich lat), ale tylko w układzie
@@ -12927,9 +12980,9 @@ function hrPlan(cam,s,S,kx,sh,kN){   // okno zdjęć wysokiej rozdzielczości wo
 // Rysowana mapa zostaje pod spodem tam, gdzie zdjęć brak (poza Polską, bez sieci, w trakcie wczytywania). Trasa, przejazdy, tory i nazwy ulic – na zdjęciach.
 var ORTO_URL='https://mapy.geoportal.gov.pl/wss/service/PZGIK/ORTO/WMTS/StandardResolution?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=ORTOFOTOMAPA&STYLE=default&FORMAT=image/jpeg&TILEMATRIXSET=EPSG:3857&TILEMATRIX=EPSG:3857:{z}&TILEROW={y}&TILECOL={x}';
 var ORTO_BB=[13.8,48.8,24.4,55.0],ORTO_ATTR='zdjęcia © GUGiK';
-var ortoOn=LSget('ortoOn',false)===true,ortoVer=0,ortoFull=false,ortoTm=null,ortoErrN=0,ortoOkN=0,ortoWarned=false,ortoL=null;
+var ortoOn=LSget('ortoOn',false)===true,ortoShow=false,ortoVer=0,ortoFull=false,ortoTm=null,ortoErrN=0,ortoOkN=0,ortoWarned=false,ortoL=null;
 var ORTO=new Map();   // 'z/x/y' -> {img, st: 0 wczytuje / 1 gotowy / 2 błąd, t, u}
-function ortoBump(){if(!ortoTm)ortoTm=setTimeout(()=>{ortoTm=null;ortoVer++},180)}   // nowe zdjęcia: jedno przemalowanie na paczkę kafelków
+function ortoBump(){if(!ortoTm)ortoTm=setTimeout(()=>{ortoTm=null;ortoVer++;ortoHrSt()},180)}   // nowe zdjęcia: jedno przemalowanie na paczkę kafelków
 function ortoWarn(){if(!ortoWarned&&ortoErrN>=8&&ortoOkN===0){ortoWarned=true;note('Zdjęcia lotnicze niedostępne','Geoportal nie odpowiada – pokazuję zwykłą mapę.')}}
 function ortoTile(z,x,y,load){
   const k=z+'/'+x+'/'+y,now=performance.now();let o=ORTO.get(k);
@@ -12956,23 +13009,24 @@ function ortoPlan(cam,s,S,kx,sh){   // kafelki zdjęć dla płótna S×S px wok�
   const rng=(z,b)=>{const n=2**z,a=tf(b[3],b[0],n),c=tf(b[2],b[1],n);return [Math.floor(a[0]),Math.floor(c[0]),Math.floor(a[1]),Math.floor(c[1])]};
   const B=box(0,0,S,S);let z=zt,R;
   for(;;){R=rng(z,B);if((R[1]-R[0]+1)*(R[3]-R[2]+1)<=64||z<=6)break;z--}
-  const L=[],want=[];let full=true;
+  const L=[],want=[];let full=true,inN=0,okN=0;   // Wersja 222: inN/okN – kafelki płótna w zasięgu zdjęć / pokryte zdjęciem
   const tiles=(z,R,fine)=>{
     const n=2**z,lonOf=x=>x/n*360-180,latOf=y=>Math.atan(Math.sinh(Math.PI*(1-2*y/n)))*180/Math.PI;
     for(let y=R[2];y<=R[3];y++)for(let x=R[0];x<=R[1];x++){
       const w0=lonOf(x),w1=lonOf(x+1),n0=latOf(y),n1=latOf(y+1);
       const dx=S/2+s*(w0-cam.lon)*kx,dy=S/2-s*(n0-cam.lat)*111195,dw=s*(w1-w0)*kx,dh=s*(n0-n1)*111195;
       if(w1<ORTO_BB[0]||w0>ORTO_BB[2]||n0<ORTO_BB[1]||n1>ORTO_BB[3]){if(!fine)full=false;continue}   // poza zasięgiem zdjęć
+      if(!fine)inN++;
       if(HP.st){const s1=HP.st(n0,w0),s2=HP.st(n0,w1),s3=HP.st(n1,w0),s4=HP.st(n1,w1);   // Wersja 221: zwykły kafelek pod zdjęciami wysokiej rozdzielczości
-        if(s1===2&&s2===2&&s3===2&&s4===2)continue;   // w całości pod pełnymi – niepotrzebny (miejsce i tak pokryte)
+        if(s1===2&&s2===2&&s3===2&&s4===2){if(!fine)okN++;continue}   // w całości pod pełnymi – niepotrzebny (miejsce i tak pokryte)
         if(fine&&(s1===1||s2===1||s3===1||s4===1)){const o=ortoTile(z,x,y,false);if(o&&o.st===1)L.push({img:o.img,sx:0,sy:0,sw:256,sh:256,dx,dy,dw,dh});continue}}   // tamte jeszcze się wczytują – zamówimy go dopiero, gdy okażą się puste
       want.push({z,x,y,d:Math.hypot(dx+dw/2-S/2,dy+dh/2-S/2)+(fine?1e6:0)});
       const o=ortoTile(z,x,y,false);
-      if(o&&o.st===1){L.push({img:o.img,sx:0,sy:0,sw:256,sh:256,dx,dy,dw,dh});continue}
+      if(o&&o.st===1){L.push({img:o.img,sx:0,sy:0,sw:256,sh:256,dx,dy,dw,dh});if(!fine)okN++;continue}
       if(fine)continue;   // ostrzejszy kafelek jeszcze się wczytuje – pod spodem zostaje zwykły
       let got=false;
       for(let d=1;d<=5&&z-d>=0;d++){const ax=x>>d,ay=y>>d,p=ortoTile(z-d,ax,ay,false);
-        if(p&&p.st===1){const f=256/(1<<d);L.push({img:p.img,sx:(x-(ax<<d))*f,sy:(y-(ay<<d))*f,sw:f,sh:f,dx,dy,dw,dh});got=true;break}}
+        if(p&&p.st===1){const f=256/(1<<d);L.push({img:p.img,sx:(x-(ax<<d))*f,sy:(y-(ay<<d))*f,sw:f,sh:f,dx,dy,dw,dh});got=true;okN++;break}}
       if(!got)full=false;
     }
   };
@@ -12986,7 +13040,7 @@ function ortoPlan(cam,s,S,kx,sh){   // kafelki zdjęć dla płótna S×S px wok�
   want.sort((a,b)=>a.d-b.d);for(const q of want)ortoTile(q.z,q.x,q.y,true);   // najpierw pokrycie całego płótna (od środka), potem ostrzejsze
   HP.req();
   if(ORTO.size>300||HR.n>44)ortoTrim();
-  return {L,full,z,zt,H:HP.H,hz:HP.z};
+  return {L,full,z,zt,H:HP.H,hz:HP.z,cov:inN?okN/inN:0};
 }
 function ortoPaint(c,OT,night){
   const H=OT.H||[];if(!OT.L.length&&!H.length)return;
@@ -13016,7 +13070,7 @@ function ortoLeaf(){   // tryb kafelków (Leaflet): zdjęcia nad mapą OSM (poza
   }
 }
 {const e=$('ortoCb');if(e){e.checked=ortoOn;e.onchange=()=>{
-  ortoOn=e.checked;LSput('ortoOn',ortoOn);ortoWarned=false;ortoErrN=0;ortoOkN=0;ortoFull=false;ortoVer++;vd=null;if(vec)sizeV();
+  ortoOn=e.checked;LSput('ortoOn',ortoOn);ortoWarned=false;ortoErrN=0;ortoOkN=0;ortoFull=false;ortoShow=false;ortoVer++;vd=null;if(vec)sizeV();ortoHrSt();
   ortoLeaf();
   if(vec&&vecData)$('attr').textContent=vecAttr();
 }}}
