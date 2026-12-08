@@ -1446,7 +1446,7 @@ body.night #ownDlg #ownOk{background:#6aa9ff;color:#0b1220}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 215</span> · Adresy: Photon · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 216</span> · Adresy: Photon · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -8354,7 +8354,8 @@ function llWay(D,w){
   arrows(T.tf,true);if(two)arrows(T.tb,false);
   let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(let i=0;i<n;i++){if(PX[i]<x0)x0=PX[i];if(PX[i]>x1)x1=PX[i];if(PY[i]<y0)y0=PY[i];if(PY[i]>y1)y1=PY[i]}
   const bb=D.bb,full=!!bb&&x0-60>bb[0]&&y0-60>bb[1]&&x1+60<bb[2]&&y1+60<bb[3];   // całe otoczenie drogi było w danych mapy – wynik zostaje po przeładowaniu mapy
-  return {id:w.id,D,lat0:D.lat,lon0:D.lon,full,L:out,A:AR,zk,near:LL.nearIds.has(w.id)};
+  const B={X,Y,OK,RR,LL:LL_,OC,AF:GF.A,AB:GB?GB.A:null,ancF:GF.anc,ancB:GB?GB.anc:'c',two,n:m};   // Wersja 216: pasmo pasów w próbkach – trasa i auto na pasie
+  return {id:w.id,D,lat0:D.lat,lon0:D.lon,full,L:out,A:AR,zk,near:LL.nearIds.has(w.id),B};
 }
 // kolejka w tle: drogi w promieniu ok. 1,1 km od kamery (najbliższe najpierw), po 6 ms; po skończeniu (albo co 0,5 s) – jedno przemalowanie mapy
 function llWant(D,cam){
@@ -8430,6 +8431,68 @@ function llDraw(c,D,s,pal,night,dm,z,cam){   // z: 0 – drogi na ziemi (przed m
   if(llArr&&s>=1)for(const ga of P.alist){if(ga.z!==z||ga.w*s<11)continue;const col=llColorA(ga.k,pal,night);c.strokeStyle=col;c.fillStyle=col;c.lineWidth=ga.ws;c.stroke(ga.sh);c.fill(ga.hd)}
   c.restore();
 }
+// ================= Wersja 216: trasa i auto na właściwym pasie =================
+// Niebieska linia trasy i auto jadą środkiem pasa, którym trzeba jechać. Pasy są te same co linie pasów na jezdni (wersja 206) – trasa leży dokładnie między
+// nimi. Domyślnie skrajny prawy pas (bez buspasa); ok. 200–70 m przed manewrem linia łagodnie przechodzi na pas prowadzący do manewru: ze strzałek pasów
+// z OpenStreetMap (najbardziej prawy z właściwych, na rondzie przy zjeździe w lewo lub dalszym – lewy), a bez strzałek przed skrętem w lewo – lewy pas.
+// Gdzie linii pasów nie ma (droga 1+1, brak danych, mapa oddalona, wyłączone linie pasów), trasa i auto zostają jak dotąd – na prawej połowie jezdni.
+const LLP_ST=4;
+function llManLane(st,N,mask){   // pas manewru (0 = lewy) na odcinku z N pasami; null – bez zmiany
+  const L=st.lanes;
+  if(L&&L.lanes&&L.lanes.length===N&&L.valid&&L.valid.some(Boolean)){
+    if(!L.valid.every(Boolean)){
+      if((L.side||rbSide(st))==='L'){for(let i=0;i<N;i++)if(L.valid[i])return i}
+      for(let i=N-1;i>=0;i--)if(L.valid[i])return i;
+    }
+    if((L.side||rbSide(st))==='L')return 0;   // rondo: każdy pas wjeżdża na rondo, zjazd w lewo lub dalszy – lewy pas
+    return null;
+  }
+  const d=lnDir(st);
+  if((d==='L'||d==='U')&&['turn','end of road','fork','off ramp'].includes(st.type)){let k=0;while(k<N-1&&(mask>>k&1))k++;return k}
+  return null;
+}
+function llPlan(R){
+  if(!R||!(R.len>0)||!llOn||laneOn||!LANEW.size||!LL.res.size){if(R)R.llp=null;return null}
+  const al=R.along||0,now=performance.now();let P=R.llp;
+  if(P&&P.sid===R.sid&&al>=P.a0+40&&al<=P.a0+(P.n-1)*LLP_ST-1000&&((P.ver===LL.ver&&P.lv===laneVer)||now-P.at<700))return P;
+  const st=LLP_ST,a0=Math.max(0,al-60),a1=Math.min(R.len,al+1600),n=Math.max(2,Math.ceil((a1-a0)/st)+1);
+  const off=new Float32Array(n).fill(NaN),hint=new Map(),man=[];
+  if(R.steps)for(let j=1;j<R.steps.length;j++){const s=R.steps[j];if(s.off<a0-10)continue;if(s.off>a1+260)break;if(s.type!=='arrive'&&s.type!=='depart')man.push(s)}
+  let mi=0;
+  for(let i=0;i<n;i++){
+    const a=a0+i*st,p=routeAt(R,a),q1=routeAt(R,Math.max(0,a-5)),q2=routeAt(R,Math.min(R.len,a+5));
+    if(dist(q1[0],q1[1],q2[0],q2[1])<3)continue;
+    const m=lnMatch(p[0],p[1],bear(q1[0],q1[1],q2[0],q2[1]),8,false);if(!m)continue;
+    const w=m.w,r=LL.res.get(w.id);if(!r||!r.B)continue;
+    const B=r.B,q=llXY(llFrame(r.D),p[0],p[1]),j0=hint.get(w.id);
+    let bj=-1,bd=1e18;for(let j=j0==null?0:Math.max(0,j0-30),je=j0==null?B.n-1:Math.min(B.n-1,j0+30);j<=je;j++){const dx=B.X[j]-q[0],dy=B.Y[j]-q[1],d=dx*dx+dy*dy;if(d<bd){bd=d;bj=j}}   // najbliższa próbka tej drogi (od poprzedniej – trasa idzie wzdłuż)
+    if(bj<0||bd>64||!B.OK[bj])continue;hint.set(w.id,bj);
+    const dirT=w.ow===-1?!m.fwd:m.fwd,mask=(w.ow===-1?w.xb:dirT?w.xf:w.xb)|0;
+    // pasmo naszego kierunku (przesunięcia od osi OSM, w lewo dodatnie): krawężnik ec, oś (albo lewy brzeg) ea; liczba pasów (ułamkowa, gdy pas przybywa)
+    let ec,ea,cnt,anc;
+    if(!B.two){if(!dirT)continue;ec=-B.RR[bj];ea=B.LL[bj];cnt=B.AF[bj];anc=B.ancF}
+    else if(dirT){ec=-B.RR[bj];ea=B.OC[bj];cnt=B.AF[bj];anc=B.ancF}
+    else{ec=B.LL[bj];ea=B.OC[bj];cnt=B.AB?B.AB[bj]:0;anc=B.ancB}
+    const W=Math.abs(ea-ec);if(!(cnt>=1)||!(W>2.2))continue;
+    const N=Math.ceil(cnt-1e-6),f=cnt-(N-1),l=W/cnt,dr=ea>ec?1:-1;
+    const cen=k=>anc==='c'?(k>0?ec+dr*(N-1-k+.5)*l:ec+dr*(N-1+f/2)*l):(k<N-1?ea-dr*(k+.5)*l:ea-dr*(N-1+f/2)*l);   // środek pasa k (0 = lewy); pas, który dopiero przybywa, jest węższy
+    let kD=N-1;if(anc!=='c'&&f<.999&&N>1)kD=N-2;while(kD>0&&(mask>>kD&1))kD--;   // domyślnie skrajny prawy pełny pas dla zwykłych aut
+    let o=cen(kD);
+    while(mi<man.length&&man[mi].off<a-4)mi++;
+    if(mi<man.length){const s=man[mi],dm=s.off-a;
+      if(dm<=200){const k=llManLane(s,N,mask);if(k!=null&&k!==kD){const t=dm<=70?1:llSm((200-dm)/130);o+=(cen(k)-o)*t}}}
+    off[i]=dirT?-o:o;   // + w prawo od kierunku jazdy (jak dawny plan pasów); jadąc „pod” kierunek osi OSM jej lewa strona jest naszą prawą
+  }
+  for(let i=1;i<n-1;i++)if(isNaN(off[i])&&!isNaN(off[i-1])){let b=i;while(b<n&&isNaN(off[b])&&b-i<5)b++;if(b<n&&!isNaN(off[b])&&b-i<5)for(let q=i;q<b;q++)off[q]=off[i-1]+(off[b]-off[i-1])*(q-i+1)/(b-i+1)}   // krótkie przerwy (szew danych) – uzupełnione
+  R.llp={sid:R.sid,a0,n,off,ver:LL.ver,lv:laneVer,at:now};return R.llp;
+}
+function llOffPx(R,al){   // przesunięcie trasy/auta w poprzek jezdni w px (+ w prawo) z planu pasów; null – brak linii pasów w tym miejscu
+  const P=R&&R.llp;if(!P)return null;
+  const f=(al-P.a0)/LLP_ST;if(f<0||f>P.n-1)return null;
+  const i=Math.floor(f),j=Math.min(P.n-1,i+1),t=f-i,a=P.off[i],b=P.off[j];
+  if(isNaN(a)&&isNaN(b))return null;
+  return (isNaN(a)?b:isNaN(b)?a:a+(b-a)*t)*scaleCur;
+}
 {const e=$('laneCb');if(e){e.checked=llOn;e.onchange=()=>{llOn=e.checked;LSput('llOn',llOn);LL.scanKey='';vd=null;if(llOn)lnTick()}}}   // Wersja 206: przełącznik linii pasów na jezdni (stary moduł pasów zostaje wyłączony)
 // ---- plan pasa dla trasy ----
 // strona, po której trzeba jechać przed manewrem: 'L' / 'R' albo null (bez zmiany pasa)
@@ -8465,6 +8528,7 @@ function lnPref(R,st){
 }
 // plan: dla odcinka trasy tuż przed autem i ok. 2,6 km do przodu – gdzie jest pas (liczba pasów, przesunięcie) i który pas wybrać
 function lnPlan(R){
+  if(!laneOn){try{llPlan(R)}catch(e){if(R)R.llp=null;lnFail(e)}}   // Wersja 216: plan pasów z linii pasów na jezdni
   if(!R||!(R.len>0)||!LANEW.size||!laneOn){if(R)R.lp=null;return null}
   const al=R.along||0,sn=R.snapFor?R.snapFor.lat+','+R.snapFor.lon:'0',key=laneVer+'|'+lnDirty+'|'+R.pts.length+'|'+sn;
   let P=R.lp;
@@ -8512,6 +8576,7 @@ function lnAt(R,al){
 }
 // przesunięcie trasy/auta w poprzek jezdni w px (+ = w prawo od osi drogi); null = brak danych o pasach w tym miejscu
 function lnOffPx(R,al){
+  if(!laneOn)return llOffPx(R,al);   // Wersja 216
   const q=lnAt(R,al);if(!q)return null;
   const P=q[0],i=q[1],t=q[2],j=Math.min(P.n-1,i+1);
   if(!P.kn[i]&&!P.kn[j])return null;
