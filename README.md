@@ -142,3 +142,10 @@ Każda wersja: `jz/patchNNN.py` (`python3 patchNNN.py poprzednia.html wynik.html
 - Playwright podaje odpowiedzi z pominięciem CORS – odmowę przeglądarki test odtwarza podmianą `img.src`
 - `pwt/t_v219.py` – od wersji 221 zapytania o zdjęcia wysokiej rozdzielczości (EPSG:2180) pomijane przy liczeniu poziomów; poziom zwykłych zdjęć może być o 1 wyższy
 - regresja wersji 221: t_core, t_junc, t_hold, t_plates, t_v205–t_v210, t_v216–t_v220, t_gest – wszystko zaliczone
+
+## Wersja 222 – na zdjęciach trasa i auto na właściwym pasie, linia trasy mieści się w pasie
+
+- `jz/patch222.py`, `pwt/t_v222.py` (`APP=v222.html VER="wersja 222" python3 t_v222.py`), `pwt/aer.py` – sztuczne „zdjęcie lotnicze”: drogi z wyciągu OSM w prawdziwej szerokości z liniami pasów (kafelki EPSG:3857)
+- test liczy położenie środka pasa niezależnie (tagi OSM drogi pod trasą) i porównuje z linią trasy narysowaną przez aplikację: drogi z danymi o pasach – do 0,1 m; bez danych – zgodnie z modelem względem osi drogi z kafelków mapy (ta oś bywa do ok. 0,75 m od osi w OSM)
+- `pwt/t_v221.py` – dodatkowo stan ostrzejszych zdjęć w ustawieniach (od wersji 222)
+- regresja wersji 222: t_core, t_junc, t_hold, t_plates, t_v205–t_v210, t_v216–t_v221, t_gest – wszystko zaliczone

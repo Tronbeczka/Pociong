@@ -112,6 +112,8 @@ async def main():
         hz=[int(re.search(r'EPSG:2180:(\d+)&',u).group(1)) for u in REQ if 'HighResolution' in u]
         need=1/(st['s']*st['vq'])
         t('przy dużym przybliżeniu (piksel płótna ok. %.2f m) zdjęcia wysokiej rozdzielczości poziomu 16 (6,6 cm)'%need,hz and set(hz)=={16} and st['hz'][0]==16,(set(hz),need))
+        hs=await pg.evaluate("()=>{const e=document.getElementById('ortoHrSt');return e?{t:e.textContent,v:e.style.display!=='none',g:e.closest('[data-g]')?e.closest('[data-g]').dataset.g:null}:null}")
+        if hs is not None:t('ustawienia: stan ostrzejszych zdjęć – działają (od wersji 222)',hs['v'] and hs['t'].startswith('Ostre zdjęcia') and hs['g']=='look',hs)
         t('wysoka rozdzielczość: działa (CORS), okno najwyżej 4×4 kafelki',r['mode']==1 and 0<st['hz'][1]<=16 and len(hz)<=16,(r,st['hz'],len(hz)))
         zs=[int(re.search(r'EPSG:3857:(\d+)&',u).group(1)) for u in REQ[n0:] if 'StandardResolution' in u]
         zexp=min(19,math.ceil(math.log2(156543.03*math.cos(math.radians(la))*st['s']*st['vq'])-.15))
@@ -244,6 +246,8 @@ async def main():
         m1=blob('/tmp/shots/v221_nocors.png',q[0][0],q[0][1],14,MAG)
         blk=await pg.evaluate("window.__blk||0")
         P('bez CORS:',st,'sprawdzenia bez CORS / odmowy:',nh,nh2)
+        hs=await pg.evaluate("()=>{const e=document.getElementById('ortoHrSt');return e?{t:e.textContent,v:e.style.display!=='none'}:null}")
+        if hs is not None:t('ustawienia: stan ostrzejszych zdjęć – niedostępne (od wersji 222)',hs['v'] and hs['t'].startswith('Ostrzejsze zdjęcia niedostępne'),hs)
         t('bez zgody CORS: warstwa wysokiej rozdzielczości wyłączona po jednym sprawdzeniu (bez kolejnych zapytań), widać zwykłe zdjęcia',st['mode']==-1 and nh[0]==1 and nh2==nh and blk>=1 and st['full'] and m1,(st,nh,nh2,blk,m1))
         # odczyt pikseli zabroniony mimo wczytania: też wyłączenie
         r=await pg.evaluate("""()=>new Promise(ok=>{HR.mode=0;HR.prb=0;for(const k of [...ORTO.keys()])if(k[0]==='h')ORTO.delete(k);
