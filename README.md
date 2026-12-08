@@ -176,3 +176,10 @@ Każda wersja: `jz/patchNNN.py` (`python3 patchNNN.py poprzednia.html wynik.html
 - `pwt/t_v223.py`, `pwt/t_v224.py` – przybliżenie ustawione wprost (5 i ok. 4,5 px/m; „2,4” daje teraz na zdjęciach 6,7 px/m); t_v223 – po zmianie przybliżenia sprawdzany punkt kontrolny (ostry, bez zwykłych zdjęć), nie lista rysowanych poziomów; t_v224 – zapytania liczone od przeładowania strony (pierwsze wczytanie, jeszcze bez podstawionego Geoportalu, nie zamawia zdjęć)
 - `pwt/x225.py` (zrzuty na sztucznym zdjęciu dróg z trasą), `pwt/x225g.py` (galeria aut z góry)
 - regresja wersji 225: t_v225, t_v224, t_v223, t_v222, t_v221, t_v219, t_v220, t_core, t_junc, t_hold, t_plates, t_v210, t_v216, t_v217 – zaliczone na wersji ostatecznej; t_gest zaliczony na kompilacji różniącej się tylko wywołaniem setZoom przy przełączaniu zdjęć
+
+## Wersja 226 – auto na zdjęciach większe (najmniej 20 px)
+
+- `jz/patch226.py`, `pwt/t_v226.py` (`APP=v226.html VER="wersja 226" python3 t_v226.py`) – najmniejsza szerokość auta na zdjęciach 20 px (w 3D ikona 26,3 px, z góry 20 px), powyżej prawdziwy rozmiar (sprawdzone przy 9, 16 i 30 px/m), bez zdjęć bez zmian
+- `pwt/t_v225.py`, `pwt/t_v222.py` – najmniejszą szerokość odczytują z aplikacji (`CARMIN`; w wersji 225 – 12 px)
+- `pwt/x226.py` – zrzuty porównawcze 12 / 16 / 20 / 24 px (3D i z góry)
+- regresja wersji 226: t_v226, t_v225, t_v224, t_v223, t_v222, t_v221, t_v219, t_core, t_hold, t_junc – wszystko zaliczone

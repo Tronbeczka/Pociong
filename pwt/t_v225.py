@@ -38,8 +38,9 @@ async def main():
         t(VER,await pg.evaluate("document.getElementById('ver').textContent")==VER)
         # --- 1) 3D, widok jazdy, zdjęcia: mała ikona auta (prawdziwy rozmiar, najmniej 12 px) ---
         c=await pg.evaluate(CAR);P('3D 2,8 px/m:',{k:c[k] for k in ('s','k','top','vis','w','bw','show')})
-        exp=max(12,1.8*c['vs']*c['k'])/.76
-        t('zdjęcia, 3D (2,8 px/m): ikona auta z tyłu, szerokość dopasowana do drogi (najmniej 12 px auta = %.1f px ikony; dotąd ok. 96 px)'%exp,c['show'] and not c['top'] and c['vis']=='visible' and abs(c['w']-exp)<.3 and c['bw']<22,c)
+        CM=await pg.evaluate("typeof CARMIN!=='undefined'?CARMIN:12")   # najmniejsza szerokość auta (wersja 225: 12 px, od 226: 20 px)
+        exp=max(CM,1.8*c['vs']*c['k'])/.76
+        t('zdjęcia, 3D (2,8 px/m): ikona auta z tyłu, szerokość dopasowana do drogi (najmniej %d px auta = %.1f px ikony; dotąd ok. 96 px)'%(CM,exp),c['show'] and not c['top'] and c['vis']=='visible' and abs(c['w']-exp)<.3 and c['bw']<exp+2,c)
         await pg.screenshot(path='/tmp/shots/v225_3d.png')
         # --- 2) bliższe przybliżenie: przycisk „+” do 40 px/m, dalej nie; „−” działa od razu ---
         ss=[]
@@ -71,7 +72,7 @@ async def main():
         await pg.evaluate("()=>{setZoom(2.8/scaleBase)}");await pg.wait_for_timeout(2500)
         c=await pg.evaluate(CAR);W,L,cx,cy,ang=qinfo(c)
         P('2D 2,8 px/m:',round(W,2),round(L,2))
-        t('widok z góry, 2,8 px/m: auto najmniej 12 px szerokości (proporcje zachowane)',c['top'] and abs(W-12)<=.6 and abs(L/W-4.7/1.8)<.05,(W,L))
+        t('widok z góry, 2,8 px/m: auto najmniej %d px szerokości (proporcje zachowane)'%CM,c['top'] and abs(W-CM)<=.6 and abs(L/W-4.7/1.8)<.05,(W,L))
         await pg.screenshot(path='/tmp/shots/v225_2d28.png')
         # --- 4) mapa przesunięta i obrócona: auto z góry zamiast strzałki, z histerezą ---
         await cam(pg,1.0,50);await pg.wait_for_timeout(2500)

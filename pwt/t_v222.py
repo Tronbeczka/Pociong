@@ -135,8 +135,8 @@ async def main():
           let tx=(b[1]-a[1])*k,ty=(b[0]-a[0])*111195;const L=Math.hypot(tx,ty);tx/=L;ty/=L;const dx=(g.lon-c.lon)*k,dy=(g.lat-c.lat)*111195;return {off:dx*ty-dy*tx,exp:olOffPx(R,carAl+5)/scaleCur,lane:laneCur/scaleCur}}""")
         P('auto:',cr)
         t('auto na tym samym pasie co trasa (do 0,3 m)',cr and abs(cr['off']-cr['exp'])<=.3,cr)
-        cw=await pg.evaluate("()=>{const q=proj(carGeo.lat,carGeo.lon);return {w:parseFloat($('carIcon').style.width),exp:Math.max(12,1.8*vf.s*q.k)/.76}}")
-        t('auto na zdjęciach: od wersji 225 w prawdziwym rozmiarze (auto 1,8 m, najmniej 12 px; ikona – koła na 76% szerokości)',abs(cw['w']-cw['exp'])<.15,cw)
+        cw=await pg.evaluate("()=>{const q=proj(carGeo.lat,carGeo.lon);return {w:parseFloat($('carIcon').style.width),exp:Math.max(typeof CARMIN!=='undefined'?CARMIN:12,1.8*vf.s*q.k)/.76}}")
+        t('auto na zdjęciach: od wersji 225 w prawdziwym rozmiarze (auto 1,8 m, najmniej 12 px, od wersji 226 – 20 px; ikona – koła na 76% szerokości)',abs(cw['w']-cw['exp'])<.15,cw)
         # 3D, widok jazdy
         await cam(pg,1.4,50);await pg.wait_for_timeout(3000)
         await pg.screenshot(path='/tmp/shots/v222_3d.png')
