@@ -302,7 +302,7 @@ body.night #bsub{color:#9aa0a6}
 #fps{position:absolute;left:8px;top:calc(env(safe-area-inset-top,0px) + 118px);z-index:1400;background:#000b;color:#9f9;font:11px/1.35 monospace;padding:4px 7px;border-radius:8px;pointer-events:none;white-space:pre}
 #dim{position:fixed;inset:0;z-index:1350;pointer-events:none;display:none;background:rgba(40,20,0,.22);mix-blend-mode:multiply}
 body.night.dimon #dim{display:block}
-#jp{position:absolute;left:10px;top:calc(env(safe-area-inset-top,0px) + 215px);width:120px;height:120px;border-radius:18px;z-index:880;box-shadow:0 4px 16px rgba(0,0,0,.4);border:2px solid #fff;background:#e8e5dc}
+#jp{position:absolute;left:10px;top:calc(env(safe-area-inset-top,0px) + 215px);width:168px;height:168px;border-radius:18px;z-index:880;box-shadow:0 4px 16px rgba(0,0,0,.4);border:2px solid #fff;background:#e8e5dc}
 #wait{position:absolute;left:14px;right:14px;top:34%;z-index:1250;background:#b3261eee;color:#fff;border-radius:20px;padding:16px;text-align:center;font-size:1.05rem;box-shadow:0 10px 30px #0008}
 #wait b{font-size:1.6rem;display:block;margin-bottom:4px}
 body.big #bmain{font-size:1.35em}body.big #bsub{font-size:1.1em}body.big #menu button,body.big #menu select,body.big #menu label{font-size:1.15rem}body.big #tname,body.big #tdist{font-size:1.15em}body.big #spd{font-size:1.2em}
@@ -1259,7 +1259,7 @@ body.night #ownDlg #ownOk{background:#6aa9ff;color:#0b1220}
 <li data-ic="car"><div><b>Nie obsługuj telefonu w czasie jazdy.</b> Ustaw trasę przed ruszeniem albo użyj poleceń głosowych.</div></li>
 <li data-ic="map"><div>Ograniczenia prędkości i pasy pochodzą z OpenStreetMap i mogą być nieaktualne lub niepełne. Wysokości budynków, rzeźba terenu i ostrzeżenia o stromych zjazdach są przybliżone.</div></li>
 </ul><button id="introOk">Rozumiem</button></div></div>
-<div id="fps" style="display:none"></div><div id="dim"></div><canvas id="jp" width="240" height="240" style="display:none"></canvas><div id="wait" style="display:none"></div><div id="alarm" role="alertdialog" aria-label="Nadjeżdża pociąg"><div class="alb t"></div><svg class="alx" viewBox="0 0 120 100" aria-hidden="true"><g stroke="#fff" stroke-width="15" stroke-linecap="butt"><path d="M22 14L98 86M98 14L22 86"/></g></svg><div class="lamps"><i></i><i></i></div><div class="al1">NADJEŻDŻA POCIĄG</div><div class="al2" id="alT">–</div><div class="al3" id="alD"></div><button id="alOk" type="button">Widzę</button><div class="alb b"></div></div>
+<div id="fps" style="display:none"></div><div id="dim"></div><canvas id="jp" width="336" height="336" style="display:none"></canvas><div id="wait" style="display:none"></div><div id="alarm" role="alertdialog" aria-label="Nadjeżdża pociąg"><div class="alb t"></div><svg class="alx" viewBox="0 0 120 100" aria-hidden="true"><g stroke="#fff" stroke-width="15" stroke-linecap="butt"><path d="M22 14L98 86M98 14L22 86"/></g></svg><div class="lamps"><i></i><i></i></div><div class="al1">NADJEŻDŻA POCIĄG</div><div class="al2" id="alT">–</div><div class="al3" id="alD"></div><button id="alOk" type="button">Widzę</button><div class="alb b"></div></div>
 <div id="histbox" style="display:none"></div>
 <div id="achv" role="dialog" aria-label="Osiągnięcia"><div class="sHead"><button id="achBack" aria-label="Wróć" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Osiągnięcia</h2></div><div class="sBody"><div id="achRank"></div><div class="achStats" id="achStats"></div><div class="achTabs" id="achTabs"></div><div class="achList" id="achList"></div></div></div>
 <div id="settings" role="dialog" aria-label="Ustawienia"><div class="sHead"><button id="setBack" aria-label="Wróć" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Ustawienia</h2><small id="setVer"></small></div>
@@ -1446,7 +1446,7 @@ body.night #ownDlg #ownOk{background:#6aa9ff;color:#0b1220}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 216</span> · Adresy: Photon · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 217</span> · Adresy: Photon · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -3958,27 +3958,41 @@ function drawLaneArrow(){
   }
 }
 // mały podgląd skrzyżowania z góry (kierunek przejazdu u góry)
+// Wersja 217: okienko większe (168 px zamiast 120), na szybszej drodze pojawia się wcześniej (ok. 11 s jazdy przed manewrem, od 130 do 450 m – dotąd zawsze
+// od 130 m), drogi mają szerokość jak na mapie z bliska, a na nich linie pasów i strzałki (te same co na jezdni, wersja 206); trasa i auto jadą pasem
+// wybranym do manewru (wersja 216). Bez danych o pasach – jak dotąd: trasa na prawej połowie jezdni.
 let jpAt=0;
+const JP={S:336,cx:168,cy:200,k:2.8};   // płótno 336×336 (okienko 168 px), środek skrzyżowania, skala [px płótna / m] – ok. 120 m w poprzek (strzałki pasów mieszczą się na wlocie)
 function drawJunction(){
   const cv=$('jp');
-  const st=route&&route.steps&&nav&&nav.i>0?route.steps[nav.i]:null;
-  const on=vec&&st&&['turn','fork','roundabout','rotary','off ramp','on ramp','end of road','merge'].includes(st.type)&&nav.d<130&&nav.d>4&&!freeCam&&!ecoOn;
+  const st=route&&route.steps&&nav&&nav.i>0?route.steps[nav.i]:null,sp=(gpsOk&&gpsOk.speed)||0,dOn=Math.max(130,Math.min(450,sp*11));
+  const on=vec&&st&&['turn','fork','roundabout','rotary','off ramp','on ramp','end of road','merge'].includes(st.type)&&nav.d<(cv.style.display==='block'?dOn+40:dOn)&&nav.d>4&&!freeCam&&!ecoOn;
   if(!on){if(cv.style.display!=='none')cv.style.display='none';return}
   const now=performance.now();if(now-jpAt<140)return;jpAt=now;
   cv.style.display='block';
-  const D=vecData&&vecData.P?vecData:null,P=D?D.P:{},c=cv.getContext('2d'),sc=1.9,at=route.along+nav.d;   // bez wczytanej mapy: sama trasa na czystym tle
+  const D=vecData&&vecData.P?vecData:null,P=D?D.P:{},c=cv.getContext('2d'),at=route.along+nav.d,K=JP.k;   // bez wczytanej mapy: sama trasa na czystym tle
   const m=routeAt(route,at),a=routeAt(route,at-25),b=routeAt(route,at+25),O=D||{lat:m[0],lon:m[1]};
   const brg=rad(bear(a[0],a[1],m[0],m[1])),kx=111195*Math.cos(rad(O.lat)),mx_=(m[1]-O.lon)*kx,my=(m[0]-O.lat)*111195;
   const pal=themePal(PAL[night?'night':'day']);
-  c.setTransform(1,0,0,1,0,0);c.fillStyle=pal.bg;c.fillRect(0,0,240,240);
-  c.save();c.translate(120,150);c.rotate(-brg);c.scale(1.5,-1.5);c.translate(-mx_,-my);c.lineCap='round';c.lineJoin='round';
-  for(const k of ['sv','rs','tr','sc','pr','mwl','mw'])if(P[k]){c.strokeStyle=pal.casing;c.lineWidth=(VC[k].m+2)*1.05;c.stroke(P[k])}
-  for(const k of ['sv','rs','tr','sc','pr','mwl','mw'])if(P[k]){c.strokeStyle=pal[k==='mwl'?'mw':k];c.lineWidth=VC[k].m*.95;c.stroke(P[k])}
-  c.strokeStyle='#1a73e8';c.lineWidth=5;c.beginPath();let first=true;
-  for(let d=Math.max(0,route.along-30);d<=Math.min(route.len,at+90);d+=6){const q=routeAt(route,d);const x=(q[1]-O.lon)*kx,y=(q[0]-O.lat)*111195;first?c.moveTo(x,y):c.lineTo(x,y);first=false}
-  c.stroke();c.restore();
-  // znacznik auta: dolna część obrazu = pozycja auta względem skrzyżowania
-  c.fillStyle='#1a73e8';c.strokeStyle='#fff';c.lineWidth=3;c.beginPath();c.arc(120,Math.min(228,150+nav.d*1.5),8,0,6.3);c.fill();c.stroke();
+  c.setTransform(1,0,0,1,0,0);c.fillStyle=pal.bg;c.fillRect(0,0,JP.S,JP.S);
+  c.save();c.translate(JP.cx,JP.cy);c.rotate(-brg);c.scale(K,-K);c.translate(-mx_,-my);c.lineCap='round';c.lineJoin='round';
+  const RW=k=>VC[k].m*2.4;   // szerokość jezdni jak na mapie z bliska – linie pasów dzielą właśnie tę szerokość
+  for(const k of ['sv','rs','tr','sc','pr','mwl','mw'])if(P[k]){c.strokeStyle=pal.casing;c.lineWidth=RW(k)+2;c.stroke(P[k])}
+  for(const k of ['sv','rs','tr','sc','pr','mwl','mw'])if(P[k]){c.strokeStyle=pal[k==='mwl'?'mw':k];c.lineWidth=RW(k);c.stroke(P[k])}
+  if(D)try{const cam=vf&&vf.cam?vf.cam:{lat:m[0],lon:m[1]};llDraw(c,D,K,pal,night,true,0,cam);llDraw(c,D,K,pal,night,true,1,cam)}catch(e){lnFail(e)}   // linie pasów i strzałki
+  // trasa (i auto) na pasie: przesunięcie z planu pasów, bez danych – prawa połowa jezdni; łagodnie (najwyżej 0,35 m na metr)
+  const d0=Math.max(0,route.along-30),d1=Math.min(route.len,at+90),def=VC.tr.m*.6,ss=scaleCur||1,DS=[],OF=[];
+  for(let d=d0;d<=d1+.1;d+=5){DS.push(d);const p=llOffPx(route,d);OF.push(p==null?def:p/ss)}
+  for(let i=1;i<OF.length;i++){const lim=.35*(DS[i]-DS[i-1]);OF[i]=Math.max(OF[i-1]-lim,Math.min(OF[i-1]+lim,OF[i]))}
+  for(let i=OF.length-2;i>=0;i--){const lim=.35*(DS[i+1]-DS[i]);OF[i]=Math.max(OF[i+1]-lim,Math.min(OF[i+1]+lim,OF[i]))}
+  const at2=(d,o)=>{const q=routeAt(route,d),q0=routeAt(route,Math.max(0,d-3)),q1=routeAt(route,Math.min(route.len,d+3));let tx=(q1[1]-q0[1])*kx,ty=(q1[0]-q0[0])*111195;const L=Math.hypot(tx,ty)||1;tx/=L;ty/=L;
+    return [(q[1]-O.lon)*kx+ty*o,(q[0]-O.lat)*111195-tx*o]};   // o – w prawo od kierunku jazdy [m]
+  c.strokeStyle='#fff';c.lineWidth=11/K;c.beginPath();DS.forEach((d,i)=>{const p=at2(d,OF[i]);i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1])});c.stroke();   // jasna obwódka – trasa widoczna na liniach pasów
+  c.strokeStyle='#1a73e8';c.lineWidth=7/K;c.stroke();
+  const d=route.along||0,i=Math.max(0,Math.min(OF.length-1,Math.round((d-d0)/5))),p=at2(d,OF[i]),M=c.getTransform(),q=M.transformPoint(new DOMPoint(p[0],p[1]));
+  c.restore();
+  // auto: kropka na trasie, na swoim pasie; daleko przed skrzyżowaniem – przy dolnym brzegu okienka (jak dotąd)
+  c.fillStyle='#1a73e8';c.strokeStyle='#fff';c.lineWidth=5;c.beginPath();c.arc(Math.max(16,Math.min(JP.S-16,q.x)),Math.min(JP.S-16,q.y),13,0,6.3);c.fill();c.stroke();
 }
 // motywy, sygnały, przyciemnienie nocne
 try{themeK=localStorage.getItem('theme')||'classic'}catch(e){themeK='classic'}   // wcześniej motyw nie był stosowany przy starcie (zmienna była jeszcze pusta)
