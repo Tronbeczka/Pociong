@@ -228,7 +228,7 @@ body.flat #sky{display:none}
 #map{position:absolute;inset:0;background:transparent}
 body.night .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9) saturate(.8)}
 #carWrap{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:500}   /* ikona auta przesunięta ręcznie poza ekran nie może powiększać obszaru strony (w przeglądarkach mobilnych zmieniało to rzutowanie mapy w trakcie powrotu) */
-#carIcon{position:absolute;left:50%;top:var(--cy,68%);width:96px;height:77px;transform:translate(-50%,-80%);z-index:500;pointer-events:none;filter:drop-shadow(0 5px 5px #0009)}
+#carIcon{position:absolute;left:50%;top:var(--cy,68%);width:96px;height:77px;transform:translate(-50%,-80%);z-index:500;pointer-events:none;filter:drop-shadow(0 2px 2.5px rgba(0,0,0,.45))}   /* Wersja 233: miękki cień pod kołami jest w rysunku auta */
 #carIcon svg{width:100%;height:100%;display:block}
 #carIcon svg{transform-origin:50% 85%}
 #carIcon.top{transform-origin:50% 80%}
@@ -243,7 +243,7 @@ body.night .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.85
 
 .tl{transition:fill .2s}
 #carIcon.bad .tl{fill:#ff3030;filter:drop-shadow(0 0 6px #f00)}
-#carTopW{position:absolute;left:0;top:0;width:0;height:0;overflow:visible;pointer-events:none;display:none;filter:drop-shadow(0 1px 1.5px #000b)}   /* Wersja 225: auto widziane z góry (leży na drodze) */
+#carTopW{position:absolute;left:0;top:0;width:0;height:0;overflow:visible;pointer-events:none;display:none;filter:drop-shadow(0 .5px .8px rgba(0,0,0,.55))}   /* Wersja 225: auto widziane z góry (leży na drodze) */
 #carTop{position:absolute;left:0;top:0;transform-origin:0 0}
 #carTop svg{display:block;width:100%;height:100%}
 #carTop.brk .tl,#carTop.bad .tl{fill:#ff3030}
@@ -1195,7 +1195,7 @@ body.night #pick #go{background:linear-gradient(180deg,#4a90f5,#2f78e0)}
 /* ===== Wersja 119: różne ===== */
 /* przed pierwszym odczytem GPS auto jest szare i przygaszone – widać, że pozycja jest jeszcze szacowana z ostatniego miejsca */
 #carIcon{transition:opacity .5s,filter .5s}
-body.nofix #carIcon{opacity:.4;filter:grayscale(1) drop-shadow(0 5px 5px #0009)!important}
+body.nofix #carIcon{opacity:.4;filter:grayscale(1) drop-shadow(0 2px 2.5px rgba(0,0,0,.45))!important}
 body.nofix #carTopW{opacity:.4;filter:grayscale(1)}
 /* ===== END Wersja 119 ===== */
 /* v122: ustawienia w zakładkach (lista kategorii → wybrana kategoria) */
@@ -1495,7 +1495,7 @@ body.orto:not(.night) #attr{background:rgba(18,22,28,.62);color:#d3dae3}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 232</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 233</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -10957,32 +10957,91 @@ const CARS={
 };
 
 // ---- Nowe modele (odblokowywane osiągnięciami) ----
+// Wersja 233: auto z tyłu dopracowane – miękki cień pod autem, cieniowane nadwozie i dach (zaokrąglenie, odblask na krawędzi), szyba z odbiciem nieba, opony,
+// zderzak z dyfuzorem, lampy z kloszem, trzecie światło stopu, lusterka, tablica we wnęce. Te same wymiary i ten sam kształt co dotąd (bw, by, rw, rt, sl, ww, wy).
+// Lakier: tylko kolory c1 (nadwozie) i c2 (dach) – cieniowanie to półprzezroczysta biel i czerń, więc zmiana lakieru (carSvg) zmienia całe auto.
+// Gradienty mają w id znacznik __ID__ – carSvg zamienia go na numer (każda ikona na stronie ma własne id).
+const CAR_DEFS='<defs>'
+ +'<radialGradient id="s__ID__"><stop offset="0" stop-color="#000" stop-opacity=".62"/><stop offset=".55" stop-color="#000" stop-opacity=".34"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>'
+ +'<linearGradient id="b__ID__" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".34"/><stop offset=".16" stop-color="#fff" stop-opacity=".12"/><stop offset=".36" stop-color="#fff" stop-opacity="0"/><stop offset=".62" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></linearGradient>'
+ +'<linearGradient id="x__ID__" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".34"/><stop offset=".09" stop-color="#000" stop-opacity=".1"/><stop offset=".2" stop-color="#000" stop-opacity="0"/><stop offset=".8" stop-color="#000" stop-opacity="0"/><stop offset=".91" stop-color="#000" stop-opacity=".1"/><stop offset="1" stop-color="#000" stop-opacity=".34"/></linearGradient>'
+ +'<linearGradient id="r__ID__" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".3"/><stop offset=".4" stop-color="#fff" stop-opacity=".06"/><stop offset="1" stop-color="#000" stop-opacity=".2"/></linearGradient>'
+ +'<linearGradient id="g__ID__" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a4d62"/><stop offset=".55" stop-color="#18222d"/><stop offset="1" stop-color="#0c1218"/></linearGradient>'
+ +'<linearGradient id="t__ID__" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".3" stop-color="#fff" stop-opacity=".07"/><stop offset=".5" stop-color="#fff" stop-opacity=".14"/><stop offset=".7" stop-color="#fff" stop-opacity=".07"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>'
+ +'</defs>';
 function genCar(o){
-  const bw=o.bw||36,by=o.by||32,rw=o.rw||24,rt=o.rt||14,c1=o.c1,c2=o.c2||o.c1,x=o.x||'';
-  const L=50-bw,R=50+bw;
-  return '<svg viewBox="0 0 100 80"><ellipse cx="50" cy="74" rx="'+(bw+5)+'" ry="6" fill="#0007"/>'
-   +'<rect x="'+(L-3)+'" y="'+(o.wy||52)+'" width="'+(o.ww||15)+'" height="19" rx="5" fill="#111"/><rect x="'+(R+3-(o.ww||15))+'" y="'+(o.wy||52)+'" width="'+(o.ww||15)+'" height="19" rx="5" fill="#111"/>'
-   +'<path d="M'+L+' 60 L'+(L+3)+' '+by+' Q50 '+(by-8)+' '+(R-3)+' '+by+' L'+R+' 60 Q50 67 '+L+' 60Z" fill="'+c1+'"/>'
-   +(o.open?'':'<path d="M'+(50-rw)+' '+by+' L'+(50-rw+(o.sl||6))+' '+rt+' Q50 '+(rt-6)+' '+(50+rw-(o.sl||6))+' '+rt+' L'+(50+rw)+' '+by+' Q50 '+(by-5)+' '+(50-rw)+' '+by+'Z" fill="'+c2+'"/><path d="M'+(50-rw+5)+' '+(by-3)+' L'+(50-rw+(o.sl||6)+3)+' '+(rt+4)+' Q50 '+(rt-1)+' '+(50+rw-(o.sl||6)-3)+' '+(rt+4)+' L'+(50+rw-5)+' '+(by-3)+'Z" fill="#14202e" opacity=".88"/>')
-   +x
-   +'<rect x="'+(L+3)+'" y="48" width="9" height="5" rx="2" fill="#ff3b30"/><rect x="'+(R-12)+'" y="48" width="9" height="5" rx="2" fill="#ff3b30"/><rect x="42" y="54" width="16" height="7" rx="1.5" fill="#f4f4f0" stroke="#999" stroke-width=".5"/></svg>';
+  const bw=o.bw||36,by=o.by||32,rw=o.rw||24,rt=o.rt||14,sl=o.sl||6,ww=o.ww||15,wy=o.wy||52,c1=o.c1,c2=o.c2||o.c1,x=o.x||'',L=50-bw,R=50+bw;
+  const f=v=>String(Math.round(v*100)/100),M=v=>100-v,u=id=>'url(#'+id+'__ID__)';
+  const bot='L'+f(R-1)+' 58.5Q'+f(R-.6)+' 62 '+f(R-4.5)+' 62.4Q50 66.6 '+f(L+4.5)+' 62.4Q'+f(L+.6)+' 62 '+f(L+1)+' 58.5';
+  const body='M'+f(L+1)+' 58.5L'+f(L+3)+' '+f(by+1.5)+'Q'+f(L+3.3)+' '+f(by-1.4)+' '+f(L+6.5)+' '+f(by-2.2)+'Q50 '+f(by-8.4)+' '+f(R-6.5)+' '+f(by-2.2)+'Q'+f(R-3.3)+' '+f(by-1.4)+' '+f(R-3)+' '+f(by+1.5)+bot+'Z';
+  let s='<svg viewBox="0 0 100 80">'+CAR_DEFS+'<ellipse cx="50" cy="73.5" rx="'+f(bw+7)+'" ry="6.8" fill="'+u('s')+'"/>';
+  for(const X of [L-3,R+3-ww])s+='<rect x="'+f(X)+'" y="'+f(wy)+'" width="'+f(ww)+'" height="19" rx="5" fill="#141518"/><rect x="'+f(X)+'" y="'+f(wy)+'" width="'+f(ww)+'" height="19" rx="5" fill="'+u('t')+'"/>';   // opony
+  s+='<path d="'+body+'" fill="'+c1+'"/><path d="'+body+'" fill="'+u('b')+'"/><path d="'+body+'" fill="'+u('x')+'"/>';   // nadwozie i jego cieniowanie
+  s+='<path d="M'+f(L+1.5)+' 54.2L'+f(R-1.5)+' 54.2'+bot+'Z" fill="#000" opacity=".2"/><path d="M'+f(L+2)+' 54.2H'+f(R-2)+'" stroke="#fff" stroke-opacity=".22" stroke-width=".7"/>';   // zderzak
+  s+='<path d="M'+f(L+12)+' 62.9Q50 66.3 '+f(R-12)+' 62.9L'+f(R-14)+' 64.4Q50 67.6 '+f(L+14)+' 64.4Z" fill="#121417" opacity=".55"/>';   // dyfuzor
+  for(const X of [L+4.5,R-9.5])s+='<rect x="'+f(X)+'" y="56.3" width="5" height="1.3" rx=".6" fill="#8e1218"/>';   // odblaski
+  if(o.ex)for(const X of (o.ex>1?[L+16,R-16]:[L+16]))s+='<ellipse cx="'+f(X)+'" cy="64.3" rx="2.4" ry="1.25" fill="#23262b" stroke="#8b939c" stroke-width=".6"/>';   // wydech
+  s+='<path d="M'+f(L+6.5)+' '+f(by-1.7)+'Q50 '+f(by-7.8)+' '+f(R-6.5)+' '+f(by-1.7)+'" fill="none" stroke="#fff" stroke-opacity=".42" stroke-width=".9"/>';   // odblask na krawędzi bagażnika
+  s+='<path d="M'+f(L+8)+' '+f(by+10)+'Q50 '+f(by+7)+' '+f(R-8)+' '+f(by+10)+'" fill="none" stroke="#000" stroke-opacity=".14" stroke-width=".7"/>';   // krawędź klapy
+  for(const sg of [1,-1]){const X=v=>sg>0?v:M(v),cx=f(X(L+1.2)),cy=f(by-2.6),rot=' transform="rotate('+(sg>0?-10:10)+' '+cx+' '+cy+')"';   // lusterka (obudowa w kolorze nadwozia, z cieniem od dołu)
+    s+='<rect x="'+f(sg>0?L+3:M(L+6.5))+'" y="'+f(by-3.1)+'" width="3.5" height="1.1" fill="'+c1+'"/>'
+      +'<ellipse cx="'+cx+'" cy="'+cy+'" rx="2.9" ry="1.5" fill="'+c1+'"'+rot+'/><ellipse cx="'+cx+'" cy="'+cy+'" rx="2.9" ry="1.5" fill="'+u('b')+'"'+rot+'/>'
+      +'<ellipse cx="'+cx+'" cy="'+f(by-2.1)+'" rx="2.5" ry=".9" fill="#000" opacity=".25"'+rot+'/>'}
+  if(!o.open){
+    const cab='M'+f(50-rw)+' '+f(by)+'L'+f(50-rw+sl)+' '+f(rt)+'Q50 '+f(rt-6)+' '+f(50+rw-sl)+' '+f(rt)+'L'+f(50+rw)+' '+f(by)+'Q50 '+f(by-5)+' '+f(50-rw)+' '+f(by)+'Z';
+    s+='<path d="'+cab+'" fill="'+c2+'"/><path d="'+cab+'" fill="'+u('r')+'"/><path d="'+cab+'" fill="'+u('x')+'"/>';   // dach i słupki
+    const tlx=50-rw+sl+3,trx=50+rw-sl-3,blx=50-rw+5,brx=50+rw-5,ty=rt+4,yb=by-3;
+    s+='<path d="M'+f(blx)+' '+f(yb)+'L'+f(tlx)+' '+f(ty)+'Q50 '+f(rt-1)+' '+f(trx)+' '+f(ty)+'L'+f(brx)+' '+f(yb)+'Z" fill="'+u('g')+'"/>';   // szyba
+    s+='<path d="M'+f(tlx+(trx-tlx)*.14)+' '+f(ty+.6)+'L'+f(tlx+(trx-tlx)*.27)+' '+f(ty+.6)+'L'+f(blx+(brx-blx)*.16)+' '+f(yb-.4)+'L'+f(blx+(brx-blx)*.04)+' '+f(yb-.4)+'Z" fill="#fff" opacity=".13"/>';   // odbicie na szybie
+    s+='<path d="M'+f(50-rw+sl+1)+' '+f(rt+.8)+'Q50 '+f(rt-5)+' '+f(50+rw-sl-1)+' '+f(rt+.8)+'" fill="none" stroke="#fff" stroke-opacity=".38" stroke-width=".8"/>';   // odblask na dachu
+    s+='<rect x="45.5" y="'+f(rt-1.3)+'" width="9" height="1.3" rx=".6" class="tl" fill="#8e1218"/>';   // trzecie światło stopu
+  }
+  s+=x;
+  for(const sg of [1,-1]){const X=v=>sg>0?v:M(v);   // lampy: obudowa, klosz (światło stopu – klasa tl), odblask
+    if(o.lt==='tall'){const y0=by+1.6,y1=Math.min(by+15,50);
+      s+='<path d="M'+f(X(L+3.1))+' '+f(y0)+'L'+f(X(L+9.6))+' '+f(y0)+'L'+f(X(L+9.2))+' '+f(y1)+'L'+f(X(L+2.4))+' '+f(y1)+'Z" fill="#5e0a0e"/>'
+        +'<path d="M'+f(X(L+3.8))+' '+f(y0+.8)+'L'+f(X(L+8.9))+' '+f(y0+.8)+'L'+f(X(L+8.5))+' '+f(y1-.8)+'L'+f(X(L+3.2))+' '+f(y1-.8)+'Z" class="tl" fill="#b8121a"/>'
+        +'<path d="M'+f(X(L+4.4))+' '+f(y0+1.5)+'L'+f(X(L+4))+' '+f(y1-1.5)+'" stroke="#fff" stroke-opacity=".38" stroke-width=".6"/>';
+    }else{const yt=Math.min(by+2.2,44),yb=Math.min(by+8,50);
+      s+='<path d="M'+f(X(L+3.3))+' '+f(yt)+'L'+f(X(L+16))+' '+f(yt-.8)+'Q'+f(X(L+17.4))+' '+f(yt-.6)+' '+f(X(L+17))+' '+f(yt+1.4)+'L'+f(X(L+15.6))+' '+f(yb)+'L'+f(X(L+4.2))+' '+f(yb+.4)+'Z" fill="#5e0a0e"/>'
+        +'<path d="M'+f(X(L+4.1))+' '+f(yt+.75)+'L'+f(X(L+15.6))+' '+f(yt)+'Q'+f(X(L+16.4))+' '+f(yt+.1)+' '+f(X(L+16.2))+' '+f(yt+1.4)+'L'+f(X(L+15))+' '+f(yb-.7)+'L'+f(X(L+4.8))+' '+f(yb-.35)+'Z" class="tl" fill="#b8121a"/>'
+        +'<path d="M'+f(X(L+4.8))+' '+f(yt+1.5)+'L'+f(X(L+15))+' '+f(yt+.9)+'" stroke="#fff" stroke-opacity=".38" stroke-width=".6"/>';
+    }}
+  s+='<rect x="40.2" y="51.4" width="19.6" height="7.6" rx="1.4" fill="#000" opacity=".28"/><rect x="41" y="52" width="18" height="6.4" rx="1" fill="#eee"/>';   // tablica (miejsce na numer – fitPlate)
+  return s+'</svg>';
+}
+function carPolish(svg,body){   // Wersja 233: dla aut rysowanych osobno (motocykl, ciężarówka, autobus, kamper, strzałka) – miękki cień i cieniowanie nadwozia
+  svg=svg.replace(/<ellipse cx="([\d.]+)" cy="([\d.]+)" rx="([\d.]+)" ry="([\d.]+)" fill="#000[0-9a-f]"\/>/,(m,cx,cy,rx,ry)=>'<ellipse cx="'+cx+'" cy="'+cy+'" rx="'+(+rx+5)+'" ry="'+(+ry+1.2)+'" fill="url(#s__ID__)"/>');
+  if(body){const re=new RegExp('<(path|rect|polygon)([^>]*?) fill="'+body+'"([^>]*?)/>');
+    svg=svg.replace(re,(m,t,a,b)=>m+'<'+t+a+' fill="url(#b__ID__)"'+b.replace(/ stroke(-width)?="[^"]*"/g,'').replace(/ class="[^"]*"/g,'')+'/>'+'<'+t+a+' fill="url(#x__ID__)"'+b.replace(/ stroke(-width)?="[^"]*"/g,'').replace(/ class="[^"]*"/g,'')+'/>')}
+  svg=svg.replace(/<rect([^>]*?) fill="#111"\/>/g,(m,a)=>m+'<rect'+a+' fill="url(#t__ID__)"/>');   // opony
+  return svg.replace(/^(<svg[^>]*>)/,'$1'+CAR_DEFS);
 }
 Object.assign(CARS,{
- hatch:{c:['#e8710a','#ff9a3d'],n:'Miejski',svg:genCar({bw:30,rw:21,rt:12,c1:'#e8710a',c2:'#ff9a3d'})},
- kombi:{c:['#4a5d6e','#5f768a'],n:'Kombi',svg:genCar({bw:36,rw:31,rt:13,sl:3,c1:'#4a5d6e',c2:'#5f768a'})},
- van:{c:['#2b6cb0','#3d82cc'],n:'Van',svg:genCar({bw:37,by:30,rw:34,rt:8,sl:2,c1:'#2b6cb0',c2:'#3d82cc'})},
- terenowy:{c:['#6b7a2e','#8a9b3f'],n:'Terenówka',svg:genCar({bw:38,by:30,rw:30,rt:8,sl:3,ww:19,wy:49,c1:'#6b7a2e',c2:'#8a9b3f',x:'<rect x="24" y="5" width="52" height="4" rx="2" fill="#333"/><rect x="45" y="60" width="10" height="4" fill="#333"/>'})},
- retro:{c:['#7ac7c4','#a6dedb'],n:'Maluszek',svg:genCar({bw:27,by:34,rw:21,rt:16,sl:8,c1:'#7ac7c4',c2:'#a6dedb',x:'<circle cx="30" cy="46" r="3" fill="#ffe9a3" stroke="#777" stroke-width=".8"/><circle cx="70" cy="46" r="3" fill="#ffe9a3" stroke="#777" stroke-width=".8"/>'})},
- coupe:{c:['#6d3fb8','#8a5fd6'],n:'Coupe',svg:genCar({bw:40,by:40,rw:26,rt:25,sl:10,wy:55,c1:'#6d3fb8',c2:'#8a5fd6',x:'<rect x="26" y="37" width="48" height="2" fill="#ffffff55"/>'})},
- cabrio:{c:['#d62828','#e04a4a'],n:'Kabriolet',svg:genCar({bw:39,by:42,open:1,c1:'#d62828',x:'<path d="M26 41 Q50 31 74 41 L72 46 Q50 38 28 46Z" fill="#14202e" opacity=".9"/><rect x="29" y="32" width="42" height="9" rx="4" fill="#e04a4a"/><circle cx="42" cy="30" r="5" fill="#f1c9a5"/><circle cx="58" cy="30" r="5" fill="#f1c9a5"/>'})},
- nocny:{n:'Nocny Jeździec',svg:genCar({bw:38,by:36,rw:25,rt:20,sl:8,c1:'#15171c',c2:'#23262d',x:'<rect x="16" y="58" width="68" height="2.5" rx="1" fill="#00e5ff"/><rect x="26" y="34" width="48" height="1.5" fill="#00e5ff"/>'})},
- limuzyna:{n:'Limuzyna',svg:genCar({bw:36,by:34,rw:29,rt:12,sl:4,c1:'#1b1d22',c2:'#2b2e35',x:'<rect x="34" y="40" width="32" height="2" fill="#ffffff22"/>'})},
- patrol:{n:'Pomocnik',svg:genCar({bw:36,by:32,rw:24,rt:14,c1:'#f2f4f7',c2:'#e2e6eb',x:'<rect x="16" y="50" width="68" height="5" fill="#1a73e8"/><rect x="38" y="6" width="9" height="5" rx="2" fill="#ff3b30"/><rect x="53" y="6" width="9" height="5" rx="2" fill="#1a73e8"/>'})},
- dostawczy:{c:['#f2f4f7','#ffffff'],n:'Dostawczak',svg:genCar({bw:37,by:28,rw:34,rt:5,sl:2,c1:'#f2f4f7',c2:'#ffffff',x:'<rect x="18" y="20" width="64" height="16" rx="2" fill="#e04a2a" opacity=".85"/>'})},
+ hatch:{c:['#e8710a','#ff9a3d'],n:'Miejski',svg:genCar({ex:1,bw:30,rw:21,rt:12,c1:'#e8710a',c2:'#ff9a3d'})},
+ kombi:{c:['#4a5d6e','#5f768a'],n:'Kombi',svg:genCar({ex:1,bw:36,rw:31,rt:13,sl:3,c1:'#4a5d6e',c2:'#5f768a'})},
+ van:{c:['#2b6cb0','#3d82cc'],n:'Van',svg:genCar({lt:'tall',bw:37,by:30,rw:34,rt:8,sl:2,c1:'#2b6cb0',c2:'#3d82cc'})},
+ terenowy:{c:['#6b7a2e','#8a9b3f'],n:'Terenówka',svg:genCar({lt:'tall',ex:1,bw:38,by:30,rw:30,rt:8,sl:3,ww:19,wy:49,c1:'#6b7a2e',c2:'#8a9b3f',x:'<rect x="24" y="5" width="52" height="4" rx="2" fill="#333"/><rect x="45" y="60" width="10" height="4" fill="#333"/>'})},
+ retro:{c:['#7ac7c4','#a6dedb'],n:'Maluszek',svg:genCar({ex:1,bw:27,by:34,rw:21,rt:16,sl:8,c1:'#7ac7c4',c2:'#a6dedb',x:'<circle cx="30" cy="46" r="3" fill="#ffe9a3" stroke="#777" stroke-width=".8"/><circle cx="70" cy="46" r="3" fill="#ffe9a3" stroke="#777" stroke-width=".8"/>'})},
+ coupe:{c:['#6d3fb8','#8a5fd6'],n:'Coupe',svg:genCar({ex:2,bw:40,by:40,rw:26,rt:25,sl:10,wy:55,c1:'#6d3fb8',c2:'#8a5fd6',x:'<rect x="26" y="37" width="48" height="2" fill="#ffffff55"/>'})},
+ cabrio:{c:['#d62828','#e04a4a'],n:'Kabriolet',svg:genCar({ex:2,bw:39,by:42,open:1,c1:'#d62828',x:'<path d="M26 41 Q50 31 74 41 L72 46 Q50 38 28 46Z" fill="#14202e" opacity=".9"/><rect x="29" y="32" width="42" height="9" rx="4" fill="#e04a4a"/><circle cx="42" cy="30" r="5" fill="#f1c9a5"/><circle cx="58" cy="30" r="5" fill="#f1c9a5"/>'})},
+ nocny:{n:'Nocny Jeździec',svg:genCar({ex:2,bw:38,by:36,rw:25,rt:20,sl:8,c1:'#15171c',c2:'#23262d',x:'<rect x="16" y="58" width="68" height="2.5" rx="1" fill="#00e5ff"/><rect x="26" y="34" width="48" height="1.5" fill="#00e5ff"/>'})},
+ limuzyna:{n:'Limuzyna',svg:genCar({ex:2,bw:36,by:34,rw:29,rt:12,sl:4,c1:'#1b1d22',c2:'#2b2e35',x:'<rect x="34" y="40" width="32" height="2" fill="#ffffff22"/>'})},
+ patrol:{n:'Pomocnik',svg:genCar({ex:1,bw:36,by:32,rw:24,rt:14,c1:'#f2f4f7',c2:'#e2e6eb',x:'<rect x="16" y="50" width="68" height="5" fill="#1a73e8"/><rect x="38" y="6" width="9" height="5" rx="2" fill="#ff3b30"/><rect x="53" y="6" width="9" height="5" rx="2" fill="#1a73e8"/>'})},
+ dostawczy:{c:['#f2f4f7','#ffffff'],n:'Dostawczak',svg:genCar({lt:'tall',bw:37,by:28,rw:34,rt:5,sl:2,c1:'#f2f4f7',c2:'#ffffff',x:'<rect x="18" y="20" width="64" height="16" rx="2" fill="#e04a2a" opacity=".85"/>'})},
  elektryk:{n:'Elektryk',svg:genCar({bw:36,by:34,rw:23,rt:16,sl:9,c1:'#e6e9ee',c2:'#cfd6df',x:'<path d="M54 22 L46 33 L51 33 L47 43 L58 30 L52 30Z" fill="#19c37d"/><rect x="16" y="56" width="68" height="2" fill="#19c37d"/>'})},
- zloty:{n:'Złoty Rydwan',svg:genCar({bw:38,by:34,rw:25,rt:17,sl:8,c1:'#d4a017',c2:'#f5cf57',x:'<rect x="16" y="56" width="68" height="2" fill="#fff6c9"/><path d="M40 6 L45 12 L50 5 L55 12 L60 6 L58 14 L42 14Z" fill="#fff0a0" stroke="#b8860b" stroke-width="1"/>'})},
- weteran:{c:['#8a3a24','#a64b31'],n:'Staruszek',svg:genCar({bw:33,by:36,rw:23,rt:12,sl:5,c1:'#8a3a24',c2:'#a64b31',x:'<circle cx="28" cy="46" r="3.5" fill="#ffe9a3" stroke="#aaa" stroke-width="1"/><circle cx="72" cy="46" r="3.5" fill="#ffe9a3" stroke="#aaa" stroke-width="1"/>'})}
+ zloty:{n:'Złoty Rydwan',svg:genCar({ex:2,bw:38,by:34,rw:25,rt:17,sl:8,c1:'#d4a017',c2:'#f5cf57',x:'<rect x="16" y="56" width="68" height="2" fill="#fff6c9"/><path d="M40 6 L45 12 L50 5 L55 12 L60 6 L58 14 L42 14Z" fill="#fff0a0" stroke="#b8860b" stroke-width="1"/>'})},
+ weteran:{c:['#8a3a24','#a64b31'],n:'Staruszek',svg:genCar({ex:1,bw:33,by:36,rw:23,rt:12,sl:5,c1:'#8a3a24',c2:'#a64b31',x:'<circle cx="28" cy="46" r="3.5" fill="#ffe9a3" stroke="#aaa" stroke-width="1"/><circle cx="72" cy="46" r="3.5" fill="#ffe9a3" stroke="#aaa" stroke-width="1"/>'})}
 });
+// Wersja 233: modele podstawowe w nowym rysunku (wymiary jak w dotychczasowych ikonach); ciężarówka, autobus, kamper, motocykl i strzałka – dotychczasowe z cieniowaniem
+CARS.sedan.svg=genCar({bw:34,by:34,rw:23,rt:15,sl:6,ww:15,wy:52,ex:1,c1:'#2b6cb0',c2:'#3d82cc'});
+CARS.suv.svg=genCar({bw:37,by:28,rw:30,rt:8,sl:4,ww:18,wy:48,lt:'tall',ex:1,c1:'#2f6f4f',c2:'#3d8b64'});
+CARS.silver.svg=genCar({bw:37,by:30,rw:29,rt:11,sl:4,ww:17,wy:50,c1:'#b4bac4',c2:'#d6dbe2',x:'<rect x="23" y="8" width="54" height="2.4" rx="1.2" fill="#8d95a1"/><rect x="23" y="8" width="54" height="1" rx=".5" fill="#fff" opacity=".35"/>'});
+CARS.sport.svg=genCar({bw:38,by:42,rw:20,rt:26,sl:7,ww:17,wy:54,ex:2,c1:'#d62828',c2:'#e04a4a',x:'<rect x="22" y="37.6" width="56" height="4" rx="2" fill="#d62828"/><rect x="22" y="37.6" width="56" height="4" rx="2" fill="#000" opacity=".38"/><rect x="23" y="37.8" width="54" height=".9" rx=".45" fill="#fff" opacity=".3"/>'});
+CARS.taxi.svg=genCar({bw:34,by:34,rw:23,rt:15,sl:6,ww:15,wy:52,ex:1,c1:'#f2c200',c2:'#ffd740',x:'<rect x="39" y="5.5" width="22" height="8" rx="2" fill="#fff" stroke="#222" stroke-width="1"/><text x="50" y="12.1" font-size="6" font-weight="700" text-anchor="middle" fill="#222" font-family="Arial">TAXI</text>'});
+CARS.pickup.svg=genCar({bw:40,by:30,rw:28,rt:8,sl:6,ww:18,wy:52,lt:'tall',ex:1,c1:'#8a3a24',c2:'#a64b31',x:'<rect x="17" y="33" width="66" height="13" rx="3" fill="#000" opacity=".2"/><rect x="17" y="33" width="66" height=".9" rx=".45" fill="#fff" opacity=".22"/><rect x="44" y="35" width="12" height="2.2" rx="1.1" fill="#000" opacity=".45"/>'});
+CARS.truck.svg=carPolish(CARS.truck.svg,'#e8ebef');CARS.bus.svg=carPolish(CARS.bus.svg,'#1d8a5a');CARS.camper.svg=carPolish(CARS.camper.svg,'#e8ebef');
+CARS.moto.svg=carPolish(CARS.moto.svg,null);CARS.arrow.svg=carPolish(CARS.arrow.svg,'#4285f4');
 // ---- Osiągnięcia ----
 const ACH_ST=Object.assign({km:0,night:0,x:0,xw:0,rep:0,days:[],trips:0,tr:0,cats:[],catn:{},seen:{},log:[],calmS:0,driveS:0,hb:0,d:{},early:0},LSget('achv1',{}));
 const achSave=()=>LSput('achv1',ACH_ST);
@@ -11216,60 +11275,94 @@ var CTOP={   // L, W – długość i szerokość [m]; h – maska, t – bagaż
  weteran:{L:4.2,W:1.7,h:.32,t:.17,rr:.26}
 };
 var carTopOn=false,carAng=null,carHdG=0,carTopD=null,carFitW=0;
-function carTopSvg(k){   // auto z góry: przód u góry; jednostka 5 cm (W×20 na L×20), margines m na lusterka
+var carTopN=0;
+function carTopSvg(k){   // auto z góry: przód u góry; jednostka 5 cm (W×20 na L×20), margines m na lusterka i cień
+  // Wersja 233: dopracowany rysunek – miękki cień pod autem (jak cień auta na zdjęciu lotniczym), nadwozie zaokrąglone cieniowaniem (ciemniejsze boki, jaśniejszy środek),
+  // szyby z odbiciem nieba, przetłoczenia maski, szczeliny drzwi, reflektory i lampy z kloszem, obrys. Kolory: lakier (b, r) i półprzezroczysta biel i czerń.
   const o=CTOP[k]||CTOP.sedan,cr=CARS[k]||CARS.sedan,cc=cr.c?(CCOLS[colOf(k)]||cr.c):null,b=cc?cc[0]:(o.b||'#2b6cb0'),r=cc?cc[1]:(o.r||b);
-  const W=Math.round(o.W*20),L=Math.round(o.L*20),m=Math.max(3,Math.round(W*.12)),G='#14202e',f=v=>String(Math.round(v*10)/10),dk=shadeC(b,.7),kind=o.k||'car',ln=' stroke="#0007" stroke-width=".8"';
+  const W=Math.round(o.W*20),L=Math.round(o.L*20),m=Math.max(3,Math.round(W*.12)),G='#14202e',f=v=>String(Math.round(v*10)/10),dk=shadeC(b,.7),kind=o.k||'car',I='t'+(++carTopN);
   const R=(x,y,w,h,rx,fill,ex)=>'<rect x="'+f(x)+'" y="'+f(y)+'" width="'+f(w)+'" height="'+f(h)+'" rx="'+f(rx||0)+'" fill="'+fill+'"'+(ex||'')+'/>';
-  const body=(rf,rb,fill,ex)=>'<path d="M'+f(rf)+' 0H'+f(W-rf)+'Q'+W+' 0 '+W+' '+f(rf)+'V'+f(L-rb)+'Q'+W+' '+L+' '+f(W-rb)+' '+L+'H'+f(rb)+'Q0 '+L+' 0 '+f(L-rb)+'V'+f(rf)+'Q0 0 '+f(rf)+' 0Z" fill="'+fill+'"'+(ex||'')+'/>';
-  const lt=(yf,yr,wf)=>{const lw=(wf||.22)*W,lh=Math.max(1.2,.02*L);return R(.1*W,yf,lw,lh,.6,'#fff3c4')+R(.9*W-lw,yf,lw,lh,.6,'#fff3c4')+R(.08*W,yr-lh,lw,lh,.6,'#a31515',' class="tl"')+R(.92*W-lw,yr-lh,lw,lh,.6,'#a31515',' class="tl"')};   // światła: przód, tył (stop)
+  const u=id=>'url(#'+id+I+')',P=(d,fill,ex)=>'<path d="'+d+'" fill="'+fill+'"'+(ex||'')+'/>';
+  const lg=(id,x2,y2,st)=>'<linearGradient id="'+id+I+'" x1="0" y1="0" x2="'+x2+'" y2="'+y2+'">'+st.map(q=>'<stop offset="'+q[0]+'" stop-color="'+q[1]+'" stop-opacity="'+q[2]+'"/>').join('')+'</linearGradient>';
+  const defs='<defs>'+lg('x',1,0,[[0,'#000',.42],[.1,'#000',.14],[.24,'#000',0],[.5,'#fff',.14],[.76,'#000',0],[.9,'#000',.14],[1,'#000',.42]])   // boki ciemniejsze, środek jaśniejszy
+    +lg('y',0,1,[[0,'#000',.22],[.06,'#000',0],[.94,'#000',0],[1,'#000',.26]])   // zaokrąglony przód i tył
+    +lg('g',0,1,[[0,'#46607a',1],[.45,'#1c2733',1],[1,'#0d1319',1]])+lg('h',0,1,[[0,'#0d1319',1],[.55,'#1c2733',1],[1,'#3c5269',1]])   // szyba przednia i tylna (odbicie nieba)
+    +lg('r',1,0,[[0,'#000',.3],[.2,'#000',0],[.5,'#fff',.16],[.8,'#000',0],[1,'#000',.3]])+'</defs>';
+  const shadow=(x,y,w,h,rx)=>{let s='';for(const [e,a] of [[1,.07],[.7,.09],[.42,.12],[.16,.16]])s+=R(x-m*e,y-m*e,w+2*m*e,h+2*m*e,rx+m*e,'#000',' opacity="'+a+'"');return s};   // miękki cień: trzy warstwy
+  const bodyD=(rf,rb)=>{const ry=rf*1.25,rq=rb*1.15;return 'M'+f(rf)+' 0H'+f(W-rf)+'C'+f(W-rf*.42)+' 0 '+W+' '+f(ry*.45)+' '+W+' '+f(ry)+'V'+f(L-rq)+'C'+W+' '+f(L-rq*.45)+' '+f(W-rb*.42)+' '+L+' '+f(W-rb)+' '+L
+    +'H'+f(rb)+'C'+f(rb*.42)+' '+L+' 0 '+f(L-rq*.45)+' 0 '+f(L-rq)+'V'+f(ry)+'C0 '+f(ry*.45)+' '+f(rf*.42)+' 0 '+f(rf)+' 0Z'};
+  const shade=d=>P(d,u('x'))+P(d,u('y')),edge=d=>P(d,'none',' stroke="#000" stroke-opacity=".5" stroke-width=".7"');
+  const lights=(yf,yr,wf)=>{const lw=(wf||.22)*W,lh=Math.max(1.4,.024*L);let s='';
+    for(const sg of [0,1]){const x0=sg?W-.09*W-lw:.09*W;
+      s+=R(x0,yf,lw,lh,.7,'#dfe6ee',' stroke="#000" stroke-opacity=".35" stroke-width=".4"')+R(x0+lw*.18,yf+lh*.22,lw*.64,lh*.42,.4,'#fffbe6');   // reflektor
+      s+=R(sg?W-.08*W-lw:.08*W,yr-lh,lw,lh,.7,'#5e0a0e')+R((sg?W-.08*W-lw:.08*W)+.5,yr-lh+.45,lw-1,lh-.9,.5,'#b8121a',' class="tl"')}   // lampa (stop – klasa tl)
+    return s};
   let s='';
-  if(kind==='arrow')s='<polygon points="'+f(W/2)+',0 '+W+','+L+' '+f(W/2)+','+f(L*.78)+' 0,'+L+'" fill="#4285f4" stroke="#fff" stroke-width="'+f(W*.08)+'" stroke-linejoin="round"/>';
+  if(kind==='arrow')s=P('M'+f(W/2)+' '+f(L*.06)+'L'+f(W*.92)+' '+f(L*.96)+'L'+f(W/2)+' '+f(L*.76)+'L'+f(W*.08)+' '+f(L*.96)+'Z','#000',' opacity=".25" transform="translate(0 '+f(m*.4)+')"')
+    +'<polygon points="'+f(W/2)+',0 '+W+','+L+' '+f(W/2)+','+f(L*.78)+' 0,'+L+'" fill="#4285f4" stroke="#fff" stroke-width="'+f(W*.08)+'" stroke-linejoin="round"/>'
+    +'<polygon points="'+f(W/2)+',0 '+W+','+L+' '+f(W/2)+','+f(L*.78)+'" fill="#000" opacity=".16"/>';
   else if(kind==='moto'){
-    s=R(.36*W,.01*L,.28*W,.24*L,.14*W,'#111')+R(.36*W,.73*L,.28*W,.26*L,.14*W,'#111')
-     +'<path d="M'+f(.5*W)+' '+f(.08*L)+'Q'+f(.8*W)+' '+f(.2*L)+' '+f(.74*W)+' '+f(.42*L)+'L'+f(.64*W)+' '+f(.86*L)+'Q'+f(.5*W)+' '+f(.92*L)+' '+f(.36*W)+' '+f(.86*L)+'L'+f(.26*W)+' '+f(.42*L)+'Q'+f(.2*W)+' '+f(.2*L)+' '+f(.5*W)+' '+f(.08*L)+'Z" fill="#26282d" stroke="#ff9800" stroke-width=".8"/>'
+    s=shadow(.3*W,0,.4*W,L,.2*W)+R(.36*W,.01*L,.28*W,.24*L,.14*W,'#111')+R(.36*W,.73*L,.28*W,.26*L,.14*W,'#111')
+     +P('M'+f(.5*W)+' '+f(.08*L)+'Q'+f(.8*W)+' '+f(.2*L)+' '+f(.74*W)+' '+f(.42*L)+'L'+f(.64*W)+' '+f(.86*L)+'Q'+f(.5*W)+' '+f(.92*L)+' '+f(.36*W)+' '+f(.86*L)+'L'+f(.26*W)+' '+f(.42*L)+'Q'+f(.2*W)+' '+f(.2*L)+' '+f(.5*W)+' '+f(.08*L)+'Z','#26282d',' stroke="#ff9800" stroke-width=".8"')
      +R(0,.24*L,W,.045*L,.6,'#1b1f25')+'<ellipse cx="'+f(.5*W)+'" cy="'+f(.5*L)+'" rx="'+f(.42*W)+'" ry="'+f(.11*L)+'" fill="#1b1f25"/>'
      +'<circle cx="'+f(.5*W)+'" cy="'+f(.42*L)+'" r="'+f(.24*W)+'" fill="#2b2f36" stroke="#ff9800" stroke-width=".6"/>'
+     +'<circle cx="'+f(.46*W)+'" cy="'+f(.39*L)+'" r="'+f(.08*W)+'" fill="#fff" opacity=".22"/>'   // odblask na kasku
      +R(.42*W,.88*L,.16*W,.025*L,.5,'#a31515',' class="tl"')+R(.42*W,.075*L,.16*W,.02*L,.5,'#fff3c4');
   }else if(kind==='truck'){   // kabina i skrzynia
-    const cL=.19*L;
-    s=R(0,0,W,cL,.12*W,r,ln)+R(.07*W,.015*L,.86*W,.035*L,1,G)+R(-.08*W,.035*L,.08*W,.04*L,.8,'#333')+R(W,.035*L,.08*W,.04*L,.8,'#333')
-     +R(0,cL+.012*L,W,L-cL-.012*L,1.2,b,' stroke="#9aa3ae" stroke-width="1"');
-    for(let i=1;i<8;i++)s+=R(.02*W,cL+.012*L+i*(L-cL)/8,.96*W,.5,0,'#9aa3ae');
-    s+=lt(.6,L-.4,.2);
+    const cL=.19*L,bx=cL+.012*L;
+    s=shadow(0,0,W,L,1.2)+R(0,0,W,cL,.12*W,r)+R(0,0,W,cL,.12*W,u('x'))+R(0,0,W,cL,.12*W,u('y'))
+     +R(.07*W,.015*L,.86*W,.035*L,1,u('g'))+R(-.08*W,.035*L,.08*W,.04*L,.8,'#333')+R(W,.035*L,.08*W,.04*L,.8,'#333')
+     +R(.1*W,.065*L,.8*W,.09*L,1,'#000',' opacity=".08"')   // owiewka na dachu kabiny
+     +R(0,bx,W,L-bx,1.2,b)+R(0,bx,W,L-bx,1.2,u('x'))+R(0,bx,W,L-bx,1.2,'none',' stroke="#9aa3ae" stroke-width="1"');
+    for(let i=1;i<8;i++)s+=R(.02*W,bx+i*(L-bx)/8,.96*W,.5,0,'#9aa3ae');
+    s+=R(0,0,W,cL,.12*W,'none',' stroke="#000" stroke-opacity=".45" stroke-width=".7"')+lights(.6,L-.4,.2);
   }else if(kind==='bus'){
-    s=body(.1*W,.08*W,b,ln)+R(.06*W,.008*L,.88*W,.032*L,1.2,G)+R(.07*W,.05*L,.86*W,.92*L,2,r)
+    const d=bodyD(.1*W,.08*W);
+    s=shadow(0,0,W,L,.1*W)+P(d,b)+shade(d)+R(.06*W,.008*L,.88*W,.032*L,1.2,u('g'))+R(.07*W,.05*L,.86*W,.92*L,2,r)+R(.07*W,.05*L,.86*W,.92*L,2,u('r'))
      +R(.01*W,.06*L,.05*W,.88*L,.6,G,' opacity=".8"')+R(.94*W,.06*L,.05*W,.88*L,.6,G,' opacity=".8"')
-     +R(.3*W,.18*L,.4*W,.05*L,1,'#9aa3ae')+R(.25*W,.4*L,.5*W,.13*L,2,'#cfd5dc',' stroke="#9aa3ae" stroke-width=".8"')+R(.3*W,.7*L,.4*W,.05*L,1,'#9aa3ae')+lt(.6,L-.6,.2);
+     +R(.3*W,.18*L,.4*W,.05*L,1,'#9aa3ae')+R(.25*W,.4*L,.5*W,.13*L,2,'#cfd5dc',' stroke="#9aa3ae" stroke-width=".8"')+R(.3*W,.7*L,.4*W,.05*L,1,'#9aa3ae')+edge(d)+lights(.6,L-.6,.2);
   }else if(kind==='camper'){
-    s=body(.2*W,.08*W,b,ln)+'<path d="M'+f(.14*W)+' '+f(.09*L)+'Q'+f(W/2)+' '+f(.075*L)+' '+f(.86*W)+' '+f(.09*L)+'L'+f(.84*W)+' '+f(.14*L)+'L'+f(.16*W)+' '+f(.14*L)+'Z" fill="'+G+'"/>'
-     +R(.04*W,.16*L,.92*W,.81*L,2,r,' stroke="#9aa3ae" stroke-width=".8"')+R(.3*W,.3*L,.4*W,.09*L,1,'#9fd3ff',' opacity=".85"')+R(.32*W,.6*L,.36*W,.1*L,1.5,'#cfd5dc',' stroke="#9aa3ae" stroke-width=".6"')
-     +R(-.06*W,.12*L,.06*W,.04*L,.8,'#333')+R(W,.12*L,.06*W,.04*L,.8,'#333')+lt(.6,L-.5,.2);
+    const d=bodyD(.2*W,.08*W);
+    s=shadow(0,0,W,L,.15*W)+P(d,b)+shade(d)+P('M'+f(.14*W)+' '+f(.09*L)+'Q'+f(W/2)+' '+f(.075*L)+' '+f(.86*W)+' '+f(.09*L)+'L'+f(.84*W)+' '+f(.14*L)+'L'+f(.16*W)+' '+f(.14*L)+'Z',u('g'))
+     +R(.04*W,.16*L,.92*W,.81*L,2,r,' stroke="#9aa3ae" stroke-width=".8"')+R(.04*W,.16*L,.92*W,.81*L,2,u('r'))+R(.3*W,.3*L,.4*W,.09*L,1,'#9fd3ff',' opacity=".85"')+R(.32*W,.6*L,.36*W,.1*L,1.5,'#cfd5dc',' stroke="#9aa3ae" stroke-width=".6"')
+     +R(-.06*W,.12*L,.06*W,.04*L,.8,'#333')+R(W,.12*L,.06*W,.04*L,.8,'#333')+edge(d)+lights(.6,L-.5,.2);
   }else{   // osobowe (także kabriolet i pickup)
-    const rf=(o.rr||.22)*W,rb=(o.rr?o.rr*.85:.16)*W,y0=o.h*L,y1=y0+.1*L,yt=L*(1-(o.t||0)),y3=kind==='pickup'?y0+.36*L:yt,y2=y3-.085*L;
-    s=body(rf,rb,b,ln)+R(-.07*W,y0+.015*L,.08*W,.035*L,1,b,ln)+R(.99*W,y0+.015*L,.08*W,.035*L,1,b,ln);   // nadwozie, lusterka
-    s+='<path d="M'+f(.14*W)+' '+f(y0)+'Q'+f(W/2)+' '+f(y0-.025*L)+' '+f(.86*W)+' '+f(y0)+'L'+f(.82*W)+' '+f(y1)+'Q'+f(W/2)+' '+f(y1-.012*L)+' '+f(.18*W)+' '+f(y1)+'Z" fill="'+G+'"/>';   // przednia szyba
+    const rf=(o.rr||.22)*W,rb=(o.rr?o.rr*.85:.16)*W,y0=o.h*L,y1=y0+.1*L,yt=L*(1-(o.t||0)),y3=kind==='pickup'?y0+.36*L:yt,y2=y3-.085*L,d=bodyD(rf,rb);
+    s=shadow(0,0,W,L,rf);
+    for(const X of [-.07*W,.99*W])s+=R(X,y0+.015*L,.08*W,.035*L,1,b)+R(X,y0+.015*L,.08*W,.035*L,1,'#000',' opacity=".25"');   // lusterka
+    s+=P(d,b)+shade(d);   // nadwozie
+    for(const sg of [0,1]){const X=v=>sg?W-v:v;   // przetłoczenia maski (cień i odblask)
+      s+=P('M'+f(X(.31*W))+' '+f(y0-.012*L)+'Q'+f(X(.27*W))+' '+f(y0*.5)+' '+f(X(.25*W))+' '+f(.035*L),'none',' stroke="#000" stroke-opacity=".16" stroke-width=".7"')
+        +P('M'+f(X(.335*W))+' '+f(y0-.012*L)+'Q'+f(X(.295*W))+' '+f(y0*.5)+' '+f(X(.275*W))+' '+f(.035*L),'none',' stroke="#fff" stroke-opacity=".13" stroke-width=".6"')}
+    s+=P('M'+f(.14*W)+' '+f(y0)+'Q'+f(W/2)+' '+f(y0-.025*L)+' '+f(.86*W)+' '+f(y0)+'L'+f(.82*W)+' '+f(y1)+'Q'+f(W/2)+' '+f(y1-.012*L)+' '+f(.18*W)+' '+f(y1)+'Z',u('g'));   // przednia szyba
+    s+=P('M'+f(.24*W)+' '+f(y0+.012*L)+'L'+f(.38*W)+' '+f(y0+.004*L)+'L'+f(.3*W)+' '+f(y1-.008*L)+'L'+f(.21*W)+' '+f(y1-.004*L)+'Z','#fff',' opacity=".14"');   // odbicie nieba
     if(kind==='open'){   // kabriolet: fotele i dwie głowy
       s+=R(.14*W,y1-.01*L,.72*W,yt-y1-.03*L,.1*W,'#2a2f37')+R(.19*W,y1+.05*L,.27*W,.13*L,2,r)+R(.54*W,y1+.05*L,.27*W,.13*L,2,r)+R(.19*W,y1+.24*L,.62*W,.1*L,2,r)
-        +'<circle cx="'+f(.325*W)+'" cy="'+f(y1+.09*L)+'" r="'+f(.11*W)+'" fill="#f1c9a5"/><circle cx="'+f(.675*W)+'" cy="'+f(y1+.09*L)+'" r="'+f(.11*W)+'" fill="#f1c9a5"/>';
+        +R(.19*W,y1+.05*L,.27*W,.13*L,2,u('r'))+R(.54*W,y1+.05*L,.27*W,.13*L,2,u('r'))
+        +'<circle cx="'+f(.325*W)+'" cy="'+f(y1+.09*L)+'" r="'+f(.11*W)+'" fill="#f1c9a5"/><circle cx="'+f(.675*W)+'" cy="'+f(y1+.09*L)+'" r="'+f(.11*W)+'" fill="#f1c9a5"/>'
+        +'<circle cx="'+f(.325*W)+'" cy="'+f(y1+.08*L)+'" r="'+f(.11*W)+'" fill="#3b2a1e" opacity=".55"/><circle cx="'+f(.675*W)+'" cy="'+f(y1+.08*L)+'" r="'+f(.11*W)+'" fill="#3b2a1e" opacity=".55"/>';   // włosy
     }else{
-      s+=R(.18*W,y1,.64*W,Math.max(1,y2-y1),.07*W,r);   // dach
-      s+='<path d="M'+f(.18*W)+' '+f(y2)+'L'+f(.82*W)+' '+f(y2)+'L'+f(.85*W)+' '+f(y3)+'Q'+f(W/2)+' '+f(y3+.015*L)+' '+f(.15*W)+' '+f(y3)+'Z" fill="'+G+'"/>';   // tylna szyba
-      s+=R(.105*W,y0+.03*L,.05*W,Math.max(1,y3-y0-.06*L),.5,G,' opacity=".7"')+R(.845*W,y0+.03*L,.05*W,Math.max(1,y3-y0-.06*L),.5,G,' opacity=".7"');   // szyby boczne
+      s+=R(.105*W,y0+.03*L,.05*W,Math.max(1,y3-y0-.06*L),.5,'#1a2430',' opacity=".9"')+R(.845*W,y0+.03*L,.05*W,Math.max(1,y3-y0-.06*L),.5,'#1a2430',' opacity=".9"');   // szyby boczne
+      s+=R(.18*W,y1,.64*W,Math.max(1,y2-y1),.07*W,r)+R(.18*W,y1,.64*W,Math.max(1,y2-y1),.07*W,u('r'))+R(.18*W,y1,.64*W,Math.max(1,y2-y1),.07*W,'none',' stroke="#000" stroke-opacity=".22" stroke-width=".5"');   // dach
+      s+=P('M'+f(.18*W)+' '+f(y2)+'L'+f(.82*W)+' '+f(y2)+'L'+f(.85*W)+' '+f(y3)+'Q'+f(W/2)+' '+f(y3+.015*L)+' '+f(.15*W)+' '+f(y3)+'Z',u('h'));   // tylna szyba
+      s+=P('M'+f(.62*W)+' '+f(y2+.006*L)+'L'+f(.74*W)+' '+f(y2+.006*L)+'L'+f(.8*W)+' '+f(y3-.006*L)+'L'+f(.7*W)+' '+f(y3-.004*L)+'Z','#fff',' opacity=".1"');
     }
-    if(kind==='pickup'){const bl=L-y3-.06*L;s+=R(.09*W,y3+.03*L,.82*W,bl,1.5,dk);for(let i=1;i<5;i++)s+=R(.12*W,y3+.03*L+i*bl/5,.76*W,.5,0,'#0005')}   // skrzynia
-    s+=lt(.6,L-.6);
+    for(const yy of [y0+.035*L,(y1+y2)/2,y3-.02*L])for(const sg of [0,1])s+=R(sg?W-.1*W:.015*W,yy,.085*W,.35,0,'#000',' opacity=".25"');   // szczeliny drzwi
+    if((o.t||0)>=.1){const yy=yt+.38*(L-yt);s+=P('M'+f(.17*W)+' '+f(yy)+'Q'+f(W/2)+' '+f(yy+.01*L)+' '+f(.83*W)+' '+f(yy),'none',' stroke="#000" stroke-opacity=".18" stroke-width=".6"')}   // klapa bagażnika
+    if(kind==='pickup'){const bl=L-y3-.06*L;s+=R(.09*W,y3+.03*L,.82*W,bl,1.5,dk)+R(.09*W,y3+.03*L,.82*W,bl,1.5,'#000',' opacity=".18"');for(let i=1;i<5;i++)s+=R(.12*W,y3+.03*L+i*bl/5,.76*W,.5,0,'#0005')}   // skrzynia
+    s+=edge(d)+lights(.012*L,L-.012*L);
     const x=o.x,cy=(y1+y2)/2;
-    if(x==='rails')s+=R(.2*W,y1+.01*L,.035*W,Math.max(1,y2-y1-.02*L),.5,'#0006')+R(.765*W,y1+.01*L,.035*W,Math.max(1,y2-y1-.02*L),.5,'#0006');
+    if(x==='rails')s+=R(.2*W,y1+.01*L,.035*W,Math.max(1,y2-y1-.02*L),.5,'#2a2e34')+R(.765*W,y1+.01*L,.035*W,Math.max(1,y2-y1-.02*L),.5,'#2a2e34')+R(.205*W,y1+.012*L,.012*W,Math.max(1,y2-y1-.024*L),.3,'#fff',' opacity=".25"')+R(.77*W,y1+.012*L,.012*W,Math.max(1,y2-y1-.024*L),.3,'#fff',' opacity=".25"');
     else if(x==='rack'){s+=R(.21*W,y1+.02*L,.58*W,Math.max(2,(y2-y1)*.7),1,'none',' stroke="#222" stroke-width="1.2"');for(let i=1;i<4;i++)s+=R(.21*W,y1+.02*L+i*(y2-y1)*.7/4,.58*W,.6,0,'#222')}
-    else if(x==='spoiler')s+=R(.05*W,L-.075*L,.9*W,.03*L,1,dk);
+    else if(x==='spoiler')s+=R(.05*W,L-.075*L,.9*W,.03*L,1,b)+R(.05*W,L-.075*L,.9*W,.03*L,1,'#000',' opacity=".3"');
     else if(x==='taxi')s+=R(.34*W,cy-.03*L,.32*W,.06*L,1,'#fff',' stroke="#222" stroke-width=".8"');
     else if(x==='patrol')s+=R(.2*W,y1+.012*L,.29*W,.035*L,1,'#ff3b30')+R(.51*W,y1+.012*L,.29*W,.035*L,1,'#1a73e8')+R(0,.2*L,.05*W,.6*L,0,'#1a73e8')+R(.95*W,.2*L,.05*W,.6*L,0,'#1a73e8');
     else if(x==='neon')s+=R(.012*W,.12*L,.03*W,.76*L,.5,'#00e5ff')+R(.958*W,.12*L,.03*W,.76*L,.5,'#00e5ff');
-    else if(x==='ev'){const X=W/2,Y=y0*.5,u=W*.07;s+='<path d="M'+f(X+u)+' '+f(Y-2.4*u)+'L'+f(X-u)+' '+f(Y+.3*u)+'L'+f(X+.2*u)+' '+f(Y+.3*u)+'L'+f(X-.6*u)+' '+f(Y+2.4*u)+'L'+f(X+1.3*u)+' '+f(Y-.5*u)+'L'+f(X+.1*u)+' '+f(Y-.5*u)+'Z" fill="#19c37d"/>'}
-    else if(x==='crown'){const X=W/2,u=W*.06;s+='<path d="M'+f(X-2.5*u)+' '+f(cy+u)+'L'+f(X-2.5*u)+' '+f(cy-1.5*u)+'L'+f(X-1.2*u)+' '+f(cy-.2*u)+'L'+f(X)+' '+f(cy-2*u)+'L'+f(X+1.2*u)+' '+f(cy-.2*u)+'L'+f(X+2.5*u)+' '+f(cy-1.5*u)+'L'+f(X+2.5*u)+' '+f(cy+u)+'Z" fill="#fff0a0" stroke="#b8860b" stroke-width=".6"/>'}
-    else if(x==='cargo')s+=R(.07*W,y1+.015*L,.86*W,L-y1-.05*L,2,r,ln)+R(.07*W,(y1+L)/2-.04*L,.86*W,.08*L,0,'#e04a2a');
+    else if(x==='ev'){const X=W/2,Y=y0*.5,uu=W*.07;s+=P('M'+f(X+uu)+' '+f(Y-2.4*uu)+'L'+f(X-uu)+' '+f(Y+.3*uu)+'L'+f(X+.2*uu)+' '+f(Y+.3*uu)+'L'+f(X-.6*uu)+' '+f(Y+2.4*uu)+'L'+f(X+1.3*uu)+' '+f(Y-.5*uu)+'L'+f(X+.1*uu)+' '+f(Y-.5*uu)+'Z','#19c37d')}
+    else if(x==='crown'){const X=W/2,uu=W*.06;s+=P('M'+f(X-2.5*uu)+' '+f(cy+uu)+'L'+f(X-2.5*uu)+' '+f(cy-1.5*uu)+'L'+f(X-1.2*uu)+' '+f(cy-.2*uu)+'L'+f(X)+' '+f(cy-2*uu)+'L'+f(X+1.2*uu)+' '+f(cy-.2*uu)+'L'+f(X+2.5*uu)+' '+f(cy-1.5*uu)+'L'+f(X+2.5*uu)+' '+f(cy+uu)+'Z','#fff0a0',' stroke="#b8860b" stroke-width=".6"')}
+    else if(x==='cargo')s+=R(.07*W,y1+.015*L,.86*W,L-y1-.05*L,2,r,' stroke="#0007" stroke-width=".8"')+R(.07*W,y1+.015*L,.86*W,L-y1-.05*L,2,u('r'))+R(.07*W,(y1+L)/2-.04*L,.86*W,.08*L,0,'#e04a2a');
   }
-  return {svg:'<svg viewBox="'+(-m)+' '+(-m)+' '+(W+2*m)+' '+(L+2*m)+'" preserveAspectRatio="none">'+s+'</svg>',W:o.W,L:o.L,Wu:W,Lu:L,m};
+  return {svg:'<svg viewBox="'+(-m)+' '+(-m)+' '+(W+2*m)+' '+(L+2*m)+'" preserveAspectRatio="none">'+defs+s+'</svg>',W:o.W,L:o.L,Wu:W,Lu:L,m};
 }
 function carTopBuild(){   // przy zmianie modelu albo lakieru
   const t=$('carTop');if(!t)return null;
@@ -11301,7 +11394,8 @@ function carFit(){   // po ustawieniu ikony auta (updCarSnap0): auto z góry
   const ac=$('carTopAcc'),at=(($('carAcc')||{}).textContent)||'';if(ac.textContent!==at)ac.textContent=at;
   if(at){ac.style.fontSize=Math.max(8,Math.min(19,Math.hypot(ux,uy)*.9)).toFixed(1)+'px';ac.style.left=(q0.x-rc.left).toFixed(1)+'px';ac.style.top=(q0.y-rc.top).toFixed(1)+'px'}
 }
-function carSvg(k){const c=CARS[k],cc=CCOLS[colOf(k)];if(!c.c||!cc)return c.svg;return c.svg.split(c.c[0]).join(cc[0]).split(c.c[1]).join(cc[1])}
+var carSvgN=0;
+function carSvg(k){const c=CARS[k],cc=CCOLS[colOf(k)],id='k'+(++carSvgN);if(!c.c||!cc)return c.svg.split('__ID__').join(id);return c.svg.split(c.c[0]).join(cc[0]).split(c.c[1]).join(cc[1]).split('__ID__').join(id)}   // Wersja 233: id gradientów osobne dla każdej ikony
 let carKind='sedan';try{carKind=localStorage.getItem('car')||'sedan'}catch(e){}
 if(!CARS[carKind]||!carOpen(carKind))carKind='sedan';   // zapisany, już usunięty model
 function showCar(){
