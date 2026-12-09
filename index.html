@@ -1495,7 +1495,7 @@ body.orto:not(.night) #attr{background:rgba(18,22,28,.62);color:#d3dae3}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 233</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 234</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -5331,7 +5331,7 @@ function drawFriends(){
     mx.beginPath();mx.arc(0,0,u,0,6.2832);mx.fillStyle=col;mx.fill();mx.lineWidth=3;mx.strokeStyle='#fff';mx.stroke();
     mx.fillStyle='#fff';mx.font='700 '+Math.round(u*1.12)+'px '+FONT_UI;mx.textAlign='center';mx.textBaseline='middle';mx.fillText((f.n||'?').trim().charAt(0).toUpperCase(),0,1);
     const t=(f.n||'')+' · '+Math.round((Date.now()-f.t)/1000)+' s';mx.font='600 13px '+FONT_UI;mx.textBaseline='top';mx.lineWidth=4;mx.lineJoin='round';
-    mx.strokeStyle='rgba(255,255,255,.95)';mx.strokeText(t,0,u+3);mx.fillStyle='#1f2933';mx.fillText(t,0,u+3);
+    const dk=mapDark();mx.strokeStyle=dk?'rgba(10,13,18,.9)':'rgba(255,255,255,.95)';mx.strokeText(t,0,u+3);mx.fillStyle=dk?'#eef1f5':'#1f2933';mx.fillText(t,0,u+3);   // Wersja 234
     mx.restore();
   }
 }
@@ -7284,6 +7284,7 @@ function paintVec(cam,sh,sp){   // cam – środek płótna; sh – o ile px ekr
     if(OT){ortoPaint(c,OT,night);   // zdjęcia; na nich tory (przejazdy kolejowe) i nazwy ulic
       if(P.rail||P.rsv){c.save();c.translate(S/2,S/2);c.scale(s,-s);c.translate(-ox,-oy);c.lineCap='round';c.lineJoin='round';try{drawRailSet(c,P.rail,P.rsv,s,night,rlw)}catch(e){errNote('tory',e)}c.restore()}}
     if(D.LB&&s>=.3){   // nazwy ulic: ważniejsze drogi pierwsze, bez nakładania się i bez powtórzeń tej samej nazwy tuż obok siebie
+      const LP=OF&&!night?OLB:pal;   // Wersja 234: na zdjęciach jasne litery z ciemną obwódką
       c.font='600 13px '+FONT_UI;c.textAlign='center';c.textBaseline='middle';c.lineWidth=4;c.lineJoin='round';
       const rr=rad(curRot),rk={mw:0,pr:1,sc:2,tr:3,rs:4},cand=[],cr=Math.cos(rr),sr=Math.sin(rr),Wd=window.innerWidth,Hd=window.innerHeight,tl=tiltDeg>8?1.5:1;
       for(const l of D.LB){if(dm&&l.c==='rs'&&s<1.4)continue;
@@ -7302,7 +7303,7 @@ function paintVec(cam,sh,sp){   // cam – środek płótna; sh – o ile px ekr
         const sn=seen.get(l.n);if(sn&&sn.some(p=>Math.hypot(p[0]-q.sx,p[1]-q.sy)<260))continue;
         (sn||seen.set(l.n,[]).get(l.n)).push([q.sx,q.sy]);placed.push([q.sx,q.sy,hw,hh]);
         c.save();c.translate(q.sx,q.sy);c.rotate(a);
-        c.strokeStyle=pal.halo;c.strokeText(l.n,0,0);c.fillStyle=(l.c==='mw'||l.c==='pr')?pal.lblMw:pal.lbl;c.fillText(l.n,0,0);c.restore();
+        c.strokeStyle=LP.halo;c.strokeText(l.n,0,0);c.fillStyle=(l.c==='mw'||l.c==='pr')?LP.lblMw:LP.lbl;c.fillText(l.n,0,0);c.restore();
         if(++n>(dm?22:s<.5?24:44))break;
       }
     }
@@ -7785,10 +7786,13 @@ const SG_SPR=new Map(),SGP={prev:new Set(),cur:new Set(),G:new Map(),last:{r:0,a
 // obrys ikony (z obwódką) w jednostkach u: lewo, góra, prawo, dół
 const SG_BOX={lights:[-.66,-1,.66,1],stop:[-1.15,-1.15,1.15,1.15],give_way:[-1.22,-.98,1.22,1.13],bump:[-1.26,-1.2,1.26,1.01],works:[-1.26,-1.2,1.26,1.01],accident:[-1.26,-1.2,1.26,1.01],camera:[-1.08,-.78,1.08,.78],crossing:[-.98,-.98,.98,.98]};
 function icSprite(key,u,draw,arg){   // gotowy obrazek ikonki: draw(c,u,arg) rysuje ją na płótnie c wokół punktu (0,0)
-  const uq=Math.round(u*4)/4,r=Math.min(2,window.devicePixelRatio||1),k=key+'|'+uq+'|'+r;let sp=SG_SPR.get(k);if(sp)return sp;
+  const sh=ortoUIon,uq=Math.round(u*4)/4,r=Math.min(2,window.devicePixelRatio||1),k=key+'|'+uq+'|'+r+(sh?'|o':'');let sp=SG_SPR.get(k);if(sp)return sp;
   if(SG_SPR.size>400)SG_SPR.clear();
-  const half=Math.ceil(uq*1.45+3),cv=document.createElement('canvas');cv.width=cv.height=Math.ceil(2*half*r);
-  const c=cv.getContext('2d');c.setTransform(r,0,0,r,0,0);c.translate(half,half);draw(c,uq,arg);
+  const half=Math.ceil(uq*1.45+3)+(sh?3:0),cv=document.createElement('canvas');cv.width=cv.height=Math.ceil(2*half*r);
+  const c=cv.getContext('2d');
+  if(sh){const t=document.createElement('canvas');t.width=t.height=cv.width;const tc=t.getContext('2d');tc.setTransform(r,0,0,r,0,0);tc.translate(half,half);draw(tc,uq,arg);
+    c.shadowColor='rgba(0,0,0,.55)';c.shadowBlur=3*r;c.shadowOffsetY=r;c.drawImage(t,0,0)}   // Wersja 234: na zdjęciach miękki cień pod ikonką (odcina się od tła)
+  else{c.setTransform(r,0,0,r,0,0);c.translate(half,half);draw(c,uq,arg)}
   sp={cv,half,r};SG_SPR.set(k,sp);return sp;
 }
 function icPut(sp,x,y){const r=sp.r;mx.drawImage(sp.cv,Math.round((x-sp.half)*r)/r,Math.round((y-sp.half)*r)/r,sp.cv.width/r,sp.cv.height/r)}
@@ -7836,7 +7840,7 @@ const CAMLW=new Map();
 function camLabW(t){let w=CAMLW.get(t);if(w==null){mx.save();mx.font='700 11px '+FONT_UI;w=mx.measureText(t).width;mx.restore();CAMLW.set(t,w)}return w}
 function camLab(it){   // podpis: odcinkowy pomiar prędkości (początek / koniec odcinka)
   mx.save();mx.translate(it.x,it.y);mx.font='700 11px '+FONT_UI;mx.textAlign='center';mx.textBaseline='top';mx.lineWidth=3.5;mx.lineJoin='round';
-  mx.strokeStyle='rgba(255,255,255,.95)';mx.strokeText(it.lab,0,it.u+3);mx.fillStyle='#bf360c';mx.fillText(it.lab,0,it.u+3);mx.restore();
+  const dk=mapDark();mx.strokeStyle=dk?'rgba(10,13,18,.9)':'rgba(255,255,255,.95)';mx.strokeText(it.lab,0,it.u+3);mx.fillStyle=dk?'#ffb199':'#bf360c';mx.fillText(it.lab,0,it.u+3);mx.restore();   // Wersja 234: na zdjęciach i nocą jasne litery
 }
 function placeCams(){
   if(!cams.length||!$('camShow').checked||!vf)return [];
@@ -10575,9 +10579,10 @@ function xLabPlace(){
 function drawXLabels(){
   if(!XLABP.length)return;
   mx.save();mx.textAlign='center';mx.textBaseline='top';mx.lineWidth=4;mx.lineJoin='round';
+  const dk=mapDark();   // Wersja 234: na zdjęciach jak nocą – jasne litery z ciemną obwódką
   for(const {L,cx,lh,IW} of XLABP){
     mx.font='700 '+L.fs+'px '+FONT_UI;
-    L.lines.forEach(([t,col,ic],i)=>{const yy=L.y+i*lh,halo=night?'rgba(10,13,18,.92)':'rgba(255,255,255,.96)',fc=night?(XNC[col]||col):col;
+    L.lines.forEach(([t,col,ic],i)=>{const yy=L.y+i*lh,halo=dk?'rgba(10,13,18,.92)':'rgba(255,255,255,.96)',fc=dk?(XNC[col]||col):col;
       mx.strokeStyle=halo;mx.fillStyle=fc;
       if(ic){const x0=cx-(mx.measureText(t).width+IW)/2;mx.textAlign='left';mx.strokeText(t,x0+IW,yy);mx.fillText(t,x0+IW,yy);mx.textAlign='center';
         const ix=x0+IW/2-1,iy=yy+L.fs*.5,isz=L.fs*1.12;icoDraw(mx,ic,ix,iy,isz,halo,4.6);icoDraw(mx,ic,ix,iy,isz,fc,2.2)}   // ikona z obwódką jak napis
@@ -10638,12 +10643,13 @@ function drawMarkers(){
     const r=Math.max(7,Math.min(28,11*k));
     if(trainSkin!=='classic'&&o.hd!=null&&!isNaN(o.hd))drawTrainSkin(x,y,r,o);
     else{mx.beginPath();mx.arc(x,y,r,0,6.2832);
-    mx.fillStyle=o.rt===false?'#fff':'#f6e05e';mx.fill();mx.lineWidth=Math.max(2,r*.28);mx.strokeStyle='#000';mx.stroke()}
+    if(ortoUIon){mx.save();mx.shadowColor='rgba(0,0,0,.55)';mx.shadowBlur=4;mx.shadowOffsetY=1}   // Wersja 234: na zdjęciach kropka z cieniem
+    mx.fillStyle=o.rt===false?'#fff':'#f6e05e';mx.fill();if(ortoUIon)mx.restore();mx.lineWidth=Math.max(2,r*.28);mx.strokeStyle='#000';mx.stroke()}
     if(o.near){
       mx.beginPath();mx.arc(x,y,r+6,0,6.2832);mx.lineWidth=3;mx.strokeStyle='#1a73e8';mx.stroke();
       const nm=String(o.name||'pociąg').split(' → ')[0].slice(0,26);
       mx.font='600 14px '+FONT_UI;mx.textAlign='center';mx.textBaseline='bottom';mx.lineWidth=4;mx.lineJoin='round';
-      mx.strokeStyle='rgba(255,255,255,.95)';mx.strokeText(nm,x,y-r-9);mx.fillStyle='#1a56b8';mx.fillText(nm,x,y-r-9);
+      const dk=mapDark();mx.strokeStyle=dk?'rgba(10,13,18,.9)':'rgba(255,255,255,.95)';mx.strokeText(nm,x,y-r-9);mx.fillStyle=dk?'#a8c8ff':'#1a56b8';mx.fillText(nm,x,y-r-9);   // Wersja 234
     }
   }
   drawPlaces();
@@ -10754,7 +10760,7 @@ function drawPlaces(){
   const D=vecData,Wd=(vf&&vf.s<.45)?wideD:null;
   if(!(vec&&vf&&(D||Wd)))return;
   const s=vf.s;if(s>.95)return;
-  const W=window.innerWidth,H=window.innerHeight,pal=themePal(PAL[night?'night':'day']);
+  const W=window.innerWidth,H=window.innerHeight,pal=(p=>!night&&ortoUIon?Object.assign({},p,OLB):p)(themePal(PAL[night?'night':'day']));   // Wersja 234: na zdjęciach barwy OLB
   const lim=s<.1?2:s<.25?3:s<.55?4:5;   // im bliżej, tym drobniejsze nazwy
   const src=[],add=(A,wn,O)=>{if(A)for(const p of A){if(!wn&&p.c>lim)continue;src.push({p,wn,O})}};
   if(D){add(D.PL,false,D);add(D.WN,true,D)}
@@ -11530,7 +11536,7 @@ function setTSkin(k){const L=LOCKS.train[k];if(L&&!lkOk(L)){evToast('🔒 Pocią
 $('trainSel').onchange=()=>setTSkin($('trainSel').value);fillTrainSel();
 function drawTrainSkin(x,y,r,o){
   const Lh=r*2.1,Wh=r*.82,k=trainSkin;
-  mx.save();mx.translate(x,y);mx.rotate(rad(o.hd+curRot));mx.lineJoin='round';mx.shadowColor='rgba(255,255,255,.85)';mx.shadowBlur=7;
+  mx.save();mx.translate(x,y);mx.rotate(rad(o.hd+curRot));mx.lineJoin='round';if(ortoUIon){mx.shadowColor='rgba(0,0,0,.7)';mx.shadowBlur=5}else{mx.shadowColor='rgba(255,255,255,.85)';mx.shadowBlur=7}   // Wersja 234: na zdjęciach cień zamiast białej poświaty
   const body=(x0,y0,w,h,col,rad_)=>{mx.beginPath();mx.roundRect(x0,y0,w,h,rad_==null?Wh*.3:rad_);mx.fillStyle=col;mx.fill();mx.lineWidth=Math.max(1.5,r*.16);mx.strokeStyle='#111';mx.stroke()};
   if(k==='loco'){
     body(-Wh,-Lh,Wh*2,Lh*2,'#d9541e');body(-Wh,-Lh,Wh*2,Lh*.35,'#ffd23f',Wh*.3);
@@ -13317,6 +13323,8 @@ function ortoUI(on){   // Wersja 232: wygląd przycisków i kart nad zdjęciami 
   ortoUIt=setTimeout(()=>{ortoUIt=0;if(!ortoUIw){ortoUIon=false;document.body.classList.remove('orto')}},ortoOn?2000:0);
 }
 if(ortoOn)ortoUI(true);   // od pierwszej klatki (zdjęcia są domyślne) – bez przeskoku z białych kart
+var OLB={halo:'rgba(12,16,22,.8)',lbl:'#f3f5f8',lblMw:'#ffe1b3',plbl:'#ffffff',wnl:'#b3dcff'};   // Wersja 234: napisy na zdjęciach – jasne litery, ciemna obwódka
+function mapDark(){return night||ortoUIon}   // Wersja 234: mapa ciemna (noc albo zdjęcia lotnicze) – napisy jasne z ciemną obwódką
 var ORTO=new Map();   // 'z/x/y' -> {img, st: 0 wczytuje / 1 gotowy / 2 błąd, t, u}
 function ortoBump(){if(!ortoTm)ortoTm=setTimeout(()=>{ortoTm=null;ortoVer++;ortoHrSt()},180)}   // nowe zdjęcia: jedno przemalowanie na paczkę kafelków
 function ortoWarn(){if(!ortoWarned&&ortoErrN>=8&&ortoOkN===0){ortoWarned=true;note('Zdjęcia lotnicze niedostępne','Geoportal nie odpowiada – pokazuję zwykłą mapę.')}}
