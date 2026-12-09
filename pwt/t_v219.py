@@ -61,9 +61,10 @@ async def main():
         # punkt kontrolny: 70 m na północ i 50 m na wschód od auta
         k=111195*math.cos(math.radians(la));TGT[0]=(la+25/111195,lo+12/k)
         await pg.evaluate("()=>{const e=$('ortoCb');e.checked=true;e.onchange()}")
-        for i in range(30):
+        for i in range(30):   # od wersji 229 płótno jest „pełne” od razu (tło zastępcze, gdy zdjęcia się wczytują) – czekamy też na wczytane kafelki
             await pg.wait_for_timeout(300)
-            if await pg.evaluate("ortoFull"):break
+            if await pg.evaluate("ortoFull&&ortoOkN>0"):break
+        await pg.wait_for_timeout(800)
         st=await pg.evaluate("()=>({full:ortoFull,ok:ortoOkN,err:ortoErrN,n:ORTO.size,ls:localStorage.getItem('ortoOn'),attr:$('attr').textContent,s:vd&&vd.s,vq})")
         P('stan:',st,'zapytań:',len(REQ))
         t('włączona: kafelki z Geoportalu wczytane i pokrywają całą mapę',st['full'] and st['ok']>0 and st['err']==0,st)

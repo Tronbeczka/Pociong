@@ -85,10 +85,16 @@ async def pshot(pg,path,pts):
         await pg.wait_for_timeout(500)
     return q1
 async def waitHR(pg,n=40):
+    # Wersja 229: płótno jest „pełne” (tło zastępcze pod wczytującymi się zdjęciami) od pierwszej klatki, a pierwsze dwa kafelki sprawdzają, czy warstwa działa –
+    # czekamy, aż nic się nie wczytuje i liczba kafelków się nie zmienia przez 3 kolejne odczyty (0,9 s), nie tylko na pierwszą chwilę bez wczytywania
+    q=0;last=None
     for i in range(n):
         await pg.wait_for_timeout(300)
         r=await pg.evaluate("()=>{let a=0,b=0;for(const o of ORTO.values())if(o.hr){if(o.st===0)a++;else b++}return {busy:a,done:b,mode:HR.mode,full:ortoFull}}")
-        if r['busy']==0 and r['done']>0 and r['full']:return r
+        if r['busy']==0 and r['done']>0 and r['full']:
+            q=q+1 if r['done']==last else 1;last=r['done']
+            if q>=3:return r
+        else:q=0;last=None
     return r
 async def main():
     async with async_playwright() as p:
@@ -169,10 +175,14 @@ async def main():
         cls=await pg.evaluate("()=>{const o={};for(const [k,v] of ORTO)if(v.hr)o[k]=v.st===3?'pusty':v.m?'maska':'pełny';return o}")
         P('kafelki wysokiej rozdzielczości:',cls)
         BR=blankr()
-        def overl(key):   # kafelek zachodzi na pusty prostokąt
-            z_,r_,c_=map(int,key[1:].split('/'));T_=512*RES[z_];E_=100000+c_*T_;N_=850000-r_*T_
-            return any(E_<a1 and E_+T_>a0 and N_-T_<b1 and N_>b0 for a0,a1,b0,b1 in BR)
-        bad=[k_ for k_,v_ in cls.items() if (v_=='pełny')==overl(k_) and k_ not in (f'h16/{r1}/{c1+1}',)]
+        def overl(key):   # kafelek zachodzi na pusty prostokąt: 0 – nie, 1 – tak, 2 – tylko skrawkiem węższym niż 32 px (4 komórki maski; tak małej pustki wykrywanie
+            # z założenia nie widzi – białe dachy; od wersji 229 dotyczy to grubszych kafelków warstwy zapasowej, rysowanych tylko pod niewczytanymi bazowymi)
+            z_,r_,c_=map(int,key[1:].split('/'));T_=512*RES[z_];E_=100000+c_*T_;N_=850000-r_*T_;res=0
+            for a0,a1,b0,b1 in BR:
+                w_=min(E_+T_,a1)-max(E_,a0);h_=min(N_,b1)-max(N_-T_,b0)
+                if w_>0 and h_>0:res=max(res,1 if min(w_,h_)/RES[z_]>=32 else 2)
+            return res
+        bad=[k_ for k_,v_ in cls.items() for ov_ in [overl(k_)] if ov_!=2 and (v_=='pełny')==(ov_==1) and k_ not in (f'h16/{r1}/{c1+1}',)]
         t('klasyfikacja: pusty / z maską / pełne (od wersji 224 – na każdym poziomie)',cls.get(f'h16/{r1}/{c1+1}')=='pusty' and cls.get(f'h16/{r1+1}/{c1}')=='maska' and cls.get(f'h16/{r1}/{c1}')=='pełny' and not bad,(cls,bad))
         # 3D z obrotem
         await fix(pg,la,lo,35,0);await cam(pg,2.4,50);await pg.wait_for_timeout(2500);await waitHR(pg,20);await pg.wait_for_timeout(800)

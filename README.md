@@ -198,3 +198,12 @@ Każda wersja: `jz/patchNNN.py` (`python3 patchNNN.py poprzednia.html wynik.html
 - `pwt/h.py` – testy zaczynają z rysowaną mapą (`ortoOn=false`, `ortoDef228=true` w pamięci), chyba że same włączą zdjęcia; wartość `None` w `ls` – klucza nie ustawiamy (jak przy pierwszym uruchomieniu)
 - `pwt/t_v219.py` – opis sprawdzenia: test zaczyna od rysowanej mapy (od wersji 228 domyślnie są zdjęcia)
 - regresja wersji 228: t_v228, t_v227, t_v225, t_v224, t_v223, t_v222, t_v221, t_v219, t_v220, t_core, t_junc, t_hold, t_plates, t_v210, t_v216, t_v217, t_gest – wszystko zaliczone
+
+## Wersja 229 – rysowana mapa nie przebija przez zdjęcia lotnicze
+
+- `jz/patch229.py` (+ `jz/hrplan229.js` – plan ostrych zdjęć z warstwą zapasową), `pwt/t_v229.py` (`APP=v229.html VER="wersja 229" python3 t_v229.py`)
+- test: warstwa zapasowa dwa poziomy grubsza od bazowej (najwyżej 6 kafelków), wczytana od razu; po wczytaniu bazowych zapasowej nie rysujemy; po przesunięciu poza wczytane bazowe (nowe kafelki 4 s): zdjęcie z warstwy zapasowej, bez rysowanej mapy; przesunięcia o 450–650 m i w 3D o 550 m – pikseli rysowanej mapy < 0,5%; skok o 30 km – gładkie tło w barwie zdjęć; błędy Geoportalu (503) – rysowana mapa; poza Polską – rysowana mapa
+- warstwa zapasowa rysowana tylko pod niewczytanymi kafelkami bazowymi (przycięta) – w pustych miejscach wczytanych bazowych zwykłe zdjęcia, jak dotąd (pierwsza kompilacja rysowała tam zapasową z białymi plamami – wykrył to t_v221)
+- `pwt/t_v221.py` – `waitHR` czeka, aż nic się nie wczytuje przez 3 odczyty (płótno jest „pełne” od pierwszej klatki); klasyfikacja pustych miejsc pomija skrawki węższe niż 32 px (wykrywanie z założenia ich nie widzi – dotyczy grubszych kafelków zapasowych)
+- `pwt/t_v219.py` – po włączeniu zdjęć czeka też na wczytane kafelki (nie tylko na „pełne” płótno)
+- regresja wersji 229: t_v229, t_v228, t_v227, t_v225, t_v224, t_v223, t_v222, t_v221, t_v219 – zaliczone na wersji ostatecznej; t_v220, t_core, t_hold, t_junc (bez zdjęć) – zaliczone na pierwszej kompilacji
