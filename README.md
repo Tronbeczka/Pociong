@@ -207,3 +207,10 @@ Każda wersja: `jz/patchNNN.py` (`python3 patchNNN.py poprzednia.html wynik.html
 - `pwt/t_v221.py` – `waitHR` czeka, aż nic się nie wczytuje przez 3 odczyty (płótno jest „pełne” od pierwszej klatki); klasyfikacja pustych miejsc pomija skrawki węższe niż 32 px (wykrywanie z założenia ich nie widzi – dotyczy grubszych kafelków zapasowych)
 - `pwt/t_v219.py` – po włączeniu zdjęć czeka też na wczytane kafelki (nie tylko na „pełne” płótno)
 - regresja wersji 229: t_v229, t_v228, t_v227, t_v225, t_v224, t_v223, t_v222, t_v221, t_v219 – zaliczone na wersji ostatecznej; t_v220, t_core, t_hold, t_junc (bez zdjęć) – zaliczone na pierwszej kompilacji
+
+## Wersja 230 – mniej połączeń z zewnątrz
+
+- `jz/patch230.py` (+ `jz/ovp230.js` – zapytanie Overpass po kolei), `pwt/t_v230.py` (`APP=v230.html VER="wersja 230" python3 t_v230.py`)
+- test: odpowiadający serwer – jedno połączenie (dotąd trzy), pozostałe „nie pytano”; 503 albo „runtime error” w odpowiedzi 200 – od razu następny; milczący – następny po czasie oczekiwania (w teście 1,5 s); wszystkie z błędem – odrzucenie od razu; wszystkie milczą – odrzucenie po czasie zapytania, trzeci niepytany; okno stanu danych w trakcie: „czeka na odpowiedź” / „zapasowy”; zwykłe zapytania aplikacji – po jednym serwerze; kafelki rzeźby terenu: na rysowanej mapie pobierane, pod zdjęciami nie, po wyłączeniu zdjęć znów; grubsze kafelki mapy (nazwy miejscowości przy oddaleniu) zamawiane także przy zdjęciach
+- pierwsza kompilacja wstrzymywała przy zdjęciach także grubsze kafelki mapy – wycofane (z nich `drawPlaces` bierze nazwy miejscowości)
+- regresja wersji 230: t_v230, t_v229, t_v228, t_v225, t_v224, t_v221, t_v219, t_v220, t_core, t_junc, t_hold, t_plates, t_v210, t_v216, t_v217 – wszystko zaliczone
