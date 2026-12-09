@@ -191,3 +191,10 @@ Każda wersja: `jz/patchNNN.py` (`python3 patchNNN.py poprzednia.html wynik.html
 - `pwt/t_v225.py`, `pwt/t_v222.py` – sprawdzenia rozmiaru auta na zdjęciach: od wersji 227 pierwotny rozmiar
 - `pwt/t_v226.py` – nieaktualny od wersji 227 (najmniejsza szerokość 20 px wycofana); nie wchodzi już do regresji
 - regresja wersji 227: t_v227, t_v225, t_v224, t_v223, t_v222, t_v221, t_v219, t_core, t_hold, t_junc, t_plates – wszystko zaliczone
+
+## Wersja 228 – zdjęcia lotnicze domyślną mapą
+
+- `jz/patch228.py`, `pwt/t_v228.py` (`APP=v228.html VER="wersja 228" python3 t_v228.py`) – pierwsze uruchomienie (pusta pamięć): zdjęcia włączone i widoczne; ktoś z wyłączonymi zdjęciami: po aktualizacji raz włączone (znacznik `ortoDef228`), a gdy znów wyłączy – zostają wyłączone po przeładowaniu; po wersji 228 wyłączone zostają wyłączone
+- `pwt/h.py` – testy zaczynają z rysowaną mapą (`ortoOn=false`, `ortoDef228=true` w pamięci), chyba że same włączą zdjęcia; wartość `None` w `ls` – klucza nie ustawiamy (jak przy pierwszym uruchomieniu)
+- `pwt/t_v219.py` – opis sprawdzenia: test zaczyna od rysowanej mapy (od wersji 228 domyślnie są zdjęcia)
+- regresja wersji 228: t_v228, t_v227, t_v225, t_v224, t_v223, t_v222, t_v221, t_v219, t_v220, t_core, t_junc, t_hold, t_plates, t_v210, t_v216, t_v217, t_gest – wszystko zaliczone

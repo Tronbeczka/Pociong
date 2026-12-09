@@ -55,7 +55,7 @@ async def main():
         await goto(pg,la,lo,hd=0,speed=0,zoom=2.4,tilt=0,wait=1500)
         t(VER,await pg.evaluate("document.getElementById('ver').textContent")==VER)
         r=await pg.evaluate("()=>{const e=$('ortoCb');return e?{on:e.checked,grp:e.closest('[data-g]')?e.closest('[data-g]').dataset.g:null,txt:e.parentElement.textContent.trim()}:null}")
-        t('opcja „Zdjęcia lotnicze” w grupie Wygląd i mapa, domyślnie wyłączona',r and r['grp']=='look' and r['on'] is False,r)
+        t('opcja „Zdjęcia lotnicze” w grupie Wygląd i mapa, wyłączona (test zaczyna od rysowanej mapy; od wersji 228 domyślnie włączona – zob. t_v228)',r and r['grp']=='look' and r['on'] is False,r)
         await pg.wait_for_timeout(1500)
         t('wyłączona: brak zapytań do Geoportalu',len(REQ)==0,REQ[:3])
         # punkt kontrolny: 70 m na północ i 50 m na wschód od auta

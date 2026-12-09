@@ -73,8 +73,9 @@ async def launch(p,w=390,h=844,lat=51.1079,lon=17.0385,night=False,dpr=2,ls=None
     ctx=await b.new_context(viewport={'width':w,'height':h},device_scale_factor=dpr,is_mobile=True,has_touch=True,service_workers='block',   # service worker aplikacji (wersja 214) nie może przejmować zapytań testu
         geolocation={'latitude':lat,'longitude':lon,'accuracy':5},permissions=['geolocation'],locale='pl-PL',timezone_id='Europe/Warsaw')
     await ctx.route('**/*',handler)
-    L={'intro1':'1','autonight':'0'}
+    L={'intro1':'1','autonight':'0','ortoOn':'false','ortoDef228':'true'}   # od wersji 228 zdjęcia lotnicze są domyślne – testy zaczynają z rysowaną mapą, chyba że same je włączą
     if ls:L.update(ls)
+    L={k:v for k,v in L.items() if v is not None}   # None – klucza nie ustawiamy (jak przy pierwszym uruchomieniu)
     await ctx.add_init_script('(()=>{try{const L='+json.dumps(L)+';for(const k in L)if(localStorage.getItem(k)==null)localStorage.setItem(k,L[k])}catch(e){}})()')
     NV='true' if night else 'false'   # tryb dzienny/nocny z parametru także po przeładowaniu strony (inaczej aplikacja bierze go z godziny testu – po 19:00 noc)
     await ctx.add_init_script('addEventListener("DOMContentLoaded",()=>{try{if(typeof applyNight==="function"&&night!=='+NV+'){night='+NV+';applyNight()}}catch(e){}})')
