@@ -214,3 +214,9 @@ Każda wersja: `jz/patchNNN.py` (`python3 patchNNN.py poprzednia.html wynik.html
 - test: odpowiadający serwer – jedno połączenie (dotąd trzy), pozostałe „nie pytano”; 503 albo „runtime error” w odpowiedzi 200 – od razu następny; milczący – następny po czasie oczekiwania (w teście 1,5 s); wszystkie z błędem – odrzucenie od razu; wszystkie milczą – odrzucenie po czasie zapytania, trzeci niepytany; okno stanu danych w trakcie: „czeka na odpowiedź” / „zapasowy”; zwykłe zapytania aplikacji – po jednym serwerze; kafelki rzeźby terenu: na rysowanej mapie pobierane, pod zdjęciami nie, po wyłączeniu zdjęć znów; grubsze kafelki mapy (nazwy miejscowości przy oddaleniu) zamawiane także przy zdjęciach
 - pierwsza kompilacja wstrzymywała przy zdjęciach także grubsze kafelki mapy – wycofane (z nich `drawPlaces` bierze nazwy miejscowości)
 - regresja wersji 230: t_v230, t_v229, t_v228, t_v225, t_v224, t_v221, t_v219, t_v220, t_core, t_junc, t_hold, t_plates, t_v210, t_v216, t_v217 – wszystko zaliczone
+
+## Wersja 231 – mapa do samej góry ekranu (pod paskiem stanu)
+
+- `jz/patch231.py`, `pwt/t_v231.py` (`APP=v231.html VER="wersja 231" python3 t_v231.py`) – pasek stanu iPhone'a symulowany przez CDP (`Emulation.setSafeAreaInsetsOverride`, 59 px u góry, 34 px u dołu)
+- test: `apple-mobile-web-app-status-bar-style` = black-translucent; w przeglądarce (bez odstępu) układ jak dotąd (pasek danych 6 px od góry, bez przyciemnienia); z paskiem stanu: mapa od samej góry, bez banera pasek danych i ikony pod paskiem (≥ 63 px, przesunięte dokładnie o 59 px), przyciemnienie 1,35 × wysokość paska (nie łapie dotyku); z trasą baner od góry ekranu, napis poniżej paska; przeniesiona ikona zatrzymuje się pod paskiem; tło strony: w 3D kolor nieba (188, 211, 236), w 2D kolor tła mapy
+- regresja wersji 231: t_v231, t_v230, t_v229, t_v208, t_core, t_junc, t_hold, t_plates, t_v210, t_v219, t_gest
