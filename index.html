@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Przejazd">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" media="print" onload="this.media='all'">
 <style>
 /* Czcionki: Barlow © The Barlow Project Authors (github.com/jpt/barlow), licencja SIL Open Font License 1.1; wbudowany podzbiór łaciński (polskie litery) */
@@ -1240,6 +1240,14 @@ body.night #ownDlg #ownOk{background:#6aa9ff;color:#0b1220}
 #sig{left:10px;right:68px;margin:0 auto;width:max-content;max-width:calc(100% - 78px);transform:translateY(-8px);white-space:normal;border-radius:22px}
 #sig.on{transform:translateY(0)}
 #sigt{min-width:0;line-height:1.22;text-wrap:balance}
+/* ===== Wersja 231: mapa do samej góry ekranu (pod paskiem stanu) ===== */
+:root{--sat:env(safe-area-inset-top,0px)}
+html body.noBanner #strip{padding-top:calc(env(safe-area-inset-top,0px) + 6px)}   /* bez banera: pasek danych i ikony pod zegarem, nie na nim */
+#histbox{top:calc(env(safe-area-inset-top,0px) + 70px)}
+#sbScrim{position:fixed;left:0;right:0;top:0;height:calc(env(safe-area-inset-top,0px) * 1.35);z-index:7000;pointer-events:none;display:none;background:linear-gradient(rgba(0,0,0,.5),rgba(0,0,0,.25) 55%,rgba(0,0,0,0))}
+body.pwa #sbScrim{display:block}
+@media (display-mode:standalone){#sbScrim{display:block}}
+/* ===== END Wersja 231 ===== */
 </style>
 </head>
 <body>
@@ -1455,7 +1463,7 @@ body.night #ownDlg #ownOk{background:#6aa9ff;color:#0b1220}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 230</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 231</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -1637,7 +1645,7 @@ function icoDraw(g,k,x,y,sz,col,lw){   // ikona na canvasie: środek (x,y), rozm
   const overRst=(x,y)=>{const r=rst.getBoundingClientRect();return x>=r.left-12&&x<=r.right+12&&y>=r.top-12&&y<=r.bottom+12};
   rst.onclick=()=>{window.resetIcons();rst.style.display='none';rst.classList.remove('hot')};
   const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(pos))}catch(e){}};
-  const clamp=(e,x,y)=>{const w=e.offsetWidth||44,h=e.offsetHeight||44;return[Math.max(4,Math.min(innerWidth-w-4,x)),Math.max(4,Math.min(innerHeight-h-4,y))]};
+  const clamp=(e,x,y)=>{const w=e.offsetWidth||44,h=e.offsetHeight||44,st=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sat'))||0;return[Math.max(4,Math.min(innerWidth-w-4,x)),Math.max(4+st,Math.min(innerHeight-h-4,y))]};   // Wersja 231: nie pod paskiem stanu
   const place=(e,x,y)=>{if(!e.classList.contains('moved')){e.classList.add('moved');e.dataset.moved='1';if(e.parentNode!==document.body)document.body.appendChild(e)}
     const c=clamp(e,x,y);e.style.left=c[0]+'px';e.style.top=c[1]+'px'};
   const apply=()=>{for(const id of IDS){const e=document.getElementById(id),p=pos[id];if(e&&p)place(e,p[0]*innerWidth,p[1]*innerHeight)}};
@@ -12899,6 +12907,16 @@ $('sigDens').value=sigDens;$('sigDens').onchange=()=>{sigDens=$('sigDens').value
 // trzyma w telefonie kopię strony: z siecią zawsze ładuje się najnowsza wersja, bez sieci – zapisana. Przycisk w Ustawieniach → O aplikacji: na Androidzie
 // (Chrome, Edge, Samsung) otwiera okno instalacji przeglądarki, gdzie indziej (iPhone – Safari) mówi, jak dodać ikonę; w uruchomionej z ikony aplikacji jest ukryty.
 let pwaEvt=null;
+{const d=document.createElement('div');d.id='sbScrim';document.body.appendChild(d);try{if(pwaStandalone())document.body.classList.add('pwa')}catch(e){}}   // Wersja 231: przyciemnienie pod zegarem (aplikacja z ikony)
+var topTintC='';
+function topTint(){   // Wersja 231: tło strony w kolorze górnej krawędzi mapy – Safari barwi nim pasek stanu (w aplikacji z ikony mapa jest pod paskiem)
+  let c;
+  if(tiltDeg>8&&!document.body.classList.contains('flat')){const t=night?SKYTOP.night:SKYTOP.day;c='rgb('+t[0]+', '+t[1]+', '+t[2]+')'}   // widok 3D: niebo
+  else if(ortoShow)c=night?'#20252b':'#5d6456';   // zdjęcia lotnicze (barwa tła pod nimi)
+  else{try{c=themePal(PAL[night?'night':'day']).bg}catch(e){c=night?'#10141a':'#e8e4da'}}
+  if(c!==topTintC){topTintC=c;document.documentElement.style.backgroundColor=c;document.body.style.backgroundColor=c}
+}
+setInterval(()=>{try{topTint()}catch(e){}},700);
 function pwaStandalone(){try{return navigator.standalone===true||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches}catch(e){return false}}
 function pwaBtn(){   // Wersja 218: przycisk zawsze widoczny; w aplikacji uruchomionej z ikony – tylko potwierdzenie (dotąd był wtedy ukryty)
   const b=$('pwaInst');if(!b)return;b.style.display='';b.textContent=pwaStandalone()?'Aplikacja jest na ekranie głównym':'Dodaj aplikację do ekranu głównego';
