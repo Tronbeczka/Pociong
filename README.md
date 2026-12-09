@@ -232,3 +232,9 @@ Każda wersja: `jz/patchNNN.py` (`python3 patchNNN.py poprzednia.html wynik.html
 - `jz/patch233.py` (+ `jz/rear233.js` – widok z tyłu: genCar i carPolish, `jz/top233.js` – widok z góry: carTopSvg), `pwt/t_v233.py` (`APP=v233.html VER="wersja 233" python3 t_v233.py`), `pwt/x233sheet.py` (arkusz wszystkich modeli z tyłu i z góry)
 - test: 25 modeli × 2 widoki – poprawny SVG bez NaN, każde odwołanie do gradientu ma gradient w tym samym rysunku, id niepowtarzalne w całym dokumencie; lakier (czerwony sedan) z tyłu i z góry; ikona 96 × 77 px jak dotąd; nadwozie cieniowane (u góry jaśniejsze o ≥ 10); tablica w prostokącie tablicy (±1 px; dotąd w modelach z genCar obok); hamowanie – obie lampy i trzecie światło stopu; z góry wymiary rysunku jak dotąd, światła stopu w każdym aucie, środek auta w miejscu auta (±1,5 px)
 - regresja wersji 233: t_v233, t_v232, t_v225, t_v227, t_v222, t_plates, t_core, t_hold, t_junc, t_v210 – wszystko zaliczone
+
+## Wersja 234 – napisy i ikonki na mapie dopasowane do zdjęć lotniczych
+
+- `jz/patch234.py`, `pwt/t_v234.py` (`APP=v234.html VER="wersja 234" python3 t_v234.py`), `pwt/x234.py` (zrzuty: przejazd na ul. Czajkowskiego, pociągi, fotoradar, światła – zdjęcia 2D/3D, noc, rysowana mapa)
+- test: styl napisów z jednej klatki (podpięte strokeText/fillText nakładki i mapy): na zdjęciach etykieta przejazdu, nazwa pociągu, podpis pomiaru i nazwy ulic – jasne litery z ciemną obwódką; na rysowanej mapie w dzień jak dotąd; nocą podpis pomiaru i nazwa pociągu też z ciemną obwódką; ikonka na zdjęciach z cieniem (piksel 2 px pod nią nieprzezroczysty, obrazek większy o 3 px), na rysowanej mapie bez; pociąg „InterCity”: na zdjęciach ciemny cień przy obrysie, na rysowanej mapie biała poświata
+- regresja wersji 234: t_v234, t_v233, t_v232, t_v229, t_v209, t_v210, t_core, t_junc, t_hold – wszystko zaliczone
