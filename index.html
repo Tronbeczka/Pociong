@@ -1455,7 +1455,7 @@ body.night #ownDlg #ownOk{background:#6aa9ff;color:#0b1220}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 227</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 228</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -13138,7 +13138,12 @@ function hrPlan(cam,s,S,kx,sh,kN){   // zdjęcia wysokiej rozdzielczości: {H �
 // Rysowana mapa zostaje pod spodem tam, gdzie zdjęć brak (poza Polską, bez sieci, w trakcie wczytywania). Trasa, przejazdy, tory i nazwy ulic – na zdjęciach.
 var ORTO_URL='https://mapy.geoportal.gov.pl/wss/service/PZGIK/ORTO/WMTS/StandardResolution?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=ORTOFOTOMAPA&STYLE=default&FORMAT=image/jpeg&TILEMATRIXSET=EPSG:3857&TILEMATRIX=EPSG:3857:{z}&TILEROW={y}&TILECOL={x}';
 var ORTO_BB=[13.8,48.8,24.4,55.0],ORTO_ATTR='zdjęcia © GUGiK';
-var ortoOn=LSget('ortoOn',false)===true,ortoShow=false,ortoVer=0,ortoFull=false,ortoTm=null,ortoErrN=0,ortoOkN=0,ortoWarned=false,ortoL=null;
+function ortoDefault(){   // Wersja 228: zdjęcia lotnicze są domyślną mapą. Przy pierwszym uruchomieniu tej wersji włączamy je raz wszystkim – także tym,
+  // którzy wcześniej je wyłączyli; potem wybór w ustawieniach znów jest zapamiętywany (wyłączone zostają wyłączone)
+  try{if(LSget('ortoDef228',false)!==true){LSput('ortoDef228',true);LSput('ortoOn',true);return true}}catch(e){}
+  return LSget('ortoOn',true)===true;
+}
+var ortoOn=ortoDefault(),ortoShow=false,ortoVer=0,ortoFull=false,ortoTm=null,ortoErrN=0,ortoOkN=0,ortoWarned=false,ortoL=null;
 var ORTO=new Map();   // 'z/x/y' -> {img, st: 0 wczytuje / 1 gotowy / 2 błąd, t, u}
 function ortoBump(){if(!ortoTm)ortoTm=setTimeout(()=>{ortoTm=null;ortoVer++;ortoHrSt()},180)}   // nowe zdjęcia: jedno przemalowanie na paczkę kafelków
 function ortoWarn(){if(!ortoWarned&&ortoErrN>=8&&ortoOkN===0){ortoWarned=true;note('Zdjęcia lotnicze niedostępne','Geoportal nie odpowiada – pokazuję zwykłą mapę.')}}
