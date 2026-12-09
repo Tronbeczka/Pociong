@@ -238,3 +238,9 @@ Każda wersja: `jz/patchNNN.py` (`python3 patchNNN.py poprzednia.html wynik.html
 - `jz/patch234.py`, `pwt/t_v234.py` (`APP=v234.html VER="wersja 234" python3 t_v234.py`), `pwt/x234.py` (zrzuty: przejazd na ul. Czajkowskiego, pociągi, fotoradar, światła – zdjęcia 2D/3D, noc, rysowana mapa)
 - test: styl napisów z jednej klatki (podpięte strokeText/fillText nakładki i mapy): na zdjęciach etykieta przejazdu, nazwa pociągu, podpis pomiaru i nazwy ulic – jasne litery z ciemną obwódką; na rysowanej mapie w dzień jak dotąd; nocą podpis pomiaru i nazwa pociągu też z ciemną obwódką; ikonka na zdjęciach z cieniem (piksel 2 px pod nią nieprzezroczysty, obrazek większy o 3 px), na rysowanej mapie bez; pociąg „InterCity”: na zdjęciach ciemny cień przy obrysie, na rysowanej mapie biała poświata
 - regresja wersji 234: t_v234, t_v233, t_v232, t_v229, t_v209, t_v210, t_core, t_junc, t_hold – wszystko zaliczone
+
+## Wersja 235 – światła auta nocą
+
+- `jz/patch235.py`, `pwt/t_v235.py` (`APP=v235.html VER="wersja 235" python3 t_v235.py`), `pwt/x235.py` (zrzuty nocą: 2D z góry, 3D z tyłu, hamowanie – zdjęcia i rysowana mapa)
+- test: same światła rysowane na pustej nakładce (carBeams) i odczyt pikseli w punktach na ziemi w układzie auta: noc 2D i 3D – przed autem ciepła biel, dalej słabsza, za końcem snopu i z boku pusto, za autem czerwona poświata; w dzień nic; bez pozycji GPS nic; lampy tylne nocą rgb(232, 34, 43) (trzy na ikonie z tyłu, dwie z góry), przy hamowaniu rgb(255, 48, 48) i mocniejsza poświata; w dzień kolory jak w wersji 233
+- regresja wersji 235: t_v235, t_v234, t_v233, t_v227, t_v225, t_plates, t_core, t_hold, t_junc, t_v210 – wszystko zaliczone
