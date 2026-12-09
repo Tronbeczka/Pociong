@@ -226,3 +226,9 @@ Każda wersja: `jz/patchNNN.py` (`python3 patchNNN.py poprzednia.html wynik.html
 - `jz/patch232.py`, `pwt/t_v232.py` (`APP=v232.html VER="wersja 232" python3 t_v232.py`), `pwt/x232.py` (zrzuty przed/po na sztucznym zdjęciu lotniczym: 2D, jazda, wszystkie karty naraz, noc)
 - test: przy zdjęciach klasa `orto` od pierwszej klatki; przyciski i karty ciemne (jasność tła ≤ 0,06 nawet nad białym zdjęciem), kontrast tekstu ≥ 4,5 nad białym i czarnym zdjęciem; znak ograniczenia i baner bez zmian; stany: prędkość ponad limit, pasek danych z ostrzeżeniem, kolor czasu dojazdu; wyłączenie zdjęć – białe karty, ponowne włączenie – ciemne; poza Polską (rysowana mapa) – białe karty; bez zdjęć jak dotąd; noc ze zdjęciami – wygląd nocny bez zmian
 - regresja wersji 232: t_v232, t_v231, t_v229, t_v228, t_v219, t_v208, t_core – wszystko zaliczone
+
+## Wersja 233 – auta dopracowane graficznie
+
+- `jz/patch233.py` (+ `jz/rear233.js` – widok z tyłu: genCar i carPolish, `jz/top233.js` – widok z góry: carTopSvg), `pwt/t_v233.py` (`APP=v233.html VER="wersja 233" python3 t_v233.py`), `pwt/x233sheet.py` (arkusz wszystkich modeli z tyłu i z góry)
+- test: 25 modeli × 2 widoki – poprawny SVG bez NaN, każde odwołanie do gradientu ma gradient w tym samym rysunku, id niepowtarzalne w całym dokumencie; lakier (czerwony sedan) z tyłu i z góry; ikona 96 × 77 px jak dotąd; nadwozie cieniowane (u góry jaśniejsze o ≥ 10); tablica w prostokącie tablicy (±1 px; dotąd w modelach z genCar obok); hamowanie – obie lampy i trzecie światło stopu; z góry wymiary rysunku jak dotąd, światła stopu w każdym aucie, środek auta w miejscu auta (±1,5 px)
+- regresja wersji 233: t_v233, t_v232, t_v225, t_v227, t_v222, t_plates, t_core, t_hold, t_junc, t_v210 – wszystko zaliczone
