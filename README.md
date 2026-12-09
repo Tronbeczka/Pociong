@@ -220,3 +220,9 @@ Każda wersja: `jz/patchNNN.py` (`python3 patchNNN.py poprzednia.html wynik.html
 - `jz/patch231.py`, `pwt/t_v231.py` (`APP=v231.html VER="wersja 231" python3 t_v231.py`) – pasek stanu iPhone'a symulowany przez CDP (`Emulation.setSafeAreaInsetsOverride`, 59 px u góry, 34 px u dołu)
 - test: `apple-mobile-web-app-status-bar-style` = black-translucent; w przeglądarce (bez odstępu) układ jak dotąd (pasek danych 6 px od góry, bez przyciemnienia); z paskiem stanu: mapa od samej góry, bez banera pasek danych i ikony pod paskiem (≥ 63 px, przesunięte dokładnie o 59 px), przyciemnienie 1,35 × wysokość paska (nie łapie dotyku); z trasą baner od góry ekranu, napis poniżej paska; przeniesiona ikona zatrzymuje się pod paskiem; tło strony: w 3D kolor nieba (188, 211, 236), w 2D kolor tła mapy
 - regresja wersji 231: t_v231, t_v230, t_v229, t_v208, t_core, t_junc, t_hold, t_plates, t_v210, t_v219, t_gest
+
+## Wersja 232 – przyciski i karty na zdjęciach lotniczych
+
+- `jz/patch232.py`, `pwt/t_v232.py` (`APP=v232.html VER="wersja 232" python3 t_v232.py`), `pwt/x232.py` (zrzuty przed/po na sztucznym zdjęciu lotniczym: 2D, jazda, wszystkie karty naraz, noc)
+- test: przy zdjęciach klasa `orto` od pierwszej klatki; przyciski i karty ciemne (jasność tła ≤ 0,06 nawet nad białym zdjęciem), kontrast tekstu ≥ 4,5 nad białym i czarnym zdjęciem; znak ograniczenia i baner bez zmian; stany: prędkość ponad limit, pasek danych z ostrzeżeniem, kolor czasu dojazdu; wyłączenie zdjęć – białe karty, ponowne włączenie – ciemne; poza Polską (rysowana mapa) – białe karty; bez zdjęć jak dotąd; noc ze zdjęciami – wygląd nocny bez zmian
+- regresja wersji 232: t_v232, t_v231, t_v229, t_v228, t_v219, t_v208, t_core – wszystko zaliczone
