@@ -1455,7 +1455,7 @@ body.night #ownDlg #ownOk{background:#6aa9ff;color:#0b1220}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 229</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 230</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -6098,22 +6098,26 @@ function ovQuery(lat,lon,R,full){
   const hw='motorway|trunk|primary|secondary|tertiary|unclassified|residential|motorway_link|trunk_link|primary_link|secondary_link|tertiary_link'+(full?'|living_street|service':'');
   return '[out:json][timeout:25];(way["highway"~"^('+hw+')$"]'+bb+';way["railway"~"^(rail|light_rail|tram|narrow_gauge)$"]'+bb+';way["natural"="water"]'+bb+';way["waterway"~"^(river|canal)$"]'+bb+';way["leisure"~"^(park|garden)$"]'+bb+(full?';way["building"]'+bb:'')+';);out geom qt;';
 }
-// zapytanie idzie równolegle do trzech serwerów, wygrywa najszybszy
+// zapytanie do serwerów Overpass. Wersja 230: najpierw do jednego; następny dopiero po błędzie poprzedniego albo gdy ten nie odpowiada przez 4 s
+// (poprzedni pracuje dalej – wygrywa pierwsza poprawna odpowiedź). Dotąd każde zapytanie szło od razu do trzech serwerów – trzy razy więcej połączeń.
 function fetchOverpass(q,ms,tag){
   const urls=['https://overpass-api.de/api/interpreter','https://overpass.private.coffee/api/interpreter','https://overpass.kumi.systems/api/interpreter'];
   const ctl=urls.map(()=>new AbortController());
-  return new Promise((ok,no)=>{let fails=0,err='',won=false;
+  return new Promise((ok,no)=>{let fails=0,err='',won=false,started=0,hed=null;
     const t0=performance.now(),rec=tag?{t:Date.now(),tag,r:{}}:null,note=(i,x)=>{if(rec&&rec.r[i]&&rec.r[i].s==null){rec.r[i].s=x;rec.r[i].ms=Math.round(performance.now()-t0)}};   // Wersja 170: wynik każdego serwera do okna ze stanem danych
-    if(rec){urls.forEach((u,i)=>{rec.r[i]={h:u.split('/')[2],s:null,ms:0}});X_LOG.ov.push(rec);if(X_LOG.ov.length>8)X_LOG.ov.shift()}   // Wersja 171: od początku wszystkie trzy serwery („czeka na odpowiedź”)
-    const to=setTimeout(()=>ctl.forEach(c=>c.abort()),window.__ovTo||ms||26000);   // zawieszone połączenie: po 26 s (szybkie zapytania: krócej) rezygnujemy
-    const done=f=>x=>{clearTimeout(to);f(x)};ok=done(ok);no=done(no);
-    urls.forEach((u,i)=>{
+    if(rec){urls.forEach((u,i)=>{rec.r[i]={h:u.split('/')[2],s:null,ms:0,on:0}});X_LOG.ov.push(rec);if(X_LOG.ov.length>8)X_LOG.ov.shift()}
+    const to=setTimeout(()=>{ctl.forEach(c=>c.abort());for(let k=started;k<urls.length;k++)note(k,'nie pytano (koniec czasu)');if(!won)no(new Error(err||'brak odpowiedzi'))},window.__ovTo||ms||26000);   // zawieszone połączenie: po 26 s (szybkie zapytania: krócej) rezygnujemy
+    const done=f=>x=>{clearTimeout(to);clearTimeout(hed);f(x)};ok=done(ok);no=done(no);
+    const next=()=>{if(won||started>=urls.length)return;const i=started++,u=urls[i];if(rec)rec.r[i].on=1;
+      clearTimeout(hed);if(started<urls.length)hed=setTimeout(next,window.__ovHedge||4000);   // nie odpowiada – pytamy też następny
       fetch(u,{method:'POST',body:'data='+encodeURIComponent(q),signal:ctl[i].signal})
         .then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()})
-        .then(j=>{if(!j||!Array.isArray(j.elements)||(j.remark&&/runtime error|timed out|out of memory/i.test(j.remark)))throw new Error('overpass: '+(j&&j.remark||'bad'));   // przeciążony serwer odpowiada kodem 200 i uwagą o przekroczonym czasie (zwykle z pustym lub niepełnym wynikiem) – to nie jest odpowiedź, tylko błąd: bierzemy ją od innego serwera albo z pamięci urządzenia
-          won=true;note(i,'ok');ctl.forEach((c,k)=>{if(k!==i)c.abort()});ok(j)})
-        .catch(e=>{note(i,won?'przerwano (wygrał inny serwer)':ctl[i].signal.aborted?'brak odpowiedzi w '+Math.round((window.__ovTo||ms||26000)/1000)+' s':String((e&&e.message)||e).slice(0,50));err=e.message;if(++fails===urls.length)no(new Error(err))});
-    });
+        .then(j=>{if(!j||!Array.isArray(j.elements)||(j.remark&&/runtime error|timed out|out of memory/i.test(j.remark)))throw new Error('overpass: '+(j&&j.remark||'bad'));   // przeciążony serwer odpowiada kodem 200 i uwagą o przekroczonym czasie
+          if(won)return;won=true;note(i,'ok');ctl.forEach((c,k)=>{if(k!==i)c.abort()});for(let k=started;k<urls.length;k++)note(k,'nie pytano (odpowiedział wcześniejszy)');ok(j)})
+        .catch(e=>{note(i,won?'przerwano (wygrał inny serwer)':ctl[i].signal.aborted?'brak odpowiedzi w '+Math.round((window.__ovTo||ms||26000)/1000)+' s':String((e&&e.message)||e).slice(0,50));if(won)return;err=e.message;
+          if(++fails>=urls.length)no(new Error(err));else if(!ctl[i].signal.aborted)next()});   // błąd – od razu następny serwer
+    };
+    next();
   });
 }
 // ---- Szybka ścieżka: kafelki wektorowe MVT z CDN (OpenFreeMap, dane OpenMapTiles/OSM) ----
@@ -6789,6 +6793,7 @@ function demDraw(c,lat0,lon0,s,night){   // wywoływane z paintVec: po terenach 
 }
 async function demTick(){   // mozaika dla kafelka, w którym leży środek wczytanych danych mapy (po zmianie kafelka – nowa)
   if(terrK==='off'||window.ecoOn||lite||!vec||!vecData||demSt.busy||Date.now()<demSt.next)return;   // tryb oszczędny i uproszczona mapa: bez rzeźby
+  if(ortoOn&&ortoFull)return;   // Wersja 230: pod zdjęciami lotniczymi rzeźby nie widać – kafelków wysokości do niej nie pobieramy (profil trasy i strome zjazdy – osobno)
   const D=vecData,[fx,fy]=demFxy(D.lat,D.lon,DEM_Z),cx=Math.floor(fx),cy=Math.floor(fy),M=demSt.mos;
   if(M&&M.cx===cx&&M.cy===cy)return;
   demSt.busy=true;
@@ -12119,7 +12124,7 @@ function xWhy(){
     }
     if(bl)L.push(bl);
     const o=[...X_LOG.ov].reverse().find(x=>/^x2?\|/.test(x.tag));
-    if(o){const rs=Object.keys(o.r).map(i=>o.r[i]);L.push('• Overpass (sprzed '+liveAgo(n-o.t)+'): '+(rs.length?rs.map(r=>r.h+' – '+(r.s==null?'czeka na odpowiedź':r.s+' ('+sec(r.ms)+')')).join('; '):'czeka na odpowiedź'))}
+    if(o){const rs=Object.keys(o.r).map(i=>o.r[i]);L.push('• Overpass (sprzed '+liveAgo(n-o.t)+'): '+(rs.length?rs.map(r=>r.h+' – '+(r.s==null?(r.on===0?'zapasowy (pytany, gdy poprzedni zawiedzie)':'czeka na odpowiedź'):r.s+' ('+sec(r.ms)+')')).join('; '):'czeka na odpowiedź'))}
     else L.push('• Overpass: jeszcze nie pytano');
     if(X_LOG.probe)L.push('Test połączeń:',X_LOG.probe);
   }
