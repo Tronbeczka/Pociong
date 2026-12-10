@@ -1526,7 +1526,7 @@ body.night #settings #cfg button,body.night .achTab.on{color:#0b1b33}   /* Wersj
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 239</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 240</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -1812,9 +1812,9 @@ function nbsp(t){return String(t).replace(/(\d) (?=(km\/h|km|m|min|s|h|godz\.)(?
 let bannerLv='ok';
 function syncBanner(){const h=!(route||window.preview)&&bannerLv==='ok';if(document.body.classList.contains('noBanner')!==h){document.body.classList.toggle('noBanner',h);try{window.fitUI&&setTimeout(window.fitUI,0)}catch(e){}}}
 setInterval(()=>{try{syncBanner()}catch(e){}},400);
-function setBanner(level,big,sub){bannerLv=level;try{syncBanner()}catch(e){}sub=nbsp(sub);const b=$('banner');b.className=level==='ok'?'':level;$('carIcon').classList.toggle('bad',level==='bad');$('bar').className=level==='ok'?'':level;$('bar').dataset.ban=big;$('big').textContent=big;{const lg=big.length>17;$('big').style.fontSize=lg?'.84em':''}barTrip();   // długi tytuł (np. „0 przejazdów kolejowych”) mieści się w jednej linii
+function setBanner(level,big,sub,navSub){bannerLv=level;try{syncBanner()}catch(e){}sub=nbsp(sub);const b=$('banner');b.className=level==='ok'?'':level;$('carIcon').classList.toggle('bad',level==='bad');$('bar').className=level==='ok'?'':level;$('bar').dataset.ban=big;$('big').textContent=big;{const lg=big.length>17;$('big').style.fontSize=lg?'.84em':''}barTrip();   // długi tytuł (np. „0 przejazdów kolejowych”) mieści się w jednej linii
   $('sub').textContent=sub;
-  if(level==='ok'&&nav){$('bicon').innerHTML=nav.icon;$('big').textContent=nav.txt;$('sub').textContent=nav.then||sub;$('dist').textContent=nav.dist}
+  if(level==='ok'&&nav){$('bicon').innerHTML=nav.icon;$('big').textContent=nav.txt;$('sub').textContent=nav.then||(navSub!=null?nbsp(navSub):sub);$('dist').textContent=nav.dist}   // Wersja 240: navSub – pełne zdanie o przejazdach pod wskazówką (bez tytułu stanu sam dopisek był niezrozumiały)
   else $('bicon').innerHTML=ICON_X}
 var nav=null,navSaid={},rerouting=false,routeSeq=0;   // routeSeq: numer kolejnej trasy – klucz komunikatu „za … metrów” zawiera go, więc po nowej trasie (zjazd z trasy, szybsza trasa) wskazówka nie jest wyciszona przez wskazówkę o tym samym numerze kroku z poprzedniej trasy (blokada 20 s)
 // Wersja 178: dolny pasek pokazuje czas potrzebny na pokonanie trasy (duży napis), pod nim drogę do celu i godzinę przyjazdu. Dotąd duży napis powtarzał stan
@@ -2160,7 +2160,7 @@ function evaluate(p){
     if(arrivedAt&&!route&&Date.now()-arrivedAt<12000)setBanner('ok','Dojechaliśmy',arrivedSub);
     else if(!xReady(p)){if(route&&nav)setBanner('ok','Trasa','');   // na trasie baner pokazuje wskazówki zakrętów, a o brakującym pobraniu informuje pasek informacji
       else if(xErr&&Date.now()-xErr<180000)setBanner('warn','Brak danych o przejazdach','Nie udało się ich pobrać – ponawiam');else setBanner('ok','Sprawdzam przejazdy…','Pobieram dane o przejazdach kolejowych')}   // nie wiemy jeszcze, czy w okolicy są przejazdy – nie mówimy „droga wolna”
-    else setBanner('ok','0 przejazdów kolejowych',wide?'W najbliższych '+fmtKm(Math.max(warnDist,1200))+' wg danych, które mamy':'W pobliżu wg danych, które mamy');
+    else setBanner('ok','0 przejazdów kolejowych',wide?'W najbliższych '+fmtKm(Math.max(warnDist,1200))+' wg danych, które mamy':'W pobliżu wg danych, które mamy',wide?'Brak przejazdów kolejowych w najbliższych '+fmtKm(Math.max(warnDist,1200)):'Brak przejazdów kolejowych w pobliżu');
     return}
 
   const near=ahead[0], n=Math.round(near.d/10)*10;
@@ -2230,7 +2230,7 @@ function evaluate(p){
     setBanner('warn',near.c.nb?'Przejazd bez zapór':'Przejazd kolejowy',((crossRisk(near.c)>=3&&!near.c.nb?'Wymaga szczególnej uwagi':'')+tn+feedNote).replace(/^\s*·\s*/,'').replace(/^./,ch=>ch.toUpperCase()));
     {const stg=near.d>150?'far':'near';   // zwykła zapowiedź przejazdu: raz z wyprzedzeniem i raz tuż przed nim (ostrzeżenia o pociągu powtarzają się osobno)
       if(annOnce('x',near.c.lat,near.c.lon,stg))say('x'+near.c.id+stg,stg==='near'?(near.c.nb?'Przejazd kolejowy bez zapór.':'Przejazd kolejowy.'):(near.c.nb?`Za ${n} metrów przejazd kolejowy bez zapór. Proszę zwolnić i się rozejrzeć.`:`Za ${n} metrów przejazd kolejowy.`)+(crossRisk(near.c)>=3&&!near.c.nb?' Ten przejazd wymaga szczególnej uwagi.':''),near.c.nb?[250,120,250]:[150],near.c.nb?'Przejazd bez zapór, proszę uważać':'Przejazd kolejowy')}
-  }else{xNearId=null;setBanner('ok','Przejazd w oddali',`za ${n} m`)}
+  }else{xNearId=null;setBanner('ok','Przejazd w oddali','za '+fmtKm(n),'Przejazd kolejowy za '+fmtKm(n))}
 }
 // czas do pociągu w komunikacie: bez udawania dokładności do sekundy
 const fmtTE=s=>s<8?'za chwilę':s<90?'za ok. '+Math.round(s/5)*5+' s':'za ok. '+String(Math.round(s/30)/2).replace('.',',')+' min';
