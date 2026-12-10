@@ -1504,7 +1504,7 @@ body.night #settings #cfg button,body.night .achTab.on{color:#0b1b33}   /* Wersj
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 237</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 238</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -2909,7 +2909,7 @@ async function loadPoi(R){
 }
 $('dlmap').onclick=async()=>{   // Wersja 215: to samo co „Pobierz trasę offline” w Ustawieniach – całość
   if(!route||$('dlmap').disabled)return;$('dlmap').disabled=true;const st=t=>{$('dlst').textContent=t};
-  try{await routeOffline(route,st)}catch(e){st('Nie udało się pobrać: '+e.message)}
+  try{await routeOffline(route,st)}catch(e){st('Nie udało się pobrać: '+netErr(e))}
   $('dlmap').disabled=false;
 };
 function clearRoute(){dropResume();planRoute.alts=null;planRoute.choice=null;nav=null;rerouting=false;route=null;viaPt=null;viaList=[];poi=[];wxTxt='';routeSeg=null;endPt=null;rCase.setLatLngs([]);rLine.setLatLngs([]);document.body.classList.remove('navr');if(ovw&&!window.preview)recenter();else ovwOff()}   // bez trasy nie ma przeglądu trasy: kamera wraca do auta
@@ -3074,6 +3074,15 @@ const savePlaces=()=>{try{localStorage.setItem('places',JSON.stringify(places))}
 $('avMw').checked=!!opts.mw;$('avToll').checked=!!opts.toll;$('avFer').checked=!!opts.fer;
 $('avX').checked=opts.x===true;
 ['avMw','avToll','avFer','avX'].forEach(id=>$(id).onchange=()=>{opts.mw=$('avMw').checked;opts.toll=$('avToll').checked;opts.fer=$('avFer').checked;opts.x=$('avX').checked;try{localStorage.setItem('opts',JSON.stringify(opts))}catch(e){}});
+// Wersja 238: powód braku danych o ruchu po polsku (dotąd surowy tekst: „Failed to fetch”, „TomTom HTTP 429”)
+function ttErrTxt(m){
+  m=String(m||'');const h=/HTTP\s?(\d{3})/.exec(m),c=h?+h[1]:0;
+  if(c===401||c===403)return 'TomTom nie przyjął klucza';
+  if(c===429)return 'wyczerpany dzienny limit TomTom';
+  if(c>=500)return 'serwer TomTom nie odpowiada';
+  if(/Failed to fetch|NetworkError|Load failed|network|fetch|timeout|abort/i.test(m))return 'brak połączenia z TomTom';
+  return m||'brak odpowiedzi TomTom';
+}
 // komunikat błędu bez surowych tekstów przeglądarki („Failed to fetch” itp.)
 function netErr(e){const m=String((e&&e.message)||e||'');return /Failed to fetch|NetworkError|Load failed|network|fetch|HTTP\s?5\d\d|timeout|abort/i.test(m)?'brak połączenia z internetem albo serwer nie odpowiada – spróbuj za chwilę':m}
 // rodzaj komunikatu w planerze (błąd / ostrzeżenie / trwa / gotowe / informacja) – decyduje o ikonie i kolorze, bez zmiany treści
@@ -3184,7 +3193,7 @@ async function planRoute(){
     places.recent=[{label:F.to.el.value,lat:b.lat,lon:b.lon}].concat(places.recent.filter(x=>x.label!==F.to.el.value)).slice(0,6);savePlaces();
     loadWeather(route);loadPoi(route);renderChips();$('dlmap').style.display='block';
     startTrip(a,b,r);loadRouteCrossings(route,planRoute.dt);loadZones(route);fuelPlan();offAutoStart(route);   // Wersja 215: mapa trasy w telefonie sama
-    info((planRoute.dt?'Prognoza na '+planRoute.dt.toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'})+' · ':'')+'Trasa: '+Math.round(r.duration/60)+' min · '+(r.distance/1000).toFixed(1).replace('.',',')+' km'+typicalTxt(a,b,r.duration)+pickNote+(()=>{const n=(r.inc||[]).filter(x=>x.kind==='accident').length,w=(r.inc||[]).filter(x=>x.kind==='works').length;return (n?' · wypadki na trasie: '+n:'')+(w?' · roboty drogowe: '+w:'')})()+(r.traffic?(r.delay>=120?' · korki +'+Math.round(r.delay/60)+' min':' · bez korków'):(ttKey?' · bez danych o ruchu ('+ttErr+')':' · (korki: dodaj klucz TomTom w ustawieniach)')));
+    info((planRoute.dt?'Prognoza na '+planRoute.dt.toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'})+' · ':'')+'Trasa: '+fmtMin(r.duration/60)+' · '+(r.distance/1000).toFixed(1).replace('.',',')+' km'+typicalTxt(a,b,r.duration)+pickNote+(()=>{const n=(r.inc||[]).filter(x=>x.kind==='accident').length,w=(r.inc||[]).filter(x=>x.kind==='works').length;return (n?' · wypadki na trasie: '+n:'')+(w?' · roboty drogowe: '+w:'')})()+(r.traffic?(r.delay>=120?' · korki +'+Math.round(r.delay/60)+' min':' · bez korków'):(ttKey?' · bez danych o ruchu ('+ttErrTxt(ttErr)+')':' · (korki: dodaj klucz TomTom w ustawieniach)')));
     planRoute.r=r;planRoute.ab={a,b,sig};planRoute.alts=(r.alts&&r.alts.length>1)?r.alts.slice(0,3):null;
     if(!chosen)planRoute.choice=null;
     renderAlts();evScanRoutes();
@@ -3287,7 +3296,7 @@ function enterPreview(r){
     const cp=vecCam(performance.now())||p;
     if(vec&&(!vecData||dist(vecData.lat,vecData.lon,cp.lat,cp.lon)>600)&&Date.now()>vecNext)loadVec(cp.lat,cp.lon);
   },800);
-  const mn=Math.round(r.duration/60),t=mn>=60?Math.floor(mn/60)+' godz. '+(mn%60)+' min':mn+' min';
+  const mn=Math.round(r.duration/60),t=fmtMin(mn);
   setBanner('ok','Podgląd trasy',t+' · '+(r.distance/1000).toFixed(1).replace('.',',')+' km');
   $('big').textContent='Czas przejazdu: '+t;$('sub').textContent=(r.distance/1000).toFixed(1).replace('.',',')+' km · start: '+(F.from.el.value||'wybrany punkt');$('bmain').textContent=t;
   fitFly(false);   // dopiero teraz: dopasowanie widoku zależy od układu ekranu (wysokość paska), a ten zależy od napisów ustawionych wyżej
@@ -3333,7 +3342,7 @@ function pin(x,y,k,col){
 // Wersja 173: jeden zapis odległości i czasu w całej aplikacji – przecinek dziesiętny („4,8 km”, dotąd w kilku miejscach kropka), 995–999 m to już „1,0 km” (dotąd „1000 m”),
 // a czas od godziny w górę to „2 h 5 min” (dotąd „125 min”)
 function fmtD(m){return m>=995?(m/1000).toFixed(1).replace('.',',')+' km':Math.round(m/10)*10+' m'}
-function fmtMin(m){return m<60?m+' min':Math.floor(m/60)+' h '+(m%60)+' min'}
+function fmtMin(m){m=Math.max(0,Math.round(+m||0));return m<60?m+' min':Math.floor(m/60)+' h'+(m%60?' '+(m%60)+' min':'')}   // Wersja 238: pełne godziny bez „0 min”
 function fmtS(x){return x<90?x+' s':String(Math.round(x/30)/2).replace('.',',')+' min'}   // czas oczekiwania: do 1,5 min w sekundach, dalej w minutach co pół
 
 ['start'].forEach(id=>$(id).addEventListener('click',()=>$('menu').classList.remove('open')));
@@ -3553,7 +3562,7 @@ let trip=null;const tkeyOf=(a,b)=>a.lat.toFixed(2)+','+a.lon.toFixed(2)+'>'+b.la
 function typicalTxt(a,b,dur){
   const t=LSget('typ',{})[tkeyOf(a,b)];if(!t||t.n<1)return '';
   const diff=Math.round((dur-t.avg)/60);
-  return ' · zwykle '+Math.round(t.avg/60)+' min'+(Math.abs(diff)>=2?(diff<0?' (dziś szybciej)':' (dziś wolniej)'):'');
+  return ' · zwykle '+fmtMin(t.avg/60)+(Math.abs(diff)>=2?(diff<0?' (dziś szybciej)':' (dziś wolniej)'):'');
 }
 function startTrip(a,b,r){trip={xw:0,xn:0,xwm:{},xwait:false,t0:Date.now(),a:{lat:a.lat,lon:a.lon},b:{lat:b.lat,lon:b.lon},to:F.to.el.value||'cel',km:r.distance/1000,est:r.duration,dist:0,stop:0,max:0,l:0,xs:new Set()};recHabit(b,trip.to)}
 function finishTrip(){
@@ -3576,7 +3585,7 @@ $('hist').onclick=()=>{
   if(!h.length)b.innerHTML+='<p>Brak zapisanych przejazdów. Pojawią się po dojechaniu do celu.</p>';
   h.forEach(x=>{const d=document.createElement('div');d.className='it';
     d.innerHTML='<b></b><br><small></small>';d.firstChild.textContent=x.to;
-    d.querySelector('small').textContent=new Date(x.t).toLocaleString('pl-PL',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+' · '+pl1(x.km)+' km · '+x.min+' min'+(x.est!=null?' (plan '+x.est+' min)':'');
+    d.querySelector('small').textContent=new Date(x.t).toLocaleString('pl-PL',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+' · '+pl1(x.km)+' km · '+fmtMin(x.min)+(x.est!=null?' (plan '+fmtMin(x.est)+')':'');
     b.appendChild(d)});
   const c=document.createElement('button');c.textContent='Zamknij';c.onclick=()=>b.style.display='none';b.appendChild(c);
   b.style.display='block';$('menu').classList.remove('open');
@@ -3771,7 +3780,7 @@ async function habitChip(){
   try{
     const r=await fetchRoute({lat:last.lat,lon:last.lon},{lat:x.lat,lon:x.lon},null);
     const dm=Math.round(r.duration/60),dl=Math.round((r.delay||0)/60);
-    hbSet(x.label+' · '+dm+' min'+(dl>=3?' (korki +'+dl+' min)':''));
+    hbSet(x.label+' · '+fmtMin(dm)+(dl>=3?' (korki +'+dl+' min)':''));
     if(dl>=10){btn.classList.add('bad');$('rinfo').textContent='Uwaga: do „'+x.label+'” są teraz duże korki (+'+dl+' min).'}
   }catch(e){}
 }
@@ -3788,7 +3797,7 @@ function showReport(tr,dur){
   const b=$('histbox'),mov=Math.max(1,dur-tr.stop);
   b.innerHTML='<h3>Dotarłeś do celu</h3>';
   {const g=document.createElement('div');g.className='rep3';
-   [[Math.round(dur/60)+' min','czas'],[(tr.dist/1000).toFixed(1).replace('.',',')+' km','dystans'],[Math.round(tr.dist/mov*3.6)+' km/h','średnio w ruchu']].forEach(([v,l])=>{const d=document.createElement('div');d.innerHTML='<b></b><small></small>';d.firstChild.textContent=v;d.lastChild.textContent=l;g.appendChild(d)});b.appendChild(g)}
+   [[fmtMin(dur/60),'czas'],[(tr.dist/1000).toFixed(1).replace('.',',')+' km','dystans'],[Math.round(tr.dist/mov*3.6)+' km/h','średnio w ruchu']].forEach(([v,l])=>{const d=document.createElement('div');d.innerHTML='<b></b><small></small>';d.firstChild.textContent=v;d.lastChild.textContent=l;g.appendChild(d)});b.appendChild(g)}
   [['Cel',tr.to],
    ['Maksymalna prędkość',Math.round(tr.max*3.6)+' km/h'],
    ['Postoje i korki',Math.round(tr.stop/60)+' min'],['Przejazdy kolejowe',String(tr.xs.size)]].concat(tr.xw>=5?[['Czekanie na przejazdach',Math.round(tr.xw/60*10)/10+' min ('+tr.xn+' '+(tr.xn===1?'raz':'razy')+')']]:[]).concat(tr.ds>=120?[['Spokojna jazda',Math.round(100*(tr.cs||0)/tr.ds)+'%'+(tr.hb?' · gwałtownych hamowań: '+tr.hb:'')]]:[]).forEach(([k,v])=>{
@@ -4279,12 +4288,12 @@ $('cmpdep').onclick=async()=>{
     res.forEach(x=>{
       const d=Math.round((x.dur-now.dur)/60),bt=document.createElement('button');bt.type='button';if(x===best&&gain>=2||x===now&&gain<2)bt.classList.add('best');
       bt.innerHTML='<span></span><small></small>';bt.firstChild.textContent=(x.o?hm(x.t):'Teraz ('+hm(x.t)+')');
-      bt.lastChild.textContent=Math.round(x.dur/60)+' min'+(x.o?(d===0?' (tak samo)':d<0?' ('+d+' min)':' (+'+d+' min)'):'');
+      bt.lastChild.textContent=fmtMin(x.dur/60)+(x.o?(d===0?' (tak samo)':d<0?' ('+d+' min)':' (+'+d+' min)'):'');
       bt.onclick=()=>{
         if(x.o){const z=new Date(x.t.getTime()-x.t.getTimezoneOffset()*60000).toISOString().slice(0,16);$('dep').value=z}else $('dep').value='';
         planRoute()};
       box.appendChild(bt)});
-  }catch(e){box.textContent='Nie udało się porównać: '+e.message}
+  }catch(e){box.textContent='Nie udało się porównać: '+netErr(e)}
   finally{btn.disabled=false}
 };
 // ---- statystyki przejazdów kolejowych (czekanie) ----
@@ -4729,7 +4738,7 @@ $('evTest').onclick=async()=>{
   if(!/^https:\/\//.test(evDb)){st.textContent='Podaj adres zaczynający się od https://';return}
   st.textContent='Sprawdzam…';
   try{const r=await fetch(evBase()+'/ev.json?shallow=true');if(!r.ok)throw new Error('HTTP '+r.status+(r.status===401||r.status===403?' – ustaw reguły .read/.write na true':''));st.textContent='Połączenie działa ✓';evPollAt=0;evPoll(true)}
-  catch(e){st.textContent='Nie udało się: '+e.message}
+  catch(e){st.textContent='Nie udało się: '+netErr(e)}
 };
 setInterval(()=>{if(last)evPoll()},30000);
 
@@ -4747,7 +4756,7 @@ window.browse=false;
       try{const l=await geocode(q);if(t!==tok)return;sg.innerHTML='';
         l.forEach(it=>{const d=document.createElement('div'),b=document.createElement('b'),sm=document.createElement('small');b.textContent=it.title;sm.textContent=it.sub;d.appendChild(b);d.appendChild(sm);d.onclick=()=>{close();enterBrowse(it)};sg.appendChild(d)});
         if(!l.length){const d=document.createElement('div');d.textContent='Brak wyników';sg.appendChild(d)}
-      }catch(e){sg.innerHTML='<div>Wyszukiwanie niedostępne: '+e.message+'</div>'}
+      }catch(e){sg.innerHTML='';const d=document.createElement('div');d.textContent='Wyszukiwanie niedostępne: '+netErr(e);sg.appendChild(d)}   // Wersja 238: bez „Failed to fetch”
     },350);
   });
   inp.addEventListener('keydown',e=>{if(e.key==='Enter'){const d=sg.querySelector('div');if(d&&d.onclick)d.onclick()}});
@@ -5063,7 +5072,7 @@ $('dlarea').onclick=async()=>{
     let ok=0;
     for(let k=0;k<list.length;k+=6){await Promise.allSettled(list.slice(k,k+6).map(([x,y])=>tileBuf(tpl,z,x,y).then(()=>ok++)));st('Mapa okolicy: '+ok+' / '+list.length+' kafelków')}
     st(ok?'Gotowe: mapa okolicy (ok. 20 × 20 km) zapisana na telefonie na 30 dni.':'Nie udało się pobrać mapy.');
-  }catch(e){st('Błąd: '+e.message)}
+  }catch(e){st('Błąd: '+netErr(e))}
   b.disabled=false;
 };
 // ================= Udostępnianie pozycji =================
@@ -5175,7 +5184,7 @@ function renderAlts(){
     const km=(r.distance/1000).toFixed(1).replace('.',',')+' km'+(r.delay>=180?' · korki +'+Math.round(r.delay/60)+' min':'');
     const tags=(multi?'<em class="tg'+(d<=0?' fast':'')+'">'+(d<=0?'Najszybsza':'+'+d+' min')+'</em>':'')+(fewest===r?'<em class="tg few">Mniej przejazdów</em>':'');
     b.innerHTML=(multi?'<span class="lt">'+(i+1)+'</span>':'<span class="lt one">'+icoSvg('route')+'</span>')+
-      '<span class="rcm"><span class="rct"><b>'+mn+' min</b>'+tags+'</span>'+
+      '<span class="rcm"><span class="rct"><b>'+fmtMin(mn)+'</b>'+tags+'</span>'+
       '<span class="rcs">'+km+(ev?'<span class="rcw">'+icoSvg('warn')+'zgłoszenia kierowców: '+ev+'</span>':'')+'</span>'+
       '<span class="rcx'+(xs&&nb?' nb':'')+'">'+icoSvg('train')+'<span>'+(xs==null?'Sprawdzam przejazdy kolejowe…':xs.length+' '+xPl(xs.length)+(nb?' · bez zapór: '+nb:''))+'</span></span>'+rcStrip(r)+'</span>'+
       (multi?'<i class="rck">'+icoSvg('check')+'</i>':'');
@@ -5192,7 +5201,7 @@ function applyAlt(i){
   r.alts=L;planRoute.r=r;planRoute.choice={sig:ab.sig,dist:r.distance,dur:r.duration,t:Date.now()};
   setRoute(r.geometry.coordinates,r.duration,r.steps,r.jam,r.delay,r.inc);
   loadWeather(route);loadPoi(route);startTrip(ab.a,ab.b,r);loadRouteCrossings(route,planRoute.dt);loadZones(route);fuelPlan();offAutoStart(route);
-  $('rinfo').textContent='Wybrana trasa: '+Math.round(r.duration/60)+' min · '+(r.distance/1000).toFixed(1).replace('.',',')+' km';
+  $('rinfo').textContent='Wybrana trasa: '+fmtMin(r.duration/60)+' · '+(r.distance/1000).toFixed(1).replace('.',',')+' km';
   if(window.preview&&!window.browse)enterPreview(r);
   renderAlts();
 }
@@ -5231,7 +5240,7 @@ function altLabelsDraw(L){
   mx.save();mx.font='700 14px '+FONT_UI;
   for(const i of order){
     const r=L[i],sel=r===planRoute.r,co=r.geometry&&r.geometry.coordinates,n=co?co.length:0;if(n<2)continue;
-    const dd=Math.round((r.duration-fastD)/60),t=(i+1)+' · '+Math.round(r.duration/60)+' min'+(!sel&&dd>0?' (+'+dd+')':''),w=Math.ceil(mx.measureText(t).width)+16,h=24;
+    const dd=Math.round((r.duration-fastD)/60),t=(i+1)+' · '+fmtMin(r.duration/60)+(!sel&&dd>0?' (+'+dd+')':''),w=Math.ceil(mx.measureText(t).width)+16,h=24;
     const free=b=>!placed.some(o=>b.x<o.x+o.w+6&&b.x+b.w+6>o.x&&b.y<o.y+o.h+4&&b.y+b.h+4>o.y);
     let at=null,fb=null;
     for(const f of ALT_FR){
@@ -11236,7 +11245,7 @@ function achStatsTab(L){
   if(!tracks.length){const e=document.createElement('div');e.style.cssText='color:var(--mut);font-size:.85rem';e.textContent='Brak zapisanych przejazdów – pojawią się po jeździe z GPS.';L.appendChild(e)}
   tracks.forEach(t=>{const it=document.createElement('div');it.className='achItem';it.innerHTML='<div class="tx"><b></b><small></small></div>';
     it.querySelector('b').textContent=new Date(t.t0).toLocaleString('pl-PL',{weekday:'short',day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'});
-    it.querySelector('small').textContent=pl1(t.km)+' km · '+Math.max(1,Math.round((t.l-t.t0)/60000))+' min · '+t.pts.length+' punktów';
+    it.querySelector('small').textContent=pl1(t.km)+' km · '+fmtMin(Math.max(1,(t.l-t.t0)/60000))+' · '+t.pts.length+' punktów';
     const b=document.createElement('button');b.className='sec';b.textContent='GPX';b.onclick=()=>gpxDl(t);it.appendChild(b);L.appendChild(it)});
 }
 async function achGroup(L){
@@ -13014,7 +13023,7 @@ $('dlroute').onclick=async()=>{   // Wersja 215: całość (wspólna z przyciski
   if(b.disabled)return;
   if(!route||!(route.len>0)){st('Najpierw wyznacz trasę, potem pobierz ją offline.');return}
   b.disabled=true;
-  try{const r=await routeOffline(route,st);if(r)bbEv('offline','pobrano trasę: '+r.tiles+' kafelków')}catch(e){st('Błąd: '+e.message)}
+  try{const r=await routeOffline(route,st);if(r)bbEv('offline','pobrano trasę: '+r.tiles+' kafelków')}catch(e){st('Błąd: '+netErr(e))}
   b.disabled=false;
 };
 // ================= Wersja 215: pełna mapa trasy w telefonie, także sama =================
