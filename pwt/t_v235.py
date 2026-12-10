@@ -11,7 +11,8 @@ BEAM="""()=>{const W=innerWidth,H=innerHeight;mx.clearRect(0,0,W,H);carBeams(); 
   const h=rad(carHdG),fE=Math.sin(h),fN=Math.cos(h),rE=Math.cos(h),rN=-Math.sin(h),cl=111195*Math.cos(rad(carGeo.lat));
   const P=(a,b)=>proj(carGeo.lat+(fN*a+rN*b)/111195,carGeo.lon+(fE*a+rE*b)/cl);
   const k=mk.width/W,px=q=>{if(!q)return null;const d=mx.getImageData(Math.round(q.x*k),Math.round(q.y*k),1,1).data;return [d[0],d[1],d[2],d[3]]};
-  const out={on:carBeamOn,front:px(P(Lm*.75,Wm*.32)),mid:px(P(Lm*1.6,0)),far:px(P(Lm*3.4,0)),side:px(P(Lm*1.1,Wm*3.2)),back:px(P(-Lm*.6,0)),Lm:Math.round(Lm*10)/10,Wm:Math.round(Wm*10)/10};
+  const rear=tiltDeg>8&&!carTopOn,o=rear?Lm*.33:0,bk=rear?-Lm*.15:-Lm*.6;   // od wersji 236 w widoku 3D (auto z tyłu) światła liczone od tyłu auta: snop dalej, poświata tuż za tyłem
+  const out={on:carBeamOn,front:px(P(Lm*.75+o,Wm*.32)),mid:px(P(Lm*1.6+o,0)),far:px(P(Lm*3.4+o,0)),side:px(P(Lm*1.1+o,Wm*3.2)),back:px(P(bk,0)),Lm:Math.round(Lm*10)/10,Wm:Math.round(Wm*10)/10};
   mx.clearRect(0,0,W,H);return out}"""
 TL="()=>[...$('carIcon').querySelectorAll('.tl')].map(e=>getComputedStyle(e).fill)"
 async def main():

@@ -244,3 +244,10 @@ Każda wersja: `jz/patchNNN.py` (`python3 patchNNN.py poprzednia.html wynik.html
 - `jz/patch235.py`, `pwt/t_v235.py` (`APP=v235.html VER="wersja 235" python3 t_v235.py`), `pwt/x235.py` (zrzuty nocą: 2D z góry, 3D z tyłu, hamowanie – zdjęcia i rysowana mapa)
 - test: same światła rysowane na pustej nakładce (carBeams) i odczyt pikseli w punktach na ziemi w układzie auta: noc 2D i 3D – przed autem ciepła biel, dalej słabsza, za końcem snopu i z boku pusto, za autem czerwona poświata; w dzień nic; bez pozycji GPS nic; lampy tylne nocą rgb(232, 34, 43) (trzy na ikonie z tyłu, dwie z góry), przy hamowaniu rgb(255, 48, 48) i mocniejsza poświata; w dzień kolory jak w wersji 233
 - regresja wersji 235: t_v235, t_v234, t_v233, t_v227, t_v225, t_plates, t_core, t_hold, t_junc, t_v210 – wszystko zaliczone
+
+## Wersja 236 – poprawki z przeglądu mapy
+
+- `jz/patch236.py`, `pwt/t_v236.py` (`APP=v236.html VER="wersja 236" python3 t_v236.py`); przegląd: `pwt/x236soak.py` (długa jazda z przełączaniem trybów, na końcu dziennik błędów aplikacji errLog – czysto w 4 przebiegach), `pwt/x236gal.py` (6 miejsc × 7 trybów mapy)
+- test: światła nocą (pusta nakładka, piksele w układzie auta) – w 3D poświata od tyłu auta, w 2D od tylnego zderzaka, miękka w poprzek (≥ 4 poziomy), snop z miękkimi brzegami; cień auta od słońca (podstawione sunPos: 5°, 12°, 25°, 45°) – przy niskim słońcu ≤ 0,15 i przesunięcie ≤ 22 px; limity: trzy pierwsze zapytania o maxspeed z błędem 503 – ponowna próba po ok. 15 s i 60 na ekranie; „Zapisz to miejsce” i „Wróć” na zdjęciach ciemne, „Jedź tutaj” niebieski; pomiar szybkości z pozycją „mapa: zdjęcia lotnicze”
+- `pwt/t_v235.py` – w 3D punkty pomiaru świateł liczone od tyłu auta (zmiana zamierzona w wersji 236)
+- regresja wersji 236: t_v236, t_v235, t_v234, t_v233, t_v232, t_core, t_hold, t_junc, t_v210, t_plates – zaliczone
