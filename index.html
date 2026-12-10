@@ -1285,6 +1285,9 @@ body.orto:not(.night) #speed.over #spd{color:#ff8a80}
 body.orto:not(.night) #tcard.near #tmeta2 b{color:#ff8a80}
 body.orto:not(.night) #attr{background:rgba(18,22,28,.62);color:#d3dae3}
 body.orto:not(.night) #brwFav,body.orto:not(.night) #brwBack{--u-surf:rgba(25,30,37,.86);--u-ink:#f2f5f9;--u-hair:rgba(255,255,255,.14);--u-sh2:0 2px 6px rgba(0,0,0,.35),0 14px 36px rgba(0,0,0,.42)}   /* Wersja 236 */
+#settings label:has(>#liveRelayIn){flex-wrap:wrap;row-gap:6px}   /* Wersja 237: pole przekaźnika pod opisem, na całą szerokość, w stylu pozostałych pól (nocą ciemne) */
+#settings #liveRelayIn{flex:1 1 100%;min-width:0;margin:0!important;padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--tx);font:inherit;font-size:.9rem}
+body.night #settings #cfg button,body.night .achTab.on{color:#0b1b33}   /* Wersja 237: nocą tło przycisku jest jasnoniebieskie – biały napis był słabo czytelny */
 /* ===== END Wersja 232 ===== */
 </style>
 </head>
@@ -1501,7 +1504,7 @@ body.orto:not(.night) #brwFav,body.orto:not(.night) #brwBack{--u-surf:rgba(25,30
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 236</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 237</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -3567,12 +3570,13 @@ function finishTrip(){
   trip=null;return out;
 }
 $('hist').onclick=()=>{
+  closeSettings();   // Wersja 237: panel leżał pod ustawieniami – nic nie było widać
   const h=LSget('hist',[]),b=$('histbox');
   b.innerHTML='<h3>Historia przejazdów</h3>';
   if(!h.length)b.innerHTML+='<p>Brak zapisanych przejazdów. Pojawią się po dojechaniu do celu.</p>';
   h.forEach(x=>{const d=document.createElement('div');d.className='it';
     d.innerHTML='<b></b><br><small></small>';d.firstChild.textContent=x.to;
-    d.querySelector('small').textContent=new Date(x.t).toLocaleString('pl-PL',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+' · '+x.km+' km · '+x.min+' min (plan '+x.est+' min)';
+    d.querySelector('small').textContent=new Date(x.t).toLocaleString('pl-PL',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+' · '+pl1(x.km)+' km · '+x.min+' min'+(x.est!=null?' (plan '+x.est+' min)':'');
     b.appendChild(d)});
   const c=document.createElement('button');c.textContent='Zamknij';c.onclick=()=>b.style.display='none';b.appendChild(c);
   b.style.display='block';$('menu').classList.remove('open');
@@ -3621,7 +3625,7 @@ $('logdl').onclick=async()=>{
   let d=drivelog;if(!d.length){try{d=(await idbGet('drivelog'))||[]}catch(e){}}
   if(!d.length){note('Log jest pusty','Włącz „Zapisuj log jazdy” i przejedź trasę.');return}
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d)],{type:'application/json'}));
-  a.download='log-jazdy-'+new Date().toISOString().slice(0,16).replace(':','')+'.json';document.body.appendChild(a);a.click();a.remove();
+  a.download='log-jazdy-'+locIso(Date.now()).replace(':','')+'.json';document.body.appendChild(a);a.click();a.remove();
 };
 
 $('errBtn').onclick=async()=>{
@@ -4285,7 +4289,7 @@ $('cmpdep').onclick=async()=>{
 };
 // ---- statystyki przejazdów kolejowych (czekanie) ----
 $('xstat').onclick=()=>{
-  $('menu').classList.remove('open');
+  closeSettings();$('menu').classList.remove('open');   // Wersja 237: jw.
   const b=$('histbox'),X=LSget('xwait',{}),C=LSget('cstat',{});
   b.innerHTML='<h3>Statystyki przejazdów kolejowych</h3>';
   const arr=Object.entries(X).map(([id,o])=>Object.assign({id},o)).sort((u,v)=>v.s-u.s);
@@ -4375,11 +4379,12 @@ var setCat;   // przełącza kategorię ustawień ('' = lista)
   setCat('');
 }
 function openSettings(){
+  {const t=$('evToast');if(t&&!$('evB').children.length)t.style.display='none'}   // Wersja 237: podpowiedź z mapy nie zostaje na ustawieniach (każda droga otwarcia, także z ekranu startu)
   $('start').classList.add('sec');$('start').textContent='Uruchom GPS (Start)';
   $('menu').classList.remove('open');$('setVer').textContent=(($('ver')||{}).textContent||'')+(OWNER?' · właściciel':'');
-  try{setCat('')}catch(e){}$('settings').classList.add('open');$('settings').querySelector('.sBody').scrollTop=0;
+  try{setCat('')}catch(e){}$('settings').classList.add('open');$('settings').querySelector('.sBody').scrollTop=0;try{evPlace()}catch(e){}
 }
-function closeSettings(){$('settings').classList.remove('open')}
+function closeSettings(){$('settings').classList.remove('open');try{evPlace()}catch(e){}}
 $('start').addEventListener('click',closeSettings);
 $('menu').style.display='none';   // dawne menu ⋮ zostało przeniesione do ustawień
 $('setfab').onclick=openSettings;$('pickset').onclick=openSettings;$('ownLock').onclick=ownLock;$('setBack').onclick=()=>{if($('settings').dataset.cat)setCat('');else closeSettings()};
@@ -4636,7 +4641,7 @@ function evToast(t1,t2,btns,ms){
   $('evIc').innerHTML=icoSvg(k.ik);
   $('evT1').textContent=k.txt;$('evT2').textContent=t2||'';const b=$('evB');b.innerHTML='';
   (btns||[]).forEach(([lab,fn])=>{const x=document.createElement('button');x.type='button';x.textContent=lab;x.onclick=()=>{$('evToast').style.display='none';fn()};b.appendChild(x)});
-  el.style.display='block';clearTimeout(evToast.t);evToast.t=setTimeout(()=>{$('evToast').style.display='none'},ms||6000);
+  el.style.display='block';try{evPlace()}catch(e){}clearTimeout(evToast.t);evToast.t=setTimeout(()=>{$('evToast').style.display='none'},ms||6000);
   tm.style.animation='none';void tm.offsetWidth;tm.style.animation='';tm.style.setProperty('--evms',(ms||6000)+'ms');   // pasek pokazuje, ile czasu zostało
 }
 // czy na ekranie jest coś ważniejszego od podpowiedzi (alarm, karta czekania, tablica, plan trasy, ustawienia, ostrzeżenie)
@@ -5039,7 +5044,14 @@ setInterval(()=>{
   }
   el.innerHTML=chips.join('');el.style.display=chips.length?'flex':'none';
 },3000);
-setInterval(()=>{const el=$('nextStrip'),chips=el.style.display==='flex'?[1]:[];{const tb=$('top').getBoundingClientRect().bottom;el.style.top=(tb+8)+'px';const et=$('evToast');if(et)et.style.top=(chips.length?el.getBoundingClientRect().bottom+8:tb+8)+'px'}},400);
+// Wersja 237: komunikat na mapie pod górnym paskiem (i paskiem „dalej na trasie”); przy otwartych ustawieniach lub osiągnięciach pod nagłówkiem panelu – nie zasłania tytułu i przycisku „Wróć”
+function evPlace(){
+  const el=$('nextStrip'),chips=el.style.display==='flex'?[1]:[];const tb=$('top').getBoundingClientRect().bottom;el.style.top=(tb+8)+'px';
+  const et=$('evToast');if(!et)return;
+  const ph=document.querySelector('#achv.open .sHead')||document.querySelector('#settings.open .sHead');
+  et.style.top=(ph?ph.getBoundingClientRect().bottom+8:chips.length?el.getBoundingClientRect().bottom+8:tb+8)+'px';
+}
+setInterval(evPlace,400);
 // ================= Pobieranie mapy okolicy (offline) =================
 $('dlarea').onclick=async()=>{
   const b=$('dlarea'),st=t=>{$('dlast').textContent=t};
@@ -11159,7 +11171,7 @@ function achItem(im,name,desc,val,max,u,on,btn,done){
   if(btn){const b=document.createElement('button');b.className='sec';b.textContent=on?'Wybrane':'Wybierz';b.onclick=btn;it.appendChild(b)}
   return it;
 }
-const lkTxt=(v,m,u)=>(Number.isInteger(m)&&Number.isInteger(v)?v:(+v).toFixed(1))+' / '+m+(u||'');
+const lkTxt=(v,m,u)=>(Number.isInteger(m)&&Number.isInteger(v)?v:pl1(v))+' / '+m+(u||'');
 function achRender(){
   const ri=rankInfo();
   $('achRank').innerHTML='<b>'+ri.name+'</b> <small>· '+ri.xp+' pkt'+(ri.next?' · do „'+ri.next+'” brakuje '+ri.need:' · najwyższa ranga')+'</small><div class="achBar" style="margin-top:8px"><i style="width:'+ri.pct+'%"></i></div><small>Seria: '+streakNow()+(streakNow()===1?' dzień':' dni')+' z rzędu · zdobyte nagrody: '+achCount()+'</small>';
@@ -11202,17 +11214,19 @@ function achTrains(L){
   const h=document.createElement('div');h.className='achH';h.textContent='Ostatnio widziane';L.appendChild(h);
   (ACH_ST.log||[]).slice(0,25).forEach(x=>{const it=document.createElement('div');it.className='achItem';it.innerHTML='<div class="tx"><b></b><small></small></div>';it.querySelector('b').textContent='🚆 '+x.id;it.querySelector('small').textContent=trainCatLabel(x.k)+' · '+new Date(x.t).toLocaleString('pl-PL',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'});L.appendChild(it)});
 }
-function bars(vals,labs){const m=Math.max(1,...vals);return '<div class="achBars">'+vals.map((v,i)=>'<div title="'+v.toFixed(1)+' km"><span style="margin-bottom:2px">'+(v>=1?Math.round(v):'')+'</span><i style="height:'+Math.round(80*v/m)+'%"></i><span style="margin-top:3px">'+labs[i]+'</span></div>').join('')+'</div>'}
-function monday(o){const d=new Date(Date.now()+(o||0)*7*86400000);const w=(d.getDay()+6)%7;return new Date(d.getFullYear(),d.getMonth(),d.getDate()-w)}
+function bars(vals,labs){const m=Math.max(1,...vals);return '<div class="achBars">'+vals.map((v,i)=>'<div title="'+pl1(v)+' km"><span style="margin-bottom:2px">'+(v>=1?Math.round(v):'')+'</span><i style="height:'+Math.round(80*v/m)+'%"></i><span style="margin-top:3px">'+labs[i]+'</span></div>').join('')+'</div>'}
+function monday(o){const d=new Date(new Date().setHours(12,0,0,0)+(o||0)*7*86400000);const w=(d.getDay()+6)%7;return new Date(d.getFullYear(),d.getMonth(),d.getDate()-w)}
+function pl1(v){return (+v||0).toFixed(1).replace('.',',')}   // Wersja 237: jedna cyfra po przecinku, po polsku („6,2”)
+function locIso(t){const d=new Date(t),p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'T'+p(d.getHours())+':'+p(d.getMinutes())}   // Wersja 237: data i godzina lokalna (do nazw plików)
 const dKey=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 function weekKm(o){const m=monday(o),a=dKey(m),b=dKey(new Date(m.getFullYear(),m.getMonth(),m.getDate()+7));let s=0;for(const k in ACH_ST.d)if(k>=a&&k<b)s+=ACH_ST.d[k];return s}
 function achStatsTab(L){
-  const dv=[],dl=[];for(let i=13;i>=0;i--){const dt=new Date(Date.now()-i*86400000),k=dKey(dt);dv.push(ACH_ST.d[k]||0);dl.push(dt.getDate())}
+  const dv=[],dl=[];for(let i=13;i>=0;i--){const dt=new Date(new Date().setHours(12,0,0,0)-i*86400000),k=dKey(dt);dv.push(ACH_ST.d[k]||0);dl.push(dt.getDate())}
   const wv=[],wl=[];for(let i=7;i>=0;i--){wv.push(weekKm(-i));const m=monday(-i);wl.push(m.getDate()+'.'+(m.getMonth()+1))}
-  let mon=0;const mk=new Date().toISOString().slice(0,7);for(const k in ACH_ST.d)if(k.slice(0,7)===mk)mon+=ACH_ST.d[k];
+  let mon=0;const mk=dKey(new Date()).slice(0,7);for(const k in ACH_ST.d)if(k.slice(0,7)===mk)mon+=ACH_ST.d[k];
   const calm=ACH_ST.driveS>=300?Math.round(100*ACH_ST.calmS/ACH_ST.driveS):null;
   const c=document.createElement('div');
-  c.innerHTML='<div class="achStats"><div><b>'+weekKm(0).toFixed(1)+' km</b>ten tydzień</div><div><b>'+mon.toFixed(1)+' km</b>ten miesiąc</div><div><b>'+(calm==null?'–':calm+'%')+'</b>spokojna jazda</div></div>'
+  c.innerHTML='<div class="achStats"><div><b>'+pl1(weekKm(0))+' km</b>ten tydzień</div><div><b>'+pl1(mon)+' km</b>ten miesiąc</div><div><b>'+(calm==null?'–':calm+'%')+'</b>spokojna jazda</div></div>'
    +'<div class="achH">Ostatnie 14 dni (km)</div>'+bars(dv,dl)+'<div class="achH">Ostatnie 8 tygodni (km)</div>'+bars(wv,wl)
    +'<div style="color:var(--mut);font-size:.8rem;margin:0 0 10px">Spokojna jazda to udział czasu bez gwałtownego hamowania i przyspieszania oraz bez przekraczania limitu o więcej niż 10 km/h. Gwałtowne hamowania: '+ACH_ST.hb+'.</div>';
   L.appendChild(c);
@@ -11222,7 +11236,7 @@ function achStatsTab(L){
   if(!tracks.length){const e=document.createElement('div');e.style.cssText='color:var(--mut);font-size:.85rem';e.textContent='Brak zapisanych przejazdów – pojawią się po jeździe z GPS.';L.appendChild(e)}
   tracks.forEach(t=>{const it=document.createElement('div');it.className='achItem';it.innerHTML='<div class="tx"><b></b><small></small></div>';
     it.querySelector('b').textContent=new Date(t.t0).toLocaleString('pl-PL',{weekday:'short',day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'});
-    it.querySelector('small').textContent=(t.km||0).toFixed(1)+' km · '+Math.max(1,Math.round((t.l-t.t0)/60000))+' min · '+t.pts.length+' punktów';
+    it.querySelector('small').textContent=pl1(t.km)+' km · '+Math.max(1,Math.round((t.l-t.t0)/60000))+' min · '+t.pts.length+' punktów';
     const b=document.createElement('button');b.className='sec';b.textContent='GPX';b.onclick=()=>gpxDl(t);it.appendChild(b);L.appendChild(it)});
 }
 async function achGroup(L){
@@ -11235,7 +11249,7 @@ async function achGroup(L){
     rows.push({n:(grpName||'Ja')+' (Ty)',km:+weekKm(0).toFixed(1),rk:rankInfo().name,me:true});
     rows.sort((a,b)=>b.km-a.km);out.innerHTML='';
     rows.forEach((x,i)=>{const it=document.createElement('div');it.className='achItem';it.innerHTML='<div class="im" style="width:34px;flex:0 0 34px;font-size:1.4rem;text-align:center">'+(['🥇','🥈','🥉'][i]||(i+1)+'.')+'</div><div class="tx"><b></b><small></small></div>';
-      it.querySelector('b').textContent=x.n;it.querySelector('small').textContent=x.km+' km · '+(x.rk||'');if(x.me)it.style.outline='2px solid var(--acc)';out.appendChild(it)});
+      it.querySelector('b').textContent=x.n;it.querySelector('small').textContent=pl1(x.km)+' km · '+(x.rk||'');if(x.me)it.style.outline='2px solid var(--acc)';out.appendChild(it)});
     if(rows.length===1){const e=document.createElement('div');e.style.cssText='color:var(--mut);font-size:.8rem;padding:6px 2px';e.textContent='Na razie tylko Ty. Znajomi pojawią się, gdy włączą udostępnianie w tej samej grupie (wymaga aktualnej wersji aplikacji).';out.appendChild(e)}
   }catch(e){out.textContent='Nie udało się pobrać rankingu.'}
 }
@@ -11243,12 +11257,12 @@ $('achOpen').onclick=()=>{achRender();$('achv').classList.add('open');$('achv').
 $('achBack').onclick=()=>{$('achv').classList.remove('open')};
 window.addEventListener('pagehide',achSave);
 
-const dayKey=(o)=>new Date(Date.now()+(o||0)*86400000).toISOString().slice(0,10);
+const dayKey=(o)=>dKey(new Date(new Date().setHours(12,0,0,0)+(o||0)*86400000));   // Wersja 237: dzień według czasu lokalnego (dotąd UTC); liczony od południa – zmiana czasu nie przesuwa dnia
 function streakNow(){const S=new Set(ACH_ST.days);let k=S.has(dayKey())?dayKey():dayKey(-1),n=0,o=S.has(dayKey())?0:-1;while(S.has(dayKey(o))){n++;o--}return n}
 const STV={km:()=>ACH_ST.km,night:()=>ACH_ST.night,x:()=>ACH_ST.x,xw:()=>ACH_ST.xw,rep:()=>ACH_ST.rep,days:()=>ACH_ST.days.length,tr:()=>ACH_ST.tr,cats:()=>ACH_ST.cats.length,streak:streakNow,
   calm:()=>ACH_ST.driveS>=1800?Math.round(100*ACH_ST.calmS/ACH_ST.driveS):0,early:()=>ACH_ST.early};
 const lkOk=l=>STV[l.k]()>=l.v;
-const lkProg=l=>{const v=STV[l.k]();return (l.k==='km'||l.k==='night'||l.k==='early'?v.toFixed(1):Math.floor(v))+' / '+l.v+(l.u||'')};
+const lkProg=l=>{const v=STV[l.k]();return (l.k==='km'||l.k==='night'||l.k==='early'?pl1(v):Math.floor(v))+' / '+l.v+(l.u||'')};
 const COLN={pink:'Różowy',teal:'Morski',lime:'Limonka',chrome:'Chrom',gold:'Złoty',neon:'Neonowy'};
 const TRAILS={none:'Brak',neon:'Neon',fire:'Ogień',rainbow:'Tęcza',ice:'Lód'};
 const TSKINS={classic:'Kropka',loco:'Lokomotywa',ic:'InterCity',pend:'Pendolino',cargo:'Towarowy',steam:'Parowóz',gold:'Złoty ekspres'};
@@ -11451,7 +11465,7 @@ function buildCars(){
     else{b.className='pc';b.innerHTML=carSvg(k)+'<div>'+CARS[k].n+'</div>'}
     if(!carOpen(k)){const a=ACHS.find(x=>x.car===k);b.classList.add('lockd');b.title=a.d;
       b.innerHTML+='<small class="lk">'+icoSvg('lock')+a.d.replace(/^Przejedź /,'').replace(/ z aplikacją/,'')+'</small>'}
-    b.onclick=()=>{if(!carOpen(k)){const a=ACHS.find(x=>x.car===k);try{evToast('🔒 '+CARS[k].n,a.d+' ('+(a.k==='km'||a.k==='night'?achVal(a).toFixed(1):Math.floor(achVal(a)))+' / '+a.v+a.u+')')}catch(e){}return}carKind=k;try{localStorage.setItem('car',k)}catch(e){}showCar()};
+    b.onclick=()=>{if(!carOpen(k)){const a=ACHS.find(x=>x.car===k);try{evToast('🔒 '+CARS[k].n,a.d+' ('+(a.k==='km'||a.k==='night'?pl1(achVal(a)):Math.floor(achVal(a)))+' / '+a.v+a.u+')')}catch(e){}return}carKind=k;try{localStorage.setItem('car',k)}catch(e){}showCar()};
     $(id).appendChild(b);
   }}
   buildColRow();
@@ -11659,7 +11673,7 @@ function visAdd(lat,lon){const k=Math.round(lat/.0009)+'_'+Math.round(lon/.0014)
 setInterval(()=>{if(trkDirty){trkDirty=false;idbSet('tracks',tracks).catch(()=>{})}if(visDirty){visDirty=false;idbSet('vis',[...vis]).catch(()=>{})}},30000);
 function gpxOf(t){return '<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Przejazd" xmlns="http://www.topografix.com/GPX/1/1"><trk><name>Przejazd '+new Date(t.t0).toLocaleString('pl-PL')+'</name><trkseg>'+t.pts.map(p=>'<trkpt lat="'+p[0]+'" lon="'+p[1]+'"><time>'+new Date(p[2]*1000).toISOString()+'</time></trkpt>').join('')+'</trkseg></trk></gpx>'}
 function fileDl(txt,name,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove()}
-function gpxDl(t){fileDl(gpxOf(t),'przejazd-'+new Date(t.t0).toISOString().slice(0,16).replace(/[:T]/g,'-')+'.gpx','application/gpx+xml')}
+function gpxDl(t){fileDl(gpxOf(t),'przejazd-'+locIso(t.t0).replace(/[:T]/g,'-')+'.gpx','application/gpx+xml')}
 $('gpxRoute').onclick=()=>{
   if(!route||!route.pts||route.pts.length<2){note('Najpierw wyznacz trasę');return}
   const x='<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Przejazd" xmlns="http://www.topografix.com/GPX/1/1"><rte><name>Trasa do '+String(F.to.el.value||'celu').replace(/[<&>]/g,'')+'</name>'+route.pts.map(p=>'<rtept lat="'+(+p[0]).toFixed(5)+'" lon="'+(+p[1]).toFixed(5)+'"/>').join('')+'</rte></gpx>';
@@ -12897,7 +12911,7 @@ function chRender(){
   const C=ACH_ST.ch,a=wkSum(0),b=wkSum(-7),dk=Math.round((a.km-b.km)*10)/10;
   let h='<b>🎯 Wyzwania dnia</b> <small>(za każde +40 pkt)</small>';
   for(const i of C.ids){const q=CH_POOL[i],ok=C.done.includes(i),v=Math.min(q.v,q.f());
-    h+='<div>'+(ok?'✅':'⬜')+' '+q.t+' <small>'+(ok?'zaliczone':(Number.isInteger(q.v)&&q.v<10?Math.floor(v):v.toFixed(1))+' / '+q.v+(q.u||''))+'</small></div>'}
+    h+='<div>'+(ok?'✅':'⬜')+' '+q.t+' <small>'+(ok?'zaliczone':(Number.isInteger(q.v)&&q.v<10?Math.floor(v):pl1(v))+' / '+q.v+(q.u||''))+'</small></div>'}
   h+='<details style="margin-top:8px"><summary><b>📅 Podsumowanie tygodnia</b></summary><div>Ostatnie 7 dni: <b>'+a.km.toFixed(1).replace('.',',')+' km</b> w '+a.days+' '+(a.days===1?'dzień':'dni')
    +'<br>Mijane przejazdy kolejowe: <b>'+a.x+'</b> · czekanie przed przejazdem: <b>'+a.xw+'</b> · zobaczone pociągi: <b>'+a.tr+'</b>'
    +'<br><small>'+(b.km<0.1?'Tydzień wcześniej nie było jazdy z aplikacją.':'W porównaniu z poprzednim tygodniem: '+(dk>=0?'+':'')+dk.toFixed(1).replace('.',',')+' km.')+'</small></div></details>';
@@ -12960,7 +12974,7 @@ async function bbReport(why){
   if(navigator.vibrate)try{navigator.vibrate([60,40,60])}catch{}
   return rep;
 }
-function bbFile(rep){return new window.File([JSON.stringify(rep)],'przejazd-zgloszenie-'+new Date(rep.t).toISOString().slice(0,16).replace(/[:T]/g,'')+'.json',{type:'application/json'})}
+function bbFile(rep){return new window.File([JSON.stringify(rep)],'przejazd-zgloszenie-'+locIso(rep.t).replace(/[:T]/g,'')+'.json',{type:'application/json'})}
 async function bbShare(rep){
   const f=bbFile(rep);
   try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Zgłoszenie problemu – Przejazd'});return}}catch(e){if(e&&e.name==='AbortError')return}
@@ -12991,7 +13005,7 @@ $('repBug').onclick=async()=>{
   await bbReport('ręczne zgłoszenie');
   note('Zapisano zgłoszenie problemu','Wyślesz je później: Ustawienia → O aplikacji → Zgłoszone problemy.');
 };
-$('bbList').onclick=()=>{$('menu').classList.remove('open');bbOpenList()};
+$('bbList').onclick=()=>{closeSettings();$('menu').classList.remove('open');bbOpenList()};   // Wersja 237: jw.
 
 // ================= Wersja 146: trasa offline =================
 // Przed wyjazdem (na Wi-Fi): kafelki mapy wzdłuż całej trasy, znaki i światła oraz pasy ruchu – zapisane na telefonie (kafelki 30 dni, reszta 14 dni).
