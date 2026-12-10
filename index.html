@@ -1288,6 +1288,28 @@ body.orto:not(.night) #brwFav,body.orto:not(.night) #brwBack{--u-surf:rgba(25,30
 #settings label:has(>#liveRelayIn){flex-wrap:wrap;row-gap:6px}   /* Wersja 237: pole przekaźnika pod opisem, na całą szerokość, w stylu pozostałych pól (nocą ciemne) */
 #settings #liveRelayIn{flex:1 1 100%;min-width:0;margin:0!important;padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--tx);font:inherit;font-size:.9rem}
 body.night #settings #cfg button,body.night .achTab.on{color:#0b1b33}   /* Wersja 237: nocą tło przycisku jest jasnoniebieskie – biały napis był słabo czytelny */
+/* Wersja 239: iPhone w poziomie – bezpieczne marginesy (wcięcie ekranu, zaokrąglone rogi, pasek „home”); bez wcięcia wartości są zerowe */
+@media (orientation:landscape){
+  #lfab,#speed,#lim,#limn,#jp,#nextStrip,#bar{margin-left:env(safe-area-inset-left,0px)}
+  #rfab,#setfab,#repfab,#sndfab,#compass,#attr{margin-right:env(safe-area-inset-right,0px)}
+  #tcard,#histbox{margin-left:env(safe-area-inset-left,0px);margin-right:env(safe-area-inset-right,0px)}
+  #xBoard,#repSheet{padding-right:calc(16px + env(safe-area-inset-right,0px))}
+  #srchBox{padding-left:calc(14px + env(safe-area-inset-left,0px));padding-right:calc(14px + env(safe-area-inset-right,0px))}
+  #settings .sHead,#achv .sHead{padding-left:calc(12px + env(safe-area-inset-left,0px));padding-right:calc(12px + env(safe-area-inset-right,0px))}
+  #settings .sBody,#achv .sBody{padding-left:calc(14px + env(safe-area-inset-left,0px));padding-right:calc(14px + env(safe-area-inset-right,0px))}
+  #hudCtl{left:calc(12px + env(safe-area-inset-left,0px));right:calc(12px + env(safe-area-inset-right,0px))}
+}
+@media (orientation:landscape) and (max-height:540px){
+  #bl{width:calc(84px + env(safe-area-inset-left,0px));padding-left:calc(4px + env(safe-area-inset-left,0px))}
+  #strip,body.night #strip{padding-left:calc(10px + env(safe-area-inset-left,0px))}
+  #bar,#rfab,#attr{margin-bottom:env(safe-area-inset-bottom,0px)}
+  #evToast{margin-left:env(safe-area-inset-left,0px)}
+  /* panel zgłoszeń w poziomie był wyższy niż ekran: „Anuluj” i część „Problem w aplikacji” poza ekranem, bez przewijania – teraz ciaśniej i z przewijaniem */
+  #repSheet{overflow-y:auto;overscroll-behavior:contain}
+  #repGrid button{padding-top:7px;padding-bottom:7px}
+  #repBug{padding-top:10px;padding-bottom:10px}
+  #repCancel{padding-top:10px;padding-bottom:10px}
+}
 /* ===== END Wersja 232 ===== */
 </style>
 </head>
@@ -1504,7 +1526,7 @@ body.night #settings #cfg button,body.night .achTab.on{color:#0b1b33}   /* Wersj
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 238</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 239</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
