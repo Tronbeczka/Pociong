@@ -270,3 +270,10 @@ Każda wersja: `jz/patchNNN.py` (`python3 patchNNN.py poprzednia.html wynik.html
 - marginesy iPhone’a przez CDP `Emulation.setSafeAreaInsetsOverride`: poziomo 59/59/21 px, pionowo 59/34 px
 - test: w 11 stanach (jazda, komunikat, ustawienia, wygląd, osiągnięcia, plan trasy, wyszukiwarka, zgłoszenie, tablica przejazdu, historia, HUD) przyciski i napisy (przycięte do przewijanych rodziców, bez dołu treści przewijanej) poza strefami – poziomo i pionowo; bez marginesów (844×390, 390×844, 1180×820) położenie elementów jak w v238 (±1 px, bez elementów zależnych od chwili); w poziomie odsunięcia 59 + 10 px, dolny pasek 21 + 8 px; panel zgłoszeń przewijany, „Anuluj” osiągalny
 - regresja wersji 239: t_v239, t_v238, t_v237, t_v236, t_v235, t_v234, t_v233, t_v232, t_v231, t_core, t_hold, t_junc, t_v210, t_plates, t_gest – zaliczone
+
+## Wersja 240 – baner w czasie nawigacji: pełne zdanie o przejazdach
+
+- `jz/patch240.py`, `pwt/t_v240.py` (`APP=v240.html VER="wersja 240" python3 t_v240.py`); przegląd: `pwt/x239hw.py` (A8 przy 120 km/h: rysowana/zdjęcia, dzień/noc, 2D/3D)
+- test: jazda A8 do celu ok. 4,7 km (ostatni odcinek bez „Potem”) – pod „Cel podróży” „Brak przejazdów kolejowych w najbliższych 1,2 km” (dotąd sam dopisek „W najbliższych … wg danych, które mamy”); przejazd w oddali w czasie nawigacji – „Przejazd kolejowy za 1,5 km”; z kolejnym manewrem nadal „Potem: …”; bez trasy tytuł i dopisek jak dawniej
+- przegląd przed wydaniem: długa jazda z przełączaniem trybów (`x236soak.py`, zdjęcia dzień i rysowana noc) – 0 błędów aplikacji, strony i ostrzeżeń konsoli
+- regresja wersji 240: t_v240, t_v239, t_v238, t_v237, t_v236, t_v235, t_v234, t_v233, t_v232, t_core, t_hold, t_junc, t_v210, t_plates – zaliczone
