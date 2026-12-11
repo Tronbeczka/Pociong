@@ -277,3 +277,11 @@ Każda wersja: `jz/patchNNN.py` (`python3 patchNNN.py poprzednia.html wynik.html
 - test: jazda A8 do celu ok. 4,7 km (ostatni odcinek bez „Potem”) – pod „Cel podróży” „Brak przejazdów kolejowych w najbliższych 1,2 km” (dotąd sam dopisek „W najbliższych … wg danych, które mamy”); przejazd w oddali w czasie nawigacji – „Przejazd kolejowy za 1,5 km”; z kolejnym manewrem nadal „Potem: …”; bez trasy tytuł i dopisek jak dawniej
 - przegląd przed wydaniem: długa jazda z przełączaniem trybów (`x236soak.py`, zdjęcia dzień i rysowana noc) – 0 błędów aplikacji, strony i ostrzeżeń konsoli
 - regresja wersji 240: t_v240, t_v239, t_v238, t_v237, t_v236, t_v235, t_v234, t_v233, t_v232, t_core, t_hold, t_junc, t_v210, t_plates – zaliczone
+
+## Wersja 241 – większe bazowe przybliżenie przy aucie, wybór w ustawieniach
+
+- `jz/patch241.py`, `pwt/t_v241.py` (`APP=v241.html VER="wersja 241" python3 t_v241.py`); przegląd: `pwt/x241zoom.py` (małe / średnie / duże / bardzo duże przy 0, 40 i 70 km/h – zdjęcia i rysowana, bez ręcznego zbliżenia), `pwt/x241set.py` (ustawienie w „Wygląd i mapa”), `pwt/x241dbg.py` (scena t_v234 przy nowym przybliżeniu)
+- uwaga do testów: `goto(…, zoom=Z)` ustawia ręczne zbliżenie ×Z – widok w zrzutach z przeglądów był dotąd ok. 2× bliższy niż domyślny w aplikacji; widok domyślny: `setZoom(1)` (jak po „do auta”)
+- test: domyślnie ×1,45 (postój 4,06 px/m, 40 km/h 2,97); ustawienie w „Wygląd i mapa” (4 opcje, „średnie”); zmiana działa od razu i po ponownym uruchomieniu; „+” i „do auta” wraca do wybranego; zdjęcia bez granicy 5 px/m; nieprawidłowa zapisana wartość → domyślne; widok całej trasy niezależny od wyboru
+- zmiany starszych testów: `t_core` – próg kolorów mapy ≥ 30 (przy bliższym widoku 40 zamiast ok. 60); `t_v234` – scena przy dawnym przybliżeniu (`zoomPref=1`), bo przejazd 200 m przed autem trafiał pod górny pasek i etykieta czasem nie była rysowana
+- regresja wersji 241: t_v241, t_v240, t_v239, t_v238, t_v237, t_v236, t_v235, t_v234, t_v233, t_v232, t_v231, t_core, t_hold, t_junc, t_v210, t_plates, t_gest – zaliczone

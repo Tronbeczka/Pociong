@@ -30,7 +30,7 @@ TRN="""()=>{   // pociąg „InterCity” w znanym miejscu nakładki: kolor piks
   for(const dx of [Wh+2.5,-(Wh+2.5)]){const d=mx.getImageData(Math.round((100+dx)*k),Math.round(100*k),1,1).data;L+=(.2126*d[0]+.7152*d[1]+.0722*d[2]);A+=d[3];n++}
   mx.clearRect(0,0,W,H);return {lum:L/n,a:A/n}}"""
 async def boot(p,la,lo,orto,night=False):
-    b,pg,logs=await launch(p,lat=la,lon=lo,app=APP,ls={'ortoOn':'true' if orto else 'false','wxMap':'false'},night=night)
+    b,pg,logs=await launch(p,lat=la,lon=lo,app=APP,ls={'ortoOn':'true' if orto else 'false','wxMap':'false','zoomPref':'1'},night=night)   # scena ułożona przy dawnym przybliżeniu (od wersji 241 domyślnie ×1,45) – przejazd 200 m przed autem w połowie ekranu
     await pg.evaluate("()=>{ortoOn=false}")
     await pg.context.route('https://mapy.geoportal.gov.pl/**',G.geo)
     await pg.reload(wait_until='domcontentloaded')

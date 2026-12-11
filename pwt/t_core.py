@@ -17,7 +17,7 @@ async def main():
         r=await pg.evaluate("({v:!!vecData,err:vecErr,rs:vecData&&vecData.RS?vecData.RS.length:0,ver:(document.getElementById('setVer')||{}).textContent||''})")
         t('mapa wektorowa wczytana (drogi, bez błędu)',r['v'] and not r['err'] and r['rs']>50,r)
         px=await pg.evaluate(PIX)
-        t('mapa narysowana (wiele kolorów, tło nie dominuje)',px['colors']>40 and px['top']<.8,px)
+        t('mapa narysowana (wiele kolorów, tło nie dominuje)',px['colors']>=30 and px['top']<.8,px)   # od wersji 241 domyślnie bliżej (×1,45) – mniej różnych kolorów w pasie środkowym (40 zamiast ok. 60)
         await pg.evaluate("document.getElementById('night').click()");await pg.wait_for_timeout(1200)
         n1=await pg.evaluate("night");px2=await pg.evaluate(PIX)
         t('przełącznik nocy działa',n1 is True and px2['colors']>30,(n1,px2))
