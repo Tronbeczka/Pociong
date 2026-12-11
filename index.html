@@ -1401,6 +1401,7 @@ body.night #settings #cfg button,body.night .achTab.on{color:#0b1b33}   /* Wersj
   <label><input type="checkbox" id="ortoCb"> Zdjęcia lotnicze zamiast rysowanej mapy (Geoportal, tylko Polska; zużywa więcej danych)</label>
   <div class="sInfo" id="ortoHrSt" style="display:none"></div>
   <label style="display:none!important"><input type="checkbox" id="leCb"> Auto na pasie, którym jedziesz (z GPS; przy słabym GPS – pas z trasy albo prawy)</label>
+  <select id="zoomSel" class="sec"><option value="1">Przybliżenie mapy w czasie jazdy: małe</option><option value="1.45">Przybliżenie mapy w czasie jazdy: średnie</option><option value="2.1">Przybliżenie mapy w czasie jazdy: duże</option><option value="3">Przybliżenie mapy w czasie jazdy: bardzo duże</option></select>
   <select id="sigDens" class="sec"><option value="all">Znaki na mapie: wszystkie</option><option value="main">Znaki na mapie: światła i STOP</option><option value="route">Znaki na mapie: tylko na trasie</option><option value="off">Znaki na mapie: ukryte</option></select>
   <select id="terrSel" class="sec"><option value="soft">Rzeźba terenu: delikatna</option><option value="strong">Rzeźba terenu: wyraźna</option><option value="off">Rzeźba terenu: wyłączona</option></select>
   <select id="det3Sel" class="sec"><option value="full">Szczegóły 3D: pełne (dachy, okna, drzewa)</option><option value="basic">Szczegóły 3D: podstawowe (dachy)</option><option value="off">Szczegóły 3D: same bryły</option></select>
@@ -1526,7 +1527,7 @@ body.night #settings #cfg button,body.night .achTab.on{color:#0b1b33}   /* Wersj
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 240</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 241</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -2443,6 +2444,9 @@ window.addEventListener('resize',()=>map.invalidateSize());
 function applyRot(){document.body.classList.toggle('flat',!tiltDeg)}
 // ręczne sterowanie mapą: przesuwanie jednym palcem, obrót i zbliżanie dwoma palcami, kółko myszy, przyciski +/−
 var freeCam=false,panE=0,panN=0,savedTilt=50,zoomMul=1,rotOff=0,scaleBase=1,zoomBase=17;
+// Wersja 241: bazowe przybliżenie przy aucie (mnożnik przybliżenia zależnego od prędkości) – domyślnie ×1,45 (dotąd ×1), do wyboru w ustawieniach
+const ZOOM_PREFS=[1,1.45,2.1,3];
+var zoomPref=(()=>{try{const v=parseFloat(localStorage.getItem('zoomPref'));return ZOOM_PREFS.includes(v)?v:1.45}catch(e){return 1.45}})();
 const MINS=.0004;   // najmniejsza skala (px na metr): ok. 1000 km na szerokość ekranu – mieści się cała trasa na drugi koniec kraju (tło z kafelków z-5/z-6/z-8/z-10/z-12)
 const sMax=()=>(typeof ortoOn!=='undefined'&&ortoOn)?40:5;   // Wersja 225: na zdjęciach lotniczych przybliżenie do 40 px/m (ok. 10 m szerokości ekranu), na rysowanej mapie jak dotąd 5
 const clampS=v=>Math.max(MINS,Math.min(sMax(),v));
@@ -2534,7 +2538,7 @@ function follow(p){
    if(!follow.popped){follow.popped=true;ci.classList.add('pop');setTimeout(()=>ci.classList.remove('pop'),800)}}
   const kmh=Math.round((p.speed||0)*3.6);$('spd').textContent=kmh;if(window.preview)$('bsub').textContent=window.pvTxt||'';else barTrip();
   updLimit(p);
-  scaleBase=kmh>110?.85:kmh>80?1.1:kmh>50?1.5:kmh>25?2.05:2.8;if(nav&&nav.i>0&&nav.d<170&&nav.d>5)scaleBase*=1.25;   // przed skrętem kamera zbliża się do skrzyżowania
+  scaleBase=(kmh>110?.85:kmh>80?1.1:kmh>50?1.5:kmh>25?2.05:2.8)*zoomPref;if(nav&&nav.i>0&&nav.d<170&&nav.d>5)scaleBase*=1.25;   // Wersja 241: × wybrane bazowe przybliżenie   // przed skrętem kamera zbliża się do skrzyżowania
   dmSp=kmh;dmTurn=!!(nav&&nav.i>0&&nav.d<170&&nav.d>5);   // dane dla widoku kierowcy (nachylenie kamery)
   if(ovw)zoomMul=ovw.s/scaleBase;   // widok całej trasy ma stałą skalę – nie zmienia się z prędkością auta
   scaleTgt=clampS(scaleBase*zoomMul);   // px na metr: im wolniej, tym bliżej ulicy (× ręczne zbliżenie)
@@ -4355,7 +4359,7 @@ var setCat;   // przełącza kategorię ustawień ('' = lista)
 {
   const G=k=>document.querySelector('#settings .sc[data-g="'+k+'"]');
   const mv=(g,ids)=>ids.forEach(id=>{const e=$(id);if(!e)return;const n=e.tagName==='LABEL'||e.tagName==='SELECT'||e.tagName==='BUTTON'||e.tagName==='DIV'?e:(e.closest('label')||e);G(g).appendChild(n)});
-  mv('look',['night','mapmode','ortoCb','ortoHrSt','theme','uiSize','autonight','dimOn','dmCb','laneCb','leCb','sigDens','terrSel','det3Sel']);
+  mv('look',['night','mapmode','ortoCb','ortoHrSt','zoomSel','theme','uiSize','autonight','dimOn','dmCb','laneCb','leCb','sigDens','terrSel','det3Sel']);
   G('snd').prepend($('voice').closest('label'));
   mv('drive',['start']);
   mv('snd',['sndmode','vsel','vtest','vmode','vbose','sndsel','volTrain','volNav','volRoad','vcTrain','vcNav','vcRoad','sigsnd','alarmOn']);
@@ -13112,6 +13116,12 @@ function offAutoStart(R){   // po wyznaczeniu trasy: pobieranie w tle (zgodnie z
   if(offAuto==='wifi'&&!offWifi())return;
   setTimeout(()=>{if(route!==R||R.offAt)return;routeOffline(R,t=>{try{if(route===R)$('dlst').textContent=t}catch(e){}}).catch(()=>{})},4000);   // chwilę po starcie: najpierw trasa, przejazdy i pogoda
 }
+$('zoomSel').value=String(zoomPref);
+$('zoomSel').onchange=()=>{   // Wersja 241: od razu – bez czekania na następny odczyt GPS
+  const v=parseFloat($('zoomSel').value);if(!ZOOM_PREFS.includes(v))return;
+  const o=zoomPref;zoomPref=v;try{localStorage.setItem('zoomPref',String(v))}catch(e){}
+  scaleBase*=v/o;if(vec&&!ovw)scaleTgt=clampS(scaleBase*zoomMul);
+};
 $('sigDens').value=sigDens;$('sigDens').onchange=()=>{sigDens=$('sigDens').value;sgViewAt={v:-1,lat:0,lon:0};try{localStorage.setItem('sigDens',sigDens)}catch{}};
 
 
