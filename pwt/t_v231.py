@@ -43,7 +43,7 @@ async def main():
         await plan(pg,51.104,17.0395);await pg.wait_for_timeout(4000)
         for _ in range(3):await fix(pg,la,lo,hd,10);await pg.wait_for_timeout(400)
         r2=await pg.evaluate(RECTS)
-        bt=await pg.evaluate("(()=>{const e=document.getElementById('big');return e?e.getBoundingClientRect().top:null})()")
+        bt=await pg.evaluate("(()=>{const e=document.querySelector('#big .st')||document.getElementById('big');return e?e.getBoundingClientRect().top:null})()")   # (wersja 245) #big ma display:contents – mierzymy napis
         P('z trasą:',r2['banner'],'tekst banera',bt)
         t('z trasą: baner od góry ekranu, napis poniżej paska stanu',(not r2['nb']) and r2['banner']['t']<=0.5 and bt is not None and bt>=TOP,(r2['banner'],bt))
         await pg.screenshot(path='/tmp/shots/v231_inset_banner.png')

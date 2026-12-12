@@ -46,7 +46,7 @@ async def main():
         lim=await pg.evaluate("getComputedStyle(document.getElementById('lim')).backgroundColor")
         t('znak ograniczenia prędkości bez zmian (biała tarcza)',lim in ('rgb(255, 255, 255)','rgba(255, 255, 255, 1)'),lim)
         bn=await pg.evaluate("getComputedStyle(document.getElementById('banner')).backgroundImage")
-        t('baner przejazdu bez zmian (zielony gradient)','rgb(31, 159, 88)' in bn,bn[:120])
+        t('baner przejazdu bez zmian (jak na rysowanej mapie: grafitowy od wersji 245)','rgb(38, 45, 56)' in bn,bn[:120])
         # stany: prędkość ponad limit, pasek danych z ostrzeżeniem, kolor czasu dojazdu
         await pg.evaluate("()=>{$('speed').classList.add('over');$('info').classList.add('warn')}")
         s2=await pg.evaluate("""()=>({sp:getComputedStyle($('speed')).backgroundColor,spd:getComputedStyle($('spd')).color,inf:getComputedStyle($('info')).backgroundColor,inft:getComputedStyle($('info')).color,bm:getComputedStyle($('bmain')).color})""")

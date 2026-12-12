@@ -1,0 +1,94 @@
+/* ===== Wersja 245: wygląd „Semafor” – ekran jazdy ===== */
+/* Baner nawigacji grafitowy, w dzień i w nocy: białe litery na ciemnym tle czyta się najszybciej, a kolor zostaje tylko dla ostrzeżeń – bursztyn
+   (przejazd; ciemny tekst – biały na pomarańczowym miał kontrast ok. 3:1) i czerwień (pociąg). Znak przejazdu w ostrzeżeniu stoi na ciemnej „obudowie”,
+   lampy świecą na bursztynowo albo mrugają na czerwono – jak sygnalizator przy torach.
+   Hierarchia: odległość do manewru 34 px, ulica 25 px, czasownik („Skręć w lewo”) mniejszy obok odległości, pod spodem pas „Potem: …”.
+   Dotąd całość miała 13–19 px (zmniejszenie dla długich tytułów stanu działało też na wskazówki nawigacji). */
+:root{--z-ban1:#262d38;--z-ban2:#151a22;--z-row:#0f1319;--z-tx2:rgba(255,255,255,.82);
+ --z-w1:#ffc23a;--z-w2:#f59e0b;--z-wTx:#1d1300;--z-wRow:#e58f07;
+ --z-b1:#d8312a;--z-b2:#a5120b;--z-bRow:#8c0e08;
+ --z-tile:rgba(255,255,255,.09);--z-house:#14181f;
+ --z-go:#1b8f4c;--z-amb:#b86e00;--z-red:#d3302a}
+body.night{--z-ban1:#262d39;--z-ban2:#181d26;--z-row:#12161d;--z-w1:#f2b02c;--z-w2:#dc8a06;--z-wRow:#c97f05;--z-b1:#c92c25;--z-b2:#980f09;--z-bRow:#7c0c07;--z-go:#3ccf7d;--z-amb:#ffb43a;--z-red:#ff6b60}   /* nocą bursztyn i czerwień ciemniejsze – nie oślepiają */
+#banner#banner{display:grid;grid-template-columns:auto auto minmax(0,1fr);grid-template-rows:auto auto auto;grid-template-areas:"ic d vb" "ic st st" "s s s";
+ align-items:end;column-gap:0;padding:calc(env(safe-area-inset-top,0px) + 10px) 16px 12px 12px;
+ background:linear-gradient(180deg,var(--z-ban1),var(--z-ban2));color:#fff;border-radius:0 0 22px 22px;overflow:hidden;
+ box-shadow:inset 0 -1px 0 rgba(255,255,255,.05),0 12px 30px rgba(8,12,20,.30),0 2px 6px rgba(8,12,20,.20)}
+#banner#banner.warn{background:linear-gradient(180deg,var(--z-w1),var(--z-w2));color:var(--z-wTx)}
+#banner#banner.bad{background:linear-gradient(180deg,var(--z-b1),var(--z-b2));color:#fff;animation:zBad 1.1s ease-in-out infinite alternate}   /* dotąd rozjaśnienie do 135% – biały tekst miał wtedy kontrast ok. 3:1 */
+@keyframes zBad{to{filter:brightness(1.08)}}
+@media (prefers-reduced-motion:reduce){#banner#banner.bad{animation:none}}
+#banner #bl,#banner #bt,#banner #big{display:contents}
+#bicon#bicon{grid-area:ic;align-self:center;width:58px;height:58px;padding:9px;margin:0 13px 0 0;border-radius:16px;background:var(--z-tile);
+ box-shadow:inset 0 0 0 1px rgba(255,255,255,.06);filter:none;overflow:visible}
+#banner.warn #bicon,#banner.bad #bicon{background:var(--z-house);box-shadow:0 2px 8px rgba(0,0,0,.28)}
+#banner.warn .lmA,#banner.warn .lmB{fill:#ffc23a}
+#banner.bad .lmA,#banner.bad .lmB{fill:#ff4b3e}
+#dist#dist{grid-area:d;align-self:end;margin:0 10px 0 0;min-height:0;font:700 34px/1 var(--u-num);letter-spacing:0;font-variant-numeric:tabular-nums;text-shadow:none;white-space:nowrap}
+#dist:empty{display:none}
+#banner #big .vb{grid-area:vb;align-self:end;min-width:0;padding-bottom:3px;font:600 16px/1.15 Barlow,system-ui,sans-serif;opacity:.84;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#banner #big .sep{display:none}
+#banner #big .st{grid-area:st;min-width:0;margin-top:3px;font:700 25px/1.1 var(--u-num);letter-spacing:.003em;
+ display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+/* pas „Potem: …” na całą szerokość banera. Tło poza polem tekstu rysuje cień bez rozmycia (kolor nieprzezroczysty, baner przycina) – tekst
+   zostaje w polu treści banera (w poziomie poza wcięciem ekranu), a bez wypełnienia w pionie przy ucięciu (line-clamp) kolejna linia nie prześwituje */
+#sub#sub{grid-area:s;--sbT:8px;--sbB:12px;margin:18px 0 0;padding:0;background:var(--z-row);color:var(--z-tx2);opacity:1;
+ box-shadow:-100px 0 0 var(--z-row),100px 0 0 var(--z-row),0 calc(-1*var(--sbT)) 0 var(--z-row),0 var(--sbB) 0 var(--z-row),
+  -100px calc(-1*var(--sbT)) 0 var(--z-row),100px calc(-1*var(--sbT)) 0 var(--z-row),-100px var(--sbB) 0 var(--z-row),100px var(--sbB) 0 var(--z-row);
+ font:600 15px/1.25 Barlow,system-ui,sans-serif;text-shadow:none;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#sub:empty{display:none!important}
+#banner.warn{--z-row:var(--z-wRow)}#banner.warn #sub{color:rgba(29,19,0,.86)}
+#banner.bad{--z-row:var(--z-bRow)}#banner.bad #sub{color:rgba(255,255,255,.92)}
+#banner.warn #big,#banner.warn #sub,#banner.warn #dist{text-shadow:none}
+/* pasy ruchu – ta sama grafitowa plansza co baner */
+#lanes#lanes{background:var(--z-ban2);border-radius:16px;padding:6px 8px;margin-top:8px;box-shadow:0 0 0 1px rgba(255,255,255,.06) inset,0 8px 22px rgba(8,12,20,.30)}
+/* przyciski: jeden kształt (50 px, zaokrąglenie 16), ta sama powierzchnia, krawędź i cień; kompas – okrągły */
+#setfab#setfab,#repfab#repfab,#sndfab#sndfab{width:50px;height:50px;border-radius:16px}
+#compass#compass{width:50px;height:50px;border-radius:50%}
+#compass svg{width:36px;height:36px}
+@media (orientation:portrait),(min-height:541px){
+ #compass#compass{top:calc(100% + 10px);right:12px}
+ #setfab#setfab{top:calc(100% + 70px);right:12px}
+ #repfab#repfab{top:calc(100% + 128px);right:12px}
+ #sndfab#sndfab{top:calc(100% + 186px);right:12px}
+}
+#srchfab,#mic,#planfab,#tilt,#recenter{border-radius:16px}
+#zoomb#zoomb{border-radius:16px;overflow:hidden}
+/* prędkość: przekroczenie – czerwona obwódka, nie tylko kolor liczby */
+#speed#speed.over{box-shadow:0 0 0 3px var(--z-red),var(--u-sh1)}
+/* dolny pasek */
+#bar#bar{border-radius:24px}
+#bmain#bmain{font-size:1.75rem;letter-spacing:0;font-variant-numeric:tabular-nums}
+#bsub#bsub{font-size:.95rem;font-weight:500}
+#bmain#bmain{color:var(--z-go)}
+#bar.warn #bmain#bmain{color:var(--z-amb)}
+#bar.bad #bmain#bmain{color:var(--z-red)}
+body:not(.navr) #bar:not(.warn):not(.bad) #bmain#bmain{color:var(--u-ink)}   /* bez trasy duży napis to zegar – bez koloru „wszystko w porządku” */
+body.orto:not(.night){--z-go:#5fd68a;--z-amb:#ffb74d;--z-red:#ff6b60}
+/* poziomo (niski ekran): baner węższy, mniejsze litery */
+@media (orientation:landscape) and (max-height:540px){
+ #banner#banner{padding:calc(env(safe-area-inset-top,0px) + 6px) 12px 8px calc(8px + env(safe-area-inset-left,0px));border-radius:0 0 18px 18px}
+ #bicon#bicon{width:44px;height:44px;padding:6px;margin-right:10px;border-radius:13px}
+ #dist#dist{font-size:27px;margin-right:8px}
+ #banner #big .vb{font-size:14px;padding-bottom:2px}
+ #banner #big .st{font-size:20px;margin-top:1px;-webkit-line-clamp:1}
+ #sub#sub{--sbT:5px;--sbB:8px;margin-top:11px;font-size:13px;-webkit-line-clamp:1}
+}
+/* niskie ekrany pionowe (np. 375×667): ciaśniej, ulica i „Potem” w jednej linii, mniejszy podgląd skrzyżowania – żeby przyciski po lewej zostały na ekranie */
+@media (max-height:700px) and (orientation:portrait){
+ #banner#banner{padding-top:calc(env(safe-area-inset-top,0px) + 8px);padding-bottom:9px}
+ #bicon#bicon{width:50px;height:50px;padding:7px;margin-right:11px}
+ #dist#dist{font-size:29px}
+ #banner #big .st{font-size:22px;-webkit-line-clamp:1;margin-top:2px}
+ #banner #big .vb{font-size:14.5px}
+ #sub#sub{--sbT:6px;--sbB:9px;margin-top:14px;font-size:13.5px;-webkit-line-clamp:1}
+ #jp{width:144px;height:144px}
+}
+@media (max-width:370px){
+ #bicon#bicon{width:50px;height:50px;padding:7px;margin-right:10px}
+ #dist#dist{font-size:30px}
+ #banner #big .st{font-size:22px}
+ #banner #big .vb{font-size:15px}
+ #sub#sub{font-size:14px}
+}
+/* ===== END Wersja 245 ===== */

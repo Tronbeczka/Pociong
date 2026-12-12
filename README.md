@@ -312,3 +312,11 @@ Każda wersja: `jz/patchNNN.py` (`python3 patchNNN.py poprzednia.html wynik.html
 - test: 3 obroty tam i z powrotem (z trasą, nocą, 3D) – skala 1, strona nie szersza od ekranu, mapa / nakładka / przyciski na całym ekranie, nakładka zgodna z mapą; element wystający poza ekran nie poszerza strony; strona powiększona ×2 (`Emulation.setPageScaleFactor`) – nakładka i rzut z układu strony; 375×812, 3D+ po obrocie – perspektywa 900 px, bez nieba
 - przegląd przed wydaniem: `x236soak.py` (zdjęcia dzień, rysowana noc) – 0 błędów aplikacji, strony i ostrzeżeń konsoli
 - regresja wersji 244: t_v244, t_v243, t_v242, t_v241, t_v240, t_v239, t_v238, t_v237, t_v236, t_v235, t_v234, t_v233, t_v232, t_v231, t_core, t_hold, t_junc, t_v210, t_plates, t_gest – zaliczone
+
+## Wersja 245 – wygląd „Semafor”: ekran jazdy
+
+- `jz/patch245.py` (wkleja `jz/design/v245.css` na końcu arkusza i zmienia zapis tytułu banera), plan całej przebudowy wyglądu: `jz/design/plan.md`
+- `pwt/t_v245.py` (`APP=v245.html VER="wersja 245" python3 t_v245.py`); przegląd wyglądu: `pwt/xaudit.py APP TAG [noc] [zdjęcia] [W H]` (14 stanów ekranu: bez trasy 3D/2D, jazda, przejazd, pociąg, alarm, komunikat, tablica przejazdu, zgłoszenie, wyszukiwanie, ustawienia), `pwt/xaudit2.py` (panele), `pwt/xcs.py` (obliczone style elementów w czasie jazdy), `tools/mont.py` (zestawienie zrzutów)
+- zmiany: baner grafitowy (bursztyn z ciemnym tekstem, czerwień – tylko ostrzeżenia), hierarchia wskazówki (odległość 34 px, ulica 25 px, czasownik obok odległości, pas „Potem” – tło rysowane cieniem bez rozmycia, tekst w polu treści banera), `bigSet()` – tytuł w częściach (`.vb`, `.sep`, `.st`; `#big` ma `display:contents`, tekst całości bez zmian), przyciski 50 px, w poziomie podgląd skrzyżowania dopasowany do miejsca nad znakiem ograniczenia
+- zmienione testy (zmiana zamierzona): `t_v231` mierzy `#big .st` (`#big` nie ma własnego prostokąta), `t_v232` – baner na zdjęciach taki jak na rysowanej mapie (grafitowy), `t_v239` – tło banera od krawędzi, znak manewru i odległość odsunięte o margines (bez osobnego tła pod strzałką)
+- regresja wersji 245: t_v245, t_v244, t_v243, t_v242, t_v241, t_v240, t_v239, t_v238, t_v237, t_v236, t_v235, t_v234, t_v233, t_v232, t_v231, t_core, t_hold, t_junc, t_v210, t_plates, t_gest – zaliczone; `x236soak.py vec 1` – 0 błędów
