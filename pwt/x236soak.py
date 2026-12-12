@@ -22,7 +22,7 @@ async def main():
     co=[(c[1],c[0]) for c in j['routes'][0]['geometry']['coordinates']]
     cum,at=poly(co);P('trasa',round(cum[-1]),'m')
     async with async_playwright() as p:
-        b,pg,logs=await launch(p,lat=co[0][0],lon=co[0][1],night=NIGHT,app=APP,ls={'ortoOn':'true' if MODE=='orto' else 'false','wxMap':'false'})
+        b,pg,logs=await launch(p,lat=co[0][0],lon=co[0][1],night=NIGHT,app=APP,ls={'ortoOn':'true' if MODE=='orto' else 'false','wxMap':'false'},routes=[('https://mapy.geoportal.gov.pl/**',geo)] if MODE=='orto' else None)
         warns=[]
         pg.on('console',lambda m:warns.append(m.type+': '+m.text[:240]) if m.type in ('warning','error') and 'net::ERR' not in m.text and 'Failed to load resource' not in m.text else None)
         if MODE=='orto':

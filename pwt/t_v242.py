@@ -21,9 +21,8 @@ async def scene(p,orto,tdeg,night=False,wh=None):
     co=[(c[1],c[0]) for c in j['routes'][0]['geometry']['coordinates']]
     cum,at=poly(co)
     kw={'w':wh[0],'h':wh[1]} if wh else {}
-    b,pg,logs=await launch(p,lat=co[0][0],lon=co[0][1],app=APP,night=night,ls={'ortoOn':'true' if orto else 'false','wxMap':'false'},**kw)
+    b,pg,logs=await launch(p,lat=co[0][0],lon=co[0][1],app=APP,night=night,ls={'ortoOn':'true' if orto else 'false','wxMap':'false'},routes=[('https://mapy.geoportal.gov.pl/**',geo)] if orto else None,**kw)
     Z12.clear();pg.on('request',lambda q:Z12.append(q.url) if re.search(r'openfreemap\.org/planet/[^/]+/12/',q.url) else None)
-    if orto:await pg.context.route('https://mapy.geoportal.gov.pl/**',geo)
     await pg.evaluate("""()=>{window.__pfN=0;const o=window.paintFar;if(o)window.paintFar=function(){window.__pfN++;return o.apply(this,arguments)}}""")
     la,lo,h=at(0)
     await goto(pg,la,lo,hd=h,speed=0,zoom=1,tilt=tdeg,wait=1500)

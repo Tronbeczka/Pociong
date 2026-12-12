@@ -66,13 +66,14 @@ async def _handler(route,req):
         print('handler error',u[:120],e)
     STATS['blocked'].add(urllib.parse.urlparse(u).netloc)
     return await route.abort()
-async def launch(p,w=390,h=844,lat=51.1079,lon=17.0385,night=False,dpr=2,ls=None,app=None):
+async def launch(p,w=390,h=844,lat=51.1079,lon=17.0385,night=False,dpr=2,ls=None,app=None,routes=None):
     global APP
     if app:APP=app
     b=await p.chromium.launch(args=['--disable-gpu-vsync','--ignore-gpu-blocklist'])
     ctx=await b.new_context(viewport={'width':w,'height':h},device_scale_factor=dpr,is_mobile=True,has_touch=True,service_workers='block',   # service worker aplikacji (wersja 214) nie może przejmować zapytań testu
         geolocation={'latitude':lat,'longitude':lon,'accuracy':5},permissions=['geolocation'],locale='pl-PL',timezone_id='Europe/Warsaw')
     await ctx.route('**/*',handler)
+    for pat,fn in (routes or []):await ctx.route(pat,fn)   # (wersja 243) własne odpowiedzi testu – np. zdjęcia lotnicze – zanim strona zacznie je pobierać (inaczej pierwsze zapytania idą do zablokowanej sieci, a po 8 błędach aplikacja uznaje zdjęcia za niedostępne)
     L={'intro1':'1','autonight':'0','ortoOn':'false','ortoDef228':'true'}   # od wersji 228 zdjęcia lotnicze są domyślne – testy zaczynają z rysowaną mapą, chyba że same je włączą
     if ls:L.update(ls)
     L={k:v for k,v in L.items() if v is not None}   # None – klucza nie ustawiamy (jak przy pierwszym uruchomieniu)
