@@ -1528,7 +1528,7 @@ body.night #settings #cfg button,body.night .achTab.on{color:#0b1b33}   /* Wersj
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 242</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 243</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -7416,11 +7416,15 @@ async function loadWide(cam,sc){   // sc: skala, dla której ładujemy tło (dom
 }
 // ---- horyzont w widoku 3D: niebo i mgła ----
 // Płótno mapy ma skończony rozmiar, więc jego daleki brzeg leży na ekranie wyżej lub niżej – zależnie od przesunięcia kamery od środka płótna, skali i obrotu.
-// Co klatkę liczymy z geometrii (te same wzory co w CSS: perspective 900 px, rotateX, rotate), gdzie ten brzeg jest widoczny na ekranie, i dokładnie tam mgła osiąga pełne krycie – brzegu mapy nigdy nie widać.
+// Co klatkę liczymy z geometrii (te same wzory co w CSS: perspective PERSP px, rotateX, rotate), gdzie ten brzeg jest widoczny na ekranie, i dokładnie tam mgła osiąga pełne krycie – brzegu mapy nigdy nie widać.
+// Wersja 243: odległość perspektywy (PERSP) zależy od ekranu: 900 px do 812 px dłuższego boku, powyżej – proporcjonalnie więcej (ten sam obraz 3D co na 812 px).
+// Przy stałych 900 px na wyższych telefonach (844–956 px) w 3D+ horyzont płaszczyzny mapy wypadał tuż nad górną krawędzią ekranu albo na nim – żadna mapa nie sięgała do góry.
+var PERSP=900;
+function perspUpd(){const v=Math.max(window.innerWidth||0,window.innerHeight||0),p=Math.round(900*Math.max(1,v/812)),e=$('view');PERSP=p;if(e&&e.style.perspective!==p+'px')e.style.perspective=p+'px'}
 var skyY=-1,skyT=0,skyKey='',skyQ=0,skyL=0,skyE=NaN;
 const SKYP=1.9,SKYB=14,SKYTOP={day:[188,211,236],night:[30,38,60]};   // Wersja 185: nocne niebo nie jest już ciemniejsze od mapy (było prawie czarne, #070a14 przy tle mapy #141926) – górna część ekranu wyglądała na przyciemnioną; teraz to lekko rozjaśnione światłami miasta granatowe niebo
 function skyEdge(tx,ty,k,S){   // najniżej położony (na ekranie) widoczny punkt dalszego brzegu płótna: y w px od góry ekranu albo NaN
-  const W=window.innerWidth,H=window.innerHeight,P=900,th=rad(tiltE()),sn=Math.sin(th),cs=Math.cos(th),ph=rad(curRot),cp=Math.cos(ph),sp=Math.sin(ph),h=k*S/2;
+  const W=window.innerWidth,H=window.innerHeight,P=PERSP,th=rad(tiltE()),sn=Math.sin(th),cs=Math.cos(th),ph=rad(curRot),cp=Math.cos(ph),sp=Math.sin(ph),h=k*S/2;
   const Y0=(cyCur-.45)*H,cut=Math.min(300,(P-200)/Math.max(.1,sn));
   const q=[[tx-h,ty-h],[tx+h,ty-h],[tx+h,ty+h],[tx-h,ty+h]].map(a=>[a[0]*cp-a[1]*sp,a[0]*sp+a[1]*cp]),o=[];   // obrót mapy, potem obcięcie do y<=cut (dalej za kamerą rzut by „wybuchł”)
   for(let i=0;i<4;i++){const a=q[i],b=q[(i+1)%4],ia=a[1]<=cut,ib=b[1]<=cut;if(ia)o.push(a);if(ia!==ib){const t=(cut-a[1])/(b[1]-a[1]);o.push([a[0]+(b[0]-a[0])*t,cut])}}
@@ -7453,7 +7457,7 @@ function skyUpd(tx,ty,k,S,F){   // F – dalsza mapa {tx,ty,k} albo null
   if(skyY<0||yt>=skyY)skyY=yt;else skyY+=(yt-skyY)*(1-Math.exp(-Math.min(2000,now-skyT)/1200));
   skyT=now;skyQ=Math.round(skyY);skyL=Math.max(60,Math.round((cyCur*H-skyQ)*.2));
   // niebo: tylko nad brzegiem mapy – dalszej, gdy jest (zwykle ponad ekranem, więc nieba nie ma), inaczej szczegółowej
-  const eh=F?skyEdge(F.tx,F.ty,F.k,S):e,hz=isNaN(eh)?(F?-1:Math.round(yMin)):eh<=0?-1:Math.round(Math.min(H*.6,eh+2));
+  const eh=F?skyEdge(F.tx,F.ty,F.k,S):e;farEh=F?eh:NaN;const hz=isNaN(eh)?(F?-1:Math.round(yMin)):eh<=0?-1:Math.round(Math.min(H*.6,eh+2));
   skyHz=hz;
   const key=hz+'|'+(night?1:0);
   if(key===skyKey)return;
@@ -7477,14 +7481,14 @@ function vDataAhead(D,cam,b){   // jak daleko (m) od kamery w kierunku b (rad od
   return Math.max(0,t);
 }
 function vRear(){   // dolne rogi ekranu rzutowane na płaszczyznę mapy: [odległość za środkiem obrotu, połowa szerokości] w px płaszczyzny – tyle płótna musi zostać za kamerą
-  const W=window.innerWidth,H=window.innerHeight,P=900,th=rad(tiltE()),sn=Math.sin(th),cs=Math.cos(th),v=.55*H,y=P*(v-(cyCur-.45)*H)/(P*cs+v*sn);
+  const W=window.innerWidth,H=window.innerHeight,P=PERSP,th=rad(tiltE()),sn=Math.sin(th),cs=Math.cos(th),v=.55*H,y=P*(v-(cyCur-.45)*H)/(P*cs+v*sn);
   return [y,(W/2)*(P-y*sn)/P];
 }
 const rotV=()=>panGlide?curRot:tgtRot;   // kierunek „góry ekranu” dla płótna: zwykle cel obrotu (mapa dopiero się obraca), ale w locie kamery (powrót, widok całej trasy) – kąt bieżący, bo obrót idzie przez pół okręgu
 function vShift(S,s,cam){   // o ile px (wschód, północ) środek malowanego płótna ma leżeć przed kamerą: w 3D w stronę „góry ekranu”, w 2D wcale
   if(!(tiltDeg>8))return [0,0];
   const b=rad(-rotV()),r=vRear();let d=Math.min(FWD*S,Math.max(0,S/2-85-Math.hypot(r[0],r[1])));   // za kamerą zostaje płótno do dolnych rogów ekranu + 85 px zapasu (przy każdym kierunku jazdy)
-  if(vecData&&cam)d=Math.max(0,Math.min(d,vDataAhead(vecData,cam,b)*1.05*s-S/2));   // dalej, niż sięgają wczytane kafelki, nie ma czego rysować – wtedy płótno zostaje wyśrodkowane
+  if(vecData&&cam&&!(ortoOn&&ortoFull))d=Math.max(0,Math.min(d,vDataAhead(vecData,cam,b)*1.05*s-S/2));   // dalej, niż sięgają wczytane kafelki, nie ma czego rysować – wtedy płótno zostaje wyśrodkowane (Wersja 243: na zdjęciach lotniczych bez tego ograniczenia – zdjęcia są wszędzie)
   return [d*Math.sin(b),d*Math.cos(b)];
 }
 function vHole(tx,ty,k,S){   // zapas płótna (px) przy dolnych rogach ekranu; poniżej zera widać dziurę bez mapy (płótno wyświetlone w (tx,ty), skala k)
@@ -7504,7 +7508,7 @@ function drawVec(){
   const sh=vShift(S,scaleCur,cam);   // idealne położenie środka płótna względem kamery [px ekranu: wschód, północ]
   // Oddalanie (lot do widoku całej trasy, ściskanie palcami): płótno malujemy z wyprzedzeniem – dla mniejszej skali, jaką mapa będzie miała za kilka klatek – żeby jego brzegi
   // nie wchodziły na ekran (dawniej przy szybkim oddaleniu połowa ekranu zostawała pusta, aż do następnego przemalowania)
-  const rZ=drawVec.sp?scaleCur/drawVec.sp:1,zo=rZ<.995;drawVec.sp=scaleCur;
+  const rZ=drawVec.sp?scaleCur/drawVec.sp:1,zo=rZ<.995;drawVec.sp=scaleCur;drawVec.zo=zo?rZ:0;   // zo – także dla dalszej mapy (Wersja 243)
   let need=!vd||vd.data!==vecData||vd.wide!==wideD||vd.night!==night||vd.dm!==(dmA>.02)||vd.dmk!==dmK||vd.lv!==laneVer||vd.ov!==ortoVer;
   if(!need){
     const k=scaleCur/vd.s,ex=(cam.lon-vd.cam.lon)*vd.kx*vd.s*k,ey=(cam.lat-vd.cam.lat)*111195*vd.s*k,   // kamera względem środka płótna [px ekranu]
@@ -7521,14 +7525,22 @@ function drawVec(){
 }
 // ================= Wersja 242: dalsza mapa w widoku 3D (zamiast mgły) =================
 // Szczegółowe płótno (#vmap) ma skończony rozmiar, więc w 3D jego daleki brzeg leżał na ekranie – dotąd zakrywała go mgła (czasem do połowy ekranu).
-// Pod nim leży drugie płótno (#vfar): obszar ×FAR_F w każdą stronę, w mniejszej rozdzielczości, wysunięte przed auto (tylny brzeg tuż za autem).
+// Pod nim leży drugie płótno (#vfar): obszar ×4–7,5 (wg nachylenia) w każdą stronę, w mniejszej rozdzielczości, wysunięte przed auto (tylny brzeg tuż za autem).
 // Przemalowujemy je rzadko: gdy kamera odjedzie o 10% jego boku, skala zmieni się o ponad 25–40%, kierunek o ponad 15°, zmienią się dane, noc albo dojdą brakujące zdjęcia.
-const FAR_F=4;
+// Wersja 243: ile razy dalsza mapa jest większa od szczegółowej – tyle, ile trzeba przy obecnym nachyleniu i ekranie (3D: 4, widok kierowcy do ok. 4,75, 3D+ ok. 7,25)
+const FAR_MAX=7.5;
+var farFc=4,farEh=NaN;   // farEh: daleki brzeg dalszej mapy na ekranie (y od góry, z poprzedniej klatki)
+const farF=()=>farFc;
+function farFneed(S){   // brzeg dalszej mapy ma leżeć 12 px nad ekranem także po oddaleniu o 18% albo przejechaniu kawałka (przemalowanie jest rzadkie)
+  const H=window.innerHeight,P=PERSP,th=rad(tiltE()),sn=Math.sin(th),cs=Math.cos(th),A=-.45*H-12,Y0=(cyCur-.45)*H,den=P*cs+A*sn;
+  if(!(den>1))return FAR_MAX;   // horyzont na ekranie (nie przy PERSP wg ekranu) – tyle, ile się da
+  return Math.max(4,Math.min(FAR_MAX,(P*(Y0-A)/den/.82+Math.max(260,S*.2))/S));   // P(Y0−A)/den – potrzebny zasięg przed kamerą [px płaszczyzny]; z tyłu zostaje max(260, 0,2·S)
+}
 var farCtx=null,farQ=1,vdFar=null,farT=0,farOn=false,farMissT=0,farNeed=true;
-const farQw=()=>Math.min(1.5,window.devicePixelRatio||1,Math.max(1,vq));   // gęstość dalszego płótna (px płótna na px CSS): najwyżej 1,5 – w perspektywie i tak jest mocno zmniejszone
+const farQw=()=>Math.min(farF()>5?1.75:1.5,window.devicePixelRatio||1,Math.max(1,vq));   // gęstość dalszego płótna (px płótna na px CSS): 1,5 (3D) / 1,75 (3D+) – w perspektywie i tak jest mocno zmniejszone
 function sizeFar(){const c=$('vfar'),S=$('rot').clientWidth;if(!c||!S)return;farQ=farQw();c.width=c.height=Math.round(S*farQ);farCtx=c.getContext('2d');vdFar=null}
-function farShift(S){   // środek dalszego płótna względem kamery [px ekranu: wschód, północ] – w stronę „góry ekranu”, tylny brzeg ok. 0,2 boku płótna za autem
-  const b=rad(-rotV()),d=FAR_F*S/2-Math.max(260,S*.2);
+function farShift(S,F){   // środek dalszego płótna względem kamery [px ekranu: wschód, północ] – w stronę „góry ekranu”, tylny brzeg ok. 0,2 boku płótna za autem
+  const b=rad(-rotV()),d=(F||farF())*S/2-Math.max(260,S*.2);
   return [d*Math.sin(b),d*Math.cos(b)];
 }
 function farVec(c,cam,sF,S,s,pal){   // rysowana mapa, uproszczona: tereny, wody, budynki (płasko), drogi z obrysem, tory – z tła z-12 i ze szczegółowych danych
@@ -7548,10 +7560,29 @@ function farVec(c,cam,sF,S,s,pal){   // rysowana mapa, uproszczona: tereny, wody
     if(Q.rail){c.strokeStyle=night?'#6f7a96':'#a3a9b3';c.lineWidth=2.4/s;c.stroke(Q.rail)}
     c.restore();
   };
-  if(wideD&&wideD.P)set(wideD.P,wideD.lat,wideD.lon,null);
-  if(vecData&&vecData.P)set(vecData.P,vecData.lat,vecData.lon,wideD?vecData.bb:null);
+  const WF=wideF||wideD;   // Wersja 243: własne tło dalszej mapy (poziom wg jej skali); do czasu wczytania – tło szczegółowej mapy, jeśli jest
+  if(WF&&WF.P)set(WF.P,WF.lat,WF.lon,null);
+  if(vecData&&vecData.P)set(vecData.P,vecData.lat,vecData.lon,WF?vecData.bb:null);
 }
-function farOrto(c,cam,sF,S,kx,cpx,cpy){   // zdjęcia lotnicze: jeden poziom kafelków (najwyżej 64) na całe płótno; brakujące – wycinek wczytanego grubszego kafelka
+// Wersja 243: tło dalszej mapy (rysowana mapa) – osobne od tła szczegółowej (wideD): jego poziom zależy od skali dalszej mapy, więc przy oddaleniu
+// nie podmienia szczegółowej mapie tła na uboższe. Te same kafelki co loadWide (3×3 wokół środka dalszej mapy); gdy poziom i kafelek są te same – wspólne dane.
+var wideF=null,wideFBusy=false,wideFFail=0;
+async function loadWideF(cam,sc){
+  if(wideFBusy||!cam||!(sc>0)||Date.now()<wideFFail)return;
+  const z=sc<.0007?5:sc<.0028?6:sc<.012?8:sc<.06?10:12,n=Math.pow(2,z),fx=(cam.lon+180)/360*n,fy=(1-Math.log(Math.tan(rad(cam.lat))+1/Math.cos(rad(cam.lat)))/Math.PI)/2*n,tx=Math.floor(fx),ty=Math.floor(fy);
+  const W0=wideF;if(W0&&W0.z===z&&W0.tx===tx&&W0.ty===ty)return;
+  if(wideD&&wideD.z===z&&wideD.tx===tx&&wideD.ty===ty){wideF=wideD;return}
+  wideFBusy=true;
+  try{
+    const tpl=await ofmUrl(),jobs=[];
+    for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)jobs.push(getTile(tpl,z,tx+dx,ty+dy));
+    const t=(await Promise.allSettled(jobs)).filter(q=>q.status==='fulfilled').map(q=>q.value);
+    if(t.length){const o=await buildMvtAsync(t,cam.lat,cam.lon,true);o.z=z;o.tx=tx;o.ty=ty;wideF=o}
+    else wideFFail=Date.now()+8000;
+  }catch(e){wideFFail=Date.now()+8000}
+  wideFBusy=false;
+}
+function farOrto(c,cam,sF,S,kx,cpx,cpy,F){   // zdjęcia lotnicze: jeden poziom kafelków (najwyżej 64) na całe płótno; brakujące – wycinek wczytanego grubszego kafelka
   const cl=kx/111195,tf=(lat,lon,n)=>[(lon+180)/360*n,(1-Math.log(Math.tan(rad(lat))+1/Math.cos(rad(lat)))/Math.PI)/2*n];
   const B=[cam.lon-S/2/sF/kx,cam.lon+S/2/sF/kx,cam.lat-S/2/sF/111195,cam.lat+S/2/sF/111195];
   const rng=z=>{const n=2**z,a=tf(B[3],B[0],n),q=tf(B[2],B[1],n);return [Math.floor(a[0]),Math.floor(q[0]),Math.floor(a[1]),Math.floor(q[1])]};
@@ -7571,7 +7602,7 @@ function farOrto(c,cam,sF,S,kx,cpx,cpy){   // zdjęcia lotnicze: jeden poziom ka
   }
   const wf=[];
   if(z<18){   // ostrzejsze kafelki (poziom wyżej) tuż za brzegiem szczegółowej mapy – tam przejście ostrości byłoby najbardziej widoczne
-    const zf=z+1,nf=2**zf,bh=rad(-rotV()),gx=cpx+Math.sin(bh)*S*.95/FAR_F,gy=cpy-Math.cos(bh)*S*.95/FAR_F,hh=S*.62/FAR_F;
+    const zf=z+1,nf=2**zf,bh=rad(-rotV()),gx=cpx+Math.sin(bh)*S*.95/F,gy=cpy-Math.cos(bh)*S*.95/F,hh=S*.62/F;
     const ll=(px,py)=>[cam.lon+(px-S/2)/sF/kx,cam.lat-(py-S/2)/sF/111195],p0=ll(gx-hh,gy-hh),p1=ll(gx+hh,gy+hh),ta=tf(p0[1],p0[0],nf),tb=tf(p1[1],p1[0],nf);
     const RF=[Math.floor(ta[0]),Math.floor(tb[0]),Math.floor(ta[1]),Math.floor(tb[1])],lof=x=>x/nf*360-180,laf=y=>Math.atan(Math.sinh(Math.PI*(1-2*y/nf)))*180/Math.PI;
     if((RF[1]-RF[0]+1)*(RF[3]-RF[2]+1)<=25)for(let y=RF[2];y<=RF[3];y++)for(let x=RF[0];x<=RF[1];x++){
@@ -7589,33 +7620,36 @@ function farOrto(c,cam,sF,S,kx,cpx,cpy){   // zdjęcia lotnicze: jeden poziom ka
   want.sort((a,b)=>a.d-b.d);for(const q of want.slice(0,48))ortoTile(q.z||z,q.x,q.y,true);   // najpierw ostrzejsze za brzegiem, potem najbliższe autu
   return {keys,z,miss:want.map(q=>q.k)};
 }
-function paintFar(cam,S){   // cam – środek dalszego płótna
-  const c=farCtx,s=scaleCur,sF=s/FAR_F,kx=111195*Math.cos(rad(cam.lat)),pal=themePal(PAL[night?'night':'day']),orto=!!(ortoOn&&ortoFull);
+function paintFar(cam,S,sP){   // cam – środek dalszego płótna; sP – skala malowania (przy oddalaniu mniejsza od bieżącej: mapa z wyprzedzeniem)
+  const F=farF(),c=farCtx,s=sP||scaleCur,sF=s/F,kx=111195*Math.cos(rad(cam.lat)),pal=themePal(PAL[night?'night':'day']),orto=!!(ortoOn&&ortoFull);
   c.setTransform(farQ,0,0,farQ,0,0);
   c.fillStyle=orto?(night?'#20252b':'#5d6456'):pal.bg;c.fillRect(0,0,S,S);   // jak pod szczegółowymi zdjęciami / tło rysowanej mapy
   let keys=null,miss=null,z=null;
-  if(orto){const sh=farShift(S),r=farOrto(c,cam,sF,S,kx,S/2-sh[0]/FAR_F,S/2+sh[1]/FAR_F);keys=r.keys;miss=r.miss;z=r.z}
+  if(orto){const sh=farShift(S,F),q=s/scaleCur,r=farOrto(c,cam,sF,S,kx,S/2-sh[0]*q/F,S/2+sh[1]*q/F,F/q);keys=r.keys;miss=r.miss;z=r.z}
   else farVec(c,cam,sF,S,s,pal);
-  vdFar={cam,s:sF,kx,night,rot:rotV(),orto,data:vecData,wide:wideD,dmk:dmK,keys,miss,z};
+  vdFar={cam,s:sF,F,kx,night,rot:rotV(),orto,data:vecData,wide:wideF||wideD,dmk:dmK,keys,miss,z};
   $('vfar').style.opacity=1;
 }
 function farUpd(cam,now,S){   // co klatkę (z drawVec): czy dalsza mapa jest potrzebna, rzadkie przemalowanie, położenie; zwraca {tx,ty,k} dla nieba albo null
   const el=$('vfar');if(!el)return null;
-  const on=!!(vec&&vd&&tiltDeg>8&&tiltE()>12&&scaleCur>=.3&&!window.__noFar);   // w 2D i przy dużym oddaleniu szczegółowa mapa wystarcza
+  const on=!!(vec&&vd&&tiltDeg>8&&tiltE()>12&&!window.__noFar);   // w 2D szczegółowa mapa wystarcza (Wersja 243: także przy oddaleniu – dotąd poniżej 0,3 px/m było niebo)
   if(on){if(isNaN(skyE)||skyE>-60)farNeed=true;else if(skyE<-160)farNeed=false}   // potrzebna, gdy brzeg szczegółowej mapy jest (albo zaraz będzie) na ekranie – w poziomie i przy małym nachyleniu zwykle nie jest
   if(!on||!farNeed){if(farOn){farOn=false;el.style.display='none'}return null}
   if(!farOn){farOn=true;el.style.display='block'}
+  {const Fn=Math.ceil(farFneed(S)*4)/4;if(Fn>farFc||Fn<farFc-.5)farFc=Fn}   // Wersja 243: większa – od razu; mniejsza – dopiero przy wyraźnej różnicy (bez przemalowań przy każdej zmianie nachylenia)
   if(!farCtx||el.width!==Math.round(S*farQw()))sizeFar();
   if(!farCtx)return null;
-  const sh=farShift(S),orto=!!(ortoOn&&ortoFull);
-  if(!orto&&now>farMissT){farMissT=now+3000;try{loadWide({lat:cam.lat+sh[1]/scaleCur/111195,lon:cam.lon+sh[0]/scaleCur/vf.kx},.29)}catch(e){}}   // rysowana: tło z-12 wokół dalszej mapy (drogi główne, tereny, wody)
-  let need=!vdFar||vdFar.night!==night||vdFar.orto!==orto||(!orto&&(vdFar.data!==vecData||vdFar.wide!==wideD||vdFar.dmk!==dmK));
+  const F=farF(),sh=farShift(S,F),orto=!!(ortoOn&&ortoFull),zo=drawVec.zo||0;   // zo: oddalanie w tej klatce (stosunek skal) albo 0
+  let urg=false;
+  if(!orto&&now>farMissT){farMissT=now+3000;try{loadWideF({lat:cam.lat+sh[1]/scaleCur/111195,lon:cam.lon+sh[0]/scaleCur/vf.kx},Math.min(.29,scaleCur/F))}catch(e){}}   // rysowana: własne tło dalszej mapy (z-12 przy jeździe, przy oddaleniu niżej)
+  let need=!vdFar||vdFar.F!==F||vdFar.night!==night||vdFar.orto!==orto||(!orto&&(vdFar.data!==vecData||vdFar.wide!==(wideF||wideD)||vdFar.dmk!==dmK));
   if(!need){
-    const ex=(cam.lon-vdFar.cam.lon)*vdFar.kx*scaleCur,ey=(cam.lat-vdFar.cam.lat)*111195*scaleCur,k=scaleCur/(vdFar.s*FAR_F),dr=Math.abs(((rotV()-vdFar.rot)%360+540)%360-180);
-    if(Math.hypot(ex+sh[0],ey+sh[1])>S*FAR_F*.1||k<.75||k>1.4||dr>15)need=true;   // dalsza mapa sięga z dużym zapasem (do ok. 3,8 boku szczegółowej) – przemalowanie rzadko
+    const ex=(cam.lon-vdFar.cam.lon)*vdFar.kx*scaleCur,ey=(cam.lat-vdFar.cam.lat)*111195*scaleCur,k=scaleCur/(vdFar.s*F),dr=Math.abs(((rotV()-vdFar.rot)%360+540)%360-180);
+    if(Math.hypot(ex+sh[0],ey+sh[1])>S*F*.1||k<.75||k>(zo?1.8:1.4)||dr>15)need=true;   // dalsza mapa sięga z zapasem (brzeg ok. 20 px nad ekranem) – przemalowanie rzadko
+    else if(farEh>-4&&!(skyEdge(sh[0],-sh[1],F,S)>farEh-8)){need=true;urg=true}   // Wersja 243: brzeg dalszej mapy doszedł do górnej krawędzi, a świeżo namalowana sięgnie wyżej – przemalowanie od razu
     else if(orto&&vdFar.miss&&vdFar.miss.length&&vdFar.ov!==ortoVer){vdFar.ov=ortoVer;for(const q of vdFar.miss){const o=ORTO.get(q);if(o&&o.st===1){need=true;break}}}   // doszły brakujące zdjęcia
   }
-  if(need&&now-farT>(vdFar?450:0)&&now-lastVt>30){paintFar({lat:cam.lat+sh[1]/scaleCur/111195,lon:cam.lon+sh[0]/scaleCur/vf.kx},S);farT=now}
+  if(need&&now-farT>(vdFar?(urg?120:450):0)&&now-lastVt>30){paintFar({lat:cam.lat+sh[1]/scaleCur/111195,lon:cam.lon+sh[0]/scaleCur/vf.kx},S,zo?scaleCur*Math.max(.7,Math.pow(zo,6)):scaleCur);farT=now}   // przy oddalaniu – z wyprzedzeniem, jak szczegółowa
   if(!vdFar)return null;
   if(vdFar.keys)for(const q of vdFar.keys){const o=ORTO.get(q);if(o)o.u=now}   // kafelki dalszej mapy „w użyciu” – porządki w pamięci zdjęć ich nie wyrzucą
   const kF=scaleCur/vdFar.s,e=(cam.lon-vdFar.cam.lon)*vdFar.kx,n=(cam.lat-vdFar.cam.lat)*111195,tx=-scaleCur*e,ty=scaleCur*n;
@@ -7800,7 +7834,7 @@ setVec(true);   // zawsze startujemy z mapą wektorową (kafelki rastrowe tylko 
 // ---- Markery rysowane pionowo nad pochyloną mapą (okręgi nie spłaszczają się) ----
 const mk=$('mk'), mx=mk.getContext('2d');
 function sizeMk(){const r=Math.min(2,window.devicePixelRatio||1),w=window.innerWidth,h=window.innerHeight;mk.width=w*r;mk.height=h*r;mk.style.width=w+'px';mk.style.height=h+'px';mx.setTransform(r,0,0,r,0,0)}
-window.addEventListener('resize',()=>{sizeMk();if(typeof sizeV==='function')sizeV()});sizeMk();
+window.addEventListener('resize',()=>{sizeMk();perspUpd();if(typeof sizeV==='function')sizeV()});sizeMk();perspUpd();
 // ---- trasa pod mostem lub wiaduktem (Wersja 156) ----
 // Linia trasy leży na warstwie nad mapą, więc trasa przejeżdżająca POD obiektem (most, wiadukt drogowy, kolejowy lub tramwajowy) była widoczna nad jego jezdnią.
 // Raz na trasę i dane mapy (routeUnder) szukamy przecięć trasy z osiami obiektów pod kątem ≥ 40° (trasa pod obiektem, nie wzdłuż niego). Co klatkę
@@ -8164,8 +8198,8 @@ function proj(lat,lon,hm){
   if(vec){u=vf.s*(lon-vf.cam.lon)*vf.kx;v=-vf.s*(lat-vf.cam.lat)*111195}
   else{const q=map.latLngToContainerPoint([lat,lon]);u=q.x-P.S/2;v=q.y-P.S/2}
   const h=hm||0,x1=u*P.cR-v*P.sR,y1=u*P.sR+v*P.cR,z=y1*P.sT+h*P.cT;
-  if(z>=850)return null;
-  const k=900/(900-z);
+  if(z>=PERSP-50)return null;
+  const k=PERSP/(PERSP-z);
   return {x:P.Px+(P.Cx+x1-P.Px)*k,y:P.Py+(P.Cy+y1*P.cT-h*P.sT-P.Py)*k,k};
 }
 // to samo rzutowanie, ale z metrów lokalnych (względem środka danych mapy D) – bez zamiany na stopnie i z powrotem; dla budynków, drzew i cieni
@@ -8173,7 +8207,7 @@ function projLoc(D,cl){
   if(!vec||!vf)return (x,y,h)=>proj(D.lat+y/111195,D.lon+x/(111195*cl),h);
   const P=pjSync(),s=vf.s,a=s*vf.kx/(111195*cl),bx=s*(D.lon-vf.cam.lon)*vf.kx,by=s*(D.lat-vf.cam.lat)*111195,
     cR=P.cR,sR=P.sR,cT=P.cT,sT=P.sT,Px=P.Px,Py=P.Py,dX=P.Cx-P.Px,dY=P.Cy-P.Py;
-  return (x,y,h)=>{h=h||0;const u=a*x+bx,v=-(s*y+by),x1=u*cR-v*sR,y1=u*sR+v*cR,z=y1*sT+h*cT;if(z>=850)return null;const k=900/(900-z);return {x:Px+(dX+x1)*k,y:Py+(dY+y1*cT-h*sT)*k,k}};
+  return (x,y,h)=>{h=h||0;const u=a*x+bx,v=-(s*y+by),x1=u*cR-v*sR,y1=u*sR+v*cR,z=y1*sT+h*cT;if(z>=PERSP-50)return null;const k=PERSP/(PERSP-z);return {x:Px+(dX+x1)*k,y:Py+(dY+y1*cT-h*sT)*k,k}};
 }
 // ================= Wersja 138: pasy ruchu (dane z OpenStreetMap) =================
 // Kafelki mapy nie mają liczby pasów, więc bierzemy ją z OpenStreetMap (tagi lanes, lanes:forward/backward, oneway, turn:lanes):
