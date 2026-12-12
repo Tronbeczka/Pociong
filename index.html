@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://cdnjs.cloudflare.com">
 <link rel="dns-prefetch" href="https://api.tomtom.com">
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, viewport-fit=cover">
 <title>Przejazd – alert kolejowy</title>
 <meta name="theme-color" content="#0f7a3e">
 <link rel="manifest" href="manifest.webmanifest">
@@ -217,6 +217,7 @@ body.preview #carIcon,body.preview #strip,body.preview #speed{display:none!impor
 :root{--ok:#1f9d55;--warn:#d9822b;--bad:#d62828;--bg:#0e1116;--fg:#fff;--btn:#2b6cb0}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0;overflow:hidden;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#e8e4da;color:var(--fg)}
+body{position:relative;overflow:hidden;overflow:clip}   /* Wersja 244: body przycina wszystko, co wystaje (także elementy position:absolute) – strona nie robi się szersza od ekranu, więc przeglądarka nie pomniejsza jej po obrocie */
 body.night{background:#10141a}
 #view{position:absolute;inset:0;overflow:hidden;perspective:900px;perspective-origin:50% 45%;background:#e8eaed}
 body.night #view{background:#10141a}
@@ -1528,7 +1529,7 @@ body.night #settings #cfg button,body.night .achTab.on{color:#0b1b33}   /* Wersj
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 243</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 244</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -1539,6 +1540,10 @@ body.night #settings #cfg button,body.night .achTab.on{color:#0b1b33}   /* Wersj
 <script async src="https://cdn.jsdelivr.net/npm/fflate@0.8.2/umd/index.js"></script>
 <script>
 const $=id=>document.getElementById(id);
+// Wersja 244: szerokość i wysokość obszaru strony (px CSS), w którym leżą mapa i przyciski – z układu strony, a nie z obszaru widocznego (innerWidth/innerHeight).
+// Różnią się, gdy strona jest powiększona albo pomniejszona (np. Chrome po obróceniu telefonu): wtedy innerWidth/innerHeight dawały złe wymiary płótna nakładki i rzutu mapy.
+function vpW(){const d=document.documentElement;return (d&&d.clientWidth)||window.innerWidth||0}
+function vpH(){const d=document.documentElement;return (d&&d.clientHeight)||window.innerHeight||0}
 // zapytanie z limitem czasu: zawieszone połączenie (słaby zasięg) kończy się błędem zamiast blokować np. przeliczanie trasy, kafelki czy odświeżanie pogody „w nieskończoność”
 function fetchT(url,opt,ms){const ac=new AbortController();setTimeout(()=>ac.abort(),ms||20000);return fetch(url,Object.assign({},opt,{signal:ac.signal}))}
 // ---- dziennik błędów aplikacji: ostatnie błędy na tym urządzeniu (Ustawienia → Diagnostyka → „Błędy aplikacji”), żeby dało się je skopiować i zgłosić ----
@@ -1663,7 +1668,7 @@ function icoDraw(g,k,x,y,sz,col,lw){   // ikona na canvasie: środek (x,y), rozm
   const restack=()=>{
     const g=id=>document.getElementById(id),shown=e=>e&&getComputedStyle(e).display!=='none';
     const cl=document.body.classList,zc=parseFloat(getComputedStyle(g('bar')).zoom),z=isFinite(zc)&&zc>0?zc:(cl.contains('ui2')?1.3:cl.contains('ui1')?1.15:1);
-    const H=innerHeight,land=matchMedia('(orientation:landscape) and (max-height:540px)').matches;
+    const H=vpH(),land=matchMedia('(orientation:landscape) and (max-height:540px)').matches;
     const put=(e,k,v,zz)=>{if(e)e.style[k]=(v/(zz||1)).toFixed(1)+'px'};
     const bar=g('bar'),br=bar.getBoundingClientRect(),bt=shown(bar)&&br.height>0?H-br.top:(land?56:76);
     const sp=g('speed'),lim=g('lim'),ln=g('limn'),tc=g('tcard'),lf=g('lfab'),rf=g('rfab');
@@ -1710,10 +1715,10 @@ function icoDraw(g,k,x,y,sz,col,lw){   // ikona na canvasie: środek (x,y), rozm
   const overRst=(x,y)=>{const r=rst.getBoundingClientRect();return x>=r.left-12&&x<=r.right+12&&y>=r.top-12&&y<=r.bottom+12};
   rst.onclick=()=>{window.resetIcons();rst.style.display='none';rst.classList.remove('hot')};
   const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(pos))}catch(e){}};
-  const clamp=(e,x,y)=>{const w=e.offsetWidth||44,h=e.offsetHeight||44,st=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sat'))||0;return[Math.max(4,Math.min(innerWidth-w-4,x)),Math.max(4+st,Math.min(innerHeight-h-4,y))]};   // Wersja 231: nie pod paskiem stanu
+  const clamp=(e,x,y)=>{const w=e.offsetWidth||44,h=e.offsetHeight||44,st=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sat'))||0;return[Math.max(4,Math.min(vpW()-w-4,x)),Math.max(4+st,Math.min(vpH()-h-4,y))]};   // Wersja 231: nie pod paskiem stanu
   const place=(e,x,y)=>{if(!e.classList.contains('moved')){e.classList.add('moved');e.dataset.moved='1';if(e.parentNode!==document.body)document.body.appendChild(e)}
     const c=clamp(e,x,y);e.style.left=c[0]+'px';e.style.top=c[1]+'px'};
-  const apply=()=>{for(const id of IDS){const e=document.getElementById(id),p=pos[id];if(e&&p)place(e,p[0]*innerWidth,p[1]*innerHeight)}};
+  const apply=()=>{for(const id of IDS){const e=document.getElementById(id),p=pos[id];if(e&&p)place(e,p[0]*vpW(),p[1]*vpH())}};
   const home=e=>{e.classList.remove('moved');delete e.dataset.moved;e.style.left=e.style.top='';
     const h=HOME[e.id];if(h){const c=document.getElementById(h),ord=ORDER[h],k=ord.indexOf(e.id);let nx=null;for(let j=k+1;j<ord.length&&!nx;j++){const n=document.getElementById(ord[j]);if(n&&n.parentNode===c)nx=n}c.insertBefore(e,nx)}else document.getElementById('top').appendChild(e)};
   window.resetIcons=()=>{pos={};save();IDS.forEach(id=>{const e=document.getElementById(id);if(e&&e.classList.contains('moved'))home(e)});setTimeout(()=>window.fitUI&&window.fitUI(),50)};
@@ -1735,7 +1740,7 @@ function icoDraw(g,k,x,y,sz,col,lw){   // ikona na canvasie: środek (x,y), rozm
       if(ev&&ev.clientX!=null&&overRst(ev.clientX,ev.clientY)){window.resetIcons();rst.style.display='none';rst.classList.remove('hot');
         const stop0=q=>{q.stopPropagation();q.preventDefault()};window.addEventListener('click',stop0,{capture:true,once:true});setTimeout(()=>window.removeEventListener('click',stop0,true),400);return}
       showRst(5000);rst.classList.remove('hot');
-      pos[id]=[parseFloat(e.style.left)/innerWidth,parseFloat(e.style.top)/innerHeight];save();
+      pos[id]=[parseFloat(e.style.left)/vpW(),parseFloat(e.style.top)/vpH()];save();
       const stop=ev=>{ev.stopPropagation();ev.preventDefault()};window.addEventListener('click',stop,{capture:true,once:true});setTimeout(()=>window.removeEventListener('click',stop,true),400);
       setTimeout(()=>window.fitUI&&window.fitUI(),30)};
     e.addEventListener('pointerup',end);e.addEventListener('pointercancel',end);
@@ -3257,7 +3262,7 @@ function fitGeom(ov){
     const st=Math.max(1,co.length/600|0);for(let i=0;i<co.length;i+=st)add(co[i][1],co[i][0]);add(co[co.length-1][1],co[co.length-1][0]);
   }
   if(la1<la0)return null;
-  const W=window.innerWidth,H=window.innerHeight,cLat=(la0+la1)/2,cLon=(lo0+lo1)/2;
+  const W=vpW(),H=vpH(),cLat=(la0+la1)/2,cLon=(lo0+lo1)/2;
   const bw=Math.max(80,(lo1-lo0)*111195*Math.cos(rad(cLat))),bh=Math.max(80,(la1-la0)*111195);
   const shown=id=>{try{const e=$(id);if(!e||e.style.display==='none')return null;const q=e.getBoundingClientRect();return q.height>0?q:null}catch{return null}};
   try{if(window.fitUI)window.fitUI()}catch(e){}   // odświeża uiTopLim (baner, pasek chipów): sama odświeża się co 400 ms, a dopasowanie zaraz po zmianie banera dostawało starą wartość
@@ -3886,7 +3891,7 @@ function pfReport(){
   try{if(route)st.push('trasa '+n1(route.len/1000)+' km')}catch(e){}
   const L=['Pomiar szybkości – '+(($('ver')||{}).textContent||'')+', '+new Date().toLocaleString('pl-PL'),
     'Urządzenie: '+navigator.userAgent,
-    'Ekran: '+innerWidth+'×'+innerHeight+' px, gęstość '+(window.devicePixelRatio||1)+(navigator.hardwareConcurrency?', rdzenie: '+navigator.hardwareConcurrency:'')+(navigator.deviceMemory?', pamięć: '+navigator.deviceMemory+' GB':''),
+    'Ekran: '+vpW()+'×'+vpH()+' px'+(window.visualViewport&&Math.abs(visualViewport.scale-1)>.01?' (strona powiększona ×'+visualViewport.scale.toFixed(2)+')':'')+', gęstość '+(window.devicePixelRatio||1)+(navigator.hardwareConcurrency?', rdzenie: '+navigator.hardwareConcurrency:'')+(navigator.deviceMemory?', pamięć: '+navigator.deviceMemory+' GB':''),
     'Ustawienia: '+st.join(', '),
     'Ostatnie '+Math.round(T/1000)+' s: '+Math.round(F/(T/1000))+' klatek na sekundę; połowa klatek krótsza niż '+Math.round(q(.5))+' ms, 95% krótszych niż '+Math.round(q(.95))+' ms, najdłuższa '+Math.round(fs.length?fs[fs.length-1]:0)+' ms',
     'Rysowanie nakładki: średnio '+n1(mkn?mk/mkn:0)+' ms na klatkę; malowanie mapy: '+pts.length+' razy'+(pts.length?' (średnio '+Math.round(pts.reduce((a,b)=>a+b,0)/pts.length)+' ms, najdłużej '+Math.round(Math.max(...pts))+' ms)':''),
@@ -5139,7 +5144,7 @@ const WXR=[];   // Wersja 173: etykiety pogody narysowane w tej klatce: {x,y,w,h
 function drawWx(){
   WXR.length=0;
   if(!$('wxMap').checked)return;
-  const W=window.innerWidth,H=window.innerHeight,now=performance.now();
+  const W=vpW(),H=vpH(),now=performance.now();
   // prognoza w punktach wzdłuż trasy
   if(route&&route.wx&&vec&&!window.preview){try{wxRoute(W,H,now)}catch(e){errNote('pogoda na trasie',e)}}
   // opady przy aktualnym położeniu
@@ -5262,7 +5267,7 @@ function altLabels(){   // rysowane po linii wybranej trasy, więc jej etykieta 
   try{altLabelsDraw(L)}catch(e){errNote('etykiety tras',e)}
 }
 function altLabelsDraw(L){
-  const W=window.innerWidth,H=window.innerHeight,x0=58,x1=W-62,y0=Math.max(uiTopLim||0,100)+10,y1=H-104,fastD=Math.min(...L.map(x=>x.duration)),placed=[];
+  const W=vpW(),H=vpH(),x0=58,x1=W-62,y0=Math.max(uiTopLim||0,100)+10,y1=H-104,fastD=Math.min(...L.map(x=>x.duration)),placed=[];
   const order=L.map((r,i)=>i).sort((a,b)=>(L[b]===planRoute.r)-(L[a]===planRoute.r));   // wybrana trasa dostaje miejsce pierwsza
   mx.save();mx.font='700 14px '+FONT_UI;
   for(const i of order){
@@ -5403,7 +5408,7 @@ async function grpTick(){
 setInterval(grpTick,3000);
 function drawFriends(){
   if(!grpFr.length)return;
-  const W=window.innerWidth,H=window.innerHeight;
+  const W=vpW(),H=vpH();
   for(const f of grpFr){
     const q=proj(f.lat,f.lon);if(!q||q.x<-40||q.x>W+40||q.y<-40||q.y>H+40)continue;
     let hs=0;for(const ch of f.id)hs=(hs*31+ch.charCodeAt(0))%360;
@@ -5453,7 +5458,7 @@ setInterval(()=>{if(radOn){const c=(vf&&vf.cam)||last;if(!c)return;if(!radCam||d
 let radL=null,radX=null;
 function drawRadar(){
   if(!radOn||!radSamp.length||!vf)return;
-  const W=innerWidth,H=innerHeight,k=4,w=Math.ceil(W/k),h=Math.ceil(H/k);
+  const W=vpW(),H=vpH(),k=4,w=Math.ceil(W/k),h=Math.ceil(H/k);
   if(!radL||radL.width!==w||radL.height!==h){radL=document.createElement('canvas');radL.width=w;radL.height=h;radX=radL.getContext('2d')}
   radX.clearRect(0,0,w,h);let n=0;
   for(const p of radSamp){
@@ -7369,7 +7374,7 @@ function paintVec(cam,sh,sp){   // cam – środek płótna; sh – o ile px ekr
     if(D.LB&&s>=.3){   // nazwy ulic: ważniejsze drogi pierwsze, bez nakładania się i bez powtórzeń tej samej nazwy tuż obok siebie
       const LP=OF&&!night?OLB:pal;   // Wersja 234: na zdjęciach jasne litery z ciemną obwódką
       c.font='600 13px '+FONT_UI;c.textAlign='center';c.textBaseline='middle';c.lineWidth=4;c.lineJoin='round';
-      const rr=rad(curRot),rk={mw:0,pr:1,sc:2,tr:3,rs:4},cand=[],cr=Math.cos(rr),sr=Math.sin(rr),Wd=window.innerWidth,Hd=window.innerHeight,tl=tiltDeg>8?1.5:1;
+      const rr=rad(curRot),rk={mw:0,pr:1,sc:2,tr:3,rs:4},cand=[],cr=Math.cos(rr),sr=Math.sin(rr),Wd=vpW(),Hd=vpH(),tl=tiltDeg>8?1.5:1;
       for(const l of D.LB){if(dm&&l.c==='rs'&&s<1.4)continue;
         const sx=S/2+s*(l.x-ox),sy=S/2-s*(l.y-oy),dx=sx-S/2+she,dy=sy-S/2-shn;
         const u=dx*cr-dy*sr,v=dx*sr+dy*cr;   // położenie na ekranie względem środka obrotu mapy (z zapasem, bo mapa przerysowuje się rzadko)
@@ -7420,11 +7425,11 @@ async function loadWide(cam,sc){   // sc: skala, dla której ładujemy tło (dom
 // Wersja 243: odległość perspektywy (PERSP) zależy od ekranu: 900 px do 812 px dłuższego boku, powyżej – proporcjonalnie więcej (ten sam obraz 3D co na 812 px).
 // Przy stałych 900 px na wyższych telefonach (844–956 px) w 3D+ horyzont płaszczyzny mapy wypadał tuż nad górną krawędzią ekranu albo na nim – żadna mapa nie sięgała do góry.
 var PERSP=900;
-function perspUpd(){const v=Math.max(window.innerWidth||0,window.innerHeight||0),p=Math.round(900*Math.max(1,v/812)),e=$('view');PERSP=p;if(e&&e.style.perspective!==p+'px')e.style.perspective=p+'px'}
+function perspUpd(){const v=Math.max(vpW()||0,vpH()||0),p=Math.round(900*Math.max(1,v/812)),e=$('view');PERSP=p;if(e&&e.style.perspective!==p+'px')e.style.perspective=p+'px'}
 var skyY=-1,skyT=0,skyKey='',skyQ=0,skyL=0,skyE=NaN;
 const SKYP=1.9,SKYB=14,SKYTOP={day:[188,211,236],night:[30,38,60]};   // Wersja 185: nocne niebo nie jest już ciemniejsze od mapy (było prawie czarne, #070a14 przy tle mapy #141926) – górna część ekranu wyglądała na przyciemnioną; teraz to lekko rozjaśnione światłami miasta granatowe niebo
 function skyEdge(tx,ty,k,S){   // najniżej położony (na ekranie) widoczny punkt dalszego brzegu płótna: y w px od góry ekranu albo NaN
-  const W=window.innerWidth,H=window.innerHeight,P=PERSP,th=rad(tiltE()),sn=Math.sin(th),cs=Math.cos(th),ph=rad(curRot),cp=Math.cos(ph),sp=Math.sin(ph),h=k*S/2;
+  const W=vpW(),H=vpH(),P=PERSP,th=rad(tiltE()),sn=Math.sin(th),cs=Math.cos(th),ph=rad(curRot),cp=Math.cos(ph),sp=Math.sin(ph),h=k*S/2;
   const Y0=(cyCur-.45)*H,cut=Math.min(300,(P-200)/Math.max(.1,sn));
   const q=[[tx-h,ty-h],[tx+h,ty-h],[tx+h,ty+h],[tx-h,ty+h]].map(a=>[a[0]*cp-a[1]*sp,a[0]*sp+a[1]*cp]),o=[];   // obrót mapy, potem obcięcie do y<=cut (dalej za kamerą rzut by „wybuchł”)
   for(let i=0;i<4;i++){const a=q[i],b=q[(i+1)%4],ia=a[1]<=cut,ib=b[1]<=cut;if(ia)o.push(a);if(ia!==ib){const t=(cut-a[1])/(b[1]-a[1]);o.push([a[0]+(b[0]-a[0])*t,cut])}}
@@ -7450,7 +7455,7 @@ function skyUpd(tx,ty,k,S,F){   // F – dalsza mapa {tx,ty,k} albo null
   const el=$('sky');
   if(!el||!tiltDeg){skyY=-1;skyHz=-1;return}
   {const te=tiltE();el.style.opacity=te<14?(Math.max(0,te-2)/12).toFixed(2):''}   // w locie do płaskiego widoku (i z niego) niebo wygasa razem z nachyleniem – bez nagłego zniknięcia
-  const H=window.innerHeight,now=performance.now(),e=skyEdge(tx,ty,k,S),yMin=H*.07;
+  const H=vpH(),now=performance.now(),e=skyEdge(tx,ty,k,S),yMin=H*.07;
   skyE=e;
   // pas zanikania brył 3D przy brzegu szczegółowej mapy (jak dotąd); samej mapy już nie przesłania
   const yt=isNaN(e)?yMin:Math.max(yMin,Math.min(H*.6,e+6));
@@ -7481,7 +7486,7 @@ function vDataAhead(D,cam,b){   // jak daleko (m) od kamery w kierunku b (rad od
   return Math.max(0,t);
 }
 function vRear(){   // dolne rogi ekranu rzutowane na płaszczyznę mapy: [odległość za środkiem obrotu, połowa szerokości] w px płaszczyzny – tyle płótna musi zostać za kamerą
-  const W=window.innerWidth,H=window.innerHeight,P=PERSP,th=rad(tiltE()),sn=Math.sin(th),cs=Math.cos(th),v=.55*H,y=P*(v-(cyCur-.45)*H)/(P*cs+v*sn);
+  const W=vpW(),H=vpH(),P=PERSP,th=rad(tiltE()),sn=Math.sin(th),cs=Math.cos(th),v=.55*H,y=P*(v-(cyCur-.45)*H)/(P*cs+v*sn);
   return [y,(W/2)*(P-y*sn)/P];
 }
 const rotV=()=>panGlide?curRot:tgtRot;   // kierunek „góry ekranu” dla płótna: zwykle cel obrotu (mapa dopiero się obraca), ale w locie kamery (powrót, widok całej trasy) – kąt bieżący, bo obrót idzie przez pół okręgu
@@ -7532,7 +7537,7 @@ const FAR_MAX=7.5;
 var farFc=4,farEh=NaN;   // farEh: daleki brzeg dalszej mapy na ekranie (y od góry, z poprzedniej klatki)
 const farF=()=>farFc;
 function farFneed(S){   // brzeg dalszej mapy ma leżeć 12 px nad ekranem także po oddaleniu o 18% albo przejechaniu kawałka (przemalowanie jest rzadkie)
-  const H=window.innerHeight,P=PERSP,th=rad(tiltE()),sn=Math.sin(th),cs=Math.cos(th),A=-.45*H-12,Y0=(cyCur-.45)*H,den=P*cs+A*sn;
+  const H=vpH(),P=PERSP,th=rad(tiltE()),sn=Math.sin(th),cs=Math.cos(th),A=-.45*H-12,Y0=(cyCur-.45)*H,den=P*cs+A*sn;
   if(!(den>1))return FAR_MAX;   // horyzont na ekranie (nie przy PERSP wg ekranu) – tyle, ile się da
   return Math.max(4,Math.min(FAR_MAX,(P*(Y0-A)/den/.82+Math.max(260,S*.2))/S));   // P(Y0−A)/den – potrzebny zasięg przed kamerą [px płaszczyzny]; z tyłu zostaje max(260, 0,2·S)
 }
@@ -7688,7 +7693,7 @@ function drawRouteTop(){
   if(!(vec&&route&&route.pts.length>1&&route.len>0&&vf))return;
   const R=route,pal=PAL[night?'night':'day'],car=carSnap?[carSnap.lat,carSnap.lon]:[vf.car.lat,vf.car.lon],ovs=window.preview||(tiltE()<8&&scaleCur<.45);   // ovs: widok z góry (podgląd, przegląd całej trasy) – linia z jasną obwódką i strzałkami zamiast „dywanu” widoku kierowcy
   // jak daleko sięga widok: ekran ÷ skala (przy nachyleniu dalej) + odległość kamery od auta (mapa przesunięta ręcznie)
-  const cd=freeCam?dist(vf.cam.lat,vf.cam.lon,vf.car.lat,vf.car.lon):0,vis=Math.hypot(window.innerWidth,window.innerHeight)*(tiltDeg>8?2.4:1.15)/scaleCur+cd;
+  const cd=freeCam?dist(vf.cam.lat,vf.cam.lon,vf.car.lat,vf.car.lon):0,vis=Math.hypot(vpW(),vpH())*(tiltDeg>8?2.4:1.15)/scaleCur+cd;
   // położenie rysowanego auta wzdłuż trasy (jeszcze przed wyborem pierwszych punktów linii)
   let ca=R.along||0,caOk=false;
   try{const q=projRoute(R,car[0],car[1],Math.max(0,(R.idx|0)-1),Math.min(R.pts.length-2,(R.idx|0)+2));if(q&&q.off<40){ca=q.along;caOk=true}}catch(e){}
@@ -7781,7 +7786,7 @@ function drawRouteTop(){
   }
   mx.globalAlpha=1;
   if(ovs&&lw>=6.2&&pr.length>1){   // podgląd / przegląd całej trasy: białe strzałki kierunku jazdy co ok. 56 px linii
-    const W=window.innerWidth,H=window.innerHeight,SPX=64,u=Math.max(2.6,lw*.4);let acc=SPX*.6;
+    const W=vpW(),H=vpH(),SPX=64,u=Math.max(2.6,lw*.4);let acc=SPX*.6;
     mx.strokeStyle='#fff';mx.lineWidth=Math.max(1.8,u*.62);mx.lineCap='round';mx.lineJoin='round';
     for(let i=1;i<pr.length;i++){
       const a=pr[i-1],b=pr[i];if(!a||!b)continue;
@@ -7833,7 +7838,7 @@ setVec(true);   // zawsze startujemy z mapą wektorową (kafelki rastrowe tylko 
 
 // ---- Markery rysowane pionowo nad pochyloną mapą (okręgi nie spłaszczają się) ----
 const mk=$('mk'), mx=mk.getContext('2d');
-function sizeMk(){const r=Math.min(2,window.devicePixelRatio||1),w=window.innerWidth,h=window.innerHeight;mk.width=w*r;mk.height=h*r;mk.style.width=w+'px';mk.style.height=h+'px';mx.setTransform(r,0,0,r,0,0)}
+function sizeMk(){const r=Math.min(2,window.devicePixelRatio||1),w=vpW(),h=vpH();mk.width=w*r;mk.height=h*r;mk.style.width=w+'px';mk.style.height=h+'px';mx.setTransform(r,0,0,r,0,0)}
 window.addEventListener('resize',()=>{sizeMk();perspUpd();if(typeof sizeV==='function')sizeV()});sizeMk();perspUpd();
 // ---- trasa pod mostem lub wiaduktem (Wersja 156) ----
 // Linia trasy leży na warstwie nad mapą, więc trasa przejeżdżająca POD obiektem (most, wiadukt drogowy, kolejowy lub tramwajowy) była widoczna nad jego jezdnią.
@@ -7953,7 +7958,7 @@ function routeCutPolys(){   // pasy do wycięcia z rysowania trasy w bieżącej 
   if(!(vec&&route&&route.pts.length>1&&vf&&vecData&&vecData.BR&&vecData.BR.length))return [];
   if(window.preview||(tiltE()<8&&scaleCur<.45)||scaleCur<.3)return [];
   const L=routeUnder(route,vecData);if(!L.length)return [];
-  const D=vecData,s=scaleCur,ky=111195,kx=111195*Math.cos(rad(D.lat)),dm=dmA>.02,rlw=Math.max(2.2,Math.min(6,1.6+s*7)),zq=Math.max(0,Math.min(1,(s-.1)/.4)),cwz=2.4+1.6*zq,W=window.innerWidth,H=window.innerHeight,polys=[];
+  const D=vecData,s=scaleCur,ky=111195,kx=111195*Math.cos(rad(D.lat)),dm=dmA>.02,rlw=Math.max(2.2,Math.min(6,1.6+s*7)),zq=Math.max(0,Math.min(1,(s-.1)/.4)),cwz=2.4+1.6*zq,W=vpW(),H=vpH(),polys=[];
   const cam=vf.cam,cx=(cam.lon-D.lon)*kx,cy=(cam.lat-D.lat)*ky,Rv=2.2*Math.max(W,H)/Math.max(s,.05);   // dalsze obiekty niż widać na ekranie (z zapasem na perspektywę) pomijamy bez liczenia pasów
   for(const o of L){
     if(Math.abs(o.q[0]-cx)>Rv||Math.abs(o.q[1]-cy)>Rv)continue;
@@ -7972,7 +7977,7 @@ function routeCutBegin(){   // przycięcie rysowania trasy do obszaru poza jezdn
   let on=0;
   try{
     const polys=routeCutPolys();if(!polys.length)return 0;
-    const W=window.innerWidth,H=window.innerHeight;
+    const W=vpW(),H=vpH();
     mx.save();on=1;
     for(const q of polys){   // jedno przycięcie na pas: kolejne się przecinają, więc wycięta jest suma pasów (także zachodzących na siebie)
       mx.beginPath();mx.rect(-100,-100,W+200,H+200);
@@ -7986,7 +7991,7 @@ function routeCutEnd(on){if(on)mx.restore()}
 // ten sam rachunek co CSS: obrót, nachylenie, perspektywa 900 px (sprawdzone z macierzami 4x4)
 // które komórki są potrzebne: wokół auta (promień zależy od oddalenia mapy) i na najbliższych ok. 7 km trasy
 function sgWant(p){
-  const W=window.innerWidth||400,H=window.innerHeight||800,R=Math.max(2800,Math.min(5000,.8*Math.max(W,H)/Math.max(.05,scaleCur||.5))),cl=Math.cos(rad(p.lat)),want=new Map(),now=Date.now();
+  const W=vpW()||400,H=vpH()||800,R=Math.max(2800,Math.min(5000,.8*Math.max(W,H)/Math.max(.05,scaleCur||.5))),cl=Math.cos(rad(p.lat)),want=new Map(),now=Date.now();
   const add=(la,lo,pri)=>{const iy=Math.floor(la/SG_CELL.y),ix=Math.floor(lo/SG_CELL.x),k=iy+'|'+ix;
     if(sgCells.has(k)||(sgBad.get(k)||0)>now)return;
     const d=dist(p.lat,p.lon,(iy+.5)*SG_CELL.y,(ix+.5)*SG_CELL.x)-pri,o=want.get(k);if(!o||d<o.d)want.set(k,{k,iy,ix,d})};
@@ -8067,7 +8072,7 @@ function camLab(it){   // podpis: odcinkowy pomiar prędkości (początek / koni
 }
 function placeCams(){
   if(!cams.length||!$('camShow').checked||!vf)return [];
-  const W=window.innerWidth,H=window.innerHeight,far=scaleCur<.03,car=vf.car||last,cl=car?Math.cos(rad(car.lat)):1,C=[];
+  const W=vpW(),H=vpH(),far=scaleCur<.03,car=vf.car||last,cl=car?Math.cos(rad(car.lat)):1,C=[];
   for(const c of cams){
     const q=proj(c.lat,c.lon);if(!q||q.x<-30||q.x>W+30||q.y<-30||q.y>H+30)continue;
     const onR=!!route&&routeHaz(c)===true;
@@ -8081,7 +8086,7 @@ function placeCams(){
 function evGfx(c,u,ty){const T=EV_TYPES[ty];c.beginPath();c.arc(0,0,u,0,6.2832);c.fillStyle=T.col;c.fill();c.lineWidth=Math.max(2,u*.2);c.strokeStyle='#fff';c.stroke();icoDraw(c,T.ik,0,0,u*1.3,'#fff',Math.max(1.8,2.1*u/13))}
 function placeEvents(){
   if(!vec&&!last)return [];if(!$('evShow').checked||!(vf||last))return [];
-  const car=vf&&vf.car?vf.car:last,W=window.innerWidth,H=window.innerHeight,C=[];
+  const car=vf&&vf.car?vf.car:last,W=vpW(),H=vpH(),C=[];
   for(const e of evActive()){
     const d=dist(car.lat,car.lon,e.lat,e.lon);if(d>3000)continue;
     const q=proj(e.lat,e.lon);if(!q||q.x<-30||q.x>W+30||q.y<-30||q.y>H+30)continue;
@@ -8098,7 +8103,7 @@ function poiGfx(c,u,kind){
 }
 function placePoi(){   // parkingi i stacje przy trasie: najbliższe autu najpierw; przy oddaleniu rzadziej (jak znaki z okolicy)
   if(!poi.length||!route||!last)return [];
-  const W=window.innerWidth,H=window.innerHeight,car=vf&&vf.car?vf.car:last,C=[];
+  const W=vpW(),H=vpH(),car=vf&&vf.car?vf.car:last,C=[];
   for(const o of poi){
     const d=dist(car.lat,car.lon,o.lat,o.lon);
     if(o.kind==='parking'&&d>1100)continue;
@@ -8112,7 +8117,7 @@ function placePoi(){   // parkingi i stacje przy trasie: najbliższe autu najpie
 // znaki na trasie: tuż za prawym brzegiem jezdni (przy oddaleniu i pochyleniu trzymają się trasy); gdy brak miejsca, zostaje ważniejszy, a z równie ważnych – bliższy
 function placeRouteSigns(){
   const out=[];if(!rSigns.length||!route)return out;
-  const W=window.innerWidth,H=window.innerHeight,tr=k=>SG_TIER[k]===0?0:1;
+  const W=vpW(),H=vpH(),tr=k=>SG_TIER[k]===0?0:1;
   for(const sg of rSigns.slice().sort((a,b)=>tr(a.kind)-tr(b.kind)||a.d-b.d)){
     if(!sigShow(sg.kind))continue;
     const q=proj(sg.lat,sg.lon);if(!q)continue;
@@ -8149,7 +8154,7 @@ function sgItems(){
 }
 function placeAreaSigns(){
   const out=[],car=vf&&vf.car?vf.car:last;if(!signs||!car||!(scaleCur>=.09)||sigDens==='route'||sigDens==='off')return out;
-  const cam=(vf&&vf.cam)||car,W=window.innerWidth,H=window.innerHeight;
+  const cam=(vf&&vf.cam)||car,W=vpW(),H=vpH();
   // lista w zasięgu ekranu: liczona od nowa po przesunięciu widoku o 120 m, po zmianie przybliżenia o 1/4 i po nowych danych
   if(sgViewAt.v!==signs.v||!(scaleCur>=sgViewAt.s*.8&&scaleCur<=sgViewAt.s*1.25)||dist(sgViewAt.lat,sgViewAt.lon,cam.lat,cam.lon)>120){
     const items=sgItems(),Rv=Math.min(6000,.9*Math.max(W,H)/scaleCur+300),cl=Math.cos(rad(cam.lat)),cc=Math.cos(rad(car.lat)),L=[];
@@ -8186,7 +8191,7 @@ window.addEventListener('resize',()=>{PJ.vf=undefined});
 function pjSync(){
   const T=tiltE();
   if(PJ.vf===vf&&PJ.R===curRot&&PJ.T===T&&PJ.cy===cyCur&&PJ.S)return PJ;
-  if(PJ.vf!==vf||!PJ.S){PJ.W=window.innerWidth;PJ.H=window.innerHeight;PJ.S=$('rot').clientWidth}
+  if(PJ.vf!==vf||!PJ.S){PJ.W=vpW();PJ.H=vpH();PJ.S=$('rot').clientWidth}
   const R=rad(curRot),t=rad(T);
   PJ.vf=vf;PJ.R=curRot;PJ.T=T;PJ.cy=cyCur;PJ.cR=Math.cos(R);PJ.sR=Math.sin(R);PJ.cT=Math.cos(t);PJ.sT=Math.sin(t);
   PJ.Px=PJ.W*.5;PJ.Py=PJ.H*.45;PJ.Cx=PJ.W*.5;PJ.Cy=PJ.H*cyCur;
@@ -9687,7 +9692,7 @@ function updCarSnap0(){
     const q=proj(lat,lon);if(!q)return false;carGeo={lat,lon};
     const pr=el.offsetParent||document.body,rc=pr.getBoundingClientRect(),Wf=Math.round(Math.max(30,Math.min(96*zf,route?Rr*.8:70*zf))),Wi=Math.round(Wf+(Wc-Wf)*(panGlide&&!panGlide.fly?panGlide.k:0));
     el.style.width=Wi+'px';el.style.height=Math.round(Wi*.8)+'px';
-    el.style.display=(q.x>-60&&q.x<window.innerWidth+60&&q.y>-60&&q.y<window.innerHeight+60)?'':'none';
+    el.style.display=(q.x>-60&&q.x<vpW()+60&&q.y>-60&&q.y<vpH()+60)?'':'none';
     const a=angN(lastH+curRot+yaw);topMode(a);carHdG=lastH+yaw;
     el.style.transform='translate(calc(-50% + '+(q.x-(rc.left+rc.width*.5)).toFixed(1)+'px),calc(-80% + '+(q.y-(rc.top+rc.height*cyCur)).toFixed(1)+'px)) rotate('+a.toFixed(1)+'deg)';
     return true;
@@ -10424,7 +10429,7 @@ function drawBuildings3D(){
 const BLD_SH=false;   // Wersja 203: bez cieni budynków i budowli (cienie drzew zostają); Wersja 204: zostaje tak po powrocie do dróg z wersji 198
 function bld3Draw(){
   const D=vecData,pal=PAL[night?'night':'day'],s=vf.s,dl=d3Lvl();
-  const W=window.innerWidth,H=window.innerHeight;
+  const W=vpW(),H=vpH();
   const cl=Math.cos(rad(D.lat)),ox=(vf.cam.lon-D.lon)*111195*cl,oy=(vf.cam.lat-D.lat)*111195;
   const key=(night?'n':'d')+pal.bld;if(key!==wallKey){wallKey=key;wallH=[];wallCC.clear();roofCC.clear();TCOL.clear();lmCC.clear();const roof=night?shadeC(pal.bld,1.35):shadeC(pal.bld,1.03);wallCol={roof,a:night?shadeC(pal.bld,.95):shadeC(pal.bld,.84),b:night?shadeC(pal.bld,.7):shadeC(pal.bld,.7),line:night?'rgba(255,255,255,.08)':'rgba(60,55,45,.28)'}}
   const sunDir=rad(-35);   // bez Słońca (noc, zmierzch): stałe „światło” z lewej-góry
@@ -10699,7 +10704,7 @@ function drawZebras(){
     for(const sg of Z){if(sg.kind!=='crossing'||sg.cr==='unmarked')continue;const dy=(sg.lat-cam.lat)*111195,dx=(sg.lon-cam.lon)*111195*cl;if(dx*dx+dy*dy<Rv*Rv)L.push(sg)}
     zebAt={v:signs.v,D,lat:cam.lat,lon:cam.lon,L:L.slice(0,90)};
   }
-  const W=window.innerWidth,H=window.innerHeight,s=scaleCur;let n=0;
+  const W=vpW(),H=vpH(),s=scaleCur;let n=0;
   mx.beginPath();
   for(const sg of zebAt.L){
     const r=zebRoad(D,sg);if(!r)continue;
@@ -10768,7 +10773,7 @@ const XLAB=[],XNC={'#8f1d1d':'#ff9d94','#c62828':'#ff7a6e','#37474f':'#cfd8dc'};
 var xTapped=(()=>{try{return localStorage.getItem('xtap')==='1'}catch(e){return false}})();
 var uiTopLim=0;   // dolna krawędź górnych elementów (baner, chipy, podpowiedź) – aktualizuje fitUI
 function xObst(list,xK,xRank){   // Wersja 210: prostokąty zajęte przez znaki przejazdów (trójkąt z „i” i kropka), ich etykiety i szpilki
-  const W=window.innerWidth,H=window.innerHeight,B=[];
+  const W=vpW(),H=vpH(),B=[];
   for(const o of list){
     const {x,y,k}=o.p;if(x<-40||x>W+40||y<-40||y>H+40)continue;   // jak przy rysowaniu
     if(o.t===0){const m=xK.get(o.c.id);
@@ -10785,7 +10790,7 @@ function xLabPlace(){
   XLABP=[];if(!XLAB.length)return [];
   XLAB.sort((a,b)=>a.d-b.d);
   const placed=[];
-  const W=window.innerWidth;
+  const W=vpW();
   mx.save();
   for(const L of XLAB){
     if(L.x<-20||L.x>W+20||L.y<uiTopLim)continue;   // poza ekranem albo pod banerem/chipami   // znak poza ekranem
@@ -10814,7 +10819,7 @@ function drawXLabels(){
   mx.restore();XLABP=[];
 }
 function drawMarkers(){
-  const W=window.innerWidth,H=window.innerHeight;
+  const W=vpW(),H=vpH();
   mx.clearRect(0,0,W,H);
   if(vec)drawVec();const P=proj;
   drawRadar();
@@ -10983,7 +10988,7 @@ function drawPlaces(){
   const D=vecData,Wd=(vf&&vf.s<.45)?wideD:null;
   if(!(vec&&vf&&(D||Wd)))return;
   const s=vf.s;if(s>.95)return;
-  const W=window.innerWidth,H=window.innerHeight,pal=(p=>!night&&ortoUIon?Object.assign({},p,OLB):p)(themePal(PAL[night?'night':'day']));   // Wersja 234: na zdjęciach barwy OLB
+  const W=vpW(),H=vpH(),pal=(p=>!night&&ortoUIon?Object.assign({},p,OLB):p)(themePal(PAL[night?'night':'day']));   // Wersja 234: na zdjęciach barwy OLB
   const lim=s<.1?2:s<.25?3:s<.55?4:5;   // im bliżej, tym drobniejsze nazwy
   const src=[],add=(A,wn,O)=>{if(A)for(const p of A){if(!wn&&p.c>lim)continue;src.push({p,wn,O})}};
   if(D){add(D.PL,false,D);add(D.WN,true,D)}
@@ -11053,7 +11058,7 @@ function dmStep(fk){
 // Wersja 154: ten sam mechanizm leci też do widoku całej trasy (panGlide.fly) i wraca z niego. Przy dużym oddaleniu przesunięcie i zbliżenie idą jedną krzywą lotu (vwnPath):
 // kamera oddala się, przelatuje i zbliża tak, że cel nie ucieka z ekranu (dawna krzywa – liniowe przesunięcie i wykładnicze zbliżenie – wyrzucała auto o tysiące pikseli poza ekran)
 const glideK=u=>u<=0?0:u>=1?1:u*u*(6-8*u+3*u*u);   // 6u²−8u³+3u⁴: prędkość 0 na początku i na końcu, szczyt (1,8 × średnia) po 1/3 czasu, długie wyhamowanie
-const camW=()=>Math.max(200,window.innerWidth);   // „szerokość widoku” w px – miara oddalenia w krzywej lotu
+const camW=()=>Math.max(200,vpW());   // „szerokość widoku” w px – miara oddalenia w krzywej lotu
 const angD=(a,b)=>((b-a)%360+540)%360-180;   // najkrótsza różnica kątów a→b (stopnie)
 const tiltDrive=()=>tiltDeg>8?Math.max(8,tiltDeg+tiltDyn):tiltDeg;   // nachylenie widoku jazdy (bez nakładki lotu)
 // Krzywa lotu między dwoma widokami (van Wijk i Nuij, „Smooth and efficient zooming and panning”, 2003): przy dalekim locie kamera najpierw się oddala, potem zbliża,
@@ -11125,7 +11130,7 @@ window.glideStart=function(rotOnly,tq){   // rotOnly: mapa nie jest przesunięta
   if(!rotOnly&&dist>40){   // czy liniowe przesunięcie i wykładnicze zbliżenie wyrzuciłyby auto daleko poza ekran (powrót z mocno oddalonego widoku)? wtedy lecimy po krzywej lotu
     const Wp=camW(),l0=Math.log(s0),l1=Math.log(s1);let om=0;
     for(let j=0;j<=20;j++){const k=j/20;om=Math.max(om,dist*(1-k)*Math.exp(l0+(l1-l0)*k))}
-    if(om>Math.max(1.3*dist*s0,Math.min(.9*Wp,window.innerWidth*.5-20)))vw=vwnPath(dist,Wp/s0,Wp/s1);   // Wersja 173: próg to połowa szerokości ekranu (auto przy krawędzi), a nie 0,9 szerokości (auto już dawno poza ekranem)
+    if(om>Math.max(1.3*dist*s0,Math.min(.9*Wp,vpW()*.5-20)))vw=vwnPath(dist,Wp/s0,Wp/s1);   // Wersja 173: próg to połowa szerokości ekranu (auto przy krawędzi), a nie 0,9 szerokości (auto już dawno poza ekranem)
   }
   panGlide={k:0,f:0,hd:-lastH,tp:performance.now(),e0:rotOnly?0:panE,n0:rotOnly?0:panN,t0:performance.now(),dur:vw?Math.min(1500,Math.max(700,vw.S*500)):Math.min(1400,Math.max(600,520+200*Math.log(1+eff/180))),r0:curRot,sg:dr<0?-1:1,l0:Math.log(s0),ls:Math.log(s1),ls1:Math.log(s1),vw,cy0:cyCur,cy1:cyFor(),
     a:vw?0:far>1100?Math.min(.45,.08+.22*Math.log(far/1100)):0,td:(dmOn&&freeCam&&tq==null)?tiltDyn:null,tq:tq==null?null:tq};
@@ -11797,7 +11802,7 @@ function seasonEnv(){const t=Date.now()-sT0;let a=null,len=0;if(t<20000){a=t;len
 function drawSeasonFx(){
   if(!seasonCur.s||ecoOn||window.__rm)return;
   const env=seasonEnv();if(env<=0){if(sFx.length)sFx.length=0;return}
-  const W=window.innerWidth,H=window.innerHeight,hal=seasonCur.s==='halloween';
+  const W=vpW(),H=vpH(),hal=seasonCur.s==='halloween';
   while(sFx.length<(hal?14:26))sFx.push({x:Math.random()*W,y:Math.random()*H,v:hal?.5+Math.random()*.9:.6+Math.random()*1.1,p:Math.random()*6.28,s:hal?13+Math.random()*9:1.6+Math.random()*2.6,e:['🍂','🦇','🍂','🎃','🍁'][Math.floor(Math.random()*5)]});
   mx.save();
   if(hal){mx.font='16px "Apple Color Emoji","Segoe UI Emoji",sans-serif';mx.textAlign='center';mx.textBaseline='middle';mx.globalAlpha=.8*env}
@@ -11867,7 +11872,7 @@ function drawHeat(){
     for(const k of vis){const i=k.indexOf('_'),la=k.slice(0,i)*.0009,lo=k.slice(i+1)*.0014;if(Math.abs(la-c0.lat)<.04&&Math.abs(lo-c0.lon)<.07)visView.push(la,lo)}}
   if(!visView.length)return;
   const q0=proj(visView[0],visView[1]),q1=q0&&proj(visView[0]+.0009,visView[1]);if(!q0||!q1)return;
-  const rr=Math.max(3,Math.min(26,Math.hypot(q1.x-q0.x,q1.y-q0.y)*.6)),W=innerWidth,H=innerHeight,d=rr*1.7;
+  const rr=Math.max(3,Math.min(26,Math.hypot(q1.x-q0.x,q1.y-q0.y)*.6)),W=vpW(),H=vpH(),d=rr*1.7;
   mx.save();mx.fillStyle='rgba(46,204,113,.34)';
   for(let i=0;i<visView.length;i+=2){const q=proj(visView[i],visView[i+1]);if(!q||q.x<-d||q.x>W+d||q.y<-d||q.y>H+d)continue;mx.fillRect(q.x-d/2,q.y-d/2,d,d)}
   mx.restore();
@@ -13134,7 +13139,7 @@ function bbSnapshot(why){
   const now=Date.now(),cut=now-15*60000,r=route&&route.len>0?route:null;
   const cfg={ver:($('ver')||{}).textContent||'',vbose,vmode,sigDens,terr:terrK,d3:d3K,laneOn,voice:$('voice').checked,camShow:$('camShow').checked,scale:+(+scaleCur||0).toFixed(3),
     tilt:(typeof tiltE==='function')?Math.round(tiltE()):null,online:navigator.onLine!==false,haveTTKey:!!ttKey,gtfs:!!gtfs,trains:trains.length,crossings:crossings.length,vec:!!vecData,
-    signs:signs?{list:signs.list.length,lights:signs.lights.length,haz:signs.haz.length,cells:sgCells.size}:null,lanes:LANEW.size,screen:window.innerWidth+'x'+window.innerHeight,ua:navigator.userAgent};
+    signs:signs?{list:signs.list.length,lights:signs.lights.length,haz:signs.haz.length,cells:sgCells.size}:null,lanes:LANEW.size,screen:vpW()+'x'+vpH(),pageScale:window.visualViewport?Math.round(visualViewport.scale*100)/100:null,ua:navigator.userAgent};
   return {kind:'przejazd-zgloszenie',v:2,t:now,iso:new Date(now).toISOString(),tz:Intl.DateTimeFormat().resolvedOptions().timeZone,why:why||'',
     pos:last?{lat:+last.lat.toFixed(6),lon:+last.lon.toFixed(6)}:null,heading:Math.round(lastH||0),cfg,
     banner:($('bar').dataset.ban||'')+' | '+$('bmain').textContent+' · '+$('bsub').textContent,nav:nav?{txt:nav.txt,dist:nav.dist}:null,
@@ -13464,7 +13469,7 @@ function hrPlan(cam,s,S,kx,sh,kN){   // zdjęcia wysokiej rozdzielczości: {H �
   const quad=(z,r,c)=>{const T=512*HR_RES[z],E=HR_E0+c*T,N=HR_N0-r*T;return [px(E,N),px(E+T,N),px(E,N-T),px(E+T,N-T)]};
   const vis=Q=>!(Math.max(Q[0][0],Q[1][0],Q[2][0],Q[3][0])<0||Math.min(Q[0][0],Q[1][0],Q[2][0],Q[3][0])>S||Math.max(Q[0][1],Q[1][1],Q[2][1],Q[3][1])<0||Math.min(Q[0][1],Q[1][1],Q[2][1],Q[3][1])>S);
   const she=sh?sh[0]:0,shn=sh?sh[1]:0,carX=S/2-she,carY=S/2+shn,top=!(tiltDeg>8);let cx=S/2-she/2,cy=S/2+shn/2;   // auto (kamera) i środek okna: w 3D w połowie drogi do środka płótna (przed autem)
-  if(top){const b=rad(-rotV()),d=(cyCur-.5)*window.innerHeight;cx=carX+d*Math.sin(b);cy=carY-d*Math.cos(b)}   // w widoku z góry – środek ekranu (auto jest niżej)
+  if(top){const b=rad(-rotV()),d=(cyCur-.5)*vpH();cx=carX+d*Math.sin(b);cy=carY-d*Math.cos(b)}   // w widoku z góry – środek ekranu (auto jest niżej)
   const geo=(x,y)=>[cam.lat-(y-S/2)/s/111195,cam.lon+(x-S/2)/s/kx];
   {const g=geo(cx,cy);if(g[0]<ORTO_BB[1]||g[0]>ORTO_BB[3]||g[1]<ORTO_BB[0]||g[1]>ORTO_BB[2])return out}   // poza Polską – zwykłe zdjęcia (i mapa)
   let e0=1e18,e1=-1e18,n0=1e18,n1=-1e18;   // płótno w układzie PL-1992 (prostokąt opisany)
