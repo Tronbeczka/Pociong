@@ -27,9 +27,9 @@ async def main():
         t('domyślnie przy 40 km/h: 2,05 × 1,45 = 2,97 px/m',abs(r['tgt']-2.9725)<.01,r)
         # ustawienie w „Wygląd i mapa”
         u=await pg.evaluate("""()=>{openSettings();setCat('look');const s=$('zoomSel'),g=s.closest('.sc')||s.parentElement;const vis=s.offsetParent!==null;
-          const o=[...s.options].map(x=>[x.value,x.textContent]);closeSettings();return {vis,val:s.value,o,inLook:!!s.closest('[data-cat="look"],#g_look')||vis}}""")
+          const o=[...s.options].map(x=>[x.value,x.textContent]),lab=(s.closest('label')||{}).textContent||'';closeSettings();return {vis,val:s.value,o,lab,inLook:!!s.closest('[data-cat="look"],#g_look')||vis}}""")
         P('ustawienie',u)
-        t('Ustawienia → Wygląd i mapa: „Przybliżenie mapy w czasie jazdy” (małe, średnie, duże, bardzo duże), wybrane „średnie”',u['vis'] and u['val']=='1.45' and [x[0] for x in u['o']]==['1','1.45','2.1','3'] and all(x[1].startswith('Przybliżenie mapy w czasie jazdy: ') for x in u['o']),u)
+        t('Ustawienia → Wygląd i mapa: „Przybliżenie mapy w czasie jazdy” (małe, średnie, duże, bardzo duże), wybrane „średnie”',u['vis'] and u['val']=='1.45' and [x[0] for x in u['o']]==['1','1.45','2.1','3'] and (all(x[1].startswith('Przybliżenie mapy w czasie jazdy: ') for x in u['o']) or (u['lab'].startswith('Przybliżenie mapy w czasie jazdy') and [x[1] for x in u['o']]==['Małe','Średnie','Duże','Bardzo duże'])),u)   # (wersja 246) opis w wierszu, w opcjach same wartości
         # zmiana działa od razu (bez nowego odczytu GPS) i zostaje zapamiętana
         r=await pg.evaluate("()=>{const s=$('zoomSel');s.value='1';s.onchange();return {tgt:Math.round(scaleTgt*1000)/1000,ls:localStorage.getItem('zoomPref')}}")
         t('„małe”: od razu 2,05 px/m przy 40 km/h (jak dotąd), zapamiętane',abs(r['tgt']-2.05)<.01 and r['ls']=='1',r)

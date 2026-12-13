@@ -1,0 +1,52 @@
+/* ===== Wersja 246: wygląd „Semafor” – panele: ustawienia, wyszukiwanie, historia, osiągnięcia, planowanie trasy ===== */
+/* Ustawienia: jeden układ wierszy – opis po lewej zwykłą czcionką, po prawej wartość listy (szara, ze strzałką w dół), przełącznik albo strzałka
+   przejścia. Dotąd listy wyboru miały opis w treści („Motyw: klasyczny”, pogrubione na całą szerokość), a przyciski były pogrubione – trzy różne wyglądy. */
+#settings label>select,#settings label.selRow>select{flex:0 1 auto;width:auto;max-width:54%;min-width:0;margin:0;padding:6px 20px 6px 0;
+ font-weight:500;color:var(--mut);text-align:right;text-align-last:right;text-overflow:ellipsis;white-space:nowrap;overflow:hidden;
+ -webkit-appearance:none;appearance:none;background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a94a3' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") right center/15px no-repeat}
+#settings label.selRow>span,#settings label>span:first-child{flex:1 1 auto;min-width:0;line-height:1.25}
+#settings label{font-weight:500;min-height:52px}
+#settings button.sec{font-weight:500;min-height:52px}
+#settings button.sec .val{margin-left:auto;padding-left:12px;color:var(--mut);font-weight:500;white-space:nowrap}
+#settings button.sec .val+*{margin-left:8px}
+#settings button.sec:has(.val)::after{margin-left:8px}
+/* wyszukiwanie: wyniki z ikoną miejsca, nazwa pogrubiona, miejscowość szara */
+#srchSug>div{position:relative;padding:12px 8px 12px 48px;border-bottom:1px solid var(--u-hair)}
+#srchSug>div:last-child{border-bottom:0}
+#srchSug>div::before{content:"";position:absolute;left:6px;top:50%;width:32px;height:32px;margin-top:-16px;border-radius:50%;
+ background:var(--u-accSoft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2.5a7 7 0 0 0-7 7c0 5.2 7 12 7 12s7-6.8 7-12a7 7 0 0 0-7-7z' fill='%234a8ff0'/%3E%3Ccircle cx='12' cy='9.5' r='2.6' fill='%23fff'/%3E%3C/svg%3E") center/17px no-repeat}
+#srchSug>div:not(:has(b)){padding-left:8px;color:var(--u-ink2)}
+#srchSug>div:not(:has(b))::before{display:none}
+#srchSug b{display:block;font-weight:600;font-size:1rem;line-height:1.25}
+#srchSug small{opacity:1;color:var(--u-ink2);font-size:.86rem;margin-top:1px}
+#srchSug>div:active{background:var(--u-surf2)}
+/* historia i inne listy w okienku: nagłówek jak w panelach, wiersze z cienką linią */
+#histbox#histbox{padding:4px 18px 16px;border-radius:24px;box-shadow:0 0 0 1px var(--u-hair),0 18px 48px rgba(8,12,20,.30)}
+#histbox h3{font:700 1.45rem/1.2 var(--u-num);letter-spacing:.003em;margin:14px 0 6px}
+#histbox .it{padding:11px 0;border-top:1px solid var(--u-hair)}
+#histbox .it b{font-weight:600}
+#histbox small{opacity:1;color:var(--u-ink2)}
+#histbox>button{min-height:44px;margin:12px 8px 0 0;padding:10px 18px;border-radius:14px;background:var(--u-surf2);color:var(--u-ink);font-weight:600;box-shadow:none}
+/* osiągnięcia: wyzwania dnia jako lista z paskiem postępu (dotąd znaki ⬜ / ✅) */
+#achCh#achCh{max-width:620px;margin:14px auto;line-height:1.35;background:var(--card);border-radius:20px;padding:4px 16px 2px;box-shadow:0 0 0 1px var(--line)}
+#achCh .chHd{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:11px 0 7px}
+#achCh .chHd b{font:700 1.2rem/1.2 var(--u-num);letter-spacing:.003em}
+#achCh .chHd small{color:var(--mut);font-weight:600}
+#achCh .chIt{display:grid;grid-template-columns:24px minmax(0,1fr) auto;align-items:center;column-gap:12px;padding:11px 0;border-top:1px solid var(--line)}
+#achCh .chIt i{width:24px;height:24px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--line)}
+#achCh .chIt.ok i{box-shadow:none;background:var(--z-go) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E") center/15px no-repeat}
+#achCh .chIt span b{display:block;font-weight:600;font-size:.98rem}
+#achCh .chIt em{display:block;height:4px;border-radius:2px;margin-top:7px;background:linear-gradient(90deg,var(--acc) calc(var(--p,0)*100%),var(--line) 0)}
+#achCh .chIt.ok em{background:var(--z-go)}
+#achCh .chIt small{color:var(--mut);font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+#achCh .chWk{border-top:1px solid var(--line);padding:12px 0}
+#achCh .chWk summary{display:flex;align-items:center;justify-content:space-between;font-weight:600;cursor:pointer;list-style:none}
+#achCh .chWk summary::-webkit-details-marker{display:none}
+#achCh .chWk summary::after{content:"";width:16px;height:16px;flex:none;transition:transform .2s;
+ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a94a3' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") center/contain no-repeat}
+#achCh .chWk[open] summary::after{transform:rotate(180deg)}
+#achCh .chWk>div{padding-top:8px;color:var(--mut);font-size:.92rem;line-height:1.5}
+#achCh .chWk>div b{color:var(--tx)}
+/* planowanie trasy: najpierw cel i podsumowanie trasy, wybór wyglądu auta na końcu */
+#pick .lbl.carLbl{margin-top:18px}
+/* ===== END Wersja 246 ===== */

@@ -320,3 +320,10 @@ Każda wersja: `jz/patchNNN.py` (`python3 patchNNN.py poprzednia.html wynik.html
 - zmiany: baner grafitowy (bursztyn z ciemnym tekstem, czerwień – tylko ostrzeżenia), hierarchia wskazówki (odległość 34 px, ulica 25 px, czasownik obok odległości, pas „Potem” – tło rysowane cieniem bez rozmycia, tekst w polu treści banera), `bigSet()` – tytuł w częściach (`.vb`, `.sep`, `.st`; `#big` ma `display:contents`, tekst całości bez zmian), przyciski 50 px, w poziomie podgląd skrzyżowania dopasowany do miejsca nad znakiem ograniczenia
 - zmienione testy (zmiana zamierzona): `t_v231` mierzy `#big .st` (`#big` nie ma własnego prostokąta), `t_v232` – baner na zdjęciach taki jak na rysowanej mapie (grafitowy), `t_v239` – tło banera od krawędzi, znak manewru i odległość odsunięte o margines (bez osobnego tła pod strzałką)
 - regresja wersji 245: t_v245, t_v244, t_v243, t_v242, t_v241, t_v240, t_v239, t_v238, t_v237, t_v236, t_v235, t_v234, t_v233, t_v232, t_v231, t_core, t_hold, t_junc, t_v210, t_plates, t_gest – zaliczone; `x236soak.py vec 1` – 0 błędów
+
+## Wersja 246 – wygląd „Semafor”: panele
+
+- `jz/patch246.py` (wkleja `jz/design/v246.css`), `pwt/t_v246.py` (`APP=v246.html VER="wersja 246" python3 t_v246.py`); przegląd: `pwt/xaudit2.py` (panele z podstawioną odpowiedzią Photon), `pwt/xplan.py` (planowanie trasy), `pwt/xsetdump.py` (lista wierszy ustawień)
+- zmiany: listy wyboru w ustawieniach z opisem w treści opcji („Motyw: klasyczny”) zamienione na wiersz `label.selRow` (opis + sama wartość; obserwator zdejmuje opis po odbudowaniu opcji, np. lista głosów), „Mapa … Wektorowa”, wyniki wyszukiwania z ikoną, przyciski okienka historii, wyzwania dnia (`.chIt`, pasek `--p`), w planowaniu trasy „Samochód na mapie” na końcu `#rt`
+- zmieniony test: `t_v241` – opis przybliżenia w wierszu, w opcjach same wartości (Małe, Średnie, Duże, Bardzo duże)
+- regresja wersji 246: t_v246, t_v245 … t_v231, t_core, t_hold, t_junc, t_v210, t_plates, t_gest – zaliczone; `x236soak.py orto 0` – 0 błędów
