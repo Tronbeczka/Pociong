@@ -1,0 +1,12 @@
+/* ===== Wersja 248: wygląd „Semafor” – tablety i szerokie ekrany, nagłówki ustawień ===== */
+/* Na tablecie i komputerze baner, pasek stanu i pasek dolny miały całą szerokość ekranu (1180 px – napisy przy lewej krawędzi, reszta pusta).
+   Teraz najwyżej 640 px, przy lewej krawędzi; pasy ruchu pod banerem. Telefony bez zmian. */
+@media (min-width:700px) and (min-height:541px){
+ #banner#banner,#strip#strip{width:min(640px,calc(100% - 24px));margin-left:12px}
+ #lanes#lanes{margin-left:calc(12px + max(0px,(min(640px,100vw - 24px) - 100%) / 2))}
+ #bar#bar{right:auto;width:min(640px,calc(100% - 20px))}
+}
+/* nagłówki działów w ustawieniach: ikona na kolorowym kafelku – jak na liście kategorii (dotąd biały kafelek z szarą ikoną) */
+#settings h3>i.sIc{background:linear-gradient(155deg,var(--c1,#7b8698),var(--c2,#4a5365));color:#fff;box-shadow:none}
+#settings h3>i.sIc svg.ic{width:18px;height:18px;color:#fff;stroke-width:2.2}
+/* ===== END Wersja 248 ===== */

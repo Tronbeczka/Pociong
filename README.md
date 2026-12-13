@@ -332,3 +332,8 @@ Każda wersja: `jz/patchNNN.py` (`python3 patchNNN.py poprzednia.html wynik.html
 
 - `jz/patch247.py` (wkleja `jz/design/v247.css`), `pwt/t_v247.py` (karta pociągu z podstawionym `gtfsApproach` i pociągiem z torem; alarm); przegląd: `pwt/xalert.py` (przejazd i pociąg jak w dawnym trybie demo: daleko, blisko, alarm, fotoradar), `pwt/xtcard.py` (karta pociągu wypełniona ręcznie), `pwt/xaudit3.py` (ekran powitalny, wprowadzenie, HUD, ustawienia)
 - regresja wersji 247: t_v247, t_v246 … t_v231, t_core, t_hold, t_junc, t_v210, t_plates, t_gest – zaliczone
+
+## Wersja 248 – wygląd „Semafor”: tablety i szerokie ekrany
+
+- `jz/patch248.py` (wkleja `jz/design/v248.css`), `pwt/t_v248.py` (tablet 1180×820 i 820×1180, telefon pionowo i poziomo bez zmian, kafelek nagłówka ustawień); przegląd: `pwt/xaudit4.py` (pasy ruchu, cała trasa, duży interfejs, dojazd do celu)
+- regresja wersji 248: t_v248, t_v247 … t_v231, t_core, t_hold, t_junc, t_v210, t_plates, t_gest – zaliczone
