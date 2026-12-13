@@ -327,3 +327,8 @@ Każda wersja: `jz/patchNNN.py` (`python3 patchNNN.py poprzednia.html wynik.html
 - zmiany: listy wyboru w ustawieniach z opisem w treści opcji („Motyw: klasyczny”) zamienione na wiersz `label.selRow` (opis + sama wartość; obserwator zdejmuje opis po odbudowaniu opcji, np. lista głosów), „Mapa … Wektorowa”, wyniki wyszukiwania z ikoną, przyciski okienka historii, wyzwania dnia (`.chIt`, pasek `--p`), w planowaniu trasy „Samochód na mapie” na końcu `#rt`
 - zmieniony test: `t_v241` – opis przybliżenia w wierszu, w opcjach same wartości (Małe, Średnie, Duże, Bardzo duże)
 - regresja wersji 246: t_v246, t_v245 … t_v231, t_core, t_hold, t_junc, t_v210, t_plates, t_gest – zaliczone; `x236soak.py orto 0` – 0 błędów
+
+## Wersja 247 – wygląd „Semafor”: ostrzeżenia
+
+- `jz/patch247.py` (wkleja `jz/design/v247.css`), `pwt/t_v247.py` (karta pociągu z podstawionym `gtfsApproach` i pociągiem z torem; alarm); przegląd: `pwt/xalert.py` (przejazd i pociąg jak w dawnym trybie demo: daleko, blisko, alarm, fotoradar), `pwt/xtcard.py` (karta pociągu wypełniona ręcznie), `pwt/xaudit3.py` (ekran powitalny, wprowadzenie, HUD, ustawienia)
+- regresja wersji 247: t_v247, t_v246 … t_v231, t_core, t_hold, t_junc, t_v210, t_plates, t_gest – zaliczone
