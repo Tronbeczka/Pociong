@@ -1704,7 +1704,7 @@ body.orto:not(.night){--z-go:#5fd68a;--z-amb:#ffb74d;--z-red:#ff6b60}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 248</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 249</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -2023,7 +2023,7 @@ function barTrip0(){
     const eta=new Date(Date.now()+mins*60000).toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'});
     m.textContent=fmtMin(mins);sb.textContent=fmtD(rem)+' · przyjazd '+eta+(route.jamD!=null?' · korek za '+fmtD(route.jamD):'');return}
   m.textContent=new Date().toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'});
-  sb.textContent='Bez trasy';
+  sb.textContent='Dotknij, aby wyznaczyć trasę';   // Wersja 249: dotknięcie paska otwiera planowanie trasy (dotąd „Bez trasy”, dotknięcie nic nie robiło)
 }
 function fillVoices(){
   const sel=$('vsel'),vs=plVoices();if(!sel)return;
@@ -3493,7 +3493,7 @@ function routeOverview(){   // przegląd całej pozostałej trasy w czasie jazdy
   if(panGlide&&panGlide.keep)return;
   if(!fitFly(true)&&ovw)ovAuto();
 }
-$('ovBtn').onclick=routeOverview;$('bmid').onclick=routeOverview;
+$('ovBtn').onclick=routeOverview;$('bmid').onclick=()=>{if(!route&&!window.preview&&!window.browse&&!demo){showPlanner();return}routeOverview()};   // Wersja 249: bez trasy – planowanie trasy (dotąd dotknięcie nic nie robiło)
 function enterPreview(r){
   dropResume();   // sam podgląd z wybranego startu to nie jazda
   if(watchId!=null){navigator.geolocation.clearWatch(watchId);watchId=null}
