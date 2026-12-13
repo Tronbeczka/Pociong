@@ -337,3 +337,8 @@ Każda wersja: `jz/patchNNN.py` (`python3 patchNNN.py poprzednia.html wynik.html
 
 - `jz/patch248.py` (wkleja `jz/design/v248.css`), `pwt/t_v248.py` (tablet 1180×820 i 820×1180, telefon pionowo i poziomo bez zmian, kafelek nagłówka ustawień); przegląd: `pwt/xaudit4.py` (pasy ruchu, cała trasa, duży interfejs, dojazd do celu)
 - regresja wersji 248: t_v248, t_v247 … t_v231, t_core, t_hold, t_junc, t_v210, t_plates, t_gest – zaliczone
+
+## Wersja 249 – pasek dolny bez trasy
+
+- `jz/patch249.py`, `pwt/t_v249.py` (podpowiedź mieści się w jednej linii na 390×844, 375×667 i 844×390; dotknięcie bez trasy – planowanie, z trasą – `routeOverview` jak dotąd)
+- regresja wersji 249: t_v249, t_v248 … t_v231, t_core, t_hold, t_junc, t_v210, t_plates, t_gest – zaliczone
