@@ -1476,6 +1476,18 @@ body.orto:not(.night){--z-go:#5fd68a;--z-amb:#ffb74d;--z-red:#ff6b60}
  box-shadow:0 0 0 3px rgba(255,255,255,.14),0 10px 26px rgba(0,0,0,.35)}
 #alarm .lamps i{width:38px;height:38px;background:radial-gradient(circle at 40% 35%,#ffe1db 0,#ff5a4a 34%,#d1180c 72%);box-shadow:0 0 22px 7px rgba(255,70,52,.7)}
 /* ===== END Wersja 247 ===== */
+/* ===== Wersja 248: wygląd „Semafor” – tablety i szerokie ekrany, nagłówki ustawień ===== */
+/* Na tablecie i komputerze baner, pasek stanu i pasek dolny miały całą szerokość ekranu (1180 px – napisy przy lewej krawędzi, reszta pusta).
+   Teraz najwyżej 640 px, przy lewej krawędzi; pasy ruchu pod banerem. Telefony bez zmian. */
+@media (min-width:700px) and (min-height:541px){
+ #banner#banner,#strip#strip{width:min(640px,calc(100% - 24px));margin-left:12px}
+ #lanes#lanes{margin-left:calc(12px + max(0px,(min(640px,100vw - 24px) - 100%) / 2))}
+ #bar#bar{right:auto;width:min(640px,calc(100% - 20px))}
+}
+/* nagłówki działów w ustawieniach: ikona na kolorowym kafelku – jak na liście kategorii (dotąd biały kafelek z szarą ikoną) */
+#settings h3>i.sIc{background:linear-gradient(155deg,var(--c1,#7b8698),var(--c2,#4a5365));color:#fff;box-shadow:none}
+#settings h3>i.sIc svg.ic{width:18px;height:18px;color:#fff;stroke-width:2.2}
+/* ===== END Wersja 248 ===== */
 </style>
 </head>
 <body>
@@ -1692,7 +1704,7 @@ body.orto:not(.night){--z-go:#5fd68a;--z-amb:#ffb74d;--z-red:#ff6b60}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 247</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 248</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -4583,6 +4595,7 @@ var setCat;   // przełącza kategorię ustawień ('' = lista)
     b.onclick=()=>setCat(c[0]);(c[5]==='own'?homeOwn:home).appendChild(b);c.title=c[2];
   }
   SB.insertBefore(home,secs[0]);SB.insertBefore(grpHd,secs[0]);SB.insertBefore(homeOwn,secs[0]);
+  for(const x of secs){const i=x.querySelector('h3>i'),cc=CATC[x.dataset.cat]||CATC.about;if(i){i.classList.add('sIc');i.style.setProperty('--c1',cc[0]);i.style.setProperty('--c2',cc[1])}}   // Wersja 248: kolor kategorii także w nagłówkach działów
   setCat=k=>{
     if(k&&!OWNER&&(CATS.find(x=>x[0]===k)||[])[5]==='own')k='';
     S.dataset.cat=k||'';
