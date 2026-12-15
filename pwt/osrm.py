@@ -44,7 +44,7 @@ def nearest(G,la,lo):
                     if d<bd:bd=d;best=nid
         if best is not None and r>=1:break
     return best
-def route(pts):
+def route(pts,pen=None):
     G=graph();W=data()['W'];path=[];edges=[]
     for (la1,lo1),(la2,lo2) in zip(pts,pts[1:]):
         s=nearest(G,la1,lo1);t=nearest(G,la2,lo2)
@@ -54,7 +54,7 @@ def route(pts):
             if u==t:break
             if d>dist.get(u,1e18):continue
             for v,L,T,wid in G['adj'].get(u,()):
-                nd=d+T
+                nd=d+(T*pen.get((u,v),1) if pen else T)
                 if nd<dist.get(v,1e18):dist[v]=nd;prev[v]=(u,L,T,wid);heapq.heappush(pq,(nd,v))
         if t not in prev and s!=t:return None
         seq=[];v=t
@@ -64,6 +64,18 @@ def route(pts):
         for e in seq:path.append(e[1]);edges.append(e)
     return path,edges
 def name_of(tg):return tg.get('name') or tg.get('ref') or ''
+def ref_of(tg):return tg.get('ref') or ''
+def dest_of(tg):
+    # jak lib/destination.lua w OSRM: „destination:ref: destination”, średniki → przecinki; tylko drogi jednokierunkowe
+    ow=tg.get('oneway') in('yes','1','true') or tg.get('junction') in('roundabout','circular') or tg.get('highway')=='motorway'
+    if not ow:return ''
+    dr=tg.get('destination:ref');d=tg.get('destination') or tg.get('destination:street')
+    rv=''
+    if dr:rv+=', '.join(x.strip() for x in dr.split(';'))
+    if d:
+        if dr:rv+=': '
+        rv+=', '.join(x.strip() for x in d.split(';'))
+    return rv
 def steps_of(path,edges):
     G=graph();W=data()['W'];NC=G['NC'];steps=[]
     def mod(dt):
@@ -75,7 +87,7 @@ def steps_of(path,edges):
         if abs(a)>120:return 'sharp '+s
         return s
     def pos(n):a,b=NC[n];return [b,a]
-    cur={'type':'depart','modifier':'','name':name_of(W[edges[0][4]][0]),'dist':0,'dur':0,'loc':pos(path[0]),'exit':None}
+    cur={'type':'depart','modifier':'','name':name_of(W[edges[0][4]][0]),'wid':edges[0][4],'dist':0,'dur':0,'loc':pos(path[0]),'exit':None}
     i=0
     while i<len(edges):
         u,v,L,T,wid=edges[i];tg=W[wid][0]
@@ -91,15 +103,20 @@ def steps_of(path,edges):
                     if G['deg'].get(edges[j][1],0)>=3:ex+=1
                     j+=1
                 bout=brg(*NC[edges[j][0]],*NC[edges[j][1]]) if j<len(edges) else b2
-                steps.append(cur);cur={'type':'roundabout','modifier':mod(bout-bin_),'name':name_of(W[edges[j][4]][0]) if j<len(edges) else '','dist':0,'dur':0,'loc':pos(v),'exit':max(1,ex)}
+                steps.append(cur);cur={'type':'roundabout','modifier':mod(bout-bin_),'name':name_of(W[edges[j][4]][0]) if j<len(edges) else '','wid':edges[j][4] if j<len(edges) else None,'dist':0,'dur':0,'loc':pos(v),'exit':max(1,ex)}
                 # kroki przejazdu po rondzie doliczamy do kroku „rondo”
                 for k in range(i+1,j):cur['dist']+=edges[k][2];cur['dur']+=edges[k][3]
                 i=j;continue
             dt=b2-b1;m=mod(dt);n1=name_of(tg);n2=name_of(tg2)
-            if (m!='straight' and G['deg'].get(v,0)>=3) or (n1!=n2 and G['deg'].get(v,0)>=3 and m not in('straight',)):
-                steps.append(cur);cur={'type':'turn' if n1!=n2 or m!='straight' else 'continue','modifier':m,'name':n2,'dist':0,'dur':0,'loc':pos(v),'exit':None}
+            # wjazd na łącznik (zjazd z autostrady / wjazd na nią) – jak w OSRM: off ramp / on ramp
+            l1=tg.get('highway') in('motorway_link','trunk_link');l2=tg2.get('highway') in('motorway_link','trunk_link')   # jak OSRM: łączniki autostrad i dróg ekspresowych
+            if l2 and not l1 and G['deg'].get(v,0)>=3:
+                a=(dt+540)%360-180
+                steps.append(cur);cur={'type':'off ramp' if tg.get('highway') in('motorway','trunk') else 'on ramp','modifier':m if m not in('straight','uturn') else ('slight right' if a>=0 else 'slight left'),'name':n2,'wid':wid2,'dist':0,'dur':0,'loc':pos(v),'exit':None}
+            elif (m!='straight' and G['deg'].get(v,0)>=3) or (n1!=n2 and G['deg'].get(v,0)>=3 and m not in('straight',)):
+                steps.append(cur);cur={'type':'turn' if n1!=n2 or m!='straight' else 'continue','modifier':m,'name':n2,'wid':wid2,'dist':0,'dur':0,'loc':pos(v),'exit':None}
             elif n1!=n2 and G['deg'].get(v,0)>=3:
-                steps.append(cur);cur={'type':'new name','modifier':'straight','name':n2,'dist':0,'dur':0,'loc':pos(v),'exit':None}
+                steps.append(cur);cur={'type':'new name','modifier':'straight','name':n2,'wid':wid2,'dist':0,'dur':0,'loc':pos(v),'exit':None}
         i+=1
     steps.append(cur);steps.append({'type':'arrive','modifier':'','name':'','dist':0,'dur':0,'loc':pos(path[-1]),'exit':None})
     out=[]
@@ -107,19 +124,38 @@ def steps_of(path,edges):
         m={'type':s['type'],'location':s['loc']}
         if s['modifier']:m['modifier']=s['modifier']
         if s['exit']:m['exit']=s['exit']
-        out.append({'maneuver':m,'name':s['name'],'distance':round(s['dist'],1),'duration':round(s['dur'],1)})
+        o={'maneuver':m,'name':s['name'],'distance':round(s['dist'],1),'duration':round(s['dur'],1)}
+        w=s.get('wid')
+        if w is not None:
+            tg=W[w][0]
+            if ref_of(tg):o['ref']=ref_of(tg)
+            if dest_of(tg):o['destinations']=dest_of(tg)
+        out.append(o)
     return out
+def _rt(path,edges):
+    NC=graph()['NC']
+    coords=[[NC[n][1],NC[n][0]] for n in path]
+    dist=sum(e[2] for e in edges);dur=sum(e[3] for e in edges)
+    st=steps_of(path,edges)
+    return {'geometry':{'type':'LineString','coordinates':coords},'distance':round(dist,1),'duration':round(dur,1),
+        'legs':[{'steps':st,'distance':round(dist,1),'duration':round(dur,1)}]}
 def osrm(url):
     m=re.search(r'/route/v1/driving/([^?]+)',url)
     pts=[(float(b),float(a)) for a,b in (x.split(',') for x in m.group(1).split(';'))]
     r=route(pts)
     if not r:return {'code':'NoRoute','routes':[]}
-    path,edges=r;NC=graph()['NC']
-    coords=[[NC[n][1],NC[n][0]] for n in path]
-    dist=sum(e[2] for e in edges);dur=sum(e[3] for e in edges)
-    st=steps_of(path,edges)
-    return {'code':'Ok','routes':[{'geometry':{'type':'LineString','coordinates':coords},'distance':round(dist,1),'duration':round(dur,1),
-        'legs':[{'steps':st,'distance':round(dist,1),'duration':round(dur,1)}]}],'waypoints':[]}
+    path,edges=r
+    routes=[_rt(path,edges)]
+    # trasa alternatywna (jak alternatives=true w OSRM, tylko dla dwóch punktów): odcinki najlepszej trasy ×1,6; przyjmujemy, gdy najwyżej 40% dłuższa
+    # w czasie i wspólna z najlepszą najwyżej w 70% długości
+    if re.search(r'[?&]alternatives=(true|[1-9])',url) and len(pts)==2:
+        pen={(e[0],e[1]):1.6 for e in edges}
+        r2=route(pts,pen)
+        if r2:
+            p2,e2=r2;d1=sum(e[3] for e in edges);d2=sum(e[3] for e in e2);L2=sum(e[2] for e in e2)
+            sh=sum(e[2] for e in e2 if (e[0],e[1]) in pen)
+            if d2<=1.4*d1 and L2>0 and sh/L2<=0.7:routes.append(_rt(p2,e2))
+    return {'code':'Ok','routes':routes,'waypoints':[]}
 if __name__=='__main__':
     import time,json;t=time.time()
     j=osrm('https://router.project-osrm.org/route/v1/driving/17.0385,51.1079;17.0600,51.1180?overview=full&geometries=geojson&steps=true')

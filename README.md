@@ -342,3 +342,11 @@ Każda wersja: `jz/patchNNN.py` (`python3 patchNNN.py poprzednia.html wynik.html
 
 - `jz/patch249.py`, `pwt/t_v249.py` (podpowiedź mieści się w jednej linii na 390×844, 375×667 i 844×390; dotknięcie bez trasy – planowanie, z trasą – `routeOverview` jak dotąd)
 - regresja wersji 249: t_v249, t_v248 … t_v231, t_core, t_hold, t_junc, t_v210, t_plates, t_gest – zaliczone
+
+## Wersja 250 – numery dróg, kierunki z drogowskazów, bieżąca droga
+
+- `jz/patch250.py`, `jz/design/v250.css`, `pwt/t_v250.py` (tablice A/S/krajowa – czerwona, wojewódzka – żółta, E – zielona; zjazd „A4, 5: Jędrzychowice…”; głos „…, kierunek Jędrzychowice”;
+  tabliczka bieżącej drogi na trasie i bez niej; okienko znaku przy drodze pod górnym paskiem, podgląd skrzyżowania nie nachodzi – pionowo i poziomo)
+- `pwt/osrm.py`: zamiennik serwera tras podaje `ref` i `destinations` kroków (jak OSRM), wjazd na łącznik autostrady / drogi ekspresowej to `on ramp` / `off ramp`,
+  przy `alternatives=true` – trasa alternatywna (odcinki najlepszej ×1,6; najwyżej 40% dłuższa, wspólna część ≤ 70%)
+- regresja wersji 250: t_v250, t_v249 … t_v231, t_core, t_hold, t_junc, t_v210, t_plates, t_gest – zaliczone
