@@ -1749,7 +1749,7 @@ body.orto:not(.night) #limn#limn{--u-surf:rgba(25,30,37,.86);--u-ink:#f2f5f9;--u
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 256</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 257</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -1852,7 +1852,9 @@ const ICO={
  pause:'M8.5 5v14M15.5 5v14',
  undo:'M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3',
  list:'M8 6.5h12M8 12h12M8 17.5h12M4 6.5v.01M4 12v.01M4 17.5v.01',
- map:'M3.5 6.2l5.5-2 6 2 5.5-2v13.6l-5.5 2-6-2-5.5 2zM9 4.2v13.6M15 6.2v13.6'
+ map:'M3.5 6.2l5.5-2 6 2 5.5-2v13.6l-5.5 2-6-2-5.5 2zM9 4.2v13.6M15 6.2v13.6',
+ mop:'M5 9.5h11V14a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5zM16 10.5h1.3a2.6 2.6 0 0 1 0 5.2h-1.8M8.5 3.5v3M12 3.5v3M4.5 21h12',
+ toll:'M6 21V5.5M4 21h4M6 9.5h14v3.5H6zM10.5 9.5v3.5M15 9.5v3.5'
 };
 const icoSvg=(k,c)=>'<svg class="ic'+(c?' '+c:'')+'" viewBox="0 0 24 24" aria-hidden="true"><path d="'+(ICO[k]||ICO.info)+'"/></svg>';
 const _p2d={};
@@ -2396,6 +2398,7 @@ function evaluate(p){
   signCheck(p);
   routeUpdate(p);
   try{oppTick(p)}catch(e){}   // Wersja 253: odcinkowy pomiar prędkości
+  try{tollCheck(p)}catch(e){}   // Wersja 257: punkt poboru opłat
   try{crUpd(p)}catch(e){}   // Wersja 250: nazwa i numer bieżącej drogi (po ustaleniu położenia na trasie)
   if(!demo&&gtfsCenter&&!ttBusy&&Date.now()-lastRecentre>600000&&dist(gtfsCenter.lat,gtfsCenter.lon,p.lat,p.lon)>100000){lastRecentre=Date.now();loadTimetable(true)}
   if(!demo&&(!lastFetch||dist(lastFetch.lat,lastFetch.lon,p.lat,p.lon)>1500)&&Date.now()-xErr>Math.min(60000,6000*Math.pow(2,Math.max(0,xFails-1))))loadCrossings(p.lat,p.lon);
@@ -3393,15 +3396,41 @@ async function loadWeather(R){
 }
 // ---- Parkingi przy celu i stacje paliw przy trasie (OpenStreetMap) ----
 var poi=[];
+// Wersja 257: MOP przy trasie po prawej stronie kierunku jazdy (do 250 m od trasy)
+function poiSide(R,x){
+  if(!R||!R.pts||R.pts.length<2)return false;
+  const m=projRoute(R,x.lat,x.lon,0,R.pts.length-2);if(!m||m.off>250)return false;
+  const i=Math.max(0,Math.min(R.pts.length-2,m.i)),a=R.pts[i],b=R.pts[i+1],kx=111195*Math.cos(rad(a[0]));
+  const ux=(b[1]-a[1])*kx,uy=(b[0]-a[0])*111195,vx=(x.lon-a[1])*kx,vy=(x.lat-a[0])*111195;
+  return ux*vy-uy*vx<0||m.off<25;   // po prawej (albo tuż przy drodze)
+}
+// bramki i MOP-y przed autem: odległość po trasie (położenie na trasie liczone raz na trasę)
+function poiAhead(kind,max){
+  if(!route||!route.pts||route.pts.length<2||!poi.length)return null;
+  let b=null;
+  for(const o of poi){if(o.kind!==kind)continue;
+    if(!o.ra||o.ra.sid!==route.sid){const m=projRoute(route,o.lat,o.lon,0,route.pts.length-2);o.ra={sid:route.sid,al:m.along,off:m.off}}
+    if(o.ra.off>(kind==='mop'?250:150))continue;const d=o.ra.al-(route.along||0);if(d>30&&d<max&&(!b||d<b.d))b={o,d}}
+  return b;
+}
+function tollCheck(p){   // Wersja 257: „Za kilometr punkt poboru opłat” – raz na bramki
+  if(!route||window.preview||(p.speed||0)<8)return;
+  const t=poiAhead('toll',1300);if(!t||t.d<350)return;
+  const k='toll'+Math.round(t.o.ra.al/500)+'.'+route.sid;if(tollSaid.has(k))return;tollSaid.add(k);   // raz na bramki (także w korku przed nimi)
+  say(k,'Za '+(t.d>=850?'kilometr':Math.round(t.d/100)*100+' metrów')+' punkt poboru opłat.',[100],'Punkt poboru opłat');
+}
+var tollSaid=new Set();
 async function loadPoi(R){
   R.poiAt=R.along||0;
   try{
     const b=R.pts[R.pts.length-1],sample=[];
-    for(let d=R.along;d<=Math.min(R.len,R.along+40000);d+=2500){const q=routeAt(R,d);sample.push(q[0].toFixed(5),q[1].toFixed(5))}
-    const q='[out:json][timeout:25];(nwr(around:450,'+b[0]+','+b[1]+')[amenity=parking][access!~"private|customers|no"];'+(sample.length>=4?'nwr(around:140,'+sample.join(',')+')[amenity~"^(fuel|charging_station)$"];':'')+');out center tags 80;';
+    for(let d=R.along;d<=Math.min(R.len,R.along+40000);d+=1000){const q=routeAt(R,d);sample.push(q[0].toFixed(5),q[1].toFixed(5))}   // Wersja 257: co 1 km (dotąd 2,5 km)
+    const L=sample.join(',');
+    const q='[out:json][timeout:25];(nwr(around:450,'+b[0]+','+b[1]+')[amenity=parking][access!~"private|customers|no"];'+(sample.length>=4?'nwr(around:140,'+L+')[amenity~"^(fuel|charging_station)$"];nwr(around:300,'+L+')[highway~"^(rest_area|services)$"];node(around:150,'+L+')[barrier=toll_booth];':'')+');out center tags 160;';
     const j=await fetchOverpass(q);
     if(route!==R)return;
-    window._poiR=R;poi=(j.elements||[]).map(e=>({id:e.id,kind:e.tags&&e.tags.amenity==='fuel'?'fuel':e.tags&&e.tags.amenity==='charging_station'?'charge':'parking',lat:e.lat??(e.center&&e.center.lat),lon:e.lon??(e.center&&e.center.lon),name:(e.tags&&(e.tags.name||e.tags.brand))||'',fee:e.tags&&e.tags.fee,cap:e.tags&&e.tags.capacity})).filter(x=>x.lat!=null);
+    window._poiR=R;poi=(j.elements||[]).map(e=>{const t=e.tags||{};return {id:e.id,kind:t.highway==='rest_area'||t.highway==='services'?'mop':t.barrier==='toll_booth'?'toll':t.amenity==='fuel'?'fuel':t.amenity==='charging_station'?'charge':'parking',svc:t.highway==='services',lat:e.lat??(e.center&&e.center.lat),lon:e.lon??(e.center&&e.center.lon),name:(t.name||t.brand)||'',fee:t.fee,cap:t.capacity}}).filter(x=>x.lat!=null);
+    poi=poi.filter(x=>x.kind!=='mop'||poiSide(R,x));   // Wersja 257: MOP tylko po naszej stronie drogi (na autostradzie ten z drugiej strony jest niedostępny)
     fuelPlan();
     const np=poi.filter(x=>x.kind==='parking').length;
     if(np){
@@ -4232,8 +4261,8 @@ function fatigue(p){
   if((p.speed||0)>2){drv.s+=dt;drv.stop=0}else{drv.stop+=dt;if(drv.stop>600)drv.s=0}
   if(drv.s>7200&&now-drv.said>1800000){
     drv.said=now;
-    let near=null,nd=1e9;poi.forEach(x=>{const d=dist(p.lat,p.lon,x.lat,x.lon);if(d<nd){nd=d;near=x}});
-    const where=near&&nd<15000?' Najbliżej jest '+(near.kind==='fuel'?'stacja paliw':near.kind==='charge'?'ładowarka':'parking')+' za około '+(nd>=1000?(nd/1000).toFixed(1).replace('.',',')+' kilometra':Math.round(nd/100)*100+' metrów')+'.':'';
+    let near=null,nd=1e9;poi.forEach(x=>{if(x.kind==='toll')return;const d=dist(p.lat,p.lon,x.lat,x.lon);if(d<nd){nd=d;near=x}});
+    const where=near&&nd<15000?' Najbliżej jest '+(near.kind==='mop'?'miejsce obsługi podróżnych':near.kind==='fuel'?'stacja paliw':near.kind==='charge'?'ładowarka':'parking')+' za około '+(nd>=1000?(nd/1000).toFixed(1).replace('.',',')+' kilometra':Math.round(nd/100)*100+' metrów')+'.':'';
     say('rest','Jedzie Pan już ponad dwie godziny. Proszę rozważyć krótki postój.'+where,[150,100,150],'Proszę rozważyć postój');
   }
 }
@@ -5576,11 +5605,14 @@ setInterval(()=>{
   if(route&&route.wx&&!pv){const nw=route.wx.find(w=>w.d!=null&&w.d>(route.along||0)+2000&&w.kd!=='bez opadów');if(nw)chips.push('<span class="'+(nw.kd==='burza'||nw.kd==='gołoledź'?'w':nw.kd==='deszcz'?'w1':'w2')+'">'+wxSvg(nw.code,nw.kd)+nw.kd+' za '+Math.max(1,Math.round((nw.d-(route.along||0))/1000))+' km</span>')}
   if(route&&!window.preview&&last&&route.off<=120&&route.pts&&route.pts.length>=3){
     const fm=m=>m>=1000?(m/1000).toFixed(1).replace('.',',')+' km':Math.round(m/10)*10+' m',it=[];
-    (typeof aheadList!=='undefined'?aheadList:[]).slice(0,2).forEach(a=>it.push([a.d,icoSvg('train')+fm(a.d)]));
+    (typeof aheadList!=='undefined'?aheadList:[]).slice(0,2).forEach(a=>it.push([a.d,icoSvg('train')+fm(a.d),'x']));
     const near=(arr,max,off)=>{let b=null;for(const o of arr){const m=projRoute(route,o.lat,o.lon,0,route.pts.length-2);const d=m.along-route.along;if(m.off<off&&d>20&&d<max&&(!b||d<b))b=d}return b};
     if($('camShow').checked){const d=near(cams,8000,25);if(d!=null)it.push([d,icoSvg('cam')+fm(d)])}
     const df=near(poi.filter(x=>x.kind===(fuel.ev?'charge':'fuel')),30000,200);if(df!=null)it.push([df,icoSvg(fuel.ev?'bolt':'fuel')+fm(df)]);
-    it.sort((a,b)=>a[0]-b[0]);it.slice(0,4).forEach(x=>chips.push('<span>'+x[1]+'</span>'));
+    {const m=poiAhead('mop',40000);if(m)it.push([m.d,icoSvg('mop')+'MOP '+fm(m.d)])}   // Wersja 257
+    {const t=poiAhead('toll',30000);if(t)it.push([t.d,icoSvg('toll')+'bramki '+fm(t.d)])}   // z napisem – sam szlaban myliłby się z zaporą przejazdu kolejowego
+    const xi=it.filter(x=>x[2]==='x'),oi=it.filter(x=>x[2]!=='x').sort((a,b)=>a[0]-b[0]).slice(0,4-xi.length);   // przejazdy kolejowe zawsze, reszta – najbliższe
+    xi.concat(oi).sort((a,b)=>a[0]-b[0]).forEach(x=>chips.push('<span>'+x[1]+'</span>'));
   }
   el.innerHTML=chips.join('');el.style.display=chips.length?'flex':'none';
 },3000);
@@ -8635,6 +8667,12 @@ function placeEvents(){
   C.sort((a,b)=>a.pr-b.pr);return sgPlaceAll(C,3);
 }
 function poiGfx(c,u,kind){
+  if(kind==='mop'){   // Wersja 257: niebieska tabliczka „MOP”
+    c.beginPath();c.roundRect?c.roundRect(-u*1.7,-u,u*3.4,u*2,u*.4):c.rect(-u*1.7,-u,u*3.4,u*2);c.fillStyle='#1a73e8';c.fill();c.lineWidth=Math.max(1.4,u*.18);c.strokeStyle='#fff';c.stroke();
+    c.fillStyle='#fff';c.font='700 '+Math.round(u*1.05)+'px '+FONT_NUM;c.textAlign='center';c.textBaseline='middle';c.fillText('MOP',0,u*.06);return}
+  if(kind==='toll'){   // bramki: szlaban na bursztynowym polu
+    c.beginPath();c.roundRect?c.roundRect(-u,-u,u*2,u*2,u*.4):c.rect(-u,-u,u*2,u*2);c.fillStyle='#e37400';c.fill();c.lineWidth=Math.max(1.4,u*.18);c.strokeStyle='#fff';c.stroke();
+    c.strokeStyle='#fff';c.lineCap='round';c.lineWidth=Math.max(1.3,u*.22);c.beginPath();c.moveTo(-u*.5,u*.62);c.lineTo(-u*.5,-u*.55);c.moveTo(-u*.5,-u*.12);c.lineTo(u*.62,-u*.12);c.stroke();return}
   c.beginPath();c.roundRect?c.roundRect(-u,-u,u*2,u*2,u*.4):c.rect(-u,-u,u*2,u*2);
   c.fillStyle=kind==='parking'?'#1a73e8':kind==='charge'?'#188038':'#e65100';c.fill();c.lineWidth=Math.max(1.4,u*.18);c.strokeStyle='#fff';c.stroke();
   c.fillStyle='#fff';c.font='700 '+Math.round(u*1.4)+'px '+FONT_NUM;c.textAlign='center';c.textBaseline='middle';
@@ -8647,9 +8685,10 @@ function placePoi(){   // parkingi i stacje przy trasie: najbliższe autu najpie
     const d=dist(car.lat,car.lon,o.lat,o.lon);
     if(o.kind==='parking'&&d>1100)continue;
     if((o.kind==='fuel'||o.kind==='charge')&&d>1500)continue;
+    if((o.kind==='mop'||o.kind==='toll')&&d>3000)continue;   // Wersja 257
     const q=proj(o.lat,o.lon);if(!q||q.x<-20||q.x>W+20||q.y<-20||q.y>H+20)continue;
-    const u=Math.max(7,Math.min(10.5,8.5*q.k)),b=u*1.1+.6;
-    C.push({x:q.x,y:q.y,u,kind:o.kind,box:[q.x-b,q.y-b,q.x+b,q.y+b],key:'poi'+(o.id!=null?o.id:o.lat.toFixed(5)+','+o.lon.toFixed(5)),pr:d});
+    const u=Math.max(7,Math.min(10.5,8.5*q.k)),b=u*1.1+.6,bw=o.kind==='mop'?u*1.8+.6:b;
+    C.push({x:q.x,y:q.y,u,kind:o.kind,box:[q.x-bw,q.y-b,q.x+bw,q.y+b],key:'poi'+(o.id!=null?o.id:o.lat.toFixed(5)+','+o.lon.toFixed(5)),pr:d});
   }
   C.sort((a,b)=>a.pr-b.pr);return sgPlaceAll(C,sgGap());
 }
