@@ -1618,6 +1618,10 @@ body.orto:not(.night) #limn#limn{--u-surf:rgba(25,30,37,.86);--u-ink:#f2f5f9;--u
   <label style="font-size:.9rem"><input type="checkbox" id="vcNav" checked> Głos: skręty i pasy</label>
   <label style="font-size:.9rem"><input type="checkbox" id="vcRoad" checked> Głos: znaki, korki, limity</label>
   <label style="font-size:.9rem"><input type="checkbox" id="eco"> Tryb oszczędny baterii</label>
+  <label style="font-size:.9rem"><input type="checkbox" id="cvOn" checked> Ostrzegaj o ostrych zakrętach</label>
+  <label style="font-size:.9rem"><input type="checkbox" id="mopOn" checked> MOP-y i bramki na trasie</label>
+  <label style="font-size:.9rem"><input type="checkbox" id="pkOn" checked> Proponuj parking przy celu</label>
+  <label style="font-size:.9rem"><input type="checkbox" id="crOn" checked> Nazwa drogi nad paskiem dolnym</label>
   <label style="font-size:.9rem"><input type="checkbox" id="dmCb" checked> Widok kierowcy podczas trasy (szersze drogi, strzałki na trasie)</label>
   <label><input type="checkbox" id="laneCb"> Linie pasów na jezdni (dane z OpenStreetMap)</label>
   <label><input type="checkbox" id="ortoCb"> Zdjęcia lotnicze zamiast rysowanej mapy (Geoportal, tylko Polska; zużywa więcej danych)</label>
@@ -1749,7 +1753,7 @@ body.orto:not(.night) #limn#limn{--u-surf:rgba(25,30,37,.86);--u-ink:#f2f5f9;--u
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 259</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 260</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -3210,7 +3214,7 @@ function crDraw(g){
 function crVis(){   // widoczna przy jeździe (bez podglądu trasy i oglądania miejsc); karta pociągu i planowanie trasy mają pierwszeństwo
   const e=$('curRoad');if(!e)return;
   const tc=$('tcard'),pk=$('pick');
-  const on=!!crK&&!!last&&Date.now()-crSeen<20000&&!oppOn()&&!window.preview&&!window.browse&&!(tc&&tc.style.display==='flex')&&!(pk&&pk.style.display!=='none'&&pk.offsetHeight>0);
+  const on=featOn('crOn')&&!!crK&&!!last&&Date.now()-crSeen<20000&&!oppOn()&&!window.preview&&!window.browse&&!(tc&&tc.style.display==='flex')&&!(pk&&pk.style.display!=='none'&&pk.offsetHeight>0);
   if(!on){if(e.style.display!=='none')e.style.display='none';return}
   if(e.style.display!=='flex')e.style.display='flex';
   crPlace();
@@ -3407,6 +3411,7 @@ function poiSide(R,x){
 }
 // bramki i MOP-y przed autem: odległość po trasie (położenie na trasie liczone raz na trasę)
 function poiAhead(kind,max){
+  if((kind==='mop'||kind==='toll')&&!featOn('mopOn'))return null;   // Wersja 260
   if(!route||!route.pts||route.pts.length<2||!poi.length)return null;
   let b=null;
   for(const o of poi){if(o.kind!==kind)continue;
@@ -3422,6 +3427,7 @@ function parkCand(){   // najbliższy parking przy celu (do 450 m od celu) albo 
   return b;
 }
 function parkCheck(p){
+  if(!featOn('pkOn'))return;
   if(!route||window.preview||demo||!endPt||pkGoal||rerouting||!(route.len>2500))return;
   const rem=route.len-(route.along||0);if(rem>1500||rem<300)return;
   const key=endPt.lat.toFixed(5)+','+endPt.lon.toFixed(5);if(pkOffered===key)return;
@@ -4904,13 +4910,13 @@ var setCat;   // przełącza kategorię ustawień ('' = lista)
 {
   const G=k=>document.querySelector('#settings .sc[data-g="'+k+'"]');
   const mv=(g,ids)=>ids.forEach(id=>{const e=$(id);if(!e)return;const n=e.tagName==='LABEL'||e.tagName==='SELECT'||e.tagName==='BUTTON'||e.tagName==='DIV'?e:(e.closest('label')||e);G(g).appendChild(n)});
-  mv('look',['night','mapmode','ortoCb','ortoHrSt','zoomSel','theme','uiSize','autonight','dimOn','dmCb','laneCb','leCb','sigDens','terrSel','det3Sel']);
+  mv('look',['night','mapmode','ortoCb','ortoHrSt','zoomSel','theme','uiSize','autonight','dimOn','dmCb','laneCb','crOn','leCb','sigDens','terrSel','det3Sel']);
   G('snd').prepend($('voice').closest('label'));
   mv('drive',['start']);
   mv('snd',['sndmode','vsel','vtest','vmode','vbose','sndsel','volTrain','volNav','volRoad','vcTrain','vcNav','vcRoad','sigsnd','alarmOn']);
   document.querySelectorAll('#cfg small').forEach(x=>{if(/^Samochód \(widok/.test(x.textContent))x.remove()});
   mv('car',['cars','carCols']);
-  mv('drive',['hudBtn','eco']);
+  mv('drive',['hudBtn','eco','cvOn','mopOn','pkOn']);   // Wersja 260: ostrzeżenia i podpowiedzi z wersji 255–259
   mv('diag',['liveDiag','liveChk','d3Diag','d3Chk','liveRelayIn','logon','fpsOn','fpsCopy','logdl','errBtn','errClr','logan','logFile','expSet','impSet','impFile']);
   mv('data',['hist','xstat','xwatch','share','sharePos','parkSave','parkShow','dlarea','dlroute','dlast','offAuto','wxMap','camShow']);
   mv('about',['about','pwaInst','report','bbList']);
@@ -5535,6 +5541,10 @@ $('brwFav').onclick=()=>{
 let cams=[],camAt=null,camAl={};
 const camCells=new Map(),camQ=[];let camBusy=0,camRouteAt=-1e9;
 const CAM_DLAT=.1,CAM_DLON=.15;
+// Wersja 260: przełączniki funkcji z wersji 250–259 (domyślnie włączone)
+[['cvOn',()=>{if(!$('cvOn').checked){cvLast=null;const s=$('sig');if(s&&/zakręt/.test($('sigt').textContent))s.classList.remove('on')}}],
+ ['mopOn',()=>{}],['pkOn',()=>{}],['crOn',()=>{try{crVis()}catch(e){}}]].forEach(([id,f])=>{const e=$(id);if(!e)return;e.checked=LSget(id,true);e.onchange=()=>{LSput(id,e.checked);f()}});
+function featOn(id){const e=$(id);return !e||e.checked}
 $('camShow').checked=LSget('camShow',true);$('camShow').onchange=()=>{LSput('camShow',$('camShow').checked);camRebuild()};
 function camParse(j){
   const el=(j&&j.elements)||[],roles=new Map();
@@ -6360,7 +6370,7 @@ function curveAheadTrace(T,p){
   const g=at(c.st),h=at(c.en);c.d=c.st-ca;c.lat=T.D.lat+g[1]/111195;c.lon=T.D.lon+g[0]/T.kx;c.lat2=T.D.lat+h[1]/111195;c.lon2=T.D.lon+h[0]/T.kx;return c;
 }
 function curveCheck(p){   // {d, txt, ic} – okienko o zakręcie, gdy trzeba zwolnić
-  const v=p.speed||0;if(window.preview||v*3.6<45)return null;
+  const v=p.speed||0;if(window.preview||v*3.6<45||!featOn('cvOn'))return null;
   const tr=!route||route.off>=100;   // Wersja 259: bez trasy albo daleko od niej – droga, którą jedziemy
   if(tr&&(v*3.6<60||(limV!=null&&limV<=50)))return null;   // bez trasy tylko poza zabudową (przy ograniczeniu do 50 km/h w mieście – nie: ślad drogi nie wie, gdzie skręcimy)
   const c=tr?curveAheadTrace(lastTrace,p):curveAhead();if(!c)return null;
@@ -8743,7 +8753,7 @@ function placePoi(){   // parkingi i stacje przy trasie: najbliższe autu najpie
     const d=dist(car.lat,car.lon,o.lat,o.lon);
     if(o.kind==='parking'&&d>1100)continue;
     if((o.kind==='fuel'||o.kind==='charge')&&d>1500)continue;
-    if((o.kind==='mop'||o.kind==='toll')&&d>3000)continue;   // Wersja 257
+    if((o.kind==='mop'||o.kind==='toll')&&(d>3000||!featOn('mopOn')))continue;   // Wersja 257 (260: przełącznik)
     const q=proj(o.lat,o.lon);if(!q||q.x<-20||q.x>W+20||q.y<-20||q.y>H+20)continue;
     const u=Math.max(7,Math.min(10.5,8.5*q.k)),b=u*1.1+.6,bw=o.kind==='mop'?u*1.8+.6:b;
     C.push({x:q.x,y:q.y,u,kind:o.kind,box:[q.x-bw,q.y-b,q.x+bw,q.y+b],key:'poi'+(o.id!=null?o.id:o.lat.toFixed(5)+','+o.lon.toFixed(5)),pr:d});
