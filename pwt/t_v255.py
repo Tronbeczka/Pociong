@@ -22,7 +22,7 @@ def build(R1,ang1,R2):
     pts.append(P(0,0));go(900);arc(R1,ang1);go(700);arc(R2,-90);go(500)
     return pts
 # (bez szacowania pozycji „w tunelu” między odczytami testu – liczyłoby się w czasie rzeczywistym, a odczyty testu mają własny zegar)
-FEED="""(a)=>{try{dr=null;drOn=false}catch(e){}const T0=Math.max(window.__T||0,Date.now(),(last&&last.t)||0);let k=0;
+FEED="""(a)=>{try{dr=null;drOn=false}catch(e){}try{if(vecData)vecData.spOk=true}catch(e){}const T0=Math.max(window.__T||0,Date.now(),(last&&last.t)||0);let k=0;
   for(const q of a.pts){k++;window.__T=T0+k*a.dt;onPos({coords:{latitude:q[0],longitude:q[1],speed:a.v,heading:q[2],accuracy:5},timestamp:window.__T})}}"""
 async def main():
     t=T()
@@ -38,6 +38,8 @@ async def main():
             if await pg.evaluate("()=>!!(route&&route.len>2000)"):break
             await pg.wait_for_timeout(400)
         await pg.evaluate("()=>{try{$('pick').style.display='none'}catch(e){}};window.__said=[];const o=say;say=function(k,t){window.__said.push(t);return o.apply(this,arguments)}")
+        # droga testowa nie leży na drogach z mapy – ograniczenie prędkości z pobliskiej prawdziwej ulicy (np. 50 km/h w mieście) nie dotyczy jej (Wersja 259: w mieście tylko bardzo ciasne łuki)
+        await pg.evaluate("()=>{updLimit=function(){};limV=null}")
         c=await pg.evaluate("()=>{route.along=500;route.off=0;return curveAhead()}")
         t('łuk w prawo (promień 45 m, od 900 m trasy) wykryty z 400 m',c and c['ang']>=55 and 25<=c['R']<=70 and 880<=c['st']<=960,c)
         c2=await pg.evaluate("()=>{route.along=300;route.off=0;return curveAhead()}")

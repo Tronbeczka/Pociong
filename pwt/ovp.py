@@ -61,7 +61,7 @@ class Ctx:
     def __init__(s):s.sets={'_':set()};s.out=[]
 def cells_bb(D,s,w,n,e):
     G=D['G'];return [(cy,cx) for cy in range(int(s//G),int(n//G)+1) for cx in range(int(w//G),int(e//G)+1)]
-def spatial_candidates(D,typ,sp,ctx):
+def spatial_candidates(D,typ,sp,ctx,pre=None):
     """zwraca zbiór kandydatów (typ,id) spełniających filtr przestrzenny"""
     kind,arg=sp
     W=D['W'];N=D['N'];out=set()
@@ -86,23 +86,34 @@ def spatial_candidates(D,typ,sp,ctx):
         s,w,n,e=min(la)-dla,min(lo)-dlo,max(la)+dla,max(lo)+dlo
         segs=[(pts[i],pts[i+1]) for i in range(len(pts)-1)] or [(pts[0],pts[0])]
         def near(a,b):return any(segd(a,b,p[0],p[1],q[0],q[1])<=R for p,q in segs)
+        # komórki siatki wzdłuż łamanej (prostokąt każdego odcinka powiększony o promień) – zamiast całego prostokąta łamanej (długie trasy: setki tysięcy węzłów)
+        csg={}
+        for k,(p,q) in enumerate(segs):
+            for c in cells_bb(D,min(p[0],q[0])-dla,min(p[1],q[1])-dlo,max(p[0],q[0])+dla,max(p[1],q[1])+dlo):csg.setdefault(c,[]).append(k)
+        cs=sorted(csg)
+        def nearc(a,b,c):   # tylko odcinki łamanej, których prostokąt obejmuje komórkę punktu
+            return any(segd(a,b,segs[k][0][0],segs[k][0][1],segs[k][1][0],segs[k][1][1])<=R for k in csg.get(c,()))
+        G=D['G']
         if typ in('node','nwr'):
-            for c in cells_bb(D,s,w,n,e):
+            for c in cs:
                 for nid in D['ng'].get(c,()):
+                    if pre and not pre(('n',nid)):continue   # najpierw tagi (tanie), potem odległość od łamanej
                     a,b,_=N[nid]
-                    if near(a,b):out.add(('n',nid))
+                    if nearc(a,b,c):out.add(('n',nid))
         if typ in('way','nwr'):
             seen=set()
-            for c in cells_bb(D,s,w,n,e):
+            for c in cs:
                 for wid in D['wg'].get(c,()):
                     if wid in seen:continue
-                    seen.add(wid);g=W[wid][1]
+                    seen.add(wid)
+                    if pre and not pre(('w',wid)):continue
+                    g=W[wid][1]
                     ok=False
                     for i in range(len(g)-1):
                         # odległość odcinka drogi od punktów/łamanej (przybliżenie: końce i środek odcinka)
                         for t in (0,.25,.5,.75,1):
                             a=g[i][1]+(g[i+1][1]-g[i][1])*t;b=g[i][2]+(g[i+1][2]-g[i][2])*t
-                            if near(a,b):ok=True;break
+                            if nearc(a,b,(int(a//G),int(b//G))):ok=True;break
                         if ok:break
                     if ok:out.add(('w',wid))
         return out
@@ -158,7 +169,7 @@ def run_query(D,ctx,st):
     if sp:
         cand=None
         for f in sp:
-            c=spatial_candidates(D,typ,f,ctx) if f[0]!='none' else set()
+            c=spatial_candidates(D,typ,f,ctx,(lambda e:all(g(tags_of(D,e)) for g in tf)) if tf else None) if f[0]!='none' else set()
             cand=c if cand is None else cand&c
     elif inter:
         cand=None

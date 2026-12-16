@@ -367,3 +367,21 @@ Każda wersja: `jz/patchNNN.py` (`python3 patchNNN.py poprzednia.html wynik.html
   bez łuków przy manewrach); trasa testowa – `SYNTH_ROUTE` z łukami o promieniu 45 i 400 m; `pwt/xvis255.py` – dzień / noc / zdjęcia
 - regresja wersji 255: t_v255 … t_v250, t_v249 … t_v231, t_core, t_hold, t_junc, t_v210, t_plates, t_gest – zaliczone (po poprawce kąta ronda z TomTom ponownie:
   t_v255 … t_v249, t_v245, t_core, t_junc)
+
+## Wersje 256–260 – kolejne ulepszenia wzorowane na innych nawigacjach
+
+- 256 `jz/patch256.py`, `pwt/t_v256.py`: „Potem:” z małą ikoną następnego manewru i tablicami numerów dróg, „Zaraz potem:” (bursztynowe), gdy następny manewr jest
+  do 150 m za obecnym; z przystankiem po drodze dolny pasek: „przystanek GG:MM · cel GG:MM”
+- 257 `jz/patch257.py`, `pwt/t_v257.py`: MOP-y (highway=rest_area/services, tylko po prawej stronie drogi) i bramki (barrier=toll_booth) – pasek „co dalej”
+  (przejazdy kolejowe zawsze się mieszczą), mapa, głos „Za kilometr punkt poboru opłat.” (raz); linia trasy w zapytaniu co 1 km; przypomnienie o odpoczynku wskazuje MOP
+- 258 `jz/patch258.py`, `pwt/t_v258.py`: parking przy celu – 1,5 km–300 m przed celem propozycja najbliższego parkingu (bez: dom, praca, cel = parking, krótka trasa),
+  „Prowadź do parkingu”, po dojechaniu „Do celu jest około … metrów pieszo”
+- 259 `jz/patch259.py`, `pwt/t_v259.py`: ostry zakręt bez trasy (ślad drogi z mapy; od 60 km/h, nie przy ograniczeniu do 50 km/h, nie bez danych o drogach wokół,
+  nie na rondzie – junction=roundabout/circular); wspólne szukanie łuku (curveFind): bez załamań w jednym punkcie (łuk ≥ 3 próbki), na trasie także wyjazd z dużego ronda
+  (do 350 m od wjazdu), w mieście (ograniczenie do 50 km/h, a przed danymi o ograniczeniach – na wszelki wypadek) tylko łuki o promieniu poniżej 35 m.
+  `pwt/x259soak.py` – przejazd 26 km bez trasy / z trasą (60 km/h) z listą ostrzeżeń, `pwt/x259look.py`, `pwt/x259lookr.py` – zrzuty miejsc ostrzeżeń
+- 260 `jz/patch260.py`, `pwt/t_v260.py`: przełączniki (domyślnie włączone): „Ostrzegaj o ostrych zakrętach”, „MOP-y i bramki na trasie”, „Proponuj parking przy celu”
+  (Jazda i bateria), „Nazwa drogi nad paskiem dolnym” (Wygląd i mapa)
+- `pwt/ovp.py`: zamiennik Overpass – `around` z łamaną: tylko komórki siatki wzdłuż łamanej i najpierw filtry tagów (długie trasy: z minut do ułamków sekundy)
+- `pwt/t_v255.py`: droga testowa bez ograniczenia z pobliskiej ulicy (updLimit wyłączone, dane o drogach „wczytane”)
+- regresja wersji 260: t_v260 … t_v231, t_core, t_hold, t_junc, t_v210, t_plates, t_gest – zaliczone (t_v259 po poprawce: ponownie t_v260 … t_v255, t_v250, t_v245, t_core, t_junc)
