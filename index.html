@@ -1502,6 +1502,29 @@ body.orto:not(.night){--z-go:#5fd68a;--z-amb:#ffb74d;--z-red:#ff6b60}
 #curRoad .crn{min-width:0;overflow:hidden;text-overflow:ellipsis}
 body.orto:not(.night) #curRoad{--u-surf:rgba(25,30,37,.86);--u-ink:#f2f5f9;--u-hair:rgba(255,255,255,.14);--u-sh1:0 1px 2px rgba(0,0,0,.35),0 6px 18px rgba(0,0,0,.34)}
 /* ===== END Wersja 250 ===== */
+/* ===== Wersja 253: odcinkowy pomiar prędkości – średnia prędkość na odcinku; zapowiedź niższego ograniczenia ===== */
+/* Tabliczka w miejscu nazwy bieżącej drogi (nad paskiem dolnym): znaczek OPP, w dwóch wierszach średnia od początku odcinka oraz ograniczenie i droga do końca.
+   Średnia powyżej ograniczenia – czerwone tło; do 3 km/h poniżej – bursztynowe. Po końcu odcinka przez chwilę wynik. */
+#oppBox{position:absolute;left:50%;top:0;z-index:881;display:none;align-items:center;gap:8px;max-width:260px;padding:5px 13px 5px 6px;transform:translateX(-50%);
+ border-radius:15px;background:var(--u-surf);color:var(--u-ink);box-shadow:0 0 0 1px var(--u-hair),var(--u-sh1);font-weight:700;white-space:nowrap;pointer-events:none}
+#oppBox .ob{flex:none;padding:6px 6px 5px;border-radius:10px;background:#26303c;color:#fff;font-size:.7rem;line-height:1;letter-spacing:.04em}
+#oppBox .oc{display:flex;flex-direction:column;min-width:0}
+#oppBox .oa{font-size:1.08rem;line-height:1.08;font-variant-numeric:tabular-nums}
+#oppBox .oa small{margin-left:3px;font-size:.66rem;font-weight:700;opacity:.78}
+#oppBox .od{min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:.72rem;line-height:1.2;font-weight:600;color:var(--u-ink2);font-variant-numeric:tabular-nums}
+#oppBox.near{background:#f5b31c;color:#1b1f24;box-shadow:0 0 0 1px rgba(0,0,0,.12),var(--u-sh1)}
+#oppBox.near .od{color:rgba(27,31,36,.78)}
+#oppBox.hi{background:#c8231f;color:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.15),var(--u-sh1)}
+#oppBox.hi .od{color:rgba(255,255,255,.88)}
+#oppBox.hi .ob,#oppBox.near .ob{background:rgba(0,0,0,.32)}
+body.orto:not(.night) #oppBox:not(.hi):not(.near){--u-surf:rgba(25,30,37,.86);--u-ink:#f2f5f9;--u-ink2:#b7c1ce;--u-hair:rgba(255,255,255,.14)}
+/* zapowiedź niższego ograniczenia obok znaku limitu: mały znak i odległość (dotąd napis „dalej 40 (za 450 m)” łamany w ciemnym prostokącie 70 px) */
+#limn#limn{width:auto;padding:3px 9px 3px 3px;border-radius:999px;background:var(--u-surf);color:var(--u-ink);box-shadow:0 0 0 1px var(--u-hair),var(--u-sh1);
+ font-size:12px;line-height:24px;font-weight:700;white-space:nowrap;text-align:left}
+#limn .ls{display:inline-grid;place-items:center;vertical-align:top;width:24px;height:24px;margin-right:5px;border-radius:50%;background:#fff;color:#14171c;
+ box-shadow:inset 0 0 0 2.6px #d3101c;font-size:11px;line-height:1;font-weight:800;font-variant-numeric:tabular-nums}
+body.orto:not(.night) #limn#limn{--u-surf:rgba(25,30,37,.86);--u-ink:#f2f5f9;--u-hair:rgba(255,255,255,.14)}
+/* ===== END Wersja 253 ===== */
 </style>
 </head>
 <body>
@@ -1718,7 +1741,7 @@ body.orto:not(.night) #curRoad{--u-surf:rgba(25,30,37,.86);--u-ink:#f2f5f9;--u-h
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 252</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 253</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -1726,6 +1749,7 @@ body.orto:not(.night) #curRoad{--u-surf:rgba(25,30,37,.86);--u-ink:#f2f5f9;--u-h
 <div id="speed"><span id="spd">0</span><small>km/h</small></div>
 <div id="attr"></div>
 <div id="curRoad"></div>
+<div id="oppBox"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script async src="https://cdn.jsdelivr.net/npm/fflate@0.8.2/umd/index.js"></script>
 <script>
@@ -1871,8 +1895,8 @@ function icoDraw(g,k,x,y,sz,col,lw){   // ikona na canvasie: środek (x,y), rozm
     let limL,limB,limT;
     if(land){limL=10+sw+8;limB=base;limT=limB+lh}else{limL=12+sw/2-lw/2;limB=base+sh+10;limT=limB+lh}
     put(lim,'left',limL);put(lim,'bottom',limB);
-    if(land){put(ln,'left',limL+lw/2-35);put(ln,'bottom',limT+4);put(lf,'bottom',base+sh+6)}
-    else{put(ln,'left',limL+lw+6);put(ln,'bottom',limB+(lh-19)/2);put(lf,'bottom',(shown(lim)?limT:base+sh)+12)}
+    if(land){put(ln,'left',limL+lw/2-(ln.offsetWidth||70)/2);put(ln,'bottom',limT+4);put(lf,'bottom',base+sh+6)}   // Wersja 253: wyśrodkowana nad znakiem (szerokość z treści)
+    else{put(ln,'left',limL+lw+6);put(ln,'bottom',limB+(lh-(ln.offsetHeight||19))/2);put(lf,'bottom',(shown(lim)?limT:base+sh)+12)}
     if(land)rf.style.bottom='';else put(rf,'bottom',base);
     const rw=rf.offsetWidth||(land?42:54);
     put(tc,'left',land?limL+lw+10:12+sw+10,z);put(tc,'right',(land?10:12)+rw+8,z);put(tc,'bottom',base,z);
@@ -1900,6 +1924,7 @@ function icoDraw(g,k,x,y,sz,col,lw){   // ikona na canvasie: środek (x,y), rozm
       let tg=tb;for(const id of ['compass','setfab','repfab','sndfab']){const e=document.getElementById(id);if(e&&!e.dataset.moved&&getComputedStyle(e).display!=='none')tg=Math.max(tg,e.getBoundingClientRect().bottom)}
       fit(R,tg+8,['tilt','recenter']);
     }catch(e){}
+    try{oppVis()}catch(e){}   // Wersja 253: średnia na odcinkowym pomiarze (w miejscu tabliczki drogi)
     try{crVis()}catch(e){}   // Wersja 250: tabliczka bieżącej drogi (położenie zależy od paska dolnego i przycisków)
   };
   setInterval(window.fitUI,400);window.addEventListener('resize',()=>setTimeout(window.fitUI,50));window.addEventListener('orientationchange',()=>setTimeout(window.fitUI,300));
@@ -2350,6 +2375,7 @@ function evaluate(p){
   updTrainCard(p);
   signCheck(p);
   routeUpdate(p);
+  try{oppTick(p)}catch(e){}   // Wersja 253: odcinkowy pomiar prędkości
   try{crUpd(p)}catch(e){}   // Wersja 250: nazwa i numer bieżącej drogi (po ustaleniu położenia na trasie)
   if(!demo&&gtfsCenter&&!ttBusy&&Date.now()-lastRecentre>600000&&dist(gtfsCenter.lat,gtfsCenter.lon,p.lat,p.lon)>100000){lastRecentre=Date.now();loadTimetable(true)}
   if(!demo&&(!lastFetch||dist(lastFetch.lat,lastFetch.lon,p.lat,p.lon)>1500)&&Date.now()-xErr>Math.min(60000,6000*Math.pow(2,Math.max(0,xFails-1))))loadCrossings(p.lat,p.lon);
@@ -3141,13 +3167,14 @@ function crDraw(g){
 function crVis(){   // widoczna przy jeździe (bez podglądu trasy i oglądania miejsc); karta pociągu i planowanie trasy mają pierwszeństwo
   const e=$('curRoad');if(!e)return;
   const tc=$('tcard'),pk=$('pick');
-  const on=!!crK&&!!last&&Date.now()-crSeen<20000&&!window.preview&&!window.browse&&!(tc&&tc.style.display==='flex')&&!(pk&&pk.style.display!=='none'&&pk.offsetHeight>0);
+  const on=!!crK&&!!last&&Date.now()-crSeen<20000&&!oppOn()&&!window.preview&&!window.browse&&!(tc&&tc.style.display==='flex')&&!(pk&&pk.style.display!=='none'&&pk.offsetHeight>0);
   if(!on){if(e.style.display!=='none')e.style.display='none';return}
   if(e.style.display!=='flex')e.style.display='flex';
   crPlace();
 }
-function crPlace(){   // nad paskiem dolnym (i nad podpisem mapy, gdy leży nad paskiem), na środku – między prędkością i znakiem limitu a przyciskami z prawej
-  const e=$('curRoad'),bar=$('bar');if(!e||!bar)return;
+function crPlace(){slotPlace($('curRoad'))}
+function slotPlace(e){   // nad paskiem dolnym (i nad podpisem mapy, gdy leży nad paskiem), na środku – między prędkością i znakiem limitu a przyciskami z prawej
+  const bar=$('bar');if(!e||!bar)return;
   const br=bar.getBoundingClientRect();if(!(br.height>0)){e.style.display='none';return}
   let bot=br.top-8;
   const at=$('attr'),ar=at?at.getBoundingClientRect():null;
@@ -3165,6 +3192,66 @@ function crPlace(){   // nad paskiem dolnym (i nad podpisem mapy, gdy leży nad 
 }
 // okienko znaku przy drodze: po pokazaniu i schowaniu od razu układ (miejsce pod górnym paskiem, podgląd skrzyżowania niżej)
 try{new MutationObserver(()=>{try{window.fitUI&&window.fitUI()}catch(e){}}).observe($('sig'),{attributes:true,attributeFilter:['class']})}catch(e){}
+// ---- Wersja 253: odcinkowy pomiar prędkości – średnia prędkość na odcinku ----
+// Początek: auto przy punkcie „from” odcinka (do 45 m), a punkt końca leży przed nami (co najmniej 200 m, ±60° od kierunku jazdy). Średnia = droga z kolejnych odczytów GPS
+// (bez skoków) / czas od początku. Koniec: punkt „to” (do 35 m) albo jego minięcie; porzucenie, gdy oddalamy się od końca (zjazd z odcinka) albo po godzinie.
+var opp=null,oppEnd=null,oppRels=new Map();
+function kmhW(n){n=Math.abs(Math.round(n));return n===1?'kilometr':(n%10>=2&&n%10<=4&&(n%100<12||n%100>14))?'kilometry':'kilometrów'}
+function oppTick(p){
+  const now=(last&&last.t)||Date.now();
+  if(!opp){
+    if(window.preview||window.browse||(p.speed||0)<5||p.heading==null||!oppRels.size)return;
+    for(const r of oppRels.values()){
+      if(!r.from.some(q=>dist(p.lat,p.lon,q.lat,q.lon)<45))continue;
+      let to=null;for(const q of r.to){const d=dist(p.lat,p.lon,q.lat,q.lon);if(d>=200&&angDiff(bear(p.lat,p.lon,q.lat,q.lon),p.heading)<=60&&(!to||d<to.d))to={q,d}}
+      if(!to)continue;
+      opp={id:r.id,to:to.q,lim:r.ms||null,t0:now,odo:0,lp:{lat:p.lat,lon:p.lon,t:now},minD:to.d,dTo:to.d,avg:null,overAt:0};oppEnd=null;
+      break;
+    }
+    if(!opp){oppVis();return}
+  }
+  const o=opp,dt=(now-o.lp.t)/1000,dd=dist(o.lp.lat,o.lp.lon,p.lat,p.lon);
+  if(dt>0&&dt<15&&dd/dt<70)o.odo+=dd;
+  if(dt>0)o.lp={lat:p.lat,lon:p.lon,t:now};
+  if(!o.lim&&limV!=null&&!limImp)o.lim=limV;   // ograniczenie z danych odcinka, a bez nich – ze znaku na drodze
+  const dTo=dist(p.lat,p.lon,o.to.lat,o.to.lon),el=(now-o.t0)/1000;o.minD=Math.min(o.minD,dTo);o.dTo=dTo;
+  o.avg=el>=5&&o.odo>=80?o.odo/el*3.6:null;
+  if(dTo<35||(o.minD<150&&dTo>o.minD+60)){oppFinish(true);return}
+  if(dTo>o.minD+1500||el>3600){oppFinish(false);return}
+  if(o.avg!=null&&o.lim&&o.avg>o.lim+1&&o.odo>500&&now-o.overAt>90000){o.overAt=now;say('oppOver'+o.id+'.'+Math.round(o.odo/1000),'Średnia prędkość na odcinku przekracza ograniczenie. Proszę zwolnić.',[150,80,150],'Średnia ponad limit')}
+  oppDraw();
+}
+function oppFinish(ok){
+  const o=opp;opp=null;if(!o)return;
+  if(ok&&o.avg!=null){const a=Math.round(o.avg);oppEnd={avg:a,lim:o.lim,t:Date.now()};
+    say('oppEnd'+o.id,'Koniec odcinkowego pomiaru prędkości. Średnia prędkość: '+a+' '+kmhW(a)+' na godzinę.',[100],'Koniec pomiaru · średnia '+a+' km/h')}
+  oppDraw();
+}
+function oppDraw(){
+  const e=$('oppBox');if(!e)return;
+  const o=opp,E=!o&&oppEnd&&Date.now()-oppEnd.t<8000?oppEnd:null;
+  if(!o&&!E){e.dataset.k='';oppVis();return}
+  const a=o?(o.avg!=null?Math.round(o.avg):null):E.avg,lim=o?o.lim:E.lim;
+  const d=o?(o.dTo>=1000?(o.dTo/1000).toFixed(1).replace('.',',')+' km':Math.max(10,Math.round(o.dTo/10)*10)+' m'):'';
+  const k=[a,lim,d,!!E].join('|');
+  if(e.dataset.k!==k){e.dataset.k=k;e.textContent='';
+    const mk=(c,t,p)=>{const q=document.createElement(c==='u'?'small':'span');if(c!=='u')q.className=c;if(t!=null)q.textContent=t;(p||e).append(q);return q};
+    mk('ob','OPP');const c=mk('oc');const aa=mk('oa','śr. '+(a==null?'–':a),c);mk('u','km/h',aa);
+    mk('od',(E?'koniec odcinka':'')+(lim?(E?' · ':'')+'limit '+lim:'')+(E?'':(lim?' · ':'')+d),c);
+    e.classList.toggle('hi',a!=null&&!!lim&&a>lim);e.classList.toggle('near',!E&&a!=null&&!!lim&&a<=lim&&a>=lim-3);   // wynik na końcu: czerwony tylko ponad ograniczenie
+    e.setAttribute('aria-label','Odcinkowy pomiar prędkości: średnia '+(a==null?'jeszcze nieznana':a+' km/h')+(lim?', ograniczenie '+lim:'')+(o?', do końca '+d:', koniec odcinka'));}
+  oppVis();
+}
+function oppOn(){return !!(opp||(oppEnd&&Date.now()-oppEnd.t<8000))}
+function oppVis(){   // jak tabliczka bieżącej drogi (w jej miejscu); karta pociągu i planowanie mają pierwszeństwo
+  const e=$('oppBox');if(!e)return;
+  if(!opp&&oppEnd&&Date.now()-oppEnd.t>=8000&&e.dataset.k){e.dataset.k='';oppEnd=null}
+  const tc=$('tcard'),pk=$('pick');
+  const on=oppOn()&&!!e.dataset.k&&!window.preview&&!window.browse&&!(tc&&tc.style.display==='flex')&&!(pk&&pk.style.display!=='none'&&pk.offsetHeight>0);
+  if(!on){if(e.style.display!=='none')e.style.display='none';return}
+  if(e.style.display!=='flex')e.style.display='flex';
+  slotPlace(e);
+}
 // ---- Ograniczenie prędkości z danych OSM (maxspeed) ----
 let limShow=0,limV=null;
 // najbliższa droga zgodna z kierunkiem jazdy → jej limit (null = droga bez tagu maxspeed, undefined = brak drogi w pobliżu)
@@ -4355,7 +4442,7 @@ let limAheadAt=0,limAheadSaid={},limNext=null;
 function limitAhead(p){
   if(!route||demo||!vecData||route.off>60||(p.speed||0)<4||limV==null)return;
   const now=Date.now();if(now-limAheadAt<2500)return;limAheadAt=now;
-  {const ln=$('limn');if(limNext&&now-limNext.t<20000){ln.textContent='dalej '+limNext.v+' (za '+limNext.d+' m)';ln.style.display='block'}else ln.style.display='none'}
+  {const ln=$('limn');if(limNext&&now-limNext.t<20000){const k=limNext.v+'|'+limNext.d;if(ln.dataset.k!==k){ln.dataset.k=k;ln.textContent='';const q=document.createElement('span');q.className='ls';q.textContent=limNext.v;ln.append(q,'za '+limNext.d+' m');ln.setAttribute('aria-label','Dalej ograniczenie do '+limNext.v+' km/h, za '+limNext.d+' m')}ln.style.display='block'}else ln.style.display='none'}   // Wersja 253: mały znak i odległość
   for(const d of [250,450]){
     const q=routeAt(route,route.along+d),q2=routeAt(route,route.along+d+10),v=limAt(q[0],q[1],bear(q[0],q[1],q2[0],q2[1]));
     if(v!=null&&v<limV&&!(limAheadSaid[v+'@'+Math.round(route.along/300)]&&now-limAheadSaid[v+'@'+Math.round(route.along/300)]<120000)){
@@ -5365,11 +5452,23 @@ function camParse(j){
     const avg=enf==='average_speed'||!!(r&&r.avg)||/average|section|odcink/i.test(String(t['speed_camera']||t.description||t.name||''));
     out.push({id:e.id,lat:e.lat,lon:e.lon,dir:t.direction!=null&&!isNaN(+t.direction)?+t.direction:null,ms:t.maxspeed||'',avg,role:r&&r.role||''});
   }
+  // Wersja 253: odcinki pomiaru średniej prędkości – punkty początku (from) i końca (to) z relacji, ograniczenie z relacji albo z punktów
+  const nc=new Map();for(const e of el)if(e.type==='node'&&e.lat!=null)nc.set(e.id,e);
+  const rels=[];
+  for(const e of el)if(e.type==='relation'&&e.members&&e.tags&&e.tags.enforcement==='average_speed'){
+    const f=[],t=[];let ms=e.tags.maxspeed?parseMax(e.tags.maxspeed):null;
+    for(const m of e.members){const n=m.type==='node'?nc.get(m.ref):null;if(!n)continue;
+      if(m.role==='from')f.push({lat:n.lat,lon:n.lon});else if(m.role==='to')t.push({lat:n.lat,lon:n.lon});
+      if(ms==null&&n.tags&&n.tags.maxspeed&&(m.role==='from'||m.role==='to'||m.role==='device'))ms=parseMax(n.tags.maxspeed)}
+    if(f.length&&t.length)rels.push({id:e.id,ms,from:f,to:t});
+  }
+  out.rels=rels;
   return out;
 }
 function camRebuild(){
   const m=new Map();for(const c of camCells.values())for(const x of c.list)if(!m.has(x.id))m.set(x.id,x);
   cams=[...m.values()];
+  oppRels=new Map();for(const c of camCells.values())for(const r of (c.list&&c.list.rels)||[])oppRels.set(r.id,r);   // Wersja 253
 }
 async function camCell(ix,iy,k){
   const rec={ok:false,next:Date.now()+45000,list:[]};camCells.set(k,rec);
@@ -11257,7 +11356,7 @@ let wxLt=0,wxStill=null,wxUiAt=0,wxUiR=[];
 function wxUi(now){   // przyciski i tabliczki przy brzegach ekranu (układ strony czytamy najwyżej co 0,6 s, nie w każdej klatce)
   if(wxUiAt&&now-wxUiAt<600&&now>=wxUiAt)return wxUiR;
   wxUiAt=now;const out=[];
-  for(const id of ['lfab','rfab','speed','lim','compass','setfab','repfab','sndfab','tcard','jp','curRoad']){
+  for(const id of ['lfab','rfab','speed','lim','compass','setfab','repfab','sndfab','tcard','jp','curRoad','oppBox']){
     const e=$(id);if(!e)continue;const r=e.getBoundingClientRect();
     if(r.width>0&&r.height>0&&r.bottom>0)out.push({x:r.left,y:r.top,w:r.width,h:r.height})}
   return wxUiR=out;
