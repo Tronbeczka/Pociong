@@ -1,0 +1,23 @@
+/* ===== Wersja 253: odcinkowy pomiar prędkości – średnia prędkość na odcinku; zapowiedź niższego ograniczenia ===== */
+/* Tabliczka w miejscu nazwy bieżącej drogi (nad paskiem dolnym): znaczek OPP, w dwóch wierszach średnia od początku odcinka oraz ograniczenie i droga do końca.
+   Średnia powyżej ograniczenia – czerwone tło; do 3 km/h poniżej – bursztynowe. Po końcu odcinka przez chwilę wynik. */
+#oppBox{position:absolute;left:50%;top:0;z-index:881;display:none;align-items:center;gap:8px;max-width:260px;padding:5px 13px 5px 6px;transform:translateX(-50%);
+ border-radius:15px;background:var(--u-surf);color:var(--u-ink);box-shadow:0 0 0 1px var(--u-hair),var(--u-sh1);font-weight:700;white-space:nowrap;pointer-events:none}
+#oppBox .ob{flex:none;padding:6px 6px 5px;border-radius:10px;background:#26303c;color:#fff;font-size:.7rem;line-height:1;letter-spacing:.04em}
+#oppBox .oc{display:flex;flex-direction:column;min-width:0}
+#oppBox .oa{font-size:1.08rem;line-height:1.08;font-variant-numeric:tabular-nums}
+#oppBox .oa small{margin-left:3px;font-size:.66rem;font-weight:700;opacity:.78}
+#oppBox .od{min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:.72rem;line-height:1.2;font-weight:600;color:var(--u-ink2);font-variant-numeric:tabular-nums}
+#oppBox.near{background:#f5b31c;color:#1b1f24;box-shadow:0 0 0 1px rgba(0,0,0,.12),var(--u-sh1)}
+#oppBox.near .od{color:rgba(27,31,36,.78)}
+#oppBox.hi{background:#c8231f;color:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.15),var(--u-sh1)}
+#oppBox.hi .od{color:rgba(255,255,255,.88)}
+#oppBox.hi .ob,#oppBox.near .ob{background:rgba(0,0,0,.32)}
+body.orto:not(.night) #oppBox:not(.hi):not(.near){--u-surf:rgba(25,30,37,.86);--u-ink:#f2f5f9;--u-ink2:#b7c1ce;--u-hair:rgba(255,255,255,.14)}
+/* zapowiedź niższego ograniczenia obok znaku limitu: mały znak i odległość (dotąd napis „dalej 40 (za 450 m)” łamany w ciemnym prostokącie 70 px) */
+#limn#limn{width:auto;padding:3px 9px 3px 3px;border-radius:999px;background:var(--u-surf);color:var(--u-ink);box-shadow:0 0 0 1px var(--u-hair),var(--u-sh1);
+ font-size:12px;line-height:24px;font-weight:700;white-space:nowrap;text-align:left}
+#limn .ls{display:inline-grid;place-items:center;vertical-align:top;width:24px;height:24px;margin-right:5px;border-radius:50%;background:#fff;color:#14171c;
+ box-shadow:inset 0 0 0 2.6px #d3101c;font-size:11px;line-height:1;font-weight:800;font-variant-numeric:tabular-nums}
+body.orto:not(.night) #limn#limn{--u-surf:rgba(25,30,37,.86);--u-ink:#f2f5f9;--u-hair:rgba(255,255,255,.14)}
+/* ===== END Wersja 253 ===== */

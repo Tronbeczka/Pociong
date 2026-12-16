@@ -350,3 +350,20 @@ Każda wersja: `jz/patchNNN.py` (`python3 patchNNN.py poprzednia.html wynik.html
 - `pwt/osrm.py`: zamiennik serwera tras podaje `ref` i `destinations` kroków (jak OSRM), wjazd na łącznik autostrady / drogi ekspresowej to `on ramp` / `off ramp`,
   przy `alternatives=true` – trasa alternatywna (odcinki najlepszej ×1,6; najwyżej 40% dłuższa, wspólna część ≤ 70%)
 - regresja wersji 250: t_v250, t_v249 … t_v231, t_core, t_hold, t_junc, t_v210, t_plates, t_gest – zaliczone
+
+## Wersje 251–255 – inspiracje z innych nawigacji (Mapy Google, Waze, Apple Mapy, Yanosik, TomTom)
+
+- 251 `jz/patch251.py`, `pwt/t_v251.py`: ikony manewrów – rondo (pierścień, droga od wjazdu do zjazdu przeciwnie do ruchu wskazówek zegara, numer zjazdu;
+  kąt z TomTom `turnAngleInDecimalDegrees`, gdy zgadza się z kierunkiem manewru, inaczej z kierunku), rozwidlenie, zjazd / wjazd, włączanie się, ostry skręt;
+  `pwt/xicons.py` – arkusz ikon do obejrzenia
+- 252 `jz/patch252.py`, `pwt/t_v252.py`: trasy alternatywne z OSRM (`alternatives=true` tylko w planowaniu i bez przystanków), etykieta „Najkrótsza”;
+  odpowiedź TomTom (atrapa) – numery dróg, drogowskaz i kąt zjazdu w krokach; `pwt/xplan252.py` – zrzut planera
+- 253 `jz/patch253.py`, `jz/design/v253.css`, `pwt/t_v253.py`: odcinkowy pomiar prędkości (relacje enforcement=average_speed, punkty from/to): średnia,
+  głos przy przekroczeniu i wynik na końcu; zapowiedź niższego ograniczenia (mały znak + odległość). Odczyty testu z własnym zegarem – przed nimi bez
+  szacowania pozycji „w tunelu” (`dr=null`), bo liczy się ono w czasie rzeczywistym
+- 254 `jz/patch254.py`, `pwt/t_v254.py`: „Na światłach skręć…” (sygnalizator do 35 m od punktu skrętu), „Za przejazdem skręć…” (przejazd 15–150 m przed skrętem,
+  jeszcze przed autem), w głosie „…, na światłach, …” / „…, tuż za przejazdem kolejowym, …”; długi czasownik na banerze w dwóch wierszach (krój ≥ 15 px jak w t_v245)
+- 255 `jz/patch255.py`, `pwt/t_v255.py`: ostry zakręt na trasie (okno ≤ 100 m, ≥ 55°, promień z najkrótszego okna; ostrzeżenie od 45 km/h i ≥ 12 km/h ponad √(2,6·R);
+  bez łuków przy manewrach); trasa testowa – `SYNTH_ROUTE` z łukami o promieniu 45 i 400 m; `pwt/xvis255.py` – dzień / noc / zdjęcia
+- regresja wersji 255: t_v255 … t_v250, t_v249 … t_v231, t_core, t_hold, t_junc, t_v210, t_plates, t_gest – zaliczone (po poprawce kąta ronda z TomTom ponownie:
+  t_v255 … t_v249, t_v245, t_core, t_junc)
