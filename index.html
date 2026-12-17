@@ -1814,7 +1814,7 @@ body.ui1 #stepList{zoom:1.15}body.ui2 #stepList{zoom:1.3}   /* „Wielkość prz
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 275</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 276</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -5060,7 +5060,7 @@ function snapGrid(D){
   const g=new Map(),CS=40;
   for(const ra of D.RS||[])for(let i=0;i+3<ra.length;i+=2){
     const x1=ra[i],y1=ra[i+1],x2=ra[i+2],y2=ra[i+3],ax=Math.floor(Math.min(x1,x2)/CS),bx=Math.floor(Math.max(x1,x2)/CS),ay=Math.floor(Math.min(y1,y2)/CS),by=Math.floor(Math.max(y1,y2)/CS);
-    for(let a=ax;a<=bx;a++)for(let b=ay;b<=by;b++){const k=a+','+b;let l=g.get(k);if(!l)g.set(k,l=[]);l.push(x1,y1,x2,y2);(l.v||(l.v=[])).push(ra.lv||0);(l.c||(l.c=[])).push(ra.k||'rs');(l.o||(l.o=[])).push(ra.o||0)}   // l.v: poziom odcinka (0 = na ziemi, 1 = most/wiadukt), l.c: klasa drogi
+    for(let a=ax;a<=bx;a++)for(let b=ay;b<=by;b++){const k=a+','+b;let l=g.get(k);if(!l)g.set(k,l=[]);l.push(x1,y1,x2,y2);(l.v||(l.v=[])).push(ra.lv||0);(l.c||(l.c=[])).push(ra.k||'rs');(l.o||(l.o=[])).push(ra.o||0);(l.r||(l.r=[])).push(ra.rp||0)}   // l.v: poziom odcinka (0 = na ziemi, 1 = most/wiadukt), l.c: klasa drogi
   }
   return D.grid=g;
 }
@@ -6876,19 +6876,33 @@ function leScan(R){   // miejsca, gdzie kończy się pas (along – metr trasy),
   LEX.key=key;LEX.at=al;LEX.list=[];
   if(!LANEW.size||!(R.len>0)||!R.pts||R.pts.length<2)return LEX.list;
   const st=10,a1=Math.min(R.len,al+1600),runs=[];let cur=null;
-  for(let a=Math.ceil(al/st)*st;a<=a1;a+=st){   // punkty co 10 m od początku trasy (stałe – to samo miejsce przy każdym przeliczeniu)
+  for(let a=Math.ceil(Math.max(0,al-600)/st)*st;a<=a1;a+=st){   // punkty co 10 m od początku trasy (stałe – to samo miejsce przy każdym przeliczeniu); od 600 m za autem – początek pasa rozbiegowego (wersja 276)
     const p=routeAt(R,a),q1=routeAt(R,Math.max(0,a-6)),q2=routeAt(R,Math.min(R.len,a+6));
     const m=dist(q1[0],q1[1],q2[0],q2[1])>4?lnMatch(p[0],p[1],bear(q1[0],q1[1],q2[0],q2[1]),9,false):null;
     if(!m){cur=null;continue}
     const w=m.w,nAll=m.fwd?w.nf:w.nb,xm=(m.fwd?w.xf:w.xb)|0;
     if(cur&&cur.id===w.id&&cur.fwd===m.fwd&&a-cur.b<=st+1){cur.b=a;continue}
     let car=0;for(let k=0;k<nAll;k++)if(!(xm>>k&1))car++;
-    cur={id:w.id,fwd:m.fwd,a,b:a,nAll,n:car,xm,tl:(m.fwd?w.tf:w.tb)||'',rb:w.rb};runs.push(cur);
+    cur={id:w.id,fwd:m.fwd,a,b:a,nAll,n:car,xm,tl:(m.fwd?w.tf:w.tb)||'',rb:w.rb,lk:w.lk|0};runs.push(cur);
   }
   // kolejne odcinki drogi z tą samą liczbą pasów łączymy (OSM dzieli drogi na krótkie kawałki); strzałki i buspasy – z ostatniego kawałka przed zmianą
-  for(let i=runs.length-1;i>0;i--){const p=runs[i-1],q=runs[i];if(q.a-p.b<=st+1&&q.n===p.n&&q.nAll===p.nAll&&!q.rb&&!p.rb){p.b=q.b;p.id=q.id;p.tl=q.tl;p.xm=q.xm;p.fwd=q.fwd;runs.splice(i,1)}}
+  for(let i=runs.length-1;i>0;i--){const p=runs[i-1],q=runs[i];if(q.a-p.b<=st+1&&q.n===p.n&&q.nAll===p.nAll&&!q.rb&&!p.rb&&q.lk===p.lk){p.b=q.b;p.id=q.id;p.tl=q.tl;p.xm=q.xm;p.fwd=q.fwd;runs.splice(i,1)}}
   const man=(R.steps||[]).filter(s=>LE_MAN.has(s.type)).map(s=>s.off);
   const nearMan=A=>man.some(o=>Math.abs(o-A)<45);
+  const entr=(R.steps||[]).filter(s=>LE_MAN.has(s.type)).map(s=>({o:s.off,w:s.type==='on ramp'||s.type==='merge'||s.type==='fork'?1500:300}));
+  const accel=(i,A)=>{   // Wersja 276: kończący się pas doszedł najwyżej 1,2 km wcześniej (pas rozbiegowy, krótki pas przy skrzyżowaniu), a trasa w tym miejscu
+    const r1=runs[i];if(r1.lk)return false;   // nie wjechała na drogę (łącznikiem, skrętem) – auto jedzie dalej swoim pasem, ostrzeżenie byłoby fałszywym alarmem
+    for(let k=i-1;k>=0;k--){const rk=runs[k],nx=runs[k+1];
+      if(nx.a-rk.b>st+1||A-rk.b>1200)return false;   // przerwa w danych albo pas biegnie dłużej – prawdziwe zwężenie
+      if(rk.lk)return false;   // trasa dojechała łącznikiem – auto jest na tym pasie
+      if(rk.nAll<r1.nAll){   // tu pasów było mniej – pas doszedł niedawno
+        if(entr.some(e=>e.o>=rk.b-e.w&&e.o<=A))return false;   // trasa w tym miejscu wjechała na drogę (wjazd, skręt)
+        for(let d=rk.b-150;d<=rk.b-30;d+=20){if(d<0)continue;const q=routeAt(R,d),q2=routeAt(R,d+10);if(rampAt(q[0],q[1],bear(q[0],q[1],q2[0],q2[1])))return false}   // trasa biegła łącznikiem
+        return true;
+      }
+    }
+    return false;   // początku pasa nie widać – ostrzegamy jak dotąd
+  };
   for(let i=0;i<runs.length;i++){
     const r1=runs[i],r2=runs[i+1]||null;
     if(r1.rb||r1.n<1)continue;
@@ -6900,6 +6914,7 @@ function leScan(R){   // miejsca, gdzie kończy się pas (along – metr trasy),
       const A=r1.b+st/2;
       if(r1.b-r1.a<10||A>a1-5||nearMan(A))continue;
       if(r2&&r2.a-r1.b<=st+1&&r2.n>=r1.n)continue;   // dalej tyle samo pasów – oznaczenie niepewne
+      if(accel(i,A))continue;
       LEX.list.push({A,side,n1:r1.n,n2:r2&&r2.a-r1.b<=st+1?r2.n:null});continue;
     }
     if(!r2||r2.rb||r2.a-r1.b>st+1)continue;   // przerwa w danych – nie wiemy, co dalej
@@ -6909,6 +6924,7 @@ function leScan(R){   // miejsca, gdzie kończy się pas (along – metr trasy),
     if(T){let thr=0;for(let k=0;k<T.length;k++){if(r1.xm>>k&1)continue;const z=T[k];if(!z.size||z.has('through')||z.has('none')||z.has('merge_to_left')||z.has('merge_to_right'))thr++}
       if(thr<=r2.n)continue}   // dodatkowe pasy były do skrętu
     const P=routeAt(R,A);if(leJunction(P))continue;
+    if(accel(i,A))continue;   // Wersja 276: zwężenie zaraz za miejscem, gdzie pasów przybyło – pas rozbiegowy albo krótki pas przy skrzyżowaniu
     LEX.list.push({A,side:null,n1:r1.n,n2:r2.n});
   }
   return LEX.list;
@@ -7082,6 +7098,18 @@ function buildVec(j,lat,lon){
 // kamera: ostatni odczyt GPS + przewidywanie ruchu (dead reckoning), płynne dociąganie do nowego odczytu
 var lastSnapD=null,snapLv=0;   // snapLv: poziom drogi, do której ostatnio przyciągnęliśmy auto (0 = ziemia, 1 = most/wiadukt)
 // najbliższy punkt na osi drogi (do 12 m, kierunek ±35°) – zwraca [lat,lon,odległość]
+function rampAt(lat,lon,hd){   // Wersja 276: czy w tym miejscu (do 8 m, zgodny kierunek) biegnie łącznik – wjazd/zjazd dowolnej klasy, z mapy wektorowej
+  const D=vecData;if(!D||!D.RS||!D.RS.length)return false;
+  const g=snapGrid(D),CS=40,kx=111195*Math.cos(rad(D.lat)),X=(lon-D.lon)*kx,Y=(lat-D.lat)*111195,hr=rad(hd);
+  let best=8,rp=false;const cx=Math.floor(X/CS),cy=Math.floor(Y/CS);
+  for(let u=cx-1;u<=cx+1;u++)for(let v=cy-1;v<=cy+1;v++){const l=g.get(u+','+v);if(!l)continue;
+    for(let j=0;j<l.length;j+=4){const dx=l[j+2]-l[j],dy=l[j+3]-l[j+1],L2=dx*dx+dy*dy;if(L2<.01)continue;
+      let t=((X-l[j])*dx+(Y-l[j+1])*dy)/L2;t=t<0?0:t>1?1:t;const d=Math.hypot(l[j]+dx*t-X,l[j+1]+dy*t-Y);if(d>=best)continue;
+      let da=Math.abs(Math.atan2(dx,dy)-hr)%Math.PI;da=Math.min(da,Math.PI-da);if(da>.6)continue;
+      best=d;rp=!!(l.r&&l.r[j>>2]);
+    }}
+  return rp;
+}
 function snapPoint(lat,lon,hr){
   const D=vecData;if(!D||!D.RS||!D.RS.length)return null;
   const g=snapGrid(D),CS=40,kx=111195*Math.cos(rad(D.lat)),X=(lon-D.lon)*kx,Y=(lat-D.lat)*111195;
@@ -7582,7 +7610,7 @@ function* buildMvtG(tiles,lat0,lon0,wide){   // wide: tło do oddalenia (tylko t
             if((ax===bx&&(ax<=0||ax>=E))||(ay===by&&(ay<=0||ay>=E))){pen=false;continue}
             if(!pen){pe.moveTo((ox+ax*k-cx)*cl,(oy-ay*k-cy)*cl);pen=true}
             pe.lineTo((ox+bx*k-cx)*cl,(oy-by*k-cy)*cl)}}
-        if(ra&&ra.length>=4){ra.k=cls;ra.o=owT?1:0;ra.kw=cw;ra.od=owT?((pr.oneway==-1||pr.oneway==='-1')?-1:1):0;if(clK)ra.cl=clK;if(brg){ra.lv=1;brg.ras.push(ra)}if(!rbr)RS.push(ra)}
+        if(ra&&ra.length>=4){ra.k=cls;ra.o=owT?1:0;ra.kw=cw;ra.od=owT?((pr.oneway==-1||pr.oneway==='-1')?-1:1):0;if(clK)ra.cl=clK;if(pr.ramp==1||pr.ramp==='1')ra.rp=1;if(brg){ra.lv=1;brg.ras.push(ra)}if(!rbr)RS.push(ra)}
       }
       if(brg)BF.push(brg);
       if(tfk){const rs=[];for(const rg of f.r){if(rg.length<6)continue;const a=[];for(let i=0;i+1<rg.length;i+=2)a.push((ox+rg[i]*k-cx)*cl,(oy-rg[i+1]*k-cy)*cl);rs.push(a)}if(rs.length)TF.push({k:tfk,r:rs})}
@@ -9328,7 +9356,7 @@ function lnWay0(w){
   };
   const xf=nf?ex('forward',nf):0,xb=nb?ex('backward',nb):0;
   const ga=new Array(g.length*2);for(let i=0;i<g.length;i++){ga[2*i]=Math.round(g[i].lat*1e6)/1e6;ga[2*i+1]=Math.round(g[i].lon*1e6)/1e6}
-  return {id:w.id,k,kc:Math.max(0,LN_K.indexOf(k)),nf,nb,c,ow,N,multi,tf,tb,xf,xb,rb:(t.junction==='roundabout'||t.junction==='circular')?1:0,z:(t.bridge&&t.bridge!=='no')||+t.layer>0?1:0,g:ga};
+  return {id:w.id,k,kc:Math.max(0,LN_K.indexOf(k)),nf,nb,c,ow,N,multi,tf,tb,xf,xb,rb:(t.junction==='roundabout'||t.junction==='circular')?1:0,z:(t.bridge&&t.bridge!=='no')||+t.layer>0?1:0,g:ga,lk:/_link$/.test(t.highway||'')?1:0};   // lk – łącznik (wersja 276)
 }
 // siatka ok. 75 m do szybkiego szukania drogi przy punkcie (dopasowanie trasy do danych o pasach)
 function lnIdx(w){
