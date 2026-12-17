@@ -13,6 +13,12 @@
   "theme_color": "#0f7a3e",
   "categories": ["navigation", "travel"],
   "share_target": {"action": "./", "method": "GET", "params": {"title": "title", "text": "text", "url": "url"}},
+  "shortcuts": [
+    {"name": "Jedź do domu", "short_name": "Do domu", "url": "./?go=dom", "icons": [{"src": "ikony/sk-dom.png", "sizes": "192x192", "type": "image/png", "purpose": "any"}, {"src": "ikony/sk-dom-m.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable"}]},
+    {"name": "Jedź do pracy", "short_name": "Do pracy", "url": "./?go=praca", "icons": [{"src": "ikony/sk-praca.png", "sizes": "192x192", "type": "image/png", "purpose": "any"}, {"src": "ikony/sk-praca-m.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable"}]},
+    {"name": "Szukaj miejsca", "short_name": "Szukaj", "url": "./?go=szukaj", "icons": [{"src": "ikony/sk-szukaj.png", "sizes": "192x192", "type": "image/png", "purpose": "any"}, {"src": "ikony/sk-szukaj-m.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable"}]},
+    {"name": "Zaparkowane auto", "short_name": "Auto", "url": "./?go=auto", "icons": [{"src": "ikony/sk-auto.png", "sizes": "192x192", "type": "image/png", "purpose": "any"}, {"src": "ikony/sk-auto-m.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable"}]}
+  ],
   "icons": [
     {"src": "ikony/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
     {"src": "ikony/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},

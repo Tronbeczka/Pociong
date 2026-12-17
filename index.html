@@ -1809,7 +1809,7 @@ body.night #stepList .slW{color:#f5b31c}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 270</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 271</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -13785,7 +13785,7 @@ function stopDemo(){demo=false;clearInterval(demoTimer);crossings=[];xAll.clear(
 // ================= Wersja 104: miejsce z mapy, korekty przejazdów, obserwowane przejazdy, wznowienie trasy, prognoza =================
 var pinPt=null,xHidL=LSget('xhid',[]),xUsrL=LSget('xuser',[]),xWatchL=LSget('xwatch',[]);
 if(!Array.isArray(xHidL))xHidL=[];if(!Array.isArray(xUsrL))xUsrL=[];if(!Array.isArray(xWatchL))xWatchL=[];
-const celLink=/^#cel=/.test(location.hash)||/[?&](text|url|title)=/.test(location.search);   // aplikacja otwarta z linku „wyślij cel” albo z „Udostępnij” (wersja 270)
+const celLink=/^#cel=/.test(location.hash)||/[?&](text|url|title|go)=/.test(location.search);   // aplikacja otwarta z linku „wyślij cel”, z „Udostępnij” (wersja 270) albo ze skrótu ikony (wersja 271)
 
 
 // --- korekty przejazdów: ukryte (błędne/nieczynne) i dodane ręcznie ---
@@ -14010,6 +14010,25 @@ function shareParse(ti,tx,ur){   // {pt, label, q}: punkt (jeśli są współrz�
     if(r.q){$('srchfab').onclick();const i=$('srchIn');i.value=r.q;i.dispatchEvent(new Event('input'));return}
     evToast('📍 Nie rozpoznano miejsca','W udostępnionym linku nie ma adresu ani współrzędnych. Udostępnij miejsce razem z adresem albo wpisz je w wyszukiwarce.',null,12000);
   },1500);
+})();
+
+// --- Wersja 271: skróty ikony aplikacji (przytrzymaj ikonę na ekranie głównym) ---
+(function(){
+  const g=new URLSearchParams(location.search).get('go');if(!g)return;
+  try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}
+  setTimeout(()=>{
+    if(g==='dom'||g==='praca'){
+      const home=g==='dom',pl=home?places.home:places.work,nm=home?'domu':'pracy';
+      if(!pl){showPlanner();$('rinfo').textContent='Adres '+nm+' nie jest zapisany: wybierz cel, a potem dotknij „Zapisz jako '+(home?'Dom':'Praca')+'”.';return}
+      pickDest({label:pl.label,lat:pl.lat,lon:pl.lon});F.from.el.value='';F.from.pt=null;startGps(true);showPlanner();planRoute();return;
+    }
+    if(g==='szukaj'){$('srchfab').onclick();return}
+    if(g==='auto'){
+      const P=LSget('park',null);
+      if(!P){evToast('🅿️ Brak zapisanego parkowania','Po dojechaniu do celu aplikacja pyta, czy zapisać miejsce parkowania. Można też powiedzieć „zapamiętaj parking”.',null,10000);return}
+      enterBrowse({title:'Zaparkowane auto',sub:'',label:'Zaparkowane auto',lat:P.lat,lon:P.lon});
+    }
+  },1200);
 })();
 
 // --- wznowienie trasy po odświeżeniu strony ---
