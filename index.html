@@ -1585,6 +1585,9 @@ body.night #stepList .slW{color:#f5b31c}
 #stepList .slI.toll{background:#f5b31c}
 #stepList .slI.toll .ic{width:22px;height:22px;color:#1d1d1f}
 /* ===== END Wersja 267 ===== */
+/* ===== Wersja 268: „W pobliżu” w wyszukiwarce ===== */
+#srchAlong small.wait{display:block;color:var(--u-ink2);font-size:.88rem;padding:6px 2px}
+/* ===== END Wersja 268 ===== */
 </style>
 </head>
 <body>
@@ -1806,7 +1809,7 @@ body.night #stepList .slW{color:#f5b31c}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 267</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 268</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -5805,6 +5808,7 @@ function pdList(kind){   // [{o, d – droga po trasie, off – odległość od 
 function pdClose(){$('srchBox').style.display='none';$('srchSug').innerHTML='';try{$('srchIn').blur()}catch(e){}}
 function pdRender(){
   const b=$('srchAlong');if(!b)return;b.innerHTML='';b.style.display='none';
+  if(!route&&!window.preview&&!window.browse){nbRender();return}   // Wersja 268: bez trasy – „W pobliżu”
   if(!route||window.preview||window.browse||!route.pts||route.pts.length<2)return;
   const cats=PD_CAT.map(([k,t,ic,one])=>({k,t,ic,one,l:pdList(k)})).filter(c=>c.l.length);
   if(!cats.length)return;
@@ -5821,6 +5825,47 @@ function pdRender(){
       const a=document.createElement('button');a.type='button';a.className='add';
       if(c.k==='parking'){a.textContent='Prowadź';a.setAttribute('aria-label','Prowadź do parkingu: '+nm);a.onclick=()=>{pdClose();parkGo(o)}}
       else{a.innerHTML=icoSvg('plus');a.append('Przystanek');a.setAttribute('aria-label','Dodaj jako przystanek: '+nm);a.onclick=()=>{pdClose();pdAddStop(o,nm)}}
+      r.append(tx,a);ls.append(r);
+    }};
+  cats.forEach(c=>{const x=document.createElement('button');x.type='button';x.dataset.k=c.k;x.innerHTML=icoSvg(c.ic);x.append(c.t+' '+c.l.length);x.onclick=()=>show(c);ch.append(x)});
+}
+// ---- Wersja 268: „W pobliżu” – bez trasy: stacje paliw, ładowarki i parkingi wokół auta ----
+const NB_CAT=[['fuel','Stacje paliw','fuel','Stacja paliw'],['charge','Ładowarki','bolt','Ładowarka'],['parking','Parkingi','park','Parking']];
+var nbC=null;   // {lat, lon, at, L} – ostatnie wyniki
+function nbLoad(p){
+  if(nbLoad.busy)return nbLoad.busy;
+  const la=p.lat.toFixed(5),lo=p.lon.toFixed(5);
+  const q='[out:json][timeout:20];(nwr(around:6000,'+la+','+lo+')[amenity~"^(fuel|charging_station)$"];nwr(around:1000,'+la+','+lo+')[amenity=parking][access!~"private|customers|no"];);out center tags;';
+  nbLoad.busy=fetchOverpass(q).then(j=>{
+    const L=(j.elements||[]).map(e=>{const t=e.tags||{};return {id:e.id,kind:t.amenity==='fuel'?'fuel':t.amenity==='charging_station'?'charge':'parking',lat:e.lat??(e.center&&e.center.lat),lon:e.lon??(e.center&&e.center.lon),name:(t.name||t.brand)||'',fee:t.fee,cap:t.capacity}}).filter(x=>x.lat!=null);
+    nbC={lat:p.lat,lon:p.lon,at:Date.now(),L};
+  }).finally(()=>{nbLoad.busy=null});
+  return nbLoad.busy;
+}
+function nbGo(o,nm){   // jak „Prowadź tutaj” w podglądzie miejsca: plan trasy od auta
+  pdClose();window.browseIt={title:nm,sub:'',label:nm,lat:o.lat,lon:o.lon};$('brwGo').onclick();
+}
+function nbRender(){
+  const b=$('srchAlong'),p=last;if(!b)return;b.innerHTML='';b.style.display='none';
+  if(!p||route||window.preview||window.browse)return;
+  const h=document.createElement('b');h.className='h';h.innerHTML=icoSvg('pin');h.append('W pobliżu');
+  const ch=document.createElement('div');ch.className='ch';const ls=document.createElement('div');ls.className='ls';
+  b.append(h,ch,ls);b.style.display=$('srchIn').value.trim()?'none':'block';
+  if(!(nbC&&Date.now()-nbC.at<600000&&dist(nbC.lat,nbC.lon,p.lat,p.lon)<700)){
+    const w=document.createElement('small');w.className='wait';w.textContent='Szukam stacji, ładowarek i parkingów w pobliżu…';ls.append(w);
+    nbLoad(p).then(()=>{if($('srchBox').style.display!=='none'&&!route&&b.contains(w))nbRender()})
+      .catch(()=>{w.textContent='Nie udało się pobrać miejsc w pobliżu – sprawdź połączenie z internetem.'});
+    return;
+  }
+  const cats=NB_CAT.map(([k,t,ic,one])=>({k,t,ic,one,l:nbC.L.filter(o=>o.kind===k).map(o=>({o,d:dist(p.lat,p.lon,o.lat,o.lon)})).sort((x,y)=>x.d-y.d).slice(0,8)})).filter(c=>c.l.length);
+  if(!cats.length){const w=document.createElement('small');w.className='wait';w.textContent='W pobliżu nie ma stacji, ładowarek ani parkingów na mapie.';ls.append(w);return}
+  const show=c=>{[...ch.children].forEach(x=>x.classList.toggle('on',x.dataset.k===c.k));ls.innerHTML='';
+    for(const it of c.l){
+      const o=it.o,nm=o.name||c.one,r=document.createElement('div'),tx=document.createElement('div');tx.className='t';
+      const sub=fmtD(it.d)+' stąd'+(c.k==='parking'?(o.fee==='yes'?' · płatny':o.fee==='no'?' · bezpłatny':'')+(o.cap&&/^\d+$/.test(o.cap)?' · '+o.cap+' miejsc':''):'');
+      const tb=document.createElement('b'),ts=document.createElement('small');tb.textContent=nm;ts.textContent=sub;tx.append(tb,ts);
+      tx.onclick=()=>{pdClose();enterBrowse({title:nm,sub,label:nm,lat:o.lat,lon:o.lon})};
+      const a=document.createElement('button');a.type='button';a.className='add';a.textContent='Prowadź';a.setAttribute('aria-label','Prowadź do: '+nm);a.onclick=()=>nbGo(o,nm);
       r.append(tx,a);ls.append(r);
     }};
   cats.forEach(c=>{const x=document.createElement('button');x.type='button';x.dataset.k=c.k;x.innerHTML=icoSvg(c.ic);x.append(c.t+' '+c.l.length);x.onclick=()=>show(c);ch.append(x)});
