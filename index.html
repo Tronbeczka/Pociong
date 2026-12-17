@@ -1770,7 +1770,7 @@ body.orto:not(.night) #limn#limn{--u-surf:rgba(25,30,37,.86);--u-ink:#f2f5f9;--u
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 262</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 263</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -2150,6 +2150,7 @@ function navSay(st){
    case 'on ramp':return 'Proszę wjechać na zjazd '+slight+side;
    case 'off ramp':return 'Proszę zjechać zjazdem '+slight+side;
    case 'end of road':return 'Na końcu drogi proszę skręcić '+side;
+   case 'ferry':return 'Proszę wjechać na prom';
   }
   if(m==='uturn')return 'Proszę zawrócić';
   if(L||R)return 'Proszę skręcić '+slight+side;
@@ -3046,6 +3047,7 @@ function navStep(st,far){   // far: do tego manewru jest jeszcze kawałek drogi 
    case 'on ramp':txt='Wjedź na zjazd '+adv;ic=L?'rampL':'rampR';break;
    case 'off ramp':txt='Zjedź zjazdem '+adv;ic=L?'rampL':'rampR';break;
    case 'end of road':txt='Na końcu drogi skręć '+adv;ic=sharp?(L?'shleft':'shright'):(L?'left':'right');break;
+   case 'ferry':txt='Wjedź na prom';ic='straight';break;   // Wersja 263 (TomTom: TAKE_FERRY)
    default:
     if(m==='uturn'){txt='Zawróć';ic='uturn'}
     else if(L||R){txt='Skręć '+adv;ic=slight?(L?'sleft':'sright'):sharp?(L?'shleft':'shright'):(L?'left':'right')}   // Wersja 251: ostry skręt – własna ikona
@@ -3574,12 +3576,15 @@ function routeUpdate(p){
   }
 }
 // --- TomTom: trasa z ruchem na żywo (korki, alternatywy, najszybsza wg aktualnego czasu przejazdu) ---
-const TT_MAN={DEPART:['depart',''],ARRIVE:['arrive',''],ARRIVE_LEFT:['arrive','left'],ARRIVE_RIGHT:['arrive','right'],
+const TT_MAN={STRAIGHT:['continue','straight'],ENTER_MOTORWAY:['on ramp','?'],ENTER_FREEWAY:['on ramp','?'],ENTER_HIGHWAY:['on ramp','?'],ENTRANCE_RAMP:['on ramp','?'],   // Wersja 263
+ SWITCH_PARALLEL_ROAD:['fork','?'],SWITCH_MAIN_ROAD:['fork','?'],TAKE_FERRY:['ferry',''],TRY_MAKE_UTURN:['turn','uturn'],WAYPOINT_REACHED:['arrive',''],WAYPOINT_LEFT:['arrive','left'],WAYPOINT_RIGHT:['arrive','right'],
+ DEPART:['depart',''],ARRIVE:['arrive',''],ARRIVE_LEFT:['arrive','left'],ARRIVE_RIGHT:['arrive','right'],
  TURN_LEFT:['turn','left'],TURN_RIGHT:['turn','right'],SHARP_LEFT:['turn','sharp left'],SHARP_RIGHT:['turn','sharp right'],
  BEAR_LEFT:['turn','slight left'],BEAR_RIGHT:['turn','slight right'],KEEP_LEFT:['fork','slight left'],KEEP_RIGHT:['fork','slight right'],
  MAKE_UTURN:['turn','uturn'],ENTER_HIGHWAY_LEFT_LANE:['on ramp','left'],ENTER_HIGHWAY_RIGHT_LANE:['on ramp','right'],
  EXIT_HIGHWAY_LEFT:['off ramp','left'],EXIT_HIGHWAY_RIGHT:['off ramp','right'],MOTORWAY_EXIT_LEFT:['off ramp','left'],MOTORWAY_EXIT_RIGHT:['off ramp','right'],
  TAKE_EXIT:['off ramp',''],ROUNDABOUT_LEFT:['roundabout','left'],ROUNDABOUT_RIGHT:['roundabout','right'],ROUNDABOUT_CROSS:['roundabout','straight'],ROUNDABOUT_BACK:['roundabout','uturn']};   // Wersja 190: kierunek zjazdu z ronda (dotąd pusty – plan pasa zawsze brał prawy pas)
+function ttSide(x){const a=x.turnAngleInDecimalDegrees;return typeof a!=='number'?'':a>10?'slight right':a<-10?'slight left':''}   // Wersja 263: strona z kąta skrętu
 function ttRoute(r){
   const pts=[].concat(...(r.legs||[]).map(l=>l.points||[]));
   const coords=pts.map(q=>[q.longitude,q.latitude]),jam=new Uint8Array(Math.max(1,coords.length));
@@ -3601,7 +3606,7 @@ function ttRoute(r){
   });
   const ins=((r.guidance&&r.guidance.instructions)||[]).filter(x=>TT_MAN[x.maneuver]);
   const steps=fixSteps(ins.map((x,i)=>{const m=TT_MAN[x.maneuver],nx=ins[i+1];
-    return {type:m[0],mod:m[1],exit:x.roundaboutExitNumber,name:x.street||x.roadNumbers&&x.roadNumbers[0]||'',ref:(x.roadNumbers||[]).join(';'),dest:x.signpostText||'',ang:typeof x.turnAngleInDecimalDegrees==='number'?x.turnAngleInDecimalDegrees:null,dist:nx?Math.max(0,nx.routeOffsetInMeters-x.routeOffsetInMeters):0,
+    return {type:m[0],mod:m[1]==='?'?ttSide(x):m[1],exit:x.roundaboutExitNumber,name:x.street||x.roadNumbers&&x.roadNumbers[0]||'',ref:(x.roadNumbers||[]).join(';'),dest:x.signpostText||'',ang:typeof x.turnAngleInDecimalDegrees==='number'?x.turnAngleInDecimalDegrees:null,dist:nx?Math.max(0,nx.routeOffsetInMeters-x.routeOffsetInMeters):0,
       dur:!nx?0:(nx.travelTimeInSeconds!=null&&x.travelTimeInSeconds!=null?Math.max(0,nx.travelTimeInSeconds-x.travelTimeInSeconds):null)}}));
   const sm=r.summary||{};
   return {geometry:{coordinates:coords},duration:sm.travelTimeInSeconds,distance:sm.lengthInMeters,steps,jam,inc,delay:sm.trafficDelayInSeconds||0,traffic:true};
