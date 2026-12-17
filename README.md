@@ -402,3 +402,22 @@ Każda wersja: `jz/patchNNN.py` (`python3 patchNNN.py poprzednia.html wynik.html
   osobnym zdaniem na końcu), strona celu w zapowiedziach dojazdu („Cel będzie po prawej stronie.”, na miejscu „Cel jest po prawej stronie.”),
   głos przy osiągnięciu przystanku („Dojechaliśmy do przystanku. Prowadzę dalej do celu.”)
 - regresja wersji 265: t_v265 … t_v231, t_core, t_hold, t_junc, t_v210, t_plates, t_gest – zaliczone (41 testów; t_v264 i t_v265 ponownie po dopisaniu marginesów listy w poziomie)
+
+## Wersje 266–269 – „Przed nami” pełniej, „W pobliżu”, polecenia głosowe
+
+- 266 `jz/patch266.py`, `pwt/t_v266.py`: na liście „Przed nami” przy przejeździe godzina, o której tam będziemy („z zaporami · ok. 14:32”),
+  i „możliwe czekanie – pociąg ok. 14:31” (rozkład i opóźnienia; okno od ok. minuty przed do półtorej minuty po naszym przyjeździe, szersze im dalej,
+  xDepartures pamiętane 30 s); korki i zamknięcia drogi z danych o ruchu (odcinki do 200 m od siebie łączone, krótsze niż 150 m pomijane,
+  w korku „teraz” i pozostała długość)
+- 267 `jz/patch267.py`, `pwt/t_v267.py`: na liście także fotoradary (z ograniczeniem; skierowane w przeciwną stronę i leżące obok trasy pomijane,
+  dwa do 60 m od siebie – jeden wiersz), odcinkowe pomiary prędkości (ograniczenie i długość odcinka z relacji) i punkty poboru opłat (bramki jednego
+  placu – jeden wiersz); wyłączone w ustawieniach – niewidoczne; sito komórek ok. 1 km wzdłuż trasy przed rzutem na trasę
+- 268 `jz/patch268.py`, `pwt/t_v268.py`: „W pobliżu” w wyszukiwarce bez trasy – stacje paliw i ładowarki do 6 km, parkingi do 1 km, najbliższe pierwsze;
+  „Prowadź” – plan trasy jak z podglądu miejsca; wyniki pamiętane 10 min (do 700 m od miejsca zapytania)
+- 269 `jz/patch269.py`, `pwt/t_v269.py`: polecenia głosowe „powtórz” i „co przed nami” / „co dalej” (lista na ekranie i trzy najbliższe pozycje słownie,
+  bez „jedź prosto”); jednorazowa podpowiedź przy pierwszej trasie („Dotknij górnego paska…”, gdy auto stoi lub ledwo rusza);
+  `pwt/h.py`: domyślnie `hintSL=1` – testy nie widzą tej podpowiedzi, t_v269 ją włącza
+- `pwt/x266soak.py`: przegląd błędów JS na całej trasie (dzień / `night`) z otwieraniem listy, wyszukiwarki, przeglądu trasy, HUD, tablicy przejazdu,
+  przełączaniem 3D i nocy – wersje 265 i 269: 0 błędów
+- testy wcześniejszych wersji dopasowane do zmian: `pwt/t_v264.py` (po rodzaju przejazdu jest teraz godzina), `pwt/t_v262.py` (bez trasy zamiast pustego miejsca bywa „W pobliżu”)
+- regresja wersji 269: t_v269 … t_v231, t_core, t_hold, t_junc, t_v210, t_plates, t_gest – 45 testów; po dopasowaniu t_v262 i t_v264 wszystkie zaliczone

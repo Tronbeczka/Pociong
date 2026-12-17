@@ -40,7 +40,7 @@ async def main():
         mr=[r for r in rows if not r['x']]
         t('pierwszy manewr na liście – bieżący (wyróżniony), tylko on',mr and mr[0]['now'] and sum(r['now'] for r in rows)==1,rows[:3])
         xr=[r for r in rows if r['x']]
-        t('przejazd kolejowy na liście: „Przejazd kolejowy · bez zapór i świateł”, ok. 500 m',len(xr)>=1 and xr[0]['b']=='Przejazd kolejowy' and xr[0]['s']=='bez zapór i świateł' and 450<=km(xr[0]['d'])<=550,xr)
+        t('przejazd kolejowy na liście: „Przejazd kolejowy · bez zapór i świateł”, ok. 500 m',len(xr)>=1 and xr[0]['b']=='Przejazd kolejowy' and xr[0]['s'].startswith('bez zapór i świateł') and 450<=km(xr[0]['d'])<=550,xr)
         ds=[km(r['d']) for r in rows]
         t('pozycje po kolei (coraz dalej), ostatnia – cel',ds==sorted(ds) and rows[-1]['b'].startswith('Cel podróży'),[r['b'][:30]+' '+r['d'] for r in rows])
         sh=[r for r in rows if 'A4' in r['s']]

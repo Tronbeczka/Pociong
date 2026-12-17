@@ -13,8 +13,8 @@ async def main():
         # bez trasy – bez sekcji
         await goto(pg,51.1079,17.0385,hd=30,speed=0,zoom=1,tilt=50,wait=900)
         await pg.evaluate("()=>$('srchfab').click()");await pg.wait_for_timeout(300)
-        q=await pg.evaluate("()=>getComputedStyle($('srchAlong')).display")
-        t('bez trasy: bez „Po drodze”',q=='none',q)
+        q=await pg.evaluate("()=>({d:getComputedStyle($('srchAlong')).display,h:($('srchAlong').querySelector('b.h')||{}).textContent||''})")
+        t('bez trasy: bez „Po drodze” (od wersji 268 bywa tu „W pobliżu”)',q['d']=='none' or q['h']!='Po drodze',q)
         await pg.evaluate("()=>$('srchX').click()")
         await plan(pg,*DST)
         for _ in range(60):
