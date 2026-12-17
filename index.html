@@ -1814,7 +1814,7 @@ body.ui1 #stepList{zoom:1.15}body.ui2 #stepList{zoom:1.3}   /* „Wielkość prz
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 273</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 274</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -5542,6 +5542,7 @@ function uiBusy(){
   const on=id=>{const e=$(id);return !!e&&getComputedStyle(e).display!=='none'};
   if(['alarm','wait','xBoard','repSheet','srchBox','pick','intro','stepList'].some(on))return true;
   if($('settings').classList.contains('open'))return true;
+  if($('evToast').style.display==='block'&&$('evB').children.length)return true;   // Wersja 274: na ekranie pytanie z przyciskami – podpowiedzi i komunikaty czekają
   return /\b(bad|warn)\b/.test($('banner').className);
 }
 // podpowiedź czeka, aż zamknie się plan trasy, ustawienia i wyszukiwarka (nie przykrywa ich)
@@ -5638,12 +5639,22 @@ window.browse=false;
     clearTimeout(tm);const q=inp.value.trim();if(q.length<3){sg.innerHTML='';return}
     tm=setTimeout(async()=>{const t=++tok;
       try{const l=await geocode(q);if(t!==tok)return;sg.innerHTML='';
-        l.forEach(it=>{const d=document.createElement('div'),b=document.createElement('b'),sm=document.createElement('small');b.textContent=it.title;sm.textContent=it.sub;d.appendChild(b);d.appendChild(sm);d.onclick=()=>{close();enterBrowse(it)};sg.appendChild(d)});
+        l.forEach(it=>{const d=document.createElement('div'),b=document.createElement('b'),sm=document.createElement('small');b.textContent=it.title;sm.textContent=it.sub;d.appendChild(b);d.appendChild(sm);d.onclick=()=>{close();placePick(it)};sg.appendChild(d)});
         if(!l.length){const d=document.createElement('div');d.textContent='Brak wyników';sg.appendChild(d)}
       }catch(e){sg.innerHTML='';const d=document.createElement('div');d.textContent='Wyszukiwanie niedostępne: '+netErr(e);sg.appendChild(d)}   // Wersja 238: bez „Failed to fetch”
     },350);
   });
   inp.addEventListener('keydown',e=>{if(e.key==='Enter'){const d=sg.querySelector('div');if(d&&d.onclick)d.onclick()}});
+}
+// ---- Wersja 274: miejsce wybrane w wyszukiwarce przy trasie – przystanek, nowy cel albo nic (podgląd czyściłby trasę) ----
+function placePick(it){
+  if(!route||!endPt||window.preview||window.browse||demo){enterBrowse(it);return}
+  const nm=String(it.title||it.label||'Miejsce').slice(0,60),lab=it.label||nm;
+  if(dist(it.lat,it.lon,endPt.lat,endPt.lon)<100){evToast('📍 '+nm,'To jest cel obecnej trasy.',null,5000);return}
+  evToast('📍 '+nm,'Teraz prowadzę do: '+String((F.to&&F.to.el&&F.to.el.value)||'celu').slice(0,50),[
+    ['Dodaj przystanek',()=>pdAddStop({lat:it.lat,lon:it.lon},lab)],
+    ['Nowy cel',()=>{pickDest({label:lab,lat:it.lat,lon:it.lon});F.from.el.value='';F.from.pt=null;showPlanner();planRoute()}],
+    ['Anuluj',()=>{}]],20000);
 }
 function enterBrowse(it){
   if(watchId!=null){navigator.geolocation.clearWatch(watchId);watchId=null}
@@ -5824,7 +5835,7 @@ function renderFavs(){
   const h=document.createElement('b');h.className='h';h.innerHTML=icoSvg('star')+'Ulubione miejsca';b.appendChild(h);
   favs.forEach((f,i)=>{const d=document.createElement('div'),sp=document.createElement('span'),x=document.createElement('button');
     sp.textContent=f.title;sp.style.padding='11px 6px';x.textContent='✕';x.setAttribute('aria-label','Usuń');
-    sp.onclick=()=>{$('srchBox').style.display='none';enterBrowse(f)};
+    sp.onclick=()=>{$('srchBox').style.display='none';placePick(f)};
     x.onclick=e=>{e.stopPropagation();favs.splice(i,1);LSput('favs',favs);renderFavs()};
     d.appendChild(sp);d.appendChild(x);b.appendChild(d)});
 }
@@ -5860,7 +5871,7 @@ function pdRender(){
       const sub=c.k==='parking'?Math.max(10,Math.round(it.goal/10)*10)+' m od celu'+(o.fee==='yes'?' · płatny':o.fee==='no'?' · bezpłatny':'')+(o.cap&&/^\d+$/.test(o.cap)?' · '+o.cap+' miejsc':'')
         :'za '+fmtD(it.d)+(it.off>=60?' · '+Math.round(it.off/10)*10+' m od trasy':'')+(c.k==='mop'&&o.svc?' · stacja':'');
       const tb=document.createElement('b'),ts=document.createElement('small');tb.textContent=nm;ts.textContent=sub;tx.append(tb,ts);
-      tx.onclick=()=>{pdClose();enterBrowse({title:nm,sub,label:nm,lat:o.lat,lon:o.lon})};
+      tx.onclick=()=>{pdClose();placePick({title:nm,sub,label:nm,lat:o.lat,lon:o.lon})};
       const a=document.createElement('button');a.type='button';a.className='add';
       if(c.k==='parking'){a.textContent='Prowadź';a.setAttribute('aria-label','Prowadź do parkingu: '+nm);a.onclick=()=>{pdClose();parkGo(o)}}
       else{a.innerHTML=icoSvg('plus');a.append('Przystanek');a.setAttribute('aria-label','Dodaj jako przystanek: '+nm);a.onclick=()=>{pdClose();pdAddStop(o,nm)}}
@@ -5903,7 +5914,7 @@ function nbRender(){
       const o=it.o,nm=o.name||c.one,r=document.createElement('div'),tx=document.createElement('div');tx.className='t';
       const sub=fmtD(it.d)+' stąd'+(c.k==='parking'?(o.fee==='yes'?' · płatny':o.fee==='no'?' · bezpłatny':'')+(o.cap&&/^\d+$/.test(o.cap)?' · '+o.cap+' miejsc':''):'');
       const tb=document.createElement('b'),ts=document.createElement('small');tb.textContent=nm;ts.textContent=sub;tx.append(tb,ts);
-      tx.onclick=()=>{pdClose();enterBrowse({title:nm,sub,label:nm,lat:o.lat,lon:o.lon})};
+      tx.onclick=()=>{pdClose();placePick({title:nm,sub,label:nm,lat:o.lat,lon:o.lon})};
       const a=document.createElement('button');a.type='button';a.className='add';a.textContent='Prowadź';a.setAttribute('aria-label','Prowadź do: '+nm);a.onclick=()=>nbGo(o,nm);
       r.append(tx,a);ls.append(r);
     }};
