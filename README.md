@@ -385,3 +385,20 @@ Każda wersja: `jz/patchNNN.py` (`python3 patchNNN.py poprzednia.html wynik.html
 - `pwt/ovp.py`: zamiennik Overpass – `around` z łamaną: tylko komórki siatki wzdłuż łamanej i najpierw filtry tagów (długie trasy: z minut do ułamków sekundy)
 - `pwt/t_v255.py`: droga testowa bez ograniczenia z pobliskiej ulicy (updLimit wyłączone, dane o drogach „wczytane”)
 - regresja wersji 260: t_v260 … t_v231, t_core, t_hold, t_junc, t_v210, t_plates, t_gest – zaliczone (t_v259 po poprawce: ponownie t_v260 … t_v255, t_v250, t_v245, t_core, t_junc)
+
+## Wersje 261–265 – dalsze ulepszenia wzorowane na innych nawigacjach
+
+- 261 `jz/patch261.py`, `pwt/t_v261.py`: przy dużej prędkości zapowiedź z wyprzedzeniem – od 70 km/h „Za kilometr …”, od 100 km/h „Za 2 kilometry …”
+  (tylko skręty, zjazdy, rozwidlenia, ronda i włączanie się); główna zapowiedź na ok. 12 s jazdy przed manewrem (300–600 m)
+- 262 `jz/patch262.py`, `pwt/t_v262.py`: „Po drodze” w wyszukiwarce (z trasą, przy pustym polu) – stacje paliw, ładowarki, MOP-y, parkingi przy celu;
+  „Przystanek” – nowa trasa przez wybrane miejsce (cel bez zmian), przy parkingu „Prowadź”; dolny pasek „przystanek GG:MM · cel GG:MM” także dla przystanków
+  dodanych w czasie jazdy i z tras TomTom (rzut przystanku na trasę)
+- 263 `jz/patch263.py`, `pwt/t_v263.py`: TomTom – brakujące kody manewrów (STRAIGHT, wjazd na autostradę / drogę ekspresową, zmiana jezdni, prom, zawracanie,
+  przystanki WAYPOINT_*); dotąd takie wskazówki pomijano
+- 264 `jz/patch264.py`, `pwt/t_v264.py`: „Przed nami” – dotknięcie banera w czasie jazdy z trasą: manewry do celu (ikona, tablice dróg, odległość od auta,
+  odświeżana co 2 s) i przejazdy kolejowe na trasie (dotknięcie – tablica przejazdu); „Powtórz wskazówkę”; ostrzeżenie na banerze zamyka listę,
+  a przy ostrzeżeniu dotknięcie banera jej nie otwiera; `pwt/x264night.py` – zrzut nocą
+- 265 `jz/patch265.py`, `pwt/t_v265.py`: dwa manewry do 150 m od siebie w jednej zapowiedzi („…, a zaraz potem skręcić w lewo”; przy wskazówce pasa –
+  osobnym zdaniem na końcu), strona celu w zapowiedziach dojazdu („Cel będzie po prawej stronie.”, na miejscu „Cel jest po prawej stronie.”),
+  głos przy osiągnięciu przystanku („Dojechaliśmy do przystanku. Prowadzę dalej do celu.”)
+- regresja wersji 265: t_v265 … t_v231, t_core, t_hold, t_junc, t_v210, t_plates, t_gest – zaliczone (41 testów; t_v264 i t_v265 ponownie po dopisaniu marginesów listy w poziomie)
