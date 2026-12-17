@@ -1795,7 +1795,7 @@ body.orto:not(.night) #limn#limn{--u-surf:rgba(25,30,37,.86);--u-ink:#f2f5f9;--u
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 264</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 265</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -3218,19 +3218,21 @@ function navUpdate(){
   if(d<dMain&&!navSaid[i]){navSaid[i]=1;
     const t=navSay(st[i]),dm=Math.max(50,Math.round(d/50)*50),sl=navSlot(st[i]);
     if(st[i].type==='arrive'){   // do celu jeszcze kawałek drogi: „dojechaliśmy” mówimy dopiero na miejscu (arriveSay)
-      say('n'+i+'.'+route.sid,'Za '+dm+' metrów dojedziemy do '+(i<st.length-1?'przystanku':'celu'),[120],'Cel za '+dm+' metrów');return}
+      const sd=arrSide(st[i]),vi=i<st.length-1;   // Wersja 265: po której stronie drogi jest cel
+      say('n'+i+'.'+route.sid,'Za '+dm+' metrów dojedziemy do '+(vi?'przystanku':'celu')+(sd?'. '+(vi?'Przystanek':'Cel')+' będzie '+sd+'.':''),[120],(vi?'Przystanek':'Cel')+' za '+dm+' metrów'+(sd?', '+sd.replace(' stronie',''):''));return}
     const lw=laneHint(st[i]);   // Wersja 212: pas w tej samej zapowiedzi
     if(clips[sl]&&$('voice').checked&&!voiceMuted&&!navOff()&&!window.preview){   // własne nagranie manewru
       spoken['n'+i+'.'+route.sid]=Date.now();if(navigator.vibrate)try{navigator.vibrate([120])}catch(e){}
       const a=[];if(st[i].type!=='depart')a.push({tts:'Za '+dm+' metrów'+(st[i].mk&&MK_SAY[st[i].mk]?', '+MK_SAY[st[i].mk]:'')});
       a.push({clip:sl});if(st[i].name&&st[i].type!=='depart')a.push({tts:st[i].name});
       {const dv=navDir(st[i]);if(dv)a.push({tts:dv.slice(2)})}   // Wersja 250: kierunek z drogowskazu
-      if(lw)a.push({tts:lw.full});
+      {const ch=navChain(st,i);if(ch&&!lw)a.push({tts:ch.inl.slice(2)});if(lw)a.push({tts:lw.full});if(ch&&lw)a.push({tts:ch.sen})}   // Wersja 265: następny manewr tuż za tym
       speakSeq(a,volNav);return;
     }
     const dv=navDir(st[i]);   // Wersja 250: na zjeździe i rozwidleniu – kierunek z drogowskazu („…, kierunek Katowice”)
     const mk=st[i].mk&&MK_SAY[st[i].mk]?MK_SAY[st[i].mk]:'';   // Wersja 254: „Za 200 metrów, na światłach, proszę skręcić w prawo”
-    say('n'+i+'.'+route.sid,'Za '+dm+' metrów'+(mk?', '+mk+',':'')+' '+t.charAt(0).toLowerCase()+t.slice(1)+dv+(lw?'. '+lw.full:''),[120],(mk?mk.charAt(0).toUpperCase()+mk.slice(1)+' '+t.charAt(0).toLowerCase()+t.slice(1):t)+dv+(lw?'. '+lw.short:''));
+    const ch=navChain(st,i),tl=x=>lw?'. '+x+(ch?'. '+ch.sen:''):(ch?ch.inl:'');   // Wersja 265: „…, a zaraz potem skręcić w lewo”
+    say('n'+i+'.'+route.sid,'Za '+dm+' metrów'+(mk?', '+mk+',':'')+' '+t.charAt(0).toLowerCase()+t.slice(1)+dv+tl(lw&&lw.full),[120],(mk?mk.charAt(0).toUpperCase()+mk.slice(1)+' '+t.charAt(0).toLowerCase()+t.slice(1):t)+dv+tl(lw&&lw.short));
   }
 }
 // Wersja 261: zapowiedź z wyprzedzeniem – tylko manewry, przed którymi trzeba się przygotować (skręt, zjazd, rozwidlenie, rondo, włączanie się)
@@ -3246,7 +3248,8 @@ function arriveSay(){
   if(window.preview||!route)return;
   const k='n'+((route.steps&&route.steps.length)||1)+'z';
   if(clips.arrive&&$('voice').checked&&!voiceMuted&&!navOff()){spoken[k]=Date.now();if(navigator.vibrate)try{navigator.vibrate([120])}catch(e){}if(playClip('arrive',volNav))return}
-  say(k,'Dojechaliśmy do celu',[120],'Jesteśmy na miejscu');
+  const st=route.steps||[],sd=arrSide(st[st.length-1]);   // Wersja 265
+  say(k,'Dojechaliśmy do celu'+(sd?'. Cel jest '+sd+'.':''),[120],'Jesteśmy na miejscu'+(sd?', cel '+sd.replace(' stronie',''):''));
 }
 // ---- Wersja 250: nazwa i numer drogi, po której jedziemy – tabliczka nad paskiem dolnym (jak w Mapach Google, Waze i Yanosiku) ----
 // Na trasie: droga bieżącego odcinka trasy (nazwa i numer z serwera tras). Bez trasy albo poza nią: najbliższa droga zgodna z kierunkiem jazdy
@@ -3549,7 +3552,7 @@ function routeCross(c){
 }
 function routeUpdate(p){
   if(!route||demo||route.pts.length<2||!(route.len>0))return;
-  if(viaList.length&&dist(p.lat,p.lon,viaList[0].lat,viaList[0].lon)<60){viaList.shift();viaPt=viaList[0]||null}   // przystanek osiągnięty – dalsze przeliczenia już bez niego
+  if(viaList.length&&dist(p.lat,p.lon,viaList[0].lat,viaList[0].lon)<60){viaList.shift();viaPt=viaList[0]||null;try{viaSay()}catch(e){}}   // przystanek osiągnięty – dalsze przeliczenia już bez niego
   const n=route.pts.length-2;
   const tn=Date.now(),dt=Math.max(.5,Math.min(30,(tn-(route.alT||tn-2000))/1000));route.alT=tn;   // czas od poprzedniego rzutu: ile najwyżej mogliśmy przejechać
   const r=projNear(route,p.lat,p.lon,n,60+(Math.max(p.speed||0,10)+8)*dt*1.5,(p.speed>3&&p.heading!=null)?p.heading:null);
@@ -3960,6 +3963,25 @@ setInterval(()=>{   // otwarta lista: odległości na bieżąco; miniętych pozy
   const al=route.along||0;
   for(const q of slRows){if(q.al<al-15){q.r.style.display='none';continue}q.D.textContent=fmtD(Math.max(0,q.al-al));if(q.i!=null)q.r.classList.toggle('now',q.i===nav.i)}
 },2000);
+// ---- Wersja 265: następny manewr do 150 m za bieżącym – w tej samej zapowiedzi (próg jak przy „Zaraz potem” na banerze) ----
+function navChain(st,i){   // {inl:', a zaraz potem skręcić w lewo', sen:'Zaraz potem proszę skręcić w lewo'} albo null
+  const a=st&&st[i],b=st&&st[i+1];
+  if(!a||!b||a.type==='arrive'||a.type==='depart'||!(b.off-a.off<150))return null;
+  if(b.type==='arrive'){const w='dojedziemy do '+(i+1<st.length-1?'przystanku':'celu');return {inl:', a zaraz potem '+w,sen:'Zaraz potem '+w}}
+  if(b.type==='depart'||b.type==='exit roundabout'||b.type==='exit rotary')return null;   // zjazd z ronda jest już w zapowiedzi ronda
+  const t=navSay(b).trim();if(t==='Proszę jechać prosto')return null;
+  const q=t.replace(/proszę /i,'').trim(),lo=x=>x.charAt(0).toLowerCase()+x.slice(1);
+  return {inl:', a zaraz potem '+lo(q),sen:'Zaraz potem '+lo(t)};
+}
+function arrSide(s){const m=(s&&s.mod)||'';return m.includes('left')?'po lewej stronie':m.includes('right')?'po prawej stronie':''}   // strona celu względem drogi (OSRM i TomTom)
+function viaSay(){   // przystanek po drodze osiągnięty – krótko głosem, prowadzimy dalej
+  if(window.preview||!route)return;
+  const st=route.steps||[],al=route.along||0;let s=null;
+  for(let k=1;k<st.length-1;k++)if(st[k].type==='arrive'&&Math.abs(st[k].off-al)<200){s=st[k];break}
+  const sd=arrSide(s),k='n0v'+route.sid+'_'+viaList.length;
+  if(clips.arriveVia&&$('voice').checked&&!voiceMuted&&!navOff()){spoken[k]=Date.now();if(navigator.vibrate)try{navigator.vibrate([120])}catch(e){}if(playClip('arriveVia',volNav))return}
+  say(k,'Dojechaliśmy do przystanku'+(sd?', jest '+sd:'')+'. Prowadzę dalej do '+(viaList.length?'kolejnego przystanku':'celu')+'.',[120],'Jesteśmy przy przystanku'+(sd?', '+sd.replace(' stronie',''):''));
+}
 function sayDist(d){   // odległość słownie – dowolna (farWords kończy się na 2 km)
   if(d<950)return Math.max(50,Math.round(d/50)*50)+' metrów';
   if(d<1250)return 'kilometr';
@@ -3971,10 +3993,11 @@ function navRepeatTxt(){   // treść jak w zwykłej zapowiedzi: odległość, p
   if(!(nav.i>=1))return String(nav.txt||'').replace('…','');   // „Przeliczam trasę” / „Poza trasą”
   const st=route.steps,s=st[nav.i];if(!s)return '';
   const d=Math.max(0,s.off-(route.along||0)),w=d>=60?'Za '+sayDist(d):'';
-  if(s.type==='arrive')return w?w+' dojedziemy do '+(nav.i<st.length-1?'przystanku':'celu'):'Jesteśmy na miejscu';
+  if(s.type==='arrive'){const sd=arrSide(s),vi=nav.i<st.length-1;return (w?w+' dojedziemy do '+(vi?'przystanku':'celu'):'Jesteśmy na miejscu')+(sd?'. '+(vi?'Przystanek':'Cel')+' '+(w?'będzie ':'jest ')+sd:'')}
   const t=navSay(s),dv=navDir(s),mk=d<450&&s.mk&&MK_SAY[s.mk]?MK_SAY[s.mk]:'';
   let lw=null;if(d<800&&s.lanes)try{lw=laneWords(s.lanes)}catch(e){}   // bez laneHint – ta zużywa wskazówkę pasa przed zwykłą zapowiedzią
-  return (w?w+(mk?', '+mk+',':'')+' '+t.charAt(0).toLowerCase()+t.slice(1):t)+dv+(lw&&lw.full?'. '+lw.full:'');
+  const ch=navChain(st,nav.i);
+  return (w?w+(mk?', '+mk+',':'')+' '+t.charAt(0).toLowerCase()+t.slice(1):t)+dv+(lw&&lw.full?'. '+lw.full+(ch?'. '+ch.sen:''):(ch?ch.inl:''));
 }
 function navRepeat(){   // na żądanie – także przy wyciszonym głosie i w trybie „tylko sygnał”
   const txt=navRepeatTxt();if(!txt)return;
