@@ -1814,7 +1814,7 @@ body.ui1 #stepList{zoom:1.15}body.ui2 #stepList{zoom:1.3}   /* „Wielkość prz
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 274</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 275</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -3571,7 +3571,12 @@ function routeCross(c){
 }
 function routeUpdate(p){
   if(!route||demo||route.pts.length<2||!(route.len>0))return;
-  if(viaList.length&&dist(p.lat,p.lon,viaList[0].lat,viaList[0].lon)<60){viaList.shift();viaPt=viaList[0]||null;try{viaSay()}catch(e){}}   // przystanek osiągnięty – dalsze przeliczenia już bez niego
+  if(viaList.length){   // Wersja 275: przystanek osiągnięty (do 60 m albo koniec drogi do niego) albo pominięty (auto już daleko za nim na trasie)
+    const v=viaList[0],dv=dist(p.lat,p.lon,v.lat,v.lon),ra=route.along||0;
+    let c=route.vaC;if(!c||c.v!==v){const q=projRoute(route,v.lat,v.lon,0,route.pts.length-2);c=route.vaC={v,al:q.along,off:q.off}}   // najbliższy punkt trasy
+    if(dv<60||(dv<c.off+60&&Math.abs(ra-c.al)<40)){viaList.shift();viaPt=viaList[0]||null;try{viaSay()}catch(e){}}   // osiągnięty – dalsze przeliczenia już bez niego
+    else if(ra>c.al+200&&dv>c.off+120){viaList.shift();viaPt=viaList[0]||null;try{viaSkip(v)}catch(e){}}   // pominięty – przeliczenia nie zawracają do niego
+  }
   const n=route.pts.length-2;
   const tn=Date.now(),dt=Math.max(.5,Math.min(30,(tn-(route.alT||tn-2000))/1000));route.alT=tn;   // czas od poprzedniego rzutu: ile najwyżej mogliśmy przejechać
   const r=projNear(route,p.lat,p.lon,n,60+(Math.max(p.speed||0,10)+8)*dt*1.5,(p.speed>3&&p.heading!=null)?p.heading:null);
@@ -4121,6 +4126,11 @@ function viaSay(){   // przystanek po drodze osiągnięty – krótko głosem, p
   const sd=arrSide(s),k='n0v'+route.sid+'_'+viaList.length;
   if(clips.arriveVia&&$('voice').checked&&!voiceMuted&&!navOff()){spoken[k]=Date.now();if(navigator.vibrate)try{navigator.vibrate([120])}catch(e){}if(playClip('arriveVia',volNav))return}
   say(k,'Dojechaliśmy do przystanku'+(sd?', jest '+sd:'')+'. Prowadzę dalej do '+(viaList.length?'kolejnego przystanku':'celu')+'.',[120],'Jesteśmy przy przystanku'+(sd?', '+sd.replace(' stronie',''):''));
+}
+function viaSkip(v){   // Wersja 275: przystanek pominięty – głos i możliwość powrotu
+  if(window.preview||!route)return;
+  say('n0s'+route.sid+'_'+viaList.length,'Pominięto przystanek. Prowadzę dalej do '+(viaList.length?'kolejnego przystanku':'celu')+'.',[80],'Przystanek pominięty');
+  evToast('📍 Pominięto przystanek',String(v.label||'Przystanek po drodze').slice(0,60),[['Wróć do przystanku',()=>pdAddStop({lat:v.lat,lon:v.lon},v.label||'przystanek')],['OK',()=>{}]],20000);
 }
 function sayDist(d){   // odległość słownie – dowolna (farWords kończy się na 2 km)
   if(d<950)return Math.max(50,Math.round(d/50)*50)+' metrów';
