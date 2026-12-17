@@ -1588,6 +1588,11 @@ body.night #stepList .slW{color:#f5b31c}
 /* ===== Wersja 268: „W pobliżu” w wyszukiwarce ===== */
 #srchAlong small.wait{display:block;color:var(--u-ink2);font-size:.88rem;padding:6px 2px}
 /* ===== END Wersja 268 ===== */
+/* ===== Wersja 272: lista „Przed nami” w poziomie – panel po lewej ===== */
+@media (orientation:landscape){#stepList{right:auto;width:min(58%,560px);border-radius:0 0 28px 0}}   /* szerokość jak baner w poziomie */
+body.ui1 #stepList{zoom:1.15}body.ui2 #stepList{zoom:1.3}   /* „Wielkość przycisków i napisów” – jak baner i wyszukiwarka */
+@media (orientation:landscape) and (max-height:540px){body.ui1 #stepList{zoom:1.07}body.ui2 #stepList{zoom:1.14}}
+/* ===== END Wersja 272 ===== */
 </style>
 </head>
 <body>
@@ -1809,7 +1814,7 @@ body.night #stepList .slW{color:#f5b31c}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 271</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 272</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -3609,7 +3614,16 @@ function routeUpdate(p){
   let along_ok=false;
   if(r.off>45&&r.off<100&&(p.speed||0)>2&&p.heading!=null){const a=routeAt(route,Math.max(0,r.along-15)),b=routeAt(route,Math.min(route.len,r.along+15));along_ok=angDiff(bear(a[0],a[1],b[0],b[1]),lastH)<35}
   route.offN=(r.off>55&&!along_ok&&(p.speed||0)>2)?route.offN+1:0;
-  if((route.offN>=4||(route.offN>=2&&r.off>150))&&endPt&&!rerouting&&Date.now()-route.lastRr>8000){
+  // Wersja 272: jazda trasą pod prąd (zawrócenie, druga jezdnia) – ok. 60 m wstecz trasy z kierunkiem przeciwnym do niej
+  let wrong=false;
+  if((p.speed||0)>4&&r.off<100){
+    const a=routeAt(route,Math.max(0,r.along-15)),b=routeAt(route,Math.min(route.len,r.along+15)),hh=p.heading!=null?p.heading:lastH;
+    if(angDiff(bear(a[0],a[1],b[0],b[1]),hh)>135&&!(route.steps||[]).some(q=>/uturn/.test(q.mod||'')&&Math.abs(q.off-r.along)<400)){
+      if(route.wwA==null||r.along>route.wwA)route.wwA=r.along;   // najdalszy punkt trasy, od którego jedziemy wstecz
+      wrong=route.wwA-r.along>60;
+    }else route.wwA=null;
+  }
+  if((route.offN>=4||(route.offN>=2&&r.off>150)||wrong)&&endPt&&!rerouting&&Date.now()-route.lastRr>8000){
     route.lastRr=Date.now();rerouting=true;const old=route;
     say('reroute','Szukam nowej trasy',[80]);navUpdate();
     fetchRoute(p,endPt,(p.speed||0)>2?lastH:null).then(x=>{
