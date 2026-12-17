@@ -1809,7 +1809,7 @@ body.night #stepList .slW{color:#f5b31c}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 268</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 269</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -4054,6 +4054,31 @@ function stepListOpen(){
   e.append(H,L);e.style.display='flex';
 }
 function stepListClose(){const e=$('stepList');if(e)e.style.display='none'}
+// ---- Wersja 269: „co przed nami” słownie – kilka najbliższych pozycji listy ----
+function aheadSay(n){
+  if(!route||!nav)return '';
+  const al=route.along||0,out=[];
+  for(const it of stepsAhead()){
+    const d=Math.max(0,it.al-al),w=d<60?'Teraz':'Za '+sayDist(d);let x='';
+    if(it.k==='m'){const st=it.st;
+      if(st.type==='arrive')x=it.i<route.steps.length-1?'przystanek':'cel podróży';
+      else{const t=navSay(st).trim();if(t!=='Proszę jechać prosto')x=t.charAt(0).toLowerCase()+t.slice(1)}}
+    else if(it.k==='x'){const c=it.c;x='przejazd kolejowy'+(c.nb?' bez zapór i świateł':c.br&&c.br!=='no'?' z zaporami':c.li==='yes'?' ze światłami':'');if(slXInfo(c,it.al).w)x+=', możliwe czekanie na pociąg'}
+    else if(it.k==='j')x=it.j.lv>=4?'droga zamknięta':it.j.lv>=3?'korek':'utrudnienia w ruchu';
+    else if(it.k==='c')x=it.c.avg?'odcinkowy pomiar prędkości':'fotoradar';
+    else if(it.k==='t')x='punkt poboru opłat';
+    if(x)out.push(w+' '+x);if(out.length>=n)break;
+  }
+  return out.length?out.join('. ')+'.':'';
+}
+// ---- Wersja 269: jednorazowa podpowiedź o liście – przy pierwszej trasie, gdy auto jeszcze stoi lub ledwo rusza ----
+var slHintSid=null,slHintAt=0;
+setInterval(()=>{
+  if(LSget('hintSL',0)||!route||!nav||window.preview||window.browse||demo)return;
+  if(route.sid!==slHintSid){slHintSid=route.sid;slHintAt=Date.now();return}
+  if(Date.now()-slHintAt>90000||((gpsOk&&gpsOk.speed)||0)>3||bannerLv!=='ok'||uiBusy()||$('evToast').style.display==='block')return;
+  LSput('hintSL',1);evToast('💡 Przed nami','Dotknij górnego paska, aby zobaczyć kolejne manewry, przejazdy kolejowe, fotoradary i korki na trasie.',null,9000);
+},3000);
 var slRows=[],slSid=null;
 setInterval(()=>{   // otwarta lista: odległości na bieżąco; miniętych pozycji ubywa; nowa trasa – lista od nowa; bez trasy – zamknięta
   const e=$('stepList');if(!e||e.style.display!=='flex')return;
@@ -6447,6 +6472,7 @@ try{
   const show=t=>{to.textContent=t;to.style.display='block';clearTimeout(show.t);show.t=setTimeout(()=>to.style.display='none',4500)};
   const reply=t=>{show(t);speak.force=true;speak(t);speak.force=false};
   let rec=null;
+  window.voiceCmd=t=>cmd(t);   // Wersja 269: dostęp dla testów
   async function cmd(txt){
     const t=txt.toLowerCase().trim();show('„'+t+'”');
     let m;
@@ -6461,6 +6487,10 @@ try{
         F.to.el.value=l[0].label;F.to.pt={lat:l[0].lat,lon:l[0].lon,label:l[0].label};
         await planRoute();reply('Trasa do: '+l[0].title);
       }catch(e){reply('Nie udało się wyznaczyć trasy')}
+    }else if(/(powtórz|powtorz|jeszcze raz)/.test(t)){reply(navRepeatTxt()||'Nie ma wyznaczonej trasy')   // Wersja 269
+    }else if(/(co (jest )?przed nami|co dalej|lista manewr|pokaż wskazówki|pokaz wskazowki|pokaż listę|pokaz liste)/.test(t)){   // Wersja 269
+      if(!route||!nav){reply('Nie ma wyznaczonej trasy');return}
+      stepListOpen();reply(aheadSay(3)||'Przed nami już tylko cel podróży')
     }else if(/zgłoś|zgłosz|zglos/.test(t)&&/(awari)/.test(t)){
       const c=nearestX(400);reportEvent('xfail',c?{lat:c.lat,lon:c.lon}:undefined);reply(c?'Zgłaszam awarię najbliższego przejazdu':'Zgłaszam awarię przejazdu w tym miejscu')
     }else if(/zgłoś|zgłosz|zglos/.test(t)&&/(policj|radiowoz|radiowóz)/.test(t)){reportEvent('police');reply('Zgłaszam policję')
