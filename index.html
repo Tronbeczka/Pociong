@@ -1533,6 +1533,23 @@ body.orto:not(.night) #limn#limn{--u-surf:rgba(25,30,37,.86);--u-ink:#f2f5f9;--u
 #sub .rsh{font-size:.8em;vertical-align:.05em}
 #sub.soon .thL{color:#f5b31c}
 /* ===== END Wersja 256 ===== */
+/* ===== Wersja 262: „Po drodze” w wyszukiwarce ===== */
+#srchAlong{display:none;margin-top:12px}
+#srchAlong b.h{display:block;font-size:.8rem;font-weight:600;color:var(--u-ink2);margin:0 0 7px}
+#srchAlong b.h .ic{width:14px;height:14px;margin-right:6px;vertical-align:-2px}
+#srchAlong .ch{display:flex;flex-wrap:wrap;gap:7px}
+#srchAlong .ch button{display:inline-flex;align-items:center;gap:6px;padding:8px 13px 8px 10px;border-radius:999px;background:var(--u-surf2);color:var(--u-ink);font-weight:600;font-size:.9rem;border:1px solid var(--u-hair);box-shadow:none}
+#srchAlong .ch button .ic{width:17px;height:17px}
+#srchAlong .ch button.on{background:var(--u-accSoft);border-color:var(--u-acc);color:var(--u-ink)}
+#srchAlong .ls{margin-top:6px;max-height:42vh;overflow:auto}
+#srchAlong .ls>div{display:flex;align-items:center;gap:10px;padding:10px 2px;border-bottom:1px solid var(--u-hair)}
+#srchAlong .ls>div:last-child{border-bottom:0}
+#srchAlong .ls .t{flex:1;min-width:0;cursor:pointer}
+#srchAlong .ls .t b{display:block;font-weight:600;font-size:1rem;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#srchAlong .ls .t small{display:block;color:var(--u-ink2);font-size:.86rem;margin-top:1px}
+#srchAlong .ls button.add{flex:none;display:inline-flex;align-items:center;gap:5px;padding:9px 13px;border-radius:999px;background:var(--u-acc);color:#fff;font-weight:700;font-size:.88rem;box-shadow:none}
+#srchAlong .ls button.add .ic{width:15px;height:15px}
+/* ===== END Wersja 262 ===== */
 </style>
 </head>
 <body>
@@ -1708,7 +1725,7 @@ body.orto:not(.night) #limn#limn{--u-surf:rgba(25,30,37,.86);--u-ink:#f2f5f9;--u
 <div id="qs" role="dialog" aria-label="Szybkie ustawienia"><button type="button" data-q="voice"></button><button type="button" data-q="night"></button><button type="button" data-q="dm"></button><button type="button" data-q="set"></button></div>
 <div id="evToast"><div class="evh"><i id="evIc" aria-hidden="true"></i><div class="evx"><b id="evT1"></b><span id="evT2"></span></div></div><div class="evb" id="evB"></div><em id="evTm" aria-hidden="true"></em></div>
 <button id="srchfab" aria-label="Szukaj miejsca" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button>
-<div id="srchBox"><div id="srchRow"><input id="srchIn" placeholder="Miejscowość lub ulica…" autocomplete="off"><button id="srchX" type="button" aria-label="Zamknij"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="srchSug"></div><div id="srchFavs"></div></div>
+<div id="srchBox"><div id="srchRow"><input id="srchIn" placeholder="Miejscowość lub ulica…" autocomplete="off"><button id="srchX" type="button" aria-label="Zamknij"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="srchAlong"></div><div id="srchSug"></div><div id="srchFavs"></div></div>
 <div id="hud"><div id="hudCtl"><button type="button" id="hudMir">↔ Lustro: wł.</button><button type="button" id="hudX">✕ Zamknij</button></div><div id="hudBody"><div id="hudTop"><svg id="hudIc" viewBox="0 0 40 40"></svg><div id="hudDist"></div></div><div><div id="hudSpd">0</div><div id="hudU">km/h</div></div><div><div id="hudMsg"></div><div id="hudSub"></div></div></div></div>
 <div id="nextStrip"></div>
 <div id="xBoard"></div>
@@ -1753,7 +1770,7 @@ body.orto:not(.night) #limn#limn{--u-surf:rgba(25,30,37,.86);--u-ink:#f2f5f9;--u
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 261</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 262</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -2091,7 +2108,14 @@ function setBanner(level,big,sub,navSub){bannerLv=level;try{syncBanner()}catch(e
 var nav=null,navSaid={},rerouting=false,routeSeq=0;   // routeSeq: numer kolejnej trasy – klucz komunikatu „za … metrów” zawiera go, więc po nowej trasie (zjazd z trasy, szybsza trasa) wskazówka nie jest wyciszona przez wskazówkę o tym samym numerze kroku z poprzedniej trasy (blokada 20 s)
 // Wersja 178: dolny pasek pokazuje czas potrzebny na pokonanie trasy (duży napis), pod nim drogę do celu i godzinę przyjazdu. Dotąd duży napis powtarzał stan
 // przejazdów („0 przejazdów kolejowych”), który i tak jest na górnym banerze. Bez trasy: godzina i podpowiedź; kolor paska nadal mówi o ostrzeżeniu (żółty / czerwony).
-function barTrip(){try{barTrip0()}catch{}}   // przy starcie (przed deklaracją trasy) po prostu nic nie robi
+function barTrip(){try{barTrip0()}catch{}}
+function viaAhead(R,al){   // Wersja 262: miejsce najbliższego przystanku na trasie (m od startu) – z listy przystanków (rzut na trasę), a bez niej z kroku „przystanek”
+  const v=viaList&&viaList[0];
+  if(v&&R.pts&&R.pts.length>1){if(!R.vpr||R.vpr.v!==v){const m=projRoute(R,v.lat,v.lon,0,R.pts.length-2);R.vpr={v,al:m.along,off:m.off}}
+    if(R.vpr.off<150&&R.vpr.al>al+30)return R.vpr.al}
+  const st=R.steps;if(st&&st.length>2){const x=st.find((q,k)=>q.type==='arrive'&&k<st.length-1&&q.off>al+30);if(x)return x.off}
+  return null;
+}   // przy starcie (przed deklaracją trasy) po prostu nic nie robi
 function barTrip0(){
   if(window.preview)return;
   const m=$('bmain'),sb=$('bsub');if(!m||!sb)return;
@@ -2100,8 +2124,8 @@ function barTrip0(){
     const al=route.along||0,rem=Math.max(0,route.len-al),mins=Math.max(1,Math.round(routeRem(route,al)/60));
     const eta=new Date(Date.now()+mins*60000).toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'});
     // Wersja 256: z przystankiem po drodze – godzina przyjazdu na najbliższy przystanek i do celu
-    const st=route.steps,vi=st&&st.length>2?st.findIndex((x,k)=>x.type==='arrive'&&k<st.length-1&&x.off>al+30):-1;
-    if(vi>=0){const mv=Math.max(1,Math.round(Math.max(0,routeT(route,st[vi].off)-routeT(route,al))/60)),ev=new Date(Date.now()+mv*60000).toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'});
+    const va=viaAhead(route,al);   // Wersja 262
+    if(va!=null){const mv=Math.max(1,Math.round(Math.max(0,routeT(route,va)-routeT(route,al))/60)),ev=new Date(Date.now()+mv*60000).toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'});
       m.textContent=fmtMin(mins);sb.textContent='przystanek '+ev+' · cel '+eta+(route.jamD!=null?' · korek za '+fmtD(route.jamD):'');return}
     m.textContent=fmtMin(mins);sb.textContent=fmtD(rem)+' · przyjazd '+eta+(route.jamD!=null?' · korek za '+fmtD(route.jamD):'');return}
   m.textContent=new Date().toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'});
@@ -5544,6 +5568,56 @@ function renderFavs(){
     d.appendChild(sp);d.appendChild(x);b.appendChild(d)});
 }
 $('srchfab').addEventListener('click',()=>renderFavs());
+// ---- Wersja 262: po drodze – stacje, ładowarki, MOP-y przed autem i parkingi przy celu ----
+const PD_CAT=[['fuel','Stacje paliw','fuel','Stacja paliw'],['charge','Ładowarki','bolt','Ładowarka'],['mop','MOP-y','mop','MOP'],['parking','Parkingi przy celu','park','Parking']];
+function pdList(kind){   // [{o, d – droga po trasie, off – odległość od trasy, goal – parking: odległość od celu}]
+  if(!route||!route.pts||route.pts.length<2||!poi.length)return [];
+  if((kind==='mop')&&!featOn('mopOn'))return [];
+  const out=[];
+  for(const o of poi){if(o.kind!==kind||o.lat==null)continue;
+    if(!o.ra||o.ra.sid!==route.sid){const m=projRoute(route,o.lat,o.lon,0,route.pts.length-2);o.ra={sid:route.sid,al:m.along,off:m.off}}
+    if(kind==='parking'){if(endPt)out.push({o,d:o.ra.al-(route.along||0),off:o.ra.off,goal:dist(o.lat,o.lon,endPt.lat,endPt.lon)});continue}
+    const d=o.ra.al-(route.along||0);if(d<150||o.ra.off>(kind==='mop'?250:300))continue;
+    out.push({o,d,off:o.ra.off});
+  }
+  out.sort(kind==='parking'?(a,b)=>a.goal-b.goal:(a,b)=>a.d-b.d);
+  return out.slice(0,8);
+}
+function pdClose(){$('srchBox').style.display='none';$('srchSug').innerHTML='';try{$('srchIn').blur()}catch(e){}}
+function pdRender(){
+  const b=$('srchAlong');if(!b)return;b.innerHTML='';b.style.display='none';
+  if(!route||window.preview||window.browse||!route.pts||route.pts.length<2)return;
+  const cats=PD_CAT.map(([k,t,ic,one])=>({k,t,ic,one,l:pdList(k)})).filter(c=>c.l.length);
+  if(!cats.length)return;
+  const h=document.createElement('b');h.className='h';h.innerHTML=icoSvg('route');h.append('Po drodze');
+  const ch=document.createElement('div');ch.className='ch';const ls=document.createElement('div');ls.className='ls';
+  b.append(h,ch,ls);b.style.display=$('srchIn').value.trim()?'none':'block';
+  const show=c=>{[...ch.children].forEach(x=>x.classList.toggle('on',x.dataset.k===c.k));ls.innerHTML='';
+    for(const it of c.l){
+      const o=it.o,nm=o.name||c.one,r=document.createElement('div'),tx=document.createElement('div');tx.className='t';
+      const sub=c.k==='parking'?Math.max(10,Math.round(it.goal/10)*10)+' m od celu'+(o.fee==='yes'?' · płatny':o.fee==='no'?' · bezpłatny':'')+(o.cap&&/^\d+$/.test(o.cap)?' · '+o.cap+' miejsc':'')
+        :'za '+fmtD(it.d)+(it.off>=60?' · '+Math.round(it.off/10)*10+' m od trasy':'')+(c.k==='mop'&&o.svc?' · stacja':'');
+      const tb=document.createElement('b'),ts=document.createElement('small');tb.textContent=nm;ts.textContent=sub;tx.append(tb,ts);
+      tx.onclick=()=>{pdClose();enterBrowse({title:nm,sub,label:nm,lat:o.lat,lon:o.lon})};
+      const a=document.createElement('button');a.type='button';a.className='add';
+      if(c.k==='parking'){a.textContent='Prowadź';a.setAttribute('aria-label','Prowadź do parkingu: '+nm);a.onclick=()=>{pdClose();parkGo(o)}}
+      else{a.innerHTML=icoSvg('plus');a.append('Przystanek');a.setAttribute('aria-label','Dodaj jako przystanek: '+nm);a.onclick=()=>{pdClose();pdAddStop(o,nm)}}
+      r.append(tx,a);ls.append(r);
+    }};
+  cats.forEach(c=>{const x=document.createElement('button');x.type='button';x.dataset.k=c.k;x.innerHTML=icoSvg(c.ic);x.append(c.t+' '+c.l.length);x.onclick=()=>show(c);ch.append(x)});
+}
+function pdAddStop(o,nm){   // przystanek przed dalszymi przystankami na trasie; nowa trasa przez niego (cel bez zmian)
+  const p=last;if(!route||!endPt||!p||rerouting)return;
+  const s={lat:o.lat,lon:o.lon,label:nm},al=o.ra&&o.ra.sid===route.sid?o.ra.al:projRoute(route,o.lat,o.lon,0,route.pts.length-2).along;
+  let k=0;while(k<viaList.length){const v=viaList[k],m=projRoute(route,v.lat,v.lon,0,route.pts.length-2);if(m.along>al)break;k++}
+  viaList.splice(k,0,s);viaPt=viaList[0];
+  const old=route;old.lastRr=Date.now();rerouting=true;navUpdate();
+  fetchRoute({lat:p.lat,lon:p.lon},endPt,(p.speed||0)>2?lastH:null).then(x=>{
+    if(route===old){setRoute(x.geometry.coordinates,x.duration,x.steps,x.jam,x.delay,x.inc);route.lastRr=Date.now();say('viaAdd','Dodano przystanek: '+nm,[60])}
+  }).catch(()=>{const j=viaList.indexOf(s);if(j>=0)viaList.splice(j,1);viaPt=viaList[0]||null;try{note('Nie mogę dodać przystanku','Brak połączenia z serwerem tras – prowadzę dalej jak dotąd')}catch{}}).finally(()=>{rerouting=false;if(route)navUpdate()});
+}
+$('srchfab').addEventListener('click',()=>{try{pdRender()}catch(e){}});
+$('srchIn').addEventListener('input',()=>{const b=$('srchAlong');if(b)b.style.display=$('srchIn').value.trim()||!b.firstChild?'none':'block'});
 $('brwFav').onclick=()=>{
   const it=window.browseIt;if(!it)return;
   if(!favs.some(f=>Math.abs(f.lat-it.lat)<1e-4&&Math.abs(f.lon-it.lon)<1e-4)){favs.unshift({title:it.title,sub:it.sub||'',label:it.label,lat:it.lat,lon:it.lon});favs=favs.slice(0,20);LSput('favs',favs)}
