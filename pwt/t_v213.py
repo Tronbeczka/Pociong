@@ -28,9 +28,9 @@ def chain(w1,w2,back=650,fwd=400):
         cur=su[0];nx+=[(a,b) for _,a,b in W[cur][1]][1:]
     return pts+nx,A
 CASES=[   # nazwa, odcinek przed, odcinek po, oczekiwany fragment komunikatu (None – bez ostrzeżenia)
- ('Karkonoska 3→2, ostatni pas „merge_to_left”',18930495,232096918,'kończy się prawy pas'),
+ ('Karkonoska 3→2, ostatni pas „merge_to_left” – pas rozbiegowy przy cudzym wjeździe (od wersji 276 bez ostrzeżenia, zob. t_v276)',18930495,232096918,None),
  ('pl. Grunwaldzki 3→2, pierwszy pas „merge_to_right”',43582571,115123592,'kończy się lewy pas'),
- ('obwodnica autostradowa 4→3, „merge_to_left”',111814404,350991003,'kończy się prawy pas'),
+ ('obwodnica autostradowa 4→3, „merge_to_left” – pas rozbiegowy (od wersji 276 bez ostrzeżenia, zob. t_v276)',111814404,350991003,None),
  ('Legnicka 3→2 w środku odcinka, bez strzałek',31281583,1284842796,'zwężenie z trzech do dwóch pasów'),
  ('Czekoladowa 4→3 za skrzyżowaniem (pasy do skrętu: lewo|prosto|prosto|prawo)',20555257,232096920,None),
  ('Wyszyńskiego 3→2 (lewo|prosto|prosto;prawo – pas do skrętu)',115117542,316463088,None),
@@ -42,7 +42,8 @@ async def drive(pg,pts,A,exp,name):
     h.SYNTH_ROUTE=pts
     la,lo=pts[0];hd=bear(pts[0][0],pts[0][1],pts[2][0],pts[2][1]) if len(pts)>2 else 0
     await pg.evaluate("()=>{try{endNav()}catch(e){};window.__say=[];window.__box=[]}")
-    for k in range(3):await fix(pg,la,lo,hd,0);await pg.wait_for_timeout(400)
+    await goto(pg,la,lo,hd=hd,speed=0,zoom=None,tilt=50,wait=600)   # (wersja 276) duży skok pozycji – filtr skoków GPS
+    for k in range(3):await fix(pg,la,lo,hd,0);await pg.wait_for_timeout(300)
     await plan(pg,pts[-1][0],pts[-1][1])
     for _ in range(30):
         if await pg.evaluate("!!(route&&route.len>0)"):break

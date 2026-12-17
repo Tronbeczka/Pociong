@@ -15,7 +15,7 @@ async def waitroute(pg):
 async def main():
     t=T()
     async with async_playwright() as p:
-        b,pg,logs=await launch(p,w=390,h=844,dpr=2,lat=51.1079,lon=17.0385,app=APP,ls={'wxMap':'false','hintSL':None})
+        b,pg,logs=await launch(p,w=390,h=844,dpr=2,lat=51.1079,lon=17.0385,app=APP,ls={'wxMap':'false','hintSL':None,'xhint':'true'})   # xhint (podpowiedź o znaku przejazdu) – już widziana, żeby nie wchodziła w kolejkę przed tą
         t('wersja',await pg.evaluate("()=>document.getElementById('ver').textContent")==VER)
         await goto(pg,51.1079,17.0385,hd=30,speed=0,zoom=1,tilt=50,wait=900)
         q=await pg.evaluate("()=>new Promise(ok=>{const sp=[];const o=speak;speak=function(t){sp.push(t);return o.apply(this,arguments)};voiceCmd('co dalej');setTimeout(()=>{speak=o;ok({m:$('micTo').textContent,sp})},300)})")

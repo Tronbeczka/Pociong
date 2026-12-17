@@ -4,7 +4,8 @@ import asyncio,sys,os
 sys.path.insert(0,'/tmp/pwt')
 from h import *
 APP=sys.argv[1] if len(sys.argv)>1 else '/tmp/app/v265.html'
-NIGHT=len(sys.argv)>2 and sys.argv[2]=='night'
+NIGHT='night' in sys.argv[2:];TT='tt' in sys.argv[2:]   # tt – trasy z zastępnika TomTom (ttstub.py), jak u większości użytkowników
+import ttstub
 DST=(51.0300,16.7700)
 FEED="""(a)=>{try{dr=null;drOn=false}catch(e){}const T0=Math.max(window.__T||0,Date.now(),(last&&last.t)||0);let k=0;
   for(const q of a.pts){k++;window.__T=T0+k*a.dt;onPos({coords:{latitude:q[0],longitude:q[1],speed:a.v,heading:q[2],accuracy:5},timestamp:window.__T})}}"""
@@ -20,14 +21,14 @@ ACTS=[
 ]
 async def main():
     async with async_playwright() as p:
-        b,pg,logs=await launch(p,w=390,h=844,dpr=2,lat=51.1079,lon=17.0385,night=NIGHT,app=APP,ls={'wxMap':'false'})
+        b,pg,logs=await launch(p,w=390,h=844,dpr=2,lat=51.1079,lon=17.0385,night=NIGHT,app=APP,ls={'wxMap':'false'},routes=[('https://api.tomtom.com/routing/**',ttstub.handler)] if TT else None)
         await goto(pg,51.1079,17.0385,hd=30,speed=0,zoom=1,tilt=50,wait=900)
         await plan(pg,*DST)
         for _ in range(60):
             if await pg.evaluate("()=>!!(route&&route.steps&&route.steps.length>3)"):break
             await pg.wait_for_timeout(500)
         await pg.evaluate("()=>{try{$('pick').style.display='none'}catch(e){}}")
-        L=await pg.evaluate("()=>route.len");print('trasa',round(L),'m',flush=True)
+        L=await pg.evaluate("()=>route.len");print('trasa',round(L),'m','TomTom' if await pg.evaluate("()=>!!route.traffic||ttSt==='trasa OK'") else 'OSRM',flush=True)
         n0=len(logs);a=20;k=0;where=[]
         while a<L-30 and await pg.evaluate("()=>!!route"):
             v=14 if a<6000 or a>L-5000 else 30

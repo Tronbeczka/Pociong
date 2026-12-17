@@ -439,3 +439,19 @@ Każda wersja: `jz/patchNNN.py` (`python3 patchNNN.py poprzednia.html wynik.html
 - 274 `jz/patch274.py`, `pwt/t_v274.py`: wybór miejsca z wyszukiwarki w czasie jazdy (wynik, ulubione, „Po drodze”) nie kończy trasy –
   [Dodaj przystanek] [Nowy cel] [Anuluj]; pytanie z przyciskami na ekranie – podpowiedzi i komunikaty z kolejki czekają (uiBusy)
 - regresja wersji 274: t_v274 … t_v231, t_core, t_hold, t_junc, t_v210, t_plates, t_gest – 50 testów, wszystkie zaliczone; `pwt/x266soak.py` na wersji 274 – 0 błędów
+
+## Wersje 275–277 – poprawki z testów prawdziwych sytuacji na drodze (przystanek, pasy, przyjazd)
+
+- 275 `jz/patch275.py`, `pwt/t_v275.py`: pominięty przystanek – auto ponad 200 m za przystankiem na trasie i daleko od niego: „Pominięto przystanek.
+  Prowadzę dalej do celu.” i [Wróć do przystanku] [OK]. Dotąd przystanek zostawał po cichu na liście i przy najbliższym przeliczeniu trasy aplikacja kazała
+  do niego wracać. Przystanek z dala od drogi – osiągnięty w najbliższym punkcie trasy (±40 m); `pwt/x275via.py` – scenariusz
+- 276 `jz/patch276.py`, `pwt/t_v276.py`: „kończy się prawy pas” bez fałszywych alarmów – pas, który doszedł najwyżej 1,2 km przed swoim końcem (pas rozbiegowy
+  przy cudzym wjeździe, krótki pas za skrzyżowaniem), tylko gdy trasa sama w tym miejscu wjechała na drogę (wjazd/włączenie się/rozwidlenie do 1,5 km,
+  skręt do 300 m, albo trasa biegła łącznikiem – `rampAt`, atrybut ramp z mapy wektorowej); skan pasów od 600 m za autem.
+  `pwt/t_v213.py` dopasowany (dwa pasy rozbiegowe przy jeździe jezdnią główną – bez ostrzeżenia; filtr skoków GPS przy starcie) i dołączony do regresji.
+  `pwt/ttstub.py` – zastępnik TomTom Routing z lokalnego grafu (legs, guidance.instructions z kodami TomTom, odcinki korków przez `TT_JAM`);
+  `pwt/x276voice.py` – zapis głosu i banera na całej trasie (OSRM albo `tt`); `pwt/x266soak.py` – opcja `tt`
+- 277 `jz/patch277.py`, `pwt/t_v277.py`: „Dojechaliśmy do celu” tylko przy trasie (do 100 m) – auto daleko obok końca trasy nie kończy prowadzenia;
+  `pwt/x278sc.py` – postój na światłach z dryfem GPS, przerwa GPS, korek (bez uwag)
+- `pwt/t_v269.py`: podpowiedź o znaku przejazdu (xhint) ustawiona jako widziana – inaczej czasem wchodziła w kolejkę przed sprawdzaną podpowiedzią
+- regresja wersji 277: t_v277 … t_v231, t_core, t_hold, t_junc, t_v210, t_plates, t_gest, t_v213 – 54 testy; po poprawce t_v269 (2× powtórzony) wszystkie zaliczone
