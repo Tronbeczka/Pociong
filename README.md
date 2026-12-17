@@ -421,3 +421,21 @@ Każda wersja: `jz/patchNNN.py` (`python3 patchNNN.py poprzednia.html wynik.html
   przełączaniem 3D i nocy – wersje 265 i 269: 0 błędów
 - testy wcześniejszych wersji dopasowane do zmian: `pwt/t_v264.py` (po rodzaju przejazdu jest teraz godzina), `pwt/t_v262.py` (bez trasy zamiast pustego miejsca bywa „W pobliżu”)
 - regresja wersji 269: t_v269 … t_v231, t_core, t_hold, t_junc, t_v210, t_plates, t_gest – 45 testów; po dopasowaniu t_v262 i t_v264 wszystkie zaliczone
+
+## Wersje 270–274 – Android (udostępnianie, skróty), jazda pod prąd, wyszukiwanie w czasie jazdy
+
+- 270 `jz/patch270.py` + `jz/patch270m.py` (manifest), `pwt/t_v270.py`: „Udostępnij → Przejazd” – share_target w manifest.webmanifest
+  (GET ./?title=&text=&url=). Współrzędne z linków Map Google (!3d!4d przed @), Waze (ll=, to=ll.), Map Apple (ll=), OpenStreetMap (mlat/mlon, #map=),
+  geo: (z nazwą w nawiasie) i samych liczb (min. 3 miejsca po kropce – nie numery domów). Ze współrzędnymi – podgląd miejsca, z adresem – wyszukiwarka
+  z tym adresem, z samym krótkim linkiem – komunikat; parametry znikają z adresu strony; bez pytania o wznowienie trasy
+- 271 `jz/patch271.py` + `jz/patch271m.py` (manifest) + `jz/icons271.py` (ikony `ikony/sk-*.png` 192×192, „any” i „maskable”), `pwt/t_v271.py`:
+  skróty ikony aplikacji (przytrzymanie ikony na ekranie głównym) – Do domu, Do pracy, Szukaj, Auto (./?go=dom|praca|szukaj|auto)
+- 272 `jz/patch272.py`, `pwt/t_v272.py`: jazda trasą pod prąd (zawrócenie, druga jezdnia do 100 m od linii trasy) – po ok. 60 m wstecz trasy z kierunkiem
+  ponad 135° od niej i powyżej 15 km/h nowa trasa (nie przy zawracaniu w samej trasie); lista „Przed nami” w poziomie – panel po lewej szerokości banera,
+  powiększana jak baner przy większych napisach; `pwt/x270soak.py` – przegląd błędów JS: jazda bez trasy z przerwami GPS i aplikacją w tle,
+  zjechanie z trasy, obracanie ekranu (0 błędów); `pwt/x272look.py` – zrzuty nowych elementów w pionie i poziomie, w dzień i w nocy
+- 273 `jz/patch273.py`, `pwt/t_v273.py`: miejsce udostępnione w trakcie jazdy (strona przeładowana, trasa przerwana) – „Trasa do: … – dodać „…”
+  jako przystanek po drodze?” [Dodaj przystanek] [Wznów trasę] [Nie]; zapis przerwanej trasy czytany przed podglądem miejsca (podgląd go czyści)
+- 274 `jz/patch274.py`, `pwt/t_v274.py`: wybór miejsca z wyszukiwarki w czasie jazdy (wynik, ulubione, „Po drodze”) nie kończy trasy –
+  [Dodaj przystanek] [Nowy cel] [Anuluj]; pytanie z przyciskami na ekranie – podpowiedzi i komunikaty z kolejki czekają (uiBusy)
+- regresja wersji 274: t_v274 … t_v231, t_core, t_hold, t_junc, t_v210, t_plates, t_gest – 50 testów, wszystkie zaliczone; `pwt/x266soak.py` na wersji 274 – 0 błędów
