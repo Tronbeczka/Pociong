@@ -1852,7 +1852,7 @@ body.night #repSos{color:#ff8a80;box-shadow:inset 0 0 0 1.5px rgba(255,138,128,.
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 289</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 290</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -4128,6 +4128,10 @@ function slTolls(R){   // [{al, name}] – punkty poboru opłat (bramki jednego 
   out.sort((a,b)=>a.al-b.al);
   return out.filter((x,i)=>!i||x.al-out[i-1].al>300).slice(0,10);
 }
+function slArrUpd(a,xal){   // Wersja 290: przyjazd do celu / przystanku – tak samo jak na pasku dolnym (pełne minuty od teraz)
+  const al=route.along||0,mins=Math.max(1,Math.round(Math.max(0,routeT(route,xal)-routeT(route,al))/60));
+  a.S.textContent='przyjazd ok. '+new Date(Date.now()+mins*60000).toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'});
+}
 function slXUpd(x,xal){const f=slXInfo(x.c,xal);x.S.textContent=x.kt+(f.eta?' · '+f.eta:'');x.W.textContent=f.w;x.W.style.display=f.w?'':'none'}
 function stepListOpen(){
   const e=$('stepList');if(!e||!route||!nav||window.preview||window.browse)return;
@@ -4142,11 +4146,12 @@ function stepListOpen(){
   slRows=[];slSid=route.sid;
   for(const it of stepsAhead()){
     const r=document.createElement('div'),I=mk('slI'),T=mk('slT'),D=mk('slD',fmtD(Math.max(0,it.al-al)));
-    let xr=null,jr=null,end=it.al;   // Wersja 266
+    let xr=null,jr=null,ar=null,end=it.al;   // Wersja 266 (ar – wersja 290)
     if(it.k==='m'){
       const n=navStep(it.st,true),via=it.st.type==='arrive'&&it.i<route.steps.length-1;if(nav&&it.i===nav.i)r.className='now';
       const sv=document.createElementNS('http://www.w3.org/2000/svg','svg');sv.setAttribute('viewBox','0 0 40 40');sv.setAttribute('aria-hidden','true');sv.innerHTML=navIcon(n.ic);I.append(sv);
       const b=document.createElement('b');b.textContent=via?'Przystanek po drodze':n.vb;T.append(b);
+      if(it.st.type==='arrive'){const sm=document.createElement('small');T.append(sm);ar={S:sm};slArrUpd(ar,it.al)}   // Wersja 290: godzina przyjazdu
       if(!via&&((n.sh&&n.sh.length)||n.lb)){const sm=document.createElement('small');(n.sh||[]).forEach((q,j)=>{if(j)sm.append(' ');sm.append(mk('rsh '+refCls(q),q))});if(n.lb)sm.append(((n.sh||[]).length?' ':'')+n.lb);T.append(sm)}
     }else if(it.k==='c'){   // Wersja 267: fotoradar / odcinkowy pomiar prędkości
       const c=it.c;I.className='slI cam';I.innerHTML=icoSvg('cam');
@@ -4170,7 +4175,7 @@ function stepListOpen(){
       r.className='x';r.onclick=()=>{stepListClose();try{showBoard(c)}catch(e){}};   // dotknięcie – tablica przejazdu (najbliższe pociągi)
       r.setAttribute('role','button');r.tabIndex=0;r.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();r.onclick()}};   // Wersja 281
     }
-    r.append(I,T,D);L.append(r);slRows.push({r,D,al:it.al,i:it.k==='m'?it.i:null,xr,jr,end});
+    r.append(I,T,D);L.append(r);slRows.push({r,D,al:it.al,i:it.k==='m'?it.i:null,xr,jr,ar,end});
   }
   e.append(H,L);e.style.display='flex';
   try{L.focus({preventScroll:true})}catch(er){}   // Wersja 281: czytnik ekranu i klawiatura od razu w liście
@@ -4218,7 +4223,7 @@ setInterval(()=>{   // otwarta lista: odległości na bieżąco; miniętych pozy
   const al=route.along||0;
   for(const q of slRows){if((q.end!=null?q.end:q.al)<al-15){q.r.style.display='none';continue}
     q.D.textContent=q.jr&&q.al<=al+10?'teraz':fmtD(Math.max(0,q.al-al));if(q.i!=null)q.r.classList.toggle('now',q.i===nav.i);
-    if(q.xr)slXUpd(q.xr,q.al);if(q.jr)q.jr.S.textContent='na odcinku '+fmtD(Math.max(0,q.end-Math.max(q.al,al)))}   // Wersja 266
+    if(q.xr)slXUpd(q.xr,q.al);if(q.ar)slArrUpd(q.ar,q.al);if(q.jr)q.jr.S.textContent='na odcinku '+fmtD(Math.max(0,q.end-Math.max(q.al,al)))}   // Wersja 266
 },2000);
 // ---- Wersja 265: następny manewr do 150 m za bieżącym – w tej samej zapowiedzi (próg jak przy „Zaraz potem” na banerze) ----
 function navChain(st,i){   // {inl:', a zaraz potem skręcić w lewo', sen:'Zaraz potem proszę skręcić w lewo'} albo null
@@ -5423,6 +5428,7 @@ var setCat;   // przełącza kategorię ustawień ('' = lista)
       if(IX&&Date.now()-IXt<3000)return IX;
       const out=[];
       for(const c of CATS)if(okCat(c))out.push({cat:1,k:c[0],c,t:c[2],n:norm(c[2]),x:norm(c[3])});   // same działy – jeden wynik zamiast wszystkich ich ustawień
+      if($('achOpen'))out.push({ach:1,k:'',c:['ach','trophy','Osiągnięcia i nowe samochody','Nagrody, rangi, wyzwania i samochody do odblokowania'],t:'Osiągnięcia i nowe samochody',n:norm('Osiągnięcia i nowe samochody'),x:norm('nagrody rangi wyzwania auta odblokowanie')});   // Wersja 290 (karta osiągnięć jest schowana w czasie szukania – nie sprawdzamy jej widoczności)
       for(const sec of secs){
         const k=sec.dataset.cat,c=CATS.find(x=>x[0]===k);if(!okCat(c))continue;
         for(const el of sec.querySelectorAll('label,button.sec')){
@@ -5454,10 +5460,10 @@ var setCat;   // przełącza kategorię ustawień ('' = lista)
       if(!L.length){const e=document.createElement('div');e.className='sFindNo';e.textContent='Brak ustawień pasujących do „'+raw+'”';R.append(e);return}
       const chev='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
       for(const [,it] of L.slice(0,30)){
-        const b=document.createElement('button');b.type='button';b.className='setRow';const cc=CATC[it.k]||CATC.about;
+        const b=document.createElement('button');b.type='button';b.className='setRow';const cc=it.ach?['#f5b31c','#c98a00']:CATC[it.k]||CATC.about;
         b.innerHTML='<i aria-hidden="true" style="--c1:'+cc[0]+';--c2:'+cc[1]+'">'+icoSvg(it.c[1])+'</i><span><b></b><small></small></span>'+chev;
-        b.querySelector('b').textContent=it.t;b.querySelector('small').textContent=it.cat?it.c[3]:it.c[2];
-        b.onclick=e=>{const el=it.el,kb=!e||e.detail===0;try{I.blur()}catch(er){}setCat(it.k);if(it.cat)return;   // kb: wybór klawiaturą (Enter) – fokus na ustawieniu
+        b.querySelector('b').textContent=it.t;b.querySelector('small').textContent=it.cat||it.ach?it.c[3]:it.c[2];
+        b.onclick=e=>{const el=it.el,kb=!e||e.detail===0;try{I.blur()}catch(er){}if(it.ach){$('achOpen').click();return}setCat(it.k);if(it.cat)return;   // kb: wybór klawiaturą (Enter) – fokus na ustawieniu
           requestAnimationFrame(()=>{
             try{el.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}catch(e){}
             el.classList.remove('sHit');void el.offsetWidth;el.classList.add('sHit');clearTimeout(el.__sh);el.__sh=setTimeout(()=>el.classList.remove('sHit'),2600);
