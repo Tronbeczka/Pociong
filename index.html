@@ -1852,7 +1852,7 @@ body.night #repSos{color:#ff8a80;box-shadow:inset 0 0 0 1.5px rgba(255,138,128,.
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 291</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 292</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -2343,7 +2343,7 @@ function vSay(u,done,text,v){
 }
 try{speechSynthesis.onvoiceschanged=fillVoices}catch{}
 fillVoices();setTimeout(fillVoices,1500);   // Safari bywa, że nie zgłasza zmiany listy głosów
-$('vsel').onchange=e=>{voiceName=e.target.value;try{localStorage.setItem('vname',voiceName)}catch(_){}speak('Dzień dobry. Tak będę do Pana mówił.')};
+$('vsel').onchange=e=>{voiceName=e.target.value;try{localStorage.setItem('vname',voiceName)}catch(_){}speak('Dzień dobry. Tak będą brzmiały komunikaty.')};
 $('vbose').value=vbose;$('vbose').onchange=e=>{vbose=e.target.value;try{localStorage.setItem('vbose',vbose)}catch(_){}};
 var vcOff=(()=>{try{return JSON.parse(localStorage.getItem('vcOff')||'{}')}catch(e){return {}}})();
 function navOff(){return !!vcOff.Nav||vmode==='hazard'}   // wskazówki skrętów wyciszone ręcznie albo w trybie „tylko zagrożenia”
@@ -3141,14 +3141,14 @@ function navMark(st){
   return '';
 }
 const MK_TXT={lights:'Na światłach',rail:'Za przejazdem'},MK_SAY={lights:'na światłach',rail:'tuż za przejazdem kolejowym'};
-function navStep(st,far){   // far: do tego manewru jest jeszcze kawałek drogi (dla dojazdu: „Cel podróży” zamiast „Dojechałeś”)
+function navStep(st,far){   // far: do tego manewru jest jeszcze kawałek drogi (dla dojazdu: „Cel podróży” zamiast „Jesteś u celu”)
   const m=st.mod||'',L=m.includes('left'),R=m.includes('right'),sharp=m.includes('sharp'),slight=m.includes('slight');
   const side=L?'w lewo':R?'w prawo':'';
   const adv=(slight?'lekko ':sharp?'ostro ':'')+side;
   let txt,ic;
   switch(st.type){
    case 'depart':txt='Ruszaj prosto';ic='straight';break;
-   case 'arrive':txt=far?'Cel podróży'+(L?' po lewej':R?' po prawej':''):'Dojechałeś do celu'+(L?' (po lewej)':R?' (po prawej)':'');ic='arrive';break;
+   case 'arrive':txt=far?'Cel podróży'+(L?' po lewej':R?' po prawej':''):'Jesteś u celu'+(L?' (po lewej)':R?' (po prawej)':'');ic='arrive';break;
    case 'roundabout':case 'rotary':txt='Na rondzie zjedź '+(st.exit||1)+'. zjazdem';ic='rb|'+rbAng(st,m)+'|'+(st.exit||1);break;   // Wersja 251: rondo z drogą do zjazdu i numerem (kąt z TomTom albo z kierunku manewru)
    case 'roundabout turn':txt='Na rondzie skręć '+adv;ic='rb|'+rbTh(m,null)+'|';break;
    case 'exit roundabout':case 'exit rotary':txt='Zjedź z ronda';ic='straight';break;
@@ -3277,7 +3277,7 @@ function laneUpdate(st,i,d){
 function navUpdate(){
   nav=null;
   if(!route)lnRender(null);
-  if(rerouting&&route){lnRender(null);nav={txt:'Przeliczam trasę…',icon:navIcon('round'),dist:'',d:0,i:-1,then:'Zjechałeś z trasy – szukam najszybszej drogi'};return}
+  if(rerouting&&route){lnRender(null);nav={txt:'Przeliczam trasę…',icon:navIcon('round'),dist:'',d:0,i:-1,then:'Poza trasą – szukam najszybszej drogi'};return}
   if(!route||!route.steps||route.steps.length<2)return;
   if(route.off>150&&route.offN>=2){lnRender(null);nav={txt:'Poza trasą',icon:navIcon('round'),dist:fmtD(route.off),d:route.off,i:-1,then:netOff()?'Brak internetu – nowa trasa po odzyskaniu połączenia':'Wróć na wyznaczoną trasę albo poczekaj na nową'};return}   // Wersja 279: bez sieci – dlaczego nowej trasy nie ma   // zjechaliśmy daleko, a nowej trasy nie ma (brak sieci): nie podajemy skrętów dla odległego punktu trasy
   const st=route.steps;let i=1;
@@ -3710,8 +3710,8 @@ function routeUpdate(p){
     const w=Math.max(10,Math.round(dist(p.lat,p.lon,pkGoal.lat,pkGoal.lon)/10)*10);pkGoal=null;
     const cmp=finishTrip();say('n'+((route.steps&&route.steps.length)||1)+'z','Dojechaliśmy na parking. Do celu jest około '+w+' metrów pieszo.',[120],'Parking · do celu '+w+' m');
     arrivedAt=Date.now();arrivedSub='Parking – do celu ok. '+w+' m pieszo'+cmp;setBanner('ok','Dojechaliśmy',arrivedSub);clearRoute();
-    setTimeout(()=>{try{evToast('🅿️ Zaparkowałeś przy celu','Zapisać miejsce parkowania?',[['Zapisz',saveParking],['Nie',()=>{}]],20000)}catch(e){}},2500);return}
-  if(rem<40&&nearR){const cmp=finishTrip();try{arriveSay()}catch(e){}arrivedAt=Date.now();arrivedSub='Jesteśmy u celu'+cmp;setBanner('ok','Dojechaliśmy',arrivedSub);clearRoute();setTimeout(()=>{try{evToast('🅿️ Dojechałeś na miejsce','Zapisać, gdzie zaparkowałeś?',[['Zapisz',saveParking],['Nie',()=>{}]],20000)}catch(e){}},2500);return}
+    setTimeout(()=>{try{evToast('🅿️ Jesteś na parkingu','Zapisać miejsce parkowania?',[['Zapisz',saveParking],['Nie',()=>{}]],20000)}catch(e){}},2500);return}
+  if(rem<40&&nearR){const cmp=finishTrip();try{arriveSay()}catch(e){}arrivedAt=Date.now();arrivedSub='Jesteśmy u celu'+cmp;setBanner('ok','Dojechaliśmy',arrivedSub);clearRoute();setTimeout(()=>{try{evToast('🅿️ Jesteś na miejscu','Zapisać miejsce parkowania?',[['Zapisz',saveParking],['Nie',()=>{}]],20000)}catch(e){}},2500);return}
   // zjechanie z trasy (zły skręt): po ~3 s poza trasą liczymy nową, najszybszą od bieżącej pozycji
   // równoległa droga tuż obok trasy (do ~100 m) i jazda zgodnie z jej kierunkiem to nie zjechanie z trasy (błąd GPS, inny pas, dojazd do skrzyżowania)
   let along_ok=false;
@@ -4723,7 +4723,7 @@ function earlyTrainWarn(p){
       if(rs)for(const r of rs){
         if(!r.passed&&r.eta>0&&r.eta-carEta<50&&carEta-r.eta<50+r.unc*.5){   // pociąg bywa spóźniony bardziej, niż wynika z danych – okno szersze w stronę „pociąg po nas”
           earlyAt[c.id]=Date.now();
-          say('e'+c.id,'Za '+(d>=1000?(d/1000).toFixed(1).replace('.',',')+' kilometra':Math.round(d/100)*100+' metrów')+' przejazd kolejowy. Według '+(r.q==='sched'?'rozkładu':'danych o pociągach')+' pociąg minie go mniej więcej wtedy, gdy Pan tam dojedzie. Proszę rozważyć zwolnienie.',[150,80,150],'Pociąg może być przy przejeździe');
+          say('e'+c.id,'Za '+(d>=1000?(d/1000).toFixed(1).replace('.',',')+' kilometra':Math.round(d/100)*100+' metrów')+' przejazd kolejowy. Według '+(r.q==='sched'?'rozkładu':'danych o pociągach')+' pociąg minie go mniej więcej wtedy, gdy tam dojedziemy. Proszę rozważyć zwolnienie.',[150,80,150],'Pociąg może być przy przejeździe');
           return;
         }
       }
@@ -4740,7 +4740,7 @@ function fatigue(p){
     drv.said=now;
     let near=null,nd=1e9;poi.forEach(x=>{if(x.kind==='toll')return;const d=dist(p.lat,p.lon,x.lat,x.lon);if(d<nd){nd=d;near=x}});
     const where=near&&nd<15000?' Najbliżej jest '+(near.kind==='mop'?'miejsce obsługi podróżnych':near.kind==='fuel'?'stacja paliw':near.kind==='charge'?'ładowarka':'parking')+' za około '+(nd>=1000?(nd/1000).toFixed(1).replace('.',',')+' kilometra':Math.round(nd/100)*100+' metrów')+'.':'';
-    say('rest','Jedzie Pan już ponad dwie godziny. Proszę rozważyć krótki postój.'+where,[150,100,150],'Proszę rozważyć postój');
+    say('rest','Jedziemy już ponad dwie godziny. Proszę rozważyć krótki postój.'+where,[150,100,150],'Proszę rozważyć postój');
   }
 }
 // wybór trasy z mniejszą liczbą przejazdów kolejowych (kosztem najwyżej 2,5 min)
@@ -4812,7 +4812,7 @@ function tripTick(p){
 }
 function showReport(tr,dur){
   const b=$('histbox'),mov=Math.max(1,dur-tr.stop);
-  b.innerHTML='<h3>Dotarłeś do celu</h3>';
+  b.innerHTML='<h3>Jesteś u celu</h3>';
   {const g=document.createElement('div');g.className='rep3';
    [[fmtMin(dur/60),'czas'],[(tr.dist/1000).toFixed(1).replace('.',',')+' km','dystans'],[Math.round(tr.dist/mov*3.6)+' km/h','średnio w ruchu']].forEach(([v,l])=>{const d=document.createElement('div');d.innerHTML='<b></b><small></small>';d.firstChild.textContent=v;d.lastChild.textContent=l;g.appendChild(d)});b.appendChild(g)}
   [['Cel',tr.to],
@@ -5322,7 +5322,7 @@ $('xstat').onclick=()=>{
   if(!arr.length)b.innerHTML+='<p>Brak danych. Pojawią się po przejazdach, na których musisz zaczekać (zamknięte rogatki).</p>';
   else{
     const tot=arr.reduce((t,o)=>({n:t.n+o.n,s:t.s+o.s}),{n:0,s:0});
-    const p=document.createElement('p');p.textContent='Łącznie czekałeś '+tot.n+' '+(tot.n===1?'raz':'razy')+', razem '+Math.round(tot.s/60*10)/10+' min.';b.appendChild(p);
+    const p=document.createElement('p');p.textContent='Czekanie na przejazdach: '+tot.n+' '+(tot.n===1?'raz':'razy')+', razem '+Math.round(tot.s/60*10)/10+' min.';b.appendChild(p);
     const dn=['nd','pn','wt','śr','czw','pt','sob'];
     arr.slice(0,8).forEach((o,i)=>{
       const d=document.createElement('div');d.className='it';d.innerHTML='<b></b><br><small></small> <a target="_blank" rel="noopener">na mapie</a>';
@@ -5512,7 +5512,7 @@ const CLIP_SLOTS=[
  ['reroute','Nowa trasa / objazd','Nowa trasa jest gotowa.',/^(rerout|detour|nodetour|faster)/],
  ['zone','Szkoła / granica miejscowości','Za 200 metrów szkoła. Proszę zwolnić.',/^z/],
  ['weather','Ślisko, mgła lub deszcz','Na trasie może być ślisko.',/^wx$/],
- ['rest','Czas na przerwę','Jedzie Pan już ponad dwie godziny. Proszę rozważyć postój.',/^rest$/],
+ ['rest','Czas na przerwę','Jedziemy już ponad dwie godziny. Proszę rozważyć postój.',/^rest$/],
  ['fuel','Mało paliwa','Zostało paliwa na 40 kilometrów. Proszę zatankować.',/^fuel/]
 ];
 
@@ -5526,7 +5526,7 @@ const NAV_SLOTS=[
  ['exitRound','Zjedź z ronda','Proszę zjechać z ronda.',null],
  ['forkL','Rozwidlenie: trzymaj się lewej','Na rozwidleniu proszę trzymać się lewej strony.',null],['forkR','Rozwidlenie: trzymaj się prawej','Na rozwidleniu proszę trzymać się prawej strony.',null],
  ['merge','Włącz się do ruchu','Proszę włączyć się do ruchu.',null],['ramp','Wjazd lub zjazd z drogi (łącznik)','Proszę zjechać zjazdem.',null],
- ['arrive','Dojechałeś do celu','Dojechaliśmy do celu.',null],['arriveVia','Dojechałeś do przystanku','Dojechaliśmy do przystanku.',null]
+ ['arrive','Dojazd do celu','Dojechaliśmy do celu.',null],['arriveVia','Dojazd do przystanku','Dojechaliśmy do przystanku.',null]
 ];
 const ALL_SLOTS=CLIP_SLOTS.concat(NAV_SLOTS);
 function navSlot(st){
