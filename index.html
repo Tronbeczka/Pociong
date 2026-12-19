@@ -1838,7 +1838,7 @@ body.ui1 #stepList{zoom:1.15}body.ui2 #stepList{zoom:1.3}   /* „Wielkość prz
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 286</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 287</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -2287,6 +2287,8 @@ function plSpeech(t){
   return t.replace(PL_RE,(m,b,p,n,u,x,n2,u2)=>b+p+' '+w(n,u)+(x?' i '+w(n2,u2):''))
     .replace(/(^|\s)(\d{1,2})\. zjazdem/g,(m,b,n)=>b+(PL_ORD[+n]||n+'.')+' zjazdem');   // „2. zjazdem” → „drugim zjazdem”
 }
+function plF(n,one,few,many){n=Math.abs(Math.round(n));return n===1?one:(n%10>=2&&n%10<=4&&(n%100<12||n%100>14))?few:many}   // Wersja 287: forma po liczbie (1 nagroda, 2 nagrody, 5 nagród, 22 nagrody, 12 nagród)
+function plN(n,one,few,many){return n+' '+plF(n,one,few,many)}
 function speak(text,vol,done){if(voiceMuted&&text!==undefined&&!speak.force){if(done)done();return}
   if(vbose==='beep'&&text!==undefined&&!speak.force&&$('voice').checked){try{chime('go')}catch{}if(done)setTimeout(done,500);return}
   if(!$('voice').checked||!window.speechSynthesis){if(done)done();return}
@@ -5257,7 +5259,7 @@ function fuelTick(p){
     const a=fuelAdvice();
     if(a&&(a.short||a.range<40)&&Date.now()-fuelSay>600000){fuelSay=Date.now();
       const ev=!!fuel.ev,txt=a.range<40?(ev?'Zostało energii na około '+Math.round(a.range)+' kilometrów. Proszę naładować samochód.':'Zostało paliwa na około '+Math.round(a.range)+' kilometrów. Proszę zatankować.'):(ev?'Energii może nie wystarczyć na całą trasę.':'Paliwa może nie wystarczyć na całą trasę.');
-      say('fuel'+Math.round(Date.now()/600000),txt+(a.best?(fuel.ev?' Najbliższa ładowarka na trasie za ':' Najbliższa stacja na trasie za ')+(a.best.km<1?kmTxt(a.best.km).replace(' m',' metrów'):Math.round(a.best.km)+' kilometrów')+'.':''),[150,80,150],fuel.ev?'Mało energii':'Mało paliwa')}
+      say('fuel'+Math.round(Date.now()/600000),txt+(a.best?(fuel.ev?' Najbliższa ładowarka na trasie za ':' Najbliższa stacja na trasie za ')+(a.best.km<1?kmTxt(a.best.km).replace(' m',' metrów'):Math.round(a.best.km)+' '+kmhW(Math.round(a.best.km)))+'.':''),[150,80,150],fuel.ev?'Mało energii':'Mało paliwa')}
   }
 }
 // ---- porównanie godzin wyjazdu ----
@@ -6738,7 +6740,7 @@ try{
       const L=xDepartures(c),dd=c.d>=1000?(c.d/1000).toFixed(1).replace('.',',')+' kilometra':Math.round(c.d/10)*10+' metrów';
       if(L===null){reply('Rozkład jazdy jeszcze się wczytuje');return}
       const f=L.find(x=>x.t>nowT()-30);
-      reply(f?'Przy najbliższym przejeździe, '+dd+' stąd, najbliższy pociąg będzie za '+Math.max(0,Math.round((f.t-nowT())/60))+' minut':'Przy najbliższym przejeździe, '+dd+' stąd, przez trzy godziny nie ma pociągów')
+      reply(f?'Przy najbliższym przejeździe, '+dd+' stąd, najbliższy pociąg będzie '+(m=>m<1?'za chwilę':m===1?'za minutę':'za '+plN(m,'minutę','minuty','minut'))(Math.max(0,Math.round((f.t-nowT())/60))):'Przy najbliższym przejeździe, '+dd+' stąd, przez trzy godziny nie ma pociągów')
     }
     else if(/(pociąg|pociag)/.test(t)){
       const c=$('tcard');reply(nearTrainId&&c?($('tname').textContent+', '+$('tdist').textContent):'Brak pociągów w pobliżu');
@@ -12613,7 +12615,7 @@ function achCheck(force){
   achKnownC=known;LSput('achKnown',known);achSave();
   const t1=fresh.length===1?'🏆 '+fresh[0][0]:'🏆 Nowe nagrody: '+fresh.length,t2=fresh.length===1?fresh[0][1]+' – szczegóły w ustawieniach → Osiągnięcia.':fresh.map(x=>x[0]).slice(0,3).join(' · ')+(fresh.length>3?' …':'');
   try{evToast(t1,t2,[],8000)}catch(e){}
-  try{say('ach'+known.length,fresh.length===1?'Odblokowano nagrodę: '+fresh[0][0].replace(/^[^:]+: /,''):'Odblokowano '+fresh.length+' nowe nagrody.',[100],'Nowa nagroda')}catch(e){}
+  try{say('ach'+known.length,fresh.length===1?'Odblokowano nagrodę: '+fresh[0][0].replace(/^[^:]+: /,''):'Odblokowano '+plN(fresh.length,'nową nagrodę','nowe nagrody','nowych nagród')+'.',[100],'Nowa nagroda')}catch(e){}
 }
 // ---- ekran osiągnięć: zakładki ----
 let achTab=LSget('achTab','cars');
@@ -12634,7 +12636,7 @@ function achRender(){
   for(const [k,n] of ACH_TABS){const b=document.createElement('button');b.type='button';b.className='achTab'+(k===achTab?' on':'');b.textContent=n;b.onclick=()=>{achTab=k;LSput('achTab',k);achRender()};T.appendChild(b)}
   const L=$('achList');L.innerHTML='';
   if(achTab==='cars')achCars(L);else if(achTab==='extras')achExtras(L);else if(achTab==='trains')achTrains(L);else if(achTab==='stats')achStatsTab(L);else achGroup(L);
-  $('achCnt').textContent=achCount()+' nagród';
+  $('achCnt').textContent=plN(achCount(),'nagroda','nagrody','nagród');
 }
 function achCars(L){
   for(const a of ACHS){const ok=achDone(a);
@@ -12689,7 +12691,7 @@ function achStatsTab(L){
   if(!tracks.length){const e=document.createElement('div');e.style.cssText='color:var(--mut);font-size:.85rem';e.textContent='Brak zapisanych przejazdów – pojawią się po jeździe z GPS.';L.appendChild(e)}
   tracks.forEach(t=>{const it=document.createElement('div');it.className='achItem';it.innerHTML='<div class="tx"><b></b><small></small></div>';
     it.querySelector('b').textContent=new Date(t.t0).toLocaleString('pl-PL',{weekday:'short',day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'});
-    it.querySelector('small').textContent=pl1(t.km)+' km · '+fmtMin(Math.max(1,(t.l-t.t0)/60000))+' · '+t.pts.length+' punktów';
+    it.querySelector('small').textContent=pl1(t.km)+' km · '+fmtMin(Math.max(1,(t.l-t.t0)/60000))+' · '+plN(t.pts.length,'punkt','punkty','punktów');
     const b=document.createElement('button');b.className='sec';b.textContent='GPX';b.onclick=()=>gpxDl(t);it.appendChild(b);L.appendChild(it)});
 }
 async function achGroup(L){
@@ -13195,7 +13197,7 @@ setInterval(livePush,3000);
   }
   setTimeout(()=>{const i=$('intro');if(i)i.style.display='none';poll();setInterval(poll,5000)},2500);
 })();
-$('achCnt').textContent=achCount()+' nagród';
+$('achCnt').textContent=plN(achCount(),'nagroda','nagrody','nagród');
 
 
 // ---- Rozkład jazdy (GTFS): pozycja pociągu wzdłuż toru, import wewnątrz aplikacji ----
@@ -13729,7 +13731,7 @@ function liveMB(b){return b>=1e6?(b/1e6).toFixed(1).replace('.',',')+' MB':Math.
 function liveDiagText(){
   if(!gtfs)return 'Rozkład jazdy jeszcze niewczytany.';
   const n=Date.now(),L=[],sn=(LIVE_SRC.find(x=>x.id===LV.src)||{}).name;
-  L.push(liveN?'Opóźnienia: '+liveN+' kursów · źródło: '+(sn||'?')+' · wersja z '+new Date(liveTs).toLocaleTimeString('pl-PL')+' (sprzed '+liveAgo(n-liveTs)+')':'Opóźnienia: brak danych');
+  L.push(liveN?'Opóźnienia: '+plN(liveN,'kurs','kursy','kursów')+' · źródło: '+(sn||'?')+' · wersja z '+new Date(liveTs).toLocaleTimeString('pl-PL')+' (sprzed '+liveAgo(n-liveTs)+')':'Opóźnienia: brak danych');
   L.push('Zegar telefonu: '+(clkOff?(clkOff>0?'spóźnia się':'śpieszy się')+' o '+Math.abs(clkOff)+' s względem serwera (uwzględniane przy pociągach)':'zgodny z czasem serwera'+(clkInfo?'':' (nie mierzono)')));
   L.push('Sprawdzanie: '+(LV.chk?'ostatnio '+liveAgo(n-LV.chk)+' temu':'jeszcze nie było')+' · tryb: '+({hot:'pociąg blisko',drive:'jazda',idle:'postój'})[liveMode()]+' (co '+Math.round(liveEvery()/1000)+' s)'+(LV.last?' · wynik: '+({new:'nowsza wersja',same:'bez zmian',older:'źródło ma starsze dane',wait:'nowsza czeka na pobranie'})[LV.last]:''));
   L.push('Pełnych pobrań: '+LV.news+(LV.bytes?' · ostatnie '+liveMB(LV.bytes)+' w '+(LV.ms/1000).toFixed(1).replace('.',',')+' s':'')+(LV.gap?' · rytm źródła ok. '+Math.round(LV.gap/1000)+' s':''));
@@ -13845,7 +13847,7 @@ function liveWhy(){
   const n=Date.now(),L=[];
   L.push('Internet: '+(netOff()?'brak połączenia':'połączony'));
   L.push(...xWhy());
-  L.push(liveN?'Opóźnienia pociągów: '+liveN+' kursów, dane sprzed '+liveAgo(n-liveTs):(gtfs?'Opóźnienia pociągów: brak danych':'Rozkład jazdy: jeszcze niewczytany'));
+  L.push(liveN?'Opóźnienia pociągów: '+plN(liveN,'kurs','kursy','kursów')+', dane sprzed '+liveAgo(n-liveTs):(gtfs?'Opóźnienia pociągów: brak danych':'Rozkład jazdy: jeszcze niewczytany'));
   if(gtfs)for(const S of LIVE_SRC)L.push('• '+S.name+liveHost(S)+': '+(S.err?S.err+(S.nextAt>n?' (ponowię za '+liveAgo(S.nextAt-n)+')':''):S.ok?'działa':'jeszcze nie sprawdzano')+liveLast(S));
   const R=route;
   if(R&&ttKey)L.push('Korki (TomTom): '+((R.fsErr||0)>0?flSt+' – nieudane próby z rzędu: '+R.fsErr:R.fsAt?'działają, sprawdzono '+liveAgo(n-R.fsAt)+' temu':'jeszcze nie sprawdzano'));
@@ -13945,7 +13947,7 @@ async function loadTimetable(force,roll){   // roll = zmiana doby w trakcie sesj
   try{
     const today=wToday(), file=OWNER?$('gfile').files[0]:null;
     let c=null;try{c=await idbGet('gtfs')}catch(e){}
-    if(!file&&!force&&c&&c.ymd===today&&c.ver===4){setTimetable(c);gtfsCenter=c.center||null;ttFails=0;ttStale=0;st('gotowy, '+c.trips.length+' kursów (dziś i jutro)');return}
+    if(!file&&!force&&c&&c.ymd===today&&c.ver===4){setTimetable(c);gtfsCenter=c.center||null;ttFails=0;ttStale=0;st('gotowy, '+plN(c.trips.length,'kurs','kursy','kursów')+' (dziś i jutro)');return}
     let buf=null,fresh=true,stale=0,old=false;   // old = zip starszy niż dziś (wynik nie trafia do pamięci jako „dzisiejszy”); stale = zip starszy, bo nie udało się pobrać świeżego
     if(file)buf=await file.arrayBuffer();
     else{let z=null;try{z=await idbGet('zip')}catch(e){}
@@ -13970,9 +13972,9 @@ async function loadTimetable(force,roll){   // roll = zmiana doby w trakcie sesj
     ttFails=0;ttStale=stale;
     if(stale){   // starszy rozkład: nie zapisujemy gotowego wyniku jako „dzisiejszego”, a świeży rozkład próbujemy pobrać w tle
       ttRetryAt=Date.now()+60000*ttK();
-      st('gotowy, '+d.trips.length+' kursów – rozkład sprzed '+Math.round((ymdMs(today)-ymdMs(stale))/864e5)+' dób, próbuję pobrać nowszy');
+      st('gotowy, '+plN(d.trips.length,'kurs','kursy','kursów')+' – rozkład sprzed '+Math.round((ymdMs(today)-ymdMs(stale))/864e5)+' dób, próbuję pobrać nowszy');
     }else{
-      st('gotowy, '+d.trips.length+' kursów (dziś i jutro)'+(center?' w promieniu '+center.r/1000+' km':''));
+      st('gotowy, '+plN(d.trips.length,'kurs','kursy','kursów')+' (dziś i jutro)'+(center?' w promieniu '+center.r/1000+' km':''));
       if(!old)try{await idbSet('gtfs',d)}catch(e){}
     }
   }catch(e){const m=String(e&&e.message||e||''),net=/Failed to fetch|NetworkError|Load failed|network|fetch|HTTP|timeout|abort/i.test(m);
@@ -13994,7 +13996,7 @@ setInterval(()=>{
 },5000*(window.__ttK||1));
 window.addEventListener('online',()=>{if(!gtfs||ttStale)ttRetryAt=Date.now()});
 $('gload').onclick=()=>{if(OWNER)loadTimetable(!!$('gfile').files[0])};
-idbGet('gtfs').then(c=>{if(c&&c.ymd===wToday()&&c.ver===4){setTimetable(c);gtfsCenter=c.center||null;$('gstat').textContent='Rozkład z pamięci: '+c.trips.length+' kursów (dziś i jutro)';$('ttstat').textContent='Rozkład jazdy: gotowy, '+c.trips.length+' kursów (dziś i jutro)'}}).catch(()=>{});
+idbGet('gtfs').then(c=>{if(c&&c.ymd===wToday()&&c.ver===4){setTimetable(c);gtfsCenter=c.center||null;$('gstat').textContent='Rozkład z pamięci: '+plN(c.trips.length,'kurs','kursy','kursów')+' (dziś i jutro)';$('ttstat').textContent='Rozkład jazdy: gotowy, '+plN(c.trips.length,'kurs','kursy','kursów')+' (dziś i jutro)'}}).catch(()=>{});
 setTimeout(()=>{if(!gtfs&&!gKey&&!ttBusy)loadTimetable(false)},1200);
 setInterval(()=>{
   if(gKey||demo||!gtfs)return;
@@ -14439,7 +14441,7 @@ function chRender(){
 setTimeout(()=>{   // w poniedziałek: krótkie podsumowanie minionego tygodnia
   try{
     const a=wkSum(0);if(new Date().getDay()!==1||LSget('wkShown','')===dayKey()||a.km<.5)return;LSput('wkShown',dayKey());
-    evToastQ('📅 Podsumowanie tygodnia',a.km.toFixed(1).replace('.',',')+' km · '+a.x+' mijanych przejazdów · '+a.tr+' pociągów',[['Pokaż',()=>$('achOpen').click()],['Zamknij',()=>{}]],14000);
+    evToastQ('📅 Podsumowanie tygodnia',a.km.toFixed(1).replace('.',',')+' km · '+plN(a.x,'mijany przejazd','mijane przejazdy','mijanych przejazdów')+' · '+plN(a.tr,'pociąg','pociągi','pociągów'),[['Pokaż',()=>$('achOpen').click()],['Zamknij',()=>{}]],14000);
   }catch(e){}
 },16000);
 ownApply();
@@ -14586,7 +14588,7 @@ async function routeOffline0(R,st){
     const c=camCells.get(key);if(c&&c.ok){res.cam++;continue}
     try{await camCell(cx,cy,key);if(camCells.get(key)&&camCells.get(key).ok)res.cam++}catch{}}
   try{st('Wysokość terenu wzdłuż trasy…');res.dem=await demPrefetchRoute(R)||0}catch{}
-  const parts=[res.tiles+' kafelków mapy',res.x>0?res.x+' przejazdów kolejowych':res.x<0?'przejazdy kolejowe':'',res.sg?'znaki i światła':'',res.ln?'pasy':'',res.cam?'fotoradary':'',res.dem?'wysokość terenu':''].filter(Boolean);
+  const parts=[plN(res.tiles,'kafelek','kafelki','kafelków')+' mapy',res.x>0?plN(res.x,'przejazd kolejowy','przejazdy kolejowe','przejazdów kolejowych'):res.x<0?'przejazdy kolejowe':'',res.sg?'znaki i światła':'',res.ln?'pasy':'',res.cam?'fotoradary':'',res.dem?'wysokość terenu':''].filter(Boolean);
   st(res.tiles?'Gotowe – trasa jest w telefonie: '+parts.join(', ')+'.'+(res.km?' Trasa jest bardzo długa – mapa z bliska do ok. '+res.km+' km.':''):'Nie udało się pobrać mapy trasy (brak internetu?).');
   R.offAt=Date.now();
   return res;
