@@ -18,6 +18,8 @@ ACTS=[
  ("HUD","()=>{$('hudBtn').click()}","()=>{$('hudX').click()}"),
  ("noc","()=>{$('night').click()}","()=>{$('night').click()}"),
  ("tablica","()=>{const x=(route&&route.xs||[])[0];if(x)showBoard(x)}","()=>{$('xBoard').style.display='none'}"),
+ ("gdzie jestem","()=>{if(window.showWhere)showWhere()}","()=>{const b=$('xBoardX');if(b)b.click()}"),
+ ("szukaj w ustawieniach","()=>{$('setfab').click();if(window.setFind){setFind('głos');const r=document.querySelector('#sFindRes button');if(r)r.click()}}","()=>{closeSettings()}"),
 ]
 async def main():
     async with async_playwright() as p:

@@ -68,7 +68,7 @@ async def main():
         r=await pg.evaluate("""async()=>{const x=await fetchRoute({lat:51.1079,lon:17.0385},{lat:51.12,lon:17.04},null,true);
           return {n:x.alts&&x.alts.length,st:x.steps.map(s=>[s.type,s.mod,s.name,s.ref,s.dest,s.ang,s.exit]),t1:navStep(x.steps[1],true).txt,t2:navStep(x.steps[2],true),dv:navDir(x.steps[1])}}""")
         t('TomTom: dwie trasy; kroki z numerami dróg, drogowskazem i kątem zjazdu',r['n']==2 and r['st'][1]==['on ramp','right','A4','A4;E40','Katowice',None,None] and r['st'][2][5]==75,r)
-        t('TomTom: „Wjedź na zjazd w prawo · A4 E40 Katowice”, rondo z kątem 75° i tablicą 94',r['t1']=='Wjedź na zjazd w prawo · A4 E40 Katowice' and r['t2']['ic']=='rb|75|2' and r['t2']['sh']==['94'] and r['t2']['lb']=='Legnicka' and r['dv']==', kierunek Katowice',r)
+        t('TomTom: „Skręć w prawo na wjazd · A4 E40 Katowice” (wersja 285), rondo z kątem 75° i tablicą 94',r['t1']=='Skręć w prawo na wjazd · A4 E40 Katowice' and r['t2']['ic']=='rb|75|2' and r['t2']['sh']==['94'] and r['t2']['lb']=='Legnicka' and r['dv']==', kierunek Katowice',r)
         await b.close()
     t.end()
 asyncio.run(main())

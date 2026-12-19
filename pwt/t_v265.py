@@ -39,14 +39,14 @@ async def main():
              'rb':', a zaraz potem na rondzie zjechać 2. zjazdem | Zaraz potem na rondzie proszę zjechać 2. zjazdem','ex':None,
              'arr':', a zaraz potem dojedziemy do celu | Zaraz potem dojedziemy do celu','via':', a zaraz potem dojedziemy do przystanku | Zaraz potem dojedziemy do przystanku',
              'fork':', a zaraz potem na rozwidleniu trzymać się lewej strony | Zaraz potem na rozwidleniu proszę trzymać się lewej strony',
-             'ut':', a zaraz potem zawrócić | Zaraz potem proszę zawrócić','ramp':', a zaraz potem wjechać na zjazd | Zaraz potem proszę wjechać na zjazd','last':None}
+             'ut':', a zaraz potem zawrócić | Zaraz potem proszę zawrócić','ramp':', a zaraz potem skręcić na wjazd | Zaraz potem proszę skręcić na wjazd','last':None}
         bad={k:(r.get(k),v) for k,v in exp.items() if r.get(k)!=v}
         t('dopowiedzenie: skręt, rondo, rozwidlenie, zawracanie, łącznik, cel, przystanek; nic dla „prosto”, zjazdu z ronda i dalszych manewrów',not bad,bad)
         # --- B: prawdziwa trasa – zapowiedź z dopowiedzeniem ---
         await goto(pg,51.1079,17.0385,hd=30,speed=0,zoom=1,tilt=50,wait=900)
         await plan(pg,*DST);t('trasa',await waitroute(pg))
         await pg.evaluate("()=>{try{$('pick').style.display='none'}catch(e){}}")
-        q=await pg.evaluate("()=>{const st=route.steps;for(let i=2;i<st.length-1;i++)if(navChain(st,i)&&st[i].off-st[i-1].off>=600&&st[i].off>3000)return {i,off:st[i].off,type:st[i].type,mod:st[i].mod,n:st[i+1].type+' '+st[i+1].mod,gap:st[i+1].off-st[i].off};return null}")
+        q=await pg.evaluate("()=>{const st=route.steps,sil=x=>typeof navSilent==='function'&&navSilent(x);for(let i=2;i<st.length-1;i++){if(sil(st[i])||!navChain(st,i)||st[i].off<=3000)continue;let j=i-1;while(j>0&&sil(st[j]))j--;if(st[i].off-st[j].off>=600)return {i,off:st[i].off,type:st[i].type,mod:st[i].mod,n:st[i+1].type+' '+st[i+1].mod,gap:st[i+1].off-st[i].off}}return null}")   # (wersja 285) bez cichych zmian nazwy drogi (wersja 278) – zapowiadany jest manewr za nimi
         t('na trasie jest para manewrów do 150 m',q is not None,q)
         if q:
             A=q['off']-480

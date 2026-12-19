@@ -24,7 +24,7 @@ AUDIT="""(a)=>{const ins=a.ins,roots=a.roots,W=innerWidth,H=innerHeight,out=[];
       const scr=(()=>{for(let p=e.parentElement;p&&p!==document.body;p=p.parentElement){const cs=getComputedStyle(p);if((cs.overflowY==='auto'||cs.overflowY==='scroll')&&p.scrollHeight>p.clientHeight+1)return true}return false})();
       if(c[1]<ins.t-0.5)bad.push('T'+Math.round(ins.t-c[1]));if(c[3]>H-ins.b+0.5&&!scr)bad.push('B'+Math.round(c[3]-(H-ins.b)));
       if(!bad.length)continue;
-      if(e===R&&getComputedStyle(e).backgroundColor!=='rgba(0, 0, 0, 0)'&&e.children.length)continue;   // pasek przy krawędzi z tłem: sprawdzamy jego treść
+      if((e===R||e.id==='banner')&&(getComputedStyle(e).backgroundColor!=='rgba(0, 0, 0, 0)'||getComputedStyle(e).backgroundImage!=='none')&&e.children.length)continue;   // pasek przy krawędzi z tłem: sprawdzamy jego treść (baner od wersji 281 ma rolę przycisku – nadal pasek z tłem)
       out.push((rs+' '+e.tagName.toLowerCase()+(e.id?'#'+e.id:'')+' „'+(e.textContent||e.getAttribute('aria-label')||'').trim().slice(0,24)+'” '+bad.join(' ')))}}
   return [...new Set(out)]}"""
 GEOM="""(sels)=>{const o={};for(const s of sels){const e=document.querySelector(s);if(!e){o[s]=null;continue}const r=e.getBoundingClientRect(),c=getComputedStyle(e);

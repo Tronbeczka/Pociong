@@ -23,8 +23,8 @@ async def main():
         t('kroki: wjazd (lekko w prawo z kąta), przystanek, prosto, jezdnia równoległa (lekko w lewo), prom, zawracanie, cel; bez „FOLLOW”',
           st==[['depart',''],['on ramp','slight right'],['arrive',''],['continue','straight'],['fork','slight left'],['ferry',''],['turn','uturn'],['arrive','right']],st)
         tx=r['tx']
-        t('teksty: „Wjedź na zjazd lekko w prawo · A4 Katowice”, „Jedź prosto · Legnicka”, „Na rozwidleniu trzymaj się lewej”, „Wjedź na prom”, „Zawróć”',
-          tx[1]=='Wjedź na zjazd lekko w prawo · A4 Katowice' and tx[3]=='Jedź prosto · Legnicka' and tx[4]=='Na rozwidleniu trzymaj się lewej' and tx[5]=='Wjedź na prom' and tx[6]=='Zawróć',tx)
+        t('teksty: „Skręć lekko w prawo na wjazd · A4 Katowice” (wersja 285), „Jedź prosto · Legnicka”, „Na rozwidleniu trzymaj się lewej”, „Wjedź na prom”, „Zawróć”',
+          tx[1]=='Skręć lekko w prawo na wjazd · A4 Katowice' and tx[3]=='Jedź prosto · Legnicka' and tx[4]=='Na rozwidleniu trzymaj się lewej' and tx[5]=='Wjedź na prom' and tx[6]=='Zawróć',tx)
         t('głos: „Proszę wjechać na prom”, „Proszę zawrócić”',r['say'][5]=='Proszę wjechać na prom' and r['say'][6]=='Proszę zawrócić',r['say'])
         # przystanek z TomTom w czasie jazdy: baner „Przystanek po drodze”, zapowiedź „dojedziemy do przystanku”
         await goto(pg,51.1079,17.0385,hd=0,speed=0,zoom=1,tilt=50,wait=800)

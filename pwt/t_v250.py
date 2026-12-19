@@ -28,7 +28,7 @@ async def main():
         t('numer w miejscu nazwy (A4;5): same tablice, bez powtórzenia',r['c']['sh']==['A4','5'] and r['c']['lb']=='' and r['c']['txt']=='Jedź prosto · A4 DK5',r['c'])
         t('TomTom: DK94/E40 z drogowskazem „Kraków”',r['d']['sh']==['94','E40'] and r['d']['lb']=='Kraków',r['d'])
         t('ulica „1 Maja” zostaje nazwą (drogi wojewódzkie 346, 347)',r['e']=={'nm':'1 Maja','rs':['346','347']},r['e'])
-        t('wjazd na zjazd bez strony: bez spacji na końcu',r['f']['txt']=='Wjedź na zjazd' and r['f']['vb']=='Wjedź na zjazd',r['f'])
+        t('wjazd bez strony: „Skręć na wjazd” bez podwójnej spacji (wersja 285)',r['f']['txt']=='Skręć na wjazd' and r['f']['vb']=='Skręć na wjazd',r['f'])
         t('drogi powiatowe bez tablic; puste pola w numerach; sama miejscowość',r['pw']==[] and r['s5']=={'rs':['S5'],'to':[]} and r['kat']=={'rs':[],'to':['Katowice']},(r['pw'],r['s5'],r['kat']))
         t('klasy tablic: czerwona A/S/krajowa, żółta wojewódzka, zielona E',r['cls']==['rK','rK','rK','rW','rE',''],r['cls'])
         # 2) trasa z wjazdem na A4: baner z tablicami, zapowiedź z kierunkiem
@@ -50,10 +50,10 @@ async def main():
             await goto(pg,la,lo,hd=hh,speed=14,zoom=1,tilt=50,wait=900)
             await fix(pg,la,lo,hh,14);await pg.wait_for_timeout(700)
             bn=await pg.evaluate("()=>({vb:(document.querySelector('#big .vb')||{}).textContent,sh:[...document.querySelectorAll('#big .st .rsh')].map(e=>[e.textContent,e.className]),st:(document.querySelector('#big .st')||{}).textContent,nav:nav&&nav.i})")
-            t('baner: „Wjedź na zjazd lekko w prawo” + tablice A4, 5',bn['vb']=='Wjedź na zjazd lekko w prawo' and [x[0] for x in bn['sh']]==['A4','5'] and all('rK' in x[1] for x in bn['sh']),bn)
+            t('baner: „Skręć lekko w prawo na wjazd” + tablice A4, 5 (wersja 285)',bn['vb']=='Skręć lekko w prawo na wjazd' and [x[0] for x in bn['sh']]==['A4','5'] and all('rK' in x[1] for x in bn['sh']),bn)
             t('baner: kierunek z drogowskazu w dużym napisie',bn['st'] and 'Jędrzychowice, Lubawka' in bn['st'],bn)
             sd=await pg.evaluate("()=>window.__said.slice()")
-            t('zapowiedź: „… proszę wjechać na zjazd lekko w prawo, kierunek Jędrzychowice”',any('na zjazd lekko w prawo, kierunek Jędrzychowice' in x for x in sd),sd)
+            t('zapowiedź: „… proszę wjechać lekko w prawo na autostradę A4, kierunek Jędrzychowice” (wersja 285)',any('proszę wjechać lekko w prawo na autostradę A4, kierunek Jędrzychowice' in x for x in sd),sd)
             await pg.screenshot(path=f'{OUT}/t_ramp.png')
             # tabliczka bieżącej drogi: aleja Karkonoska, krajowa 5
             cr=await pg.evaluate("()=>({d:getComputedStyle($('curRoad')).display,sh:[...document.querySelectorAll('#curRoad .rsh')].map(e=>e.textContent),nm:(document.querySelector('#curRoad .crn')||{}).textContent})")

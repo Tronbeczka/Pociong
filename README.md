@@ -455,3 +455,48 @@ Każda wersja: `jz/patchNNN.py` (`python3 patchNNN.py poprzednia.html wynik.html
   `pwt/x278sc.py` – postój na światłach z dryfem GPS, przerwa GPS, korek (bez uwag)
 - `pwt/t_v269.py`: podpowiedź o znaku przejazdu (xhint) ustawiona jako widziana – inaczej czasem wchodziła w kolejkę przed sprawdzaną podpowiedzią
 - regresja wersji 277: t_v277 … t_v231, t_core, t_hold, t_junc, t_v210, t_plates, t_gest, t_v213 – 54 testy; po poprawce t_v269 (2× powtórzony) wszystkie zaliczone
+
+## Wersje 278–293 – głos, brak internetu, „Co nowego”, dostępność, bateria, szukanie w ustawieniach, polszczyzna, „Gdzie jestem”
+
+- 278 `jz/patch278.py`, `pwt/t_v278.py`: sama zmiana nazwy drogi na wprost (krok „new name” z OSRM) bez „Proszę jechać prosto” – w porę zapowiadany
+  następny prawdziwy manewr; tuż po manewrze, gdy następny jest dalej niż 3 km – „Proszę jechać autostradą A4 / drogą krajową numer 5 / prosto
+  przez 16 kilometrów” (numer drogi z minionego manewru, przy wjeździe łącznikiem – z drogowskazu)
+- 279 `jz/patch279.py`, `pwt/t_v279.py`, `pwt/x279net.py` (scenariusz): zjechanie z trasy bez internetu – raz „Brak internetu. Nową trasę wyznaczę,
+  gdy wróci połączenie.” zamiast „Szukam nowej trasy” co 20 s, na banerze „Brak internetu – nowa trasa po odzyskaniu połączenia”, po powrocie sieci
+  nowa trasa od razu
+- 280 `jz/patch280.py`, `pwt/t_v280.py`, `pwt/x280look.py`: „Co nowego w aplikacji” – raz po aktualizacji, gdy aplikacja spokojnie czeka (bez trasy,
+  podglądu i okienek), i na żądanie w ustawieniach („O aplikacji”); nowa instalacja – bez listy. `pwt/h.py`: testy startują z `seenVer=9999`
+- 281 `jz/patch281.py`, `pwt/t_v281.py`, `pwt/x281axe.py` (przegląd axe-core 4 na 16 ekranach, `night` – w nocy): lista „Przed nami” przewijana
+  z klawiatury, przejazdy na niej jako przyciski, górny pasek przy trasie jako przycisk (Enter/Spacja), Escape zamyka listę i oddaje fokus paskowi;
+  stopka planu trasy bez przezroczystości (kontrast 4,3 → 6:1)
+- 282 `jz/patch282.py`, `pwt/t_v282.py`, `pwt/x282look.py`: bateria – jednorazowa informacja o automatycznym trybie oszczędnym (poniżej 20%),
+  „Podłącz ładowarkę” głosem i na ekranie przy ≤10% w czasie jazdy (raz na rozładowanie); poprawka: ręczny tryb oszczędny nie działał po ponownym
+  uruchomieniu bez Battery API (Safari, Firefox) – późniejsze `var ecoOn=false` zerowało wartość
+- 283 `jz/patch283.py`, `pwt/t_v283.py`, `pwt/x283look.py`: szukanie w ustawieniach – bez polskich znaków i z końcówkami („bateria” → „Tryb oszczędny
+  baterii”), wartości list („wyciszone” → „Komunikaty”), dział jako jeden wynik, przejście do ustawienia z podświetleniem, „Wróć” do wyników, Escape, Enter
+  (fokus na ustawieniu tylko z klawiatury); „Co nowego w aplikacji” bez emoji
+- 284 `jz/patch284.py`, `pwt/t_v284.py`: „Co nowego” dla 281–283; „ile do celu”: „około 1 minuty”
+- 285 `jz/patch285.py`, `pwt/t_v285.py`: wjazd łącznikiem – baner i lista „Skręć lekko w prawo na wjazd”, głos „proszę wjechać lekko w prawo na autostradę A4”
+  (numer drogi z drogowskazu w bierniku), bez numeru – „proszę skręcić … na wjazd”; dotąd „Wjedź na zjazd”
+- 286 `jz/patch286.py`, `pwt/t_v286.py`: liczby w mowie – po „około”, „do”, „od” przed jednostką słownie w dopełniaczu („około czterystu pięćdziesięciu metrów”,
+  „do stu czterdziestu kilometrów na godzinę”, „około jednej godziny i pięciu minut”), zjazd z ronda liczebnikiem („drugim zjazdem”); tylko dla syntezatora
+- 287 `jz/patch287.py`, `pwt/t_v287.py`: odmiana po liczbie – nagrody („1 nagroda / 2 nagrody / 5 nagród”), podsumowanie tygodnia, trasa offline, historia,
+  kursy, „Odblokowano 5 nowych nagród”, „stacja za 3 kilometry”, „najbliższy pociąg będzie za minutę / za 3 minuty / za chwilę”
+- 288 `jz/patch288.py`, `pwt/t_v288.py`: parking przy celu – „3 miejsca”, „1 miejsce”, „40 miejsc”
+- 289 `jz/patch289.py`, `pwt/t_v289.py`, `pwt/x289look.py`: „Gdzie jestem” (panel zgłoszeń: „Wypadek lub awaria – gdzie jestem, 112”; polecenie głosowe
+  „gdzie jestem”) – adres (Photon / TomTom), droga i kierunek jazdy, współrzędne z dokładnością (`gpsOk.acc`), „Zadzwoń 112”, „Udostępnij lokalizację”,
+  wskazówki (światła awaryjne, kamizelka, trójkąt); drobny dopisek na karcie przejazdu bez przezroczystości (kontrast)
+- 290 `jz/patch290.py`, `pwt/t_v290.py`: „Przed nami” – przy celu i przystanku „przyjazd ok. GG:MM” (jak na pasku dolnym, na bieżąco);
+  szukanie w ustawieniach znajduje „Osiągnięcia i nowe samochody”
+- 291 `jz/patch291.py`, `pwt/t_v291.py`: „Co nowego” dla 285–290
+- 292 `jz/patch292.py`, `pwt/t_v292.py`: zwroty do kierowcy bez rodzaju męskiego („Jedziemy już ponad dwie godziny”, „Jesteś u celu”, „Poza trasą – szukam…”,
+  „…gdy tam dojedziemy”, próbka głosu „Tak będą brzmiały komunikaty.”)
+- 293 `jz/patch293.py`, `pwt/t_v293.py`: w nocy białe napisy na akcencie – tło #2563eb (5,2:1) zamiast #6aa9ff / #3b82f6 („Dodaj” w „Po drodze”, „Prowadź”,
+  przycisk główny karty, znacznik wybranej trasy)
+- zmienione testy: `pwt/t_v239.py` (baner od wersji 281 ma rolę przycisku – to nadal pasek z tłem, sprawdzana jest jego treść; tło także jako gradient),
+  `pwt/t_v250.py`, `t_v252.py`, `t_v263.py`, `t_v265.py` (nowe brzmienie wjazdu; t_v265 przy szukaniu pary manewrów pomija ciche zmiany nazwy drogi
+  z wersji 278), `pwt/t_v280.py` i `t_v284.py` (oczekiwana lista nowości i zapamiętana wersja liczone z testowanej wersji), `pwt/x266soak.py`
+  (także „Gdzie jestem” i szukanie w ustawieniach)
+- regresja wersji 287: 64 testy – 63 zaliczone, t_v239 po poprawce testu zaliczony; regresja wersji 293: t_v293 … t_v231, t_core, t_hold, t_junc, t_v210,
+  t_plates, t_gest, t_v213 – 70 testów, 767/767 sprawdzeń; `pwt/x266soak.py tt` na wersji 293 – 0 błędów; `pwt/x281axe.py` na wersji 292 – w dzień
+  0 naruszeń, w nocy jedno (kontrast „Dodaj”) – poprawione w 293
