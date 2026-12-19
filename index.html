@@ -1838,7 +1838,7 @@ body.ui1 #stepList{zoom:1.15}body.ui2 #stepList{zoom:1.3}   /* „Wielkość prz
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 284</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 285</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -2217,7 +2217,7 @@ function navSay(st){
    case 'exit roundabout':case 'exit rotary':return 'Proszę zjechać z ronda';
    case 'fork':return 'Na rozwidleniu proszę trzymać się '+(L?'lewej':'prawej')+' strony';
    case 'merge':return 'Proszę włączyć się do ruchu';
-   case 'on ramp':return 'Proszę wjechać na zjazd '+slight+side;
+   case 'on ramp':{const ra=rampAcc(st),av=(slight+side).trim();return ra?'Proszę wjechać '+(av?av+' ':'')+'na '+ra:'Proszę skręcić '+(av?av+' ':'')+'na wjazd'}   // Wersja 285
    case 'off ramp':return 'Proszę zjechać zjazdem '+slight+side;
    case 'end of road':return 'Na końcu drogi proszę skręcić '+side;
    case 'ferry':return 'Proszę wjechać na prom';
@@ -3088,6 +3088,7 @@ function navDir(st){   // kierunek do zapowiedzi głosowej zjazdu i rozwidlenia 
   if(!st||st.type==='arrive'||st.type==='depart')return '';
   const g=stepSign(st);if(!g.ramp)return '';
   if(g.to.length)return ', kierunek '+g.to[0];
+  if(st.type==='on ramp'&&rampAcc(st))return '';   // Wersja 285: numer drogi jest już w zdaniu („…na autostradę A4”)
   const r=g.sh.find(x=>/^[AS]\d/.test(x));return r?', kierunek '+r:'';
 }
 // Wersja 254: punkt orientacyjny przy skręcie – światła (sygnalizator do 35 m od punktu manewru) albo przejazd kolejowy na trasie 15–150 m przed skrętem
@@ -3114,7 +3115,7 @@ function navStep(st,far){   // far: do tego manewru jest jeszcze kawałek drogi 
    case 'exit roundabout':case 'exit rotary':txt='Zjedź z ronda';ic='straight';break;
    case 'fork':txt='Na rozwidleniu trzymaj się '+(L?'lewej':'prawej');ic=L?'forkL':'forkR';break;   // Wersja 251: rozwidlenie, zjazd, włączanie się – własne ikony
    case 'merge':txt='Włącz się do ruchu';ic=L?'mergeL':R?'mergeR':'straight';break;
-   case 'on ramp':txt='Wjedź na zjazd '+adv;ic=L?'rampL':'rampR';break;
+   case 'on ramp':txt='Skręć '+(adv?adv+' ':'')+'na wjazd';ic=L?'rampL':'rampR';break;   // Wersja 285: dotąd „Wjedź na zjazd”
    case 'off ramp':txt='Zjedź zjazdem '+adv;ic=L?'rampL':'rampR';break;
    case 'end of road':txt='Na końcu drogi skręć '+adv;ic=sharp?(L?'shleft':'shright'):(L?'left':'right');break;
    case 'ferry':txt='Wjedź na prom';ic='straight';break;   // Wersja 263 (TomTom: TAKE_FERRY)
@@ -3276,6 +3277,13 @@ function roadWord(ref){   // Wersja 278: numer drogi słownie (narzędnik): A4 �
   if((m=r.match(/^S\s?(\d{1,2})$/i)))return 'drogą ekspresową S'+m[1];
   if((m=r.match(/^(?:DK\s?)?(\d{1,2})$/i)))return 'drogą krajową numer '+m[1];
   if((m=r.match(/^(?:DW\s?)?(\d{3})$/i)))return 'drogą wojewódzką numer '+m[1];
+  return '';
+}
+function roadAcc(ref){   // Wersja 285: numer drogi w bierniku – „autostradę A4”, „drogę ekspresową S8”, „drogę krajową numer 5”, „drogę wojewódzką numer 347”
+  return roadWord(ref).replace(/^autostradą/,'autostradę').replace(/^drogą/,'drogę');   // przymiotnik („ekspresową”, „krajową”) ma w obu przypadkach tę samą formę
+}
+function rampAcc(st){   // droga, na którą prowadzi wjazd (pierwszy numer z drogowskazu albo numer łącznika)
+  try{const g=stepSign(st);for(const r of g.sh||[]){const w=roadAcc(r);if(w)return w}}catch(e){}
   return '';
 }
 function navAnnounce(st,i,d,v,dMain){   // zapowiedzi manewru i: z wyprzedzeniem (wersja 261) i główna
