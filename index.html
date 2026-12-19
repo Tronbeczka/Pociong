@@ -1819,7 +1819,7 @@ body.ui1 #stepList{zoom:1.15}body.ui2 #stepList{zoom:1.3}   /* „Wielkość prz
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 281</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 282</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -1924,7 +1924,8 @@ const ICO={
  list:'M8 6.5h12M8 12h12M8 17.5h12M4 6.5v.01M4 12v.01M4 17.5v.01',
  map:'M3.5 6.2l5.5-2 6 2 5.5-2v13.6l-5.5 2-6-2-5.5 2zM9 4.2v13.6M15 6.2v13.6',
  mop:'M5 9.5h11V14a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5zM16 10.5h1.3a2.6 2.6 0 0 1 0 5.2h-1.8M8.5 3.5v3M12 3.5v3M4.5 21h12',
- toll:'M6 21V5.5M4 21h4M6 9.5h14v3.5H6zM10.5 9.5v3.5M15 9.5v3.5'
+ toll:'M6 21V5.5M4 21h4M6 9.5h14v3.5H6zM10.5 9.5v3.5M15 9.5v3.5',
+ bat:'M4.5 7.5h13A1.5 1.5 0 0 1 19 9v6a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 3 15V9a1.5 1.5 0 0 1 1.5-1.5zM21.5 10.5v3M6.5 10.5v3'
 };
 const icoSvg=(k,c)=>'<svg class="ic'+(c?' '+c:'')+'" viewBox="0 0 24 24" aria-hidden="true"><path d="'+(ICO[k]||ICO.info)+'"/></svg>';
 const _p2d={};
@@ -4538,15 +4539,29 @@ $('report').onclick=()=>{
   const rp=LSget('reports',[]);rp.unshift({t:Date.now(),lat:last.lat,lon:last.lon,crossing:nearest&&nd<300?nearest.id:null});LSput('reports',rp.slice(0,50));
   window.open('https://www.openstreetmap.org/note/new?lat='+last.lat.toFixed(6)+'&lon='+last.lon.toFixed(6)+'#map=19/'+last.lat.toFixed(6)+'/'+last.lon.toFixed(6),'_blank');
 };
+var batSt={b:null,m:false,eco:0,low:0};   // Wersja 282: stan baterii dla komunikatów (przed blokiem – upd() działa już przy starcie)
 // --- tryb oszczędny baterii ---
 {
   let manual=LSget('eco',false),bat=null;
-  const upd=()=>{ecoOn=manual||(bat&&!bat.charging&&bat.level<.2);$('eco').checked=manual;document.body.classList.toggle('eco',!!ecoOn)};
+  const upd=()=>{const was=!!ecoOn;ecoOn=manual||(bat&&!bat.charging&&bat.level<.2);$('eco').checked=manual;document.body.classList.toggle('eco',!!ecoOn);batSt.b=bat;batSt.m=manual;try{batWatch(was)}catch(e){}};
   $('eco').onchange=()=>{manual=$('eco').checked;LSput('eco',manual);upd()};
   {dmPref=LSget('dmPref',true)!==false;const e=$('dmCb');if(e){e.checked=dmPref;e.onchange=()=>{dmPref=e.checked;LSput('dmPref',dmPref)}}}   // widok kierowcy – domyślnie włączony
   try{if(navigator.getBattery)navigator.getBattery().then(b=>{bat=b;b.addEventListener('levelchange',upd);b.addEventListener('chargingchange',upd);upd()})}catch(e){}
   upd();
 }
+// ---- Wersja 282: informacja o automatycznym trybie oszczędnym i „Podłącz ładowarkę” w czasie jazdy ----
+function batWatch(was){
+  const b=batSt.b;if(!b||demo||sim)return;
+  const lv=Math.round(b.level*100);
+  if(b.charging){batSt.low=0;batSt.eco=0;return}   // ładowanie – przy następnym rozładowaniu oba komunikaty od nowa
+  if(!batSt.m&&ecoOn&&!was&&!batSt.eco){batSt.eco=1;
+    evToastQ('🪫 Bateria '+lv+'% – tryb oszczędny','Mniej animacji, bez rzeźby terenu. Wyłączy się po podłączeniu ładowarki.',[],7000)}
+  const drv=!!route||((gpsOk&&gpsOk.speed)||0)>3;
+  if(lv<=10&&drv&&!batSt.low&&!document.hidden){batSt.low=1;
+    say('batlow','Bateria jest prawie rozładowana. Proszę podłączyć ładowarkę.',[120,80,120],'Podłącz ładowarkę');
+    evToastQ('🪫 Bateria '+lv+'% – podłącz ładowarkę','Nawigacja z włączonym ekranem szybko zużywa baterię.',[],8000)}
+}
+setInterval(()=>{try{batWatch(!!ecoOn)}catch(e){}},30000);   // poziom zmienia się rzadko – a jazda może zacząć się przy już niskim
 // --- log jazdy do kalibracji ostrzeżeń (tylko na tym urządzeniu; pobierasz go sam) ---
 let drivelog=[],logLast=0,logOn=OWNER&&LSget('logon',false);
 $('logon').checked=logOn;
@@ -5537,7 +5552,7 @@ function evActive(){
   return out;
 }
 // rodzaj powiadomienia wynika z emoji na początku tytułu (tak wołają je wszystkie wywołania) – na ekranie zamiast niego jest ikona SVG w kolorowej plakietce
-const EVK=[['📡','gpsoff','warn'],['💡','bulb','info'],['🅿','park','info'],['🧭','nav','info'],['📍','pin','info'],['🚆','train','info'],['★','star','warn'],['📋','copy','info'],['🔒','lock','mute'],['🏆','trophy','gold'],['🎯','target','ok'],['📅','cal','info']];
+const EVK=[['📡','gpsoff','warn'],['💡','bulb','info'],['🅿','park','info'],['🧭','nav','info'],['📍','pin','info'],['🚆','train','info'],['★','star','warn'],['📋','copy','info'],['🔒','lock','mute'],['🏆','trophy','gold'],['🎯','target','ok'],['📅','cal','info'],['🪫','bat','warn']];
 const EVC={info:['#2f7be5','#fff'],warn:['#f5a524','#2a1b00'],ok:['#1fa25a','#fff'],mute:['#6b7686','#fff'],gold:['#e0a100','#2a1b00']};
 function evKind(t1){
   const s=String(t1==null?'':t1).replace(/\uFE0F/g,''),cut=(i,n)=>(s.slice(0,i)+s.slice(i+n)).replace(/\s{2,}/g,' ').trim();
@@ -12161,7 +12176,7 @@ function drawPlaces(){
   }
   mx.restore();
 }
-var ecoOn=false,fcnt=0;
+var ecoOn=!!window.ecoOn,fcnt=0;   // Wersja 282: bez zerowania – wartość ustawia wcześniej blok baterii (ręczny tryb oszczędny po ponownym uruchomieniu)
 var lastFt=0;
 // widok kierowcy: włączany automatycznie, gdy jest wybrana trasa i jedziemy (nie w podglądzie trasy); kamera schodzi niżej za auto, nachylenie płynnie zależy od prędkości
 // słaby telefon: gdy rysowanie nakładek przez kilka sekund trwa za długo (≈ poniżej 40 klatek/s), wyłączamy budynki 3D, strzałki i poświatę (do końca sesji)
