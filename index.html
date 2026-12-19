@@ -1838,7 +1838,7 @@ body.ui1 #stepList{zoom:1.15}body.ui2 #stepList{zoom:1.3}   /* „Wielkość prz
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 287</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 288</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -3604,7 +3604,7 @@ function parkCheck(p){
   const near=pl=>pl&&dist(pl.lat,pl.lon,endPt.lat,endPt.lon)<60;if(near(places.home)||near(places.work)){pkOffered=key;return}
   const c=parkCand();if(!c)return;pkOffered=key;
   const o=c.o,d=Math.max(10,Math.round(c.d/10)*10);
-  const t2=(o.name?o.name+' · ':'')+d+' m od celu'+(o.fee==='yes'?' · płatny':o.fee==='no'?' · bezpłatny':'')+(o.cap&&/^\d+$/.test(o.cap)?' · '+o.cap+' miejsc':'');
+  const t2=(o.name?o.name+' · ':'')+d+' m od celu'+(o.fee==='yes'?' · płatny':o.fee==='no'?' · bezpłatny':'')+(o.cap&&/^\d+$/.test(o.cap)?' · '+plN(+o.cap,'miejsce','miejsca','miejsc'):'');
   evToastQ('🅿️ Parking przy celu',t2,[['Prowadź do parkingu',()=>parkGo(o)],['Nie',()=>{}]],15000);
 }
 function parkGo(o){   // nowa trasa do parkingu; prawdziwy cel zostaje zapamiętany (po dojechaniu – ile pieszo)
@@ -3637,7 +3637,7 @@ async function loadPoi(R){
     const np=poi.filter(x=>x.kind==='parking').length;
     if(np){
       const pk=poi.filter(x=>x.kind==='parking').map(x=>({x,d:dist(b[0],b[1],x.lat,x.lon)})).sort((u,v)=>u.d-v.d)[0];
-      $('rinfo').textContent+=' · parkingi przy celu: '+np+' (najbliższy '+Math.round(pk.d/10)*10+' m'+(pk.x.fee==='yes'?', płatny':pk.x.fee==='no'?', bezpłatny':'')+(pk.x.cap?', '+pk.x.cap+' miejsc':'')+')';
+      $('rinfo').textContent+=' · parkingi przy celu: '+np+' (najbliższy '+Math.round(pk.d/10)*10+' m'+(pk.x.fee==='yes'?', płatny':pk.x.fee==='no'?', bezpłatny':'')+(pk.x.cap?', '+(/^\d+$/.test(pk.x.cap)?plN(+pk.x.cap,'miejsce','miejsca','miejsc'):pk.x.cap+' miejsc'):'')+')';
     }
   }catch(e){}
 }
@@ -6061,7 +6061,7 @@ function pdRender(){
   const show=c=>{[...ch.children].forEach(x=>x.classList.toggle('on',x.dataset.k===c.k));ls.innerHTML='';
     for(const it of c.l){
       const o=it.o,nm=o.name||c.one,r=document.createElement('div'),tx=document.createElement('div');tx.className='t';
-      const sub=c.k==='parking'?Math.max(10,Math.round(it.goal/10)*10)+' m od celu'+(o.fee==='yes'?' · płatny':o.fee==='no'?' · bezpłatny':'')+(o.cap&&/^\d+$/.test(o.cap)?' · '+o.cap+' miejsc':'')
+      const sub=c.k==='parking'?Math.max(10,Math.round(it.goal/10)*10)+' m od celu'+(o.fee==='yes'?' · płatny':o.fee==='no'?' · bezpłatny':'')+(o.cap&&/^\d+$/.test(o.cap)?' · '+plN(+o.cap,'miejsce','miejsca','miejsc'):'')
         :'za '+fmtD(it.d)+(it.off>=60?' · '+Math.round(it.off/10)*10+' m od trasy':'')+(c.k==='mop'&&o.svc?' · stacja':'');
       const tb=document.createElement('b'),ts=document.createElement('small');tb.textContent=nm;ts.textContent=sub;tx.append(tb,ts);
       tx.onclick=()=>{pdClose();placePick({title:nm,sub,label:nm,lat:o.lat,lon:o.lon})};
@@ -6105,7 +6105,7 @@ function nbRender(){
   const show=c=>{[...ch.children].forEach(x=>x.classList.toggle('on',x.dataset.k===c.k));ls.innerHTML='';
     for(const it of c.l){
       const o=it.o,nm=o.name||c.one,r=document.createElement('div'),tx=document.createElement('div');tx.className='t';
-      const sub=fmtD(it.d)+' stąd'+(c.k==='parking'?(o.fee==='yes'?' · płatny':o.fee==='no'?' · bezpłatny':'')+(o.cap&&/^\d+$/.test(o.cap)?' · '+o.cap+' miejsc':''):'');
+      const sub=fmtD(it.d)+' stąd'+(c.k==='parking'?(o.fee==='yes'?' · płatny':o.fee==='no'?' · bezpłatny':'')+(o.cap&&/^\d+$/.test(o.cap)?' · '+plN(+o.cap,'miejsce','miejsca','miejsc'):''):'');
       const tb=document.createElement('b'),ts=document.createElement('small');tb.textContent=nm;ts.textContent=sub;tx.append(tb,ts);
       tx.onclick=()=>{pdClose();placePick({title:nm,sub,label:nm,lat:o.lat,lon:o.lon})};
       const a=document.createElement('button');a.type='button';a.className='add';a.textContent='Prowadź';a.setAttribute('aria-label','Prowadź do: '+nm);a.onclick=()=>nbGo(o,nm);
