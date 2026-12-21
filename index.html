@@ -1882,7 +1882,7 @@ body.night #dlg p .vht{color:#aab4c3}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 338</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 339</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -4636,7 +4636,7 @@ $('hist').onclick=()=>{
 // --- udostępnianie przyjazdu ---
 $('share').onclick=async()=>{
   $('menu').classList.remove('open');
-  if(!route||!endPt){note('Najpierw wyznacz trasę');return}
+  if(!route||!endPt){note('Najpierw wyznacz trasę','Dotknij przycisku „Wyznacz trasę” na mapie i wybierz cel.');return}
   const mins=Math.max(1,Math.round(routeRem(route)/60));
   const eta=new Date(Date.now()+mins*60000).toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'});
   const txt='Jadę do: '+(F.to.el.value||'celu')+'. Przyjazd ok. '+eta+' (za '+fmtMin(mins)+'). Cel: https://www.google.com/maps/dir/?api=1&destination='+endPt.lat+','+endPt.lon;
@@ -4646,7 +4646,7 @@ $('share').onclick=async()=>{
 // --- zgłaszanie błędów mapy ---
 $('report').onclick=()=>{
   $('menu').classList.remove('open');
-  if(!last){note('Brak pozycji GPS');return}
+  if(!last){note('Brak pozycji GPS','Włącz lokalizację w telefonie i poczekaj chwilę na sygnał.');return}
   let nearest=null,nd=1e9;crossings.forEach(c=>{const d=dist(last.lat,last.lon,c.lat,c.lon);if(d<nd){nd=d;nearest=c}});
   const rp=LSget('reports',[]);rp.unshift({t:Date.now(),lat:last.lat,lon:last.lon,crossing:nearest&&nd<300?nearest.id:null});LSput('reports',rp.slice(0,50));
   window.open('https://www.openstreetmap.org/note/new?lat='+last.lat.toFixed(6)+'&lon='+last.lon.toFixed(6)+'#map=19/'+last.lat.toFixed(6)+'/'+last.lon.toFixed(6),'_blank');
@@ -6499,7 +6499,7 @@ $('dlarea').onclick=async()=>{
 };
 // ================= Udostępnianie pozycji =================
 $('sharePos').onclick=async()=>{
-  const c=last;if(!c){note('Brak pozycji GPS');return}
+  const c=last;if(!c){note('Brak pozycji GPS','Włącz lokalizację w telefonie i poczekaj chwilę na sygnał.');return}
   let txt='Jestem tutaj: https://www.google.com/maps?q='+c.lat.toFixed(6)+','+c.lon.toFixed(6);
   if(route&&endPt){const mins=Math.max(1,Math.round(routeRem(route)/60));
     txt+='\nJadę do: '+(F.to.el.value||'celu')+', przyjazd ok. '+new Date(Date.now()+mins*60000).toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'})+' (za '+fmtMin(mins)+').'}
@@ -6720,7 +6720,7 @@ function saveParking(){
 }
 $('parkSave').onclick=saveParking;
 $('parkShow').onclick=()=>{
-  const P=LSget('park',null);if(!P){note('Nie zapisano jeszcze miejsca parkowania');return}
+  const P=LSget('park',null);if(!P){note('Nie zapisano jeszcze miejsca parkowania','Po zaparkowaniu dotknij „Zapamiętaj miejsce parkowania” albo powiedz „zapamiętaj parking”.');return}
   closeSettings();enterBrowse({title:'Zaparkowane auto',sub:'',label:'Zaparkowane auto',lat:P.lat,lon:P.lon});
 };
 $('brwGo').onclick=()=>{
@@ -8435,7 +8435,7 @@ function camVoice(){   // Wersja 337: „czy są fotoradary?”
   return nm(best)+(mv?' za '+kmSay(bd,50):' '+kmSay(bd,50)+' stąd')+lim(/^\d+$/.test(String(best.ms||''))?+best.ms:null)+'.';
 }
 function speedVoice(){   // Wersja 337: „jak szybko jadę?”
-  const p=typeof gpsOk!=='undefined'&&gpsOk;if(!p)return 'Nie mam jeszcze pozycji GPS.';
+  const p=typeof gpsOk!=='undefined'&&gpsOk;if(!p)return 'Nie mam jeszcze pozycji GPS.';if(Date.now()-p.t>20000)return 'Nie mam aktualnej pozycji GPS.';   // Wersja 339
   const v=Math.round((p.speed||0)*3.6),on=limV!=null&&Date.now()-limShow<10000;
   return (v<3?'Stoimy.':'Jedziemy '+v+' '+kmhW(v)+' na godzinę.')+(on?' Ograniczenie: '+limV+'.':'');
 }
@@ -13527,7 +13527,7 @@ function gpxOf(t){return '<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="
 function fileDl(txt,name,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove()}
 function gpxDl(t){fileDl(gpxOf(t),'przejazd-'+locIso(t.t0).replace(/[:T]/g,'-')+'.gpx','application/gpx+xml')}
 $('gpxRoute').onclick=()=>{
-  if(!route||!route.pts||route.pts.length<2){note('Najpierw wyznacz trasę');return}
+  if(!route||!route.pts||route.pts.length<2){note('Najpierw wyznacz trasę','Dotknij przycisku „Wyznacz trasę” na mapie i wybierz cel.');return}
   const x='<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Przejazd" xmlns="http://www.topografix.com/GPX/1/1"><rte><name>Trasa do '+String(F.to.el.value||'celu').replace(/[<&>]/g,'')+'</name>'+route.pts.map(p=>'<rtept lat="'+(+p[0]).toFixed(5)+'" lon="'+(+p[1]).toFixed(5)+'"/>').join('')+'</rte></gpx>';
   fileDl(x,'trasa.gpx','application/gpx+xml');
 };
