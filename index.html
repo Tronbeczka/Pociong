@@ -1874,7 +1874,7 @@ body.night #xBoard #whFail{color:#ff8a80;box-shadow:inset 0 0 0 1.5px rgba(255,1
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 307</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 308</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -14536,7 +14536,8 @@ setInterval(()=>{
   if(el>100){dr=null;drOn=false;return}
   const slow=Math.max(0,el-60),d=dr.v*Math.min(el,60)+dr.v*slow*(1-slow/80),v=el>60?dr.v*Math.max(0,1-slow/40):dr.v;
   const al=Math.min(route.len-5,dr.al+d),a=routeAt(route,al),b=routeAt(route,al+15);
-  if(!drOn){drOn=true;try{evToast('📡 Brak sygnału GPS','Szacuję pozycję – ostrzeżenia mniej dokładne.',null,5000)}catch(e){}}
+  if(!drOn){const ask=$('evToast').style.display==='block'&&$('evB').children.length;   // Wersja 308: pytanie z przyciskami na ekranie – informacja poczeka (kolejne przejście pętli)
+    if(!ask){drOn=true;try{evToast('📡 Brak sygnału GPS','Szacuję pozycję – ostrzeżenia mniej dokładne.',null,5000)}catch(e){}}}
   last={lat:a[0],lon:a[1],t:now};
   evaluate({lat:a[0],lon:a[1],speed:v,heading:bear(a[0],a[1],b[0],b[1])});
 },1000);
