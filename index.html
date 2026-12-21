@@ -1874,7 +1874,7 @@ body.night #xBoard #whFail{color:#ff8a80;box-shadow:inset 0 0 0 1.5px rgba(255,1
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 328</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 329</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -6864,7 +6864,7 @@ try{
 }
 
 // ---- Wersja 295: przykłady poleceń głosowych ----
-const VHELP=[['Jedź do domu','Jedź do pracy','Jak dojechać do Sky Tower?'],['Co przed nami?','Powtórz','Ile do celu?','Pokaż całą trasę'],['Gdzie jestem?','Kiedy najbliższy pociąg?','Najbliższy przejazd'],
+const VHELP=[['Jedź do domu','Jedź do pracy','Jak dojechać do Sky Tower?'],['Co przed nami?','Powtórz','Ile do celu?','Pokaż całą trasę','Czy jest szybsza trasa?'],['Gdzie jestem?','Kiedy najbliższy pociąg?','Najbliższy przejazd'],
   ['Zgłoś korek','Zgłoś wypadek','Zgłoś awarię przejazdu'],['Stacja paliw po drodze','Jedź do najbliższej stacji','Ładowarka','Najbliższy MOP'],['Dodaj przystanek Sobótka','Pomiń przystanek'],['Jakie ograniczenie?','Ile mogę jechać?'],['Gdzie zaparkować?','Zapamiętaj parking','Gdzie jest moje auto?'],['Wycisz','Wycisz nawigację','Włącz głos'],['Tryb nocny','Przybliż','Zakończ trasę','Anuluj']];
 function voiceHelp(){
   const items=VHELP.map(g=>g.map(x=>'„'+x+'”').join(', '));
@@ -6944,6 +6944,8 @@ function voiceHelp(){
     }else if(/ile.*przejazd/.test(t)){
       const n=route&&route.xs?route.xs.filter(c=>{const rc=routeCross(c);return rc&&rc.off<20&&rc.along>route.along-15}).length:null;
       reply(n==null?'Nie ma wyznaczonej trasy':n===0?'Na trasie nie zostały już przejazdy kolejowe':'Na trasie '+(n===1?'został 1 przejazd kolejowy':plF(n,'','zostały','zostało')+' '+plN(n,'','przejazdy kolejowe','przejazdów kolejowych')))
+    }else if(/(szybsz\S* (trasa|trasę|trase|drog\S*)|przelicz\S* (trasę|trase|drogę|droge)|om(iń|in|inąć|inac) kor(ek|ki)|lepsz\S* (trasa|trasę|trase|drog\S*))/.test(t)){   // Wersja 329
+      reply('Sprawdzam trasy…');reply(await fasterAsk())
     }else if(/(ile do celu|jak daleko|kiedy dojad|ile jeszcze|ile czasu|czas dojazdu|kiedy (będę|bede|będziemy|bedziemy|dotrę|dotre|dotrzemy)|o (której|ktorej) (dojad|będę|bede|będziemy|bedziemy|dotrę|dotre|dotrzemy))/.test(t)&&!/(pociąg|pociag)/.test(t)){reply(etaText()||'Nie ma wyznaczonej trasy')   // Wersja 310: także „o której dojadę”, „kiedy będę na miejscu"
     }else if(/(następny przejazd|nastepny przejazd|najbliższy przejazd|najblizszy przejazd|przejazd kolejowy)/.test(t)){
       const c=nearestX(3000);reply(c?'Najbliższy przejazd kolejowy za '+kmSay(c.d)+(c.nb?', bez zapór':''):'Nie widzę przejazdów kolejowych w pobliżu')
@@ -8329,6 +8331,23 @@ setInterval(()=>{
 },3000);
 window.addEventListener('online',()=>{if(route){route.fsRetry=0;route.lastRr=0;route.nnSaid=0}});   // internet wrócił – korki od razu; poza trasą – nowa trasa od razu (wersja 279)
 // co ~2,5 min: sprawdź, czy nie ma szybszej trasy (np. przez nowy korek) i odśwież korki na trasie
+async function fasterAsk(){   // Wersja 329: sprawdzenie na prośbę kierowcy (głos) – tekst odpowiedzi; szybsza o ≥ 2 min – od razu nowa trasa
+  if(!route||!endPt||window.preview||window.browse)return 'Nie ma wyznaczonej trasy.';
+  if(rerouting)return 'Chwileczkę, wyznaczam trasę.';
+  const p=(typeof gpsOk!=='undefined'&&gpsOk)||last;if(!p)return 'Nie mam jeszcze pozycji GPS.';
+  const old=route;let x;
+  try{x=await fetchRoute({lat:p.lat,lon:p.lon},endPt,(p.speed||0)>2?lastH:null,true)}catch(e){return 'Nie udało się sprawdzić tras. '+(netOff()?'Brak połączenia z internetem.':'Spróbuj za chwilę.')}
+  if(route!==old||rerouting)return 'Trasa właśnie się zmieniła.';
+  const alts=(x.alts&&x.alts.length?x.alts:[x]).filter(a=>a&&a.geometry&&a.geometry.coordinates&&a.geometry.coordinates.length>1);if(!alts.length)return 'Obecna trasa jest najszybsza.';
+  const cur=alts.find(a=>sameAsRoute(old,a)),curT=cur?cur.duration:routeRem(old);
+  const best=alts.reduce((a,b)=>b.duration<a.duration?b:a),gain=curT-best.duration;
+  if(gain>=120&&!sameAsRoute(old,best)){
+    bbEv('trasa','zmiana na szybszą na prośbę: zysk '+Math.round(gain)+' s');setRoute(best.geometry.coordinates,best.duration,best.steps,best.jam,best.delay,best.inc);route.lastRr=Date.now();
+    return 'Znaleziono szybszą trasę. Zaoszczędzimy około '+Math.round(gain/60)+' minut.';
+  }
+  if(cur&&cur!==x&&cur.duration&&Math.abs(cur.duration-routeRem(old))>60){setRoute(cur.geometry.coordinates,cur.duration,cur.steps,cur.jam,cur.delay,cur.inc);route.lastRr=Date.now()}   // ta sama trasa – świeże korki i czas
+  return 'Obecna trasa jest najszybsza.';
+}
 async function fasterCheck(){
   if(!ttKey||!route||!endPt||demo||sim||rerouting||!last||Date.now()-trChk<150000||Date.now()-route.lastRr<60000)return;
   trChk=Date.now();const old=route,rem=Math.max(0,old.len-old.along);if(rem<800)return;
