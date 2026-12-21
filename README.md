@@ -569,3 +569,26 @@ Każda wersja: `jz/patchNNN.py` (`python3 patchNNN.py poprzednia.html wynik.html
 - regresja wersji 313: 90 testów (t_v313 … t_v231, t_core, t_hold, t_junc, t_v210, t_plates, t_gest, t_v213), 926 z 927 sprawdzeń – jedno niepowodzenie
   w `t_v237` (położenie podpowiedzi 100 ms po zamknięciu ustawień, 3 px), w dwóch osobnych uruchomieniach 30/30; `pwt/x266soak.py tt` – 0 błędów;
   `pwt/x281axe.py` w dzień i w nocy – 0 naruszeń
+
+## Wersje 314–320 – mikrofon, polecenia głosowe, odmiana liczebników
+
+- 314 `jz/patch314.py`, `pwt/t_v314.py`: odmiana liczebników w listach – zgłoszone problemy „1 próbka · 2 zdarzenia” (dotąd „1 próbek · 2 zdarzeń”),
+  kopia ustawień „3 wpisy”, „przejechane ulice na mapie (2 pola)”, w diagnostyce „1 raz”, „2 obszary”, „1 polski”, „1 wcześniejsza wypowiedź przepadła”
+- 315 `jz/patch315.py`, `pwt/t_v315.py`: mikrofon – komunikaty po polsku zamiast kodów przeglądarki („Błąd mikrofonu: no-speech” → „Nie słychać polecenia…”,
+  „network” → „Rozpoznawanie mowy wymaga internetu.”, „audio-capture”, „not-allowed”), przerwane słuchanie bez komunikatu; niezrozumiane polecenie –
+  na ekranie „Nie rozumiem „…”” z tym, co usłyszała aplikacja; dłuższa odpowiedź zostaje na ekranie dłużej. Test podstawia własne rozpoznawanie mowy
+  (`webkitSpeechRecognition`) i wywołuje jego zdarzenia
+- 316 `jz/patch316.py`, `pwt/t_v316.py`: „Teraz 2 stopnie / 1 stopień / 22 stopnie” (dotąd zawsze „stopni”); „kiedy pociąg” bez rozkładu – „Rozkład jazdy jest
+  niedostępny – …” (dotąd zawsze „jeszcze się wczytuje”); zaparkowane auto także na „gdzie jest zaparkowany samochód”, „zaparkowane auto”, „moje auto”
+- 317 `jz/patch317.py`, `pwt/t_v317.py`: „zakończ trasę” głosem w czasie jazdy kończy tylko prowadzenie – GPS i ostrzeżenia o przejazdach działają dalej
+  (dotąd jak ✕: GPS wyłączony, ekran startowy); samo „anuluj” / „koniec” / „nieważne” – „Dobrze.” (dotąd kończyło trasę); „zgłoś …” bez rozpoznanego
+  rodzaju – panel zgłoszeń; „zgłoś problem na drodze” nie jest już zgłoszeniem błędu aplikacji
+- 318 `jz/patch318.py`, `pwt/t_v318.py`: „wyłącz tryb nocny” – tryb dzienny (dotąd włączało noc), „wyłącz tryb dzienny” – nocny, „tryb ciemny / jasny”;
+  „wyłącz głos / dźwięk / komunikaty”, „nie mów” – wyciszenie (dotąd „Nie rozumiem”, a „nie mów” włączało komunikaty)
+- 319 `jz/patch319.py`, `pwt/t_v319.py`: „jak dojechać do …”, „chcę wrócić do domu”, „wyznacz trasę do …”, „pokaż drogę do …”, „wracamy do domu” –
+  jak „jedź do …”; „pokaż całą trasę” także zaraz po wyznaczeniu trasy (dotąd „Nie ma wyznaczonej trasy”) i w podglądzie trasy
+- 320 `jz/patch320.py`, `pwt/t_v320.py`: „Co nowego” – wersje 315, 317, 319; przykłady poleceń: „Jak dojechać do Sky Tower?”, „Anuluj”
+- `pwt/x318look.py`, `pwt/x320small.py` – zrzuty do obejrzenia (odpowiedzi głosowe, małe ekrany)
+- zmienione testy: `pwt/t_v309.py` (komunikat o braku miejsca parkowania – początek zdania; dochodzi podpowiedź z wersji 310)
+- regresja wersji 320: 97 testów (t_v320 … t_v231, t_core, t_hold, t_junc, t_v210, t_plates, t_gest, t_v213), 991 z 991 sprawdzeń;
+  `pwt/x266soak.py tt` – 0 błędów; `pwt/x281axe.py` w dzień i w nocy – 0 naruszeń
