@@ -1637,6 +1637,14 @@ body.night #srchAlong .ls button.add,body.night #brwGo,body.night #xBoard button
 /* ===== Wersja 295: przykłady poleceń głosowych ===== */
 #dlg p .vhh{display:block;margin:0 0 10px;text-align:left;color:var(--u-ink2,#586372)}
 /* ===== END Wersja 295 ===== */
+/* ===== Wersja 296: historia, statystyki, podsumowanie jazdy – arkusz od dołu ===== */
+#histbox#histbox{position:fixed;left:0;right:0;top:auto;bottom:0;margin:0;z-index:3250;max-height:min(80vh,calc(100% - env(safe-area-inset-top,0px) - 96px));
+  border-radius:28px 28px 0 0;padding:4px 18px calc(env(safe-area-inset-bottom,0px) + 14px);box-shadow:0 -2px 8px rgba(16,24,40,.12),0 -18px 44px rgba(16,24,40,.30);
+  overflow:auto;overscroll-behavior:contain;animation:sheetUp .3s cubic-bezier(.2,.8,.2,1)}
+#histbox#histbox>button:last-child{box-shadow:0 -12px 10px -2px var(--u-surf,#fff),0 14px 0 0 var(--u-surf,#fff)}
+@media (orientation:landscape) and (max-height:540px){#histbox#histbox{left:auto;right:0;width:min(560px,62%);border-radius:24px 0 0 0;max-height:94vh;padding-right:max(18px,env(safe-area-inset-right,0px))}}
+@media (prefers-reduced-motion:reduce){#histbox#histbox{animation:none}}
+/* ===== END Wersja 296 ===== */
 </style>
 </head>
 <body>
@@ -1859,7 +1867,7 @@ body.night #srchAlong .ls button.add,body.night #brwGo,body.night #xBoard button
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 295</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 296</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
