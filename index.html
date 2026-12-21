@@ -1874,7 +1874,7 @@ body.night #xBoard #whFail{color:#ff8a80;box-shadow:inset 0 0 0 1.5px rgba(255,1
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 326</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 327</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -3903,8 +3903,9 @@ function renderChips(){
   const add=(ic,txt,pt,title)=>{const b=document.createElement('button');b.type='button';b.className='sec'+(pt?'':' unset');b.innerHTML=icoSvg(ic);const t=document.createElement('span');t.textContent=txt;b.appendChild(t);if(title)b.title=title;
     b.onclick=()=>pt?pickDest(pt):($('rinfo').textContent='Wybierz cel, a potem dotknij „Zapisz jako…”');c.appendChild(b)};
   add('home','Dom',places.home);add('work','Praca',places.work);
-  places.recent.slice(0,3).forEach(r=>add('hist',r.label.split(',')[0].slice(0,18),r,r.label));
-  if(F.to.pt){[['home','Zapisz jako Dom'],['work','Zapisz jako Praca']].forEach(([k,t])=>{const b=document.createElement('button');b.type='button';b.className='sec';b.innerHTML=icoSvg('star');const sp=document.createElement('span');sp.textContent=t;b.appendChild(sp);
+  const same=(a,b)=>!!a&&!!b&&Math.abs(a.lat-b.lat)<.0007&&Math.abs(a.lon-b.lon)<.0011;   // Wersja 327: ok. 70 m
+  places.recent.filter(r=>!same(r,places.home)&&!same(r,places.work)).slice(0,3).forEach(r=>add('hist',r.label.split(',')[0].slice(0,18),r,r.label));
+  if(F.to.pt){[['home','Zapisz jako Dom'],['work','Zapisz jako Praca']].filter(([k])=>!same(F.to.pt,places[k])).forEach(([k,t])=>{const b=document.createElement('button');b.type='button';b.className='sec';b.innerHTML=icoSvg('star');const sp=document.createElement('span');sp.textContent=t;b.appendChild(sp);
     b.onclick=()=>{places[k]={label:F.to.el.value,lat:F.to.pt.lat,lon:F.to.pt.lon};savePlaces();renderChips();$('rinfo').textContent='Zapisano'};sb.appendChild(b)})}
 }
 renderChips();
@@ -6552,7 +6553,7 @@ function rcStrip(r){
 function renderAlts(){
   const box=$('altlist');if(!box)return;box.innerHTML='';
   const L=planRoute.alts,sel=planRoute.r,multi=!!(L&&L.length>1),list=multi?L:(sel?[sel]:[]);
-  const fast=multi?Math.min(...L.map(x=>x.duration)):0;
+  const fast=multi?Math.min(...L.map(x=>x.duration)):0,fastR=multi?L.find(x=>x.duration===fast):null;   // Wersja 327: „Najszybsza” – tylko jedna
   const known=multi&&L.every(r=>r.xsN&&r.xsN.length!=null),cnt=known?L.map(r=>r.xsN.length):[],minX=known?Math.min(...cnt):0;
   const fewest=known&&cnt.filter(n=>n===minX).length===1&&minX<Math.max(...cnt)?L[cnt.indexOf(minX)]:null;
   const shortest=multi?(()=>{const fr=L.find(x=>x.duration===fast),mn=Math.min(...L.map(x=>x.distance)),c=L.filter(x=>x.distance<mn+50);return c.length===1&&fr&&fr.distance-mn>=300?c[0]:null})():null;   // Wersja 252
@@ -6561,7 +6562,7 @@ function renderAlts(){
     const b=document.createElement(multi?'button':'div');if(multi)b.type='button';b.className='alt rc'+(multi?'':' one')+(r===sel?' on':'');
     const mn=Math.round(r.duration/60),d=Math.round((r.duration-fast)/60),ev=altEvents(r),xs=r.xsN,nb=xs?xs.filter(x=>x.nb).length:0;
     const km=(r.distance/1000).toFixed(1).replace('.',',')+' km'+(r.delay>=180?' · korki +'+Math.round(r.delay/60)+' min':'');
-    const tags=(multi?'<em class="tg'+(d<=0?' fast':'')+'">'+(d<=0?'Najszybsza':'+'+d+' min')+'</em>':'')+(shortest===r&&d>0?'<em class="tg">Najkrótsza</em>':'')+(fewest===r?'<em class="tg few">Mniej przejazdów</em>':'');
+    const tags=(multi?'<em class="tg'+(r===fastR?' fast':'')+'">'+(r===fastR?'Najszybsza':d<=0?'Podobny czas':'+'+d+' min')+'</em>':'')+(shortest===r&&r!==fastR?'<em class="tg">Najkrótsza</em>':'')+(fewest===r?'<em class="tg few">Mniej przejazdów</em>':'');
     b.innerHTML=(multi?'<span class="lt">'+(i+1)+'</span>':'<span class="lt one">'+icoSvg('route')+'</span>')+
       '<span class="rcm"><span class="rct"><b>'+fmtMin(mn)+'</b>'+tags+'</span>'+
       '<span class="rcs">'+km+(ev?'<span class="rcw">'+icoSvg('warn')+'zgłoszenia kierowców: '+ev+'</span>':'')+'</span>'+
