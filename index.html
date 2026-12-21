@@ -1874,7 +1874,7 @@ body.night #xBoard #whFail{color:#ff8a80;box-shadow:inset 0 0 0 1.5px rgba(255,1
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 316</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 317</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -6916,9 +6916,10 @@ function voiceHelp(){
     }else if(/zgłoś|zgłosz|zglos/.test(t)&&/(wypad|kolizj)/.test(t)){reportEvent('accident');reply('Zgłaszam wypadek')
     }else if(/zgłoś|zgłosz|zglos/.test(t)&&/(korek|korki)/.test(t)){reportEvent('jam');reply('Zgłaszam korek')
     }else if(/zgłoś|zgłosz|zglos/.test(t)&&/(robot)/.test(t)){reportEvent('works');reply('Zgłaszam roboty drogowe')
-    }else if(/zgłoś|zgłosz|zglos/.test(t)&&/(błąd|blad|problem)/.test(t)){bbReport('głosowo').then(()=>{});reply('Zapisano zgłoszenie problemu')
+    }else if(/zgłoś|zgłosz|zglos/.test(t)&&/(błąd|blad|problem)/.test(t)&&!/(drog|drodz|jezdni|ulic|przejazd|przejeźd|przejezd)/.test(t)){bbReport('głosowo').then(()=>{});reply('Zapisano zgłoszenie problemu')
     }else if(/zgłoś|zgłosz|zglos/.test(t)&&/(przeszkod)/.test(t)){reportEvent('obstacle');reply('Zgłaszam przeszkodę na drodze')
     }else if(/zgłoś|zgłosz|zglos/.test(t)&&/(ślisk|slisk|mgł|mgl|gołoled)/.test(t)){reportEvent('hazard');reply('Zgłaszam trudne warunki na drodze')
+    }else if(/zgłoś|zgłosz|zglos/.test(t)){$('repfab').click();reply('Co zgłosić? Wybierz na ekranie albo powiedz na przykład „zgłoś korek”.')   // Wersja 317: rodzaj nierozpoznany – panel zgłoszeń
     }else if(/ile.*przejazd/.test(t)){
       const n=route&&route.xs?route.xs.filter(c=>{const rc=routeCross(c);return rc&&rc.off<20&&rc.along>route.along-15}).length:null;
       reply(n==null?'Nie ma wyznaczonej trasy':n===0?'Na trasie nie zostały już przejazdy kolejowe':'Na trasie '+(n===1?'został 1 przejazd kolejowy':plF(n,'','zostały','zostało')+' '+plN(n,'','przejazdy kolejowe','przejazdów kolejowych')))
@@ -6945,7 +6946,12 @@ function voiceHelp(){
     }
     else if(/(pociąg|pociag)/.test(t)){
       const c=$('tcard');reply(nearTrainId&&c?($('tname').textContent+', '+$('tdist').textContent):'Brak pociągów w pobliżu');
-    }else if(/(zakończ|koniec|anuluj|stop trasa)/.test(t)){$('closeNav').click();reply('Zakończono trasę')}
+    }else if(/(zakończ|zakoncz|koniec (trasy|nawigacji|prowadzenia|jazdy)|stop trasa|anuluj (trasę|trase|nawigacj|prowadzenie))/.test(t)){   // Wersja 317
+      if(!route&&!window.preview){reply('Nie ma wyznaczonej trasy');return}
+      if(watchId!=null&&!window.preview&&!demo&&!sim){   // w czasie jazdy: koniec prowadzenia, ostrzeżenia o przejazdach zostają (jak po dojechaniu do celu)
+        clearRoute();$('then').style.display='none';setDist('');setBanner('ok','Trasa zakończona','Ostrzeżenia o przejazdach działają dalej');
+        reply('Zakończono trasę. Ostrzeżenia o przejazdach działają dalej.')}
+      else{$('closeNav').click();reply('Zakończono trasę')}}
     else if(/(przybliż|przybliz)/.test(t)){$('zin').click()}
     else if(/(oddal)/.test(t)){$('zout').click()}
     else if(/(pokaż (całą |cala |calą )?trasę|pokaz (cala |całą |calą )?trase|cała trasa|cala trasa|całą trasę|przegląd trasy|przeglad trasy|widok trasy|podgląd trasy|podglad trasy)/.test(t)){   // Wersja 310
@@ -6953,6 +6959,7 @@ function voiceHelp(){
       if(!(ovw&&freeCam))routeOverview();reply(ovw||(panGlide&&panGlide.fly)?'Pokazuję całą trasę':'Nie mogę teraz pokazać całej trasy.')}
     else if(/(wyśrodkuj|wysrodkuj|samochód|samochod|wróć do jazdy|wroc do jazdy|widok jazdy)/.test(t)){if($('recenter'))$('recenter').click()}
     else if(/(pomoc|co mogę powiedzieć|co moge powiedziec|jakie (są |sa )?polecenia|lista poleceń|lista polecen|co potrafisz|co umiesz)/.test(t)){voiceHelp();reply('Na przykład: jedź do domu, co przed nami, gdzie jestem albo zgłoś korek. Pełna lista jest na ekranie.')}   // Wersja 295
+    else if(/^(anuluj|koniec|nieważne|niewazne|nie ważne|nie wazne|zapomnij|pomyłka|pomylka|nic|nic nie)$/.test(t)){reply('Dobrze.')}   // Wersja 317: rezygnacja z polecenia (dotąd „anuluj” i „koniec” kończyły trasę)
     else{const q='Nie rozumiem. Powiedz na przykład „gdzie jestem” albo „pomoc”.';reply(q);show('Nie rozumiem „'+t+'”. Powiedz na przykład „gdzie jestem” albo „pomoc”.')}   // Wersja 315: na ekranie także to, co usłyszała aplikacja
   }
   window.__vcmd=cmd;   // do testów poleceń głosowych
