@@ -619,3 +619,17 @@ Każda wersja: `jz/patchNNN.py` (`python3 patchNNN.py poprzednia.html wynik.html
   `t_v320` z listą zapisaną na sztywno dawał 2 niepowodzenia (nowe wpisy 321 i 325); po poprawce 5/5
 - regresja wersji 328: 105 testów (t_v328 … t_v231, t_core, t_hold, t_junc, t_v210, t_plates, t_gest, t_v213), 1036 z 1038 sprawdzeń (2 – `t_v320`
   przed poprawką testu); `pwt/x266soak.py tt` – 0 błędów; `pwt/x281axe.py` w dzień i w nocy – 0 naruszeń
+
+## Wersje 329–332 – „czy jest szybsza trasa?”, podpowiedzi w planerze, tablica przejazdu
+
+- 329 `jz/patch329.py`, `pwt/t_v329.py`: polecenie „czy jest szybsza trasa?” (także „przelicz trasę”, „omiń korek”, „lepsza trasa”) – sprawdza trasy od
+  bieżącej pozycji (z korkami, gdy działa TomTom); szybsza o co najmniej 2 minuty – zmiana trasy i „Znaleziono szybszą trasę. Zaoszczędzimy około N minut.”,
+  inaczej „Obecna trasa jest najszybsza.”; błąd – „Nie udało się sprawdzić tras…”; przykład w „Polecenia głosowe”. Test podstawia odpowiedź serwera tras
+  (trasa przesunięta o ok. 1 km, krótsza o 5 minut)
+- 330 `jz/patch330.py`, `pwt/t_v330.py`: planer na wąskim ekranie – krótsze podpowiedzi w polach („Start: Twoja lokalizacja”, „Przystanek (opcjonalnie)”,
+  „Cel: ulica lub adres”), gdy pełne się nie mieszczą (pomiar szerokości tekstu przy każdej zmianie rozmiaru pola); na 320 px dotąd „Start: Twoja
+  lokalizacja (GP”; od 360 px – pełne jak dotąd
+- 331 `jz/patch331.py`, `pwt/t_v331.py`: „Co nowego” – wersja 329
+- 332 `jz/patch332.py`, `pwt/t_v332.py`: tablica przejazdu bez rozkładu – bez dopisku „najbliższe pociągi (wg rozkładu i opóźnień na żywo)” pod nazwą
+- regresja wersji 332: 109 testów (t_v332 … t_v231, t_core, t_hold, t_junc, t_v210, t_plates, t_gest, t_v213), 1061 z 1061 sprawdzeń;
+  `pwt/x266soak.py tt` – 0 błędów; `pwt/x281axe.py` w dzień i w nocy – 0 naruszeń
