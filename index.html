@@ -1874,7 +1874,7 @@ body.night #xBoard #whFail{color:#ff8a80;box-shadow:inset 0 0 0 1.5px rgba(255,1
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 332</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 333</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -6877,7 +6877,7 @@ try{
 
 // ---- Wersja 295: przykłady poleceń głosowych ----
 const VHELP=[['Jedź do domu','Jedź do pracy','Jak dojechać do Sky Tower?'],['Co przed nami?','Powtórz','Ile do celu?','Pokaż całą trasę','Czy jest szybsza trasa?'],['Gdzie jestem?','Kiedy najbliższy pociąg?','Najbliższy przejazd'],
-  ['Zgłoś korek','Zgłoś wypadek','Zgłoś awarię przejazdu'],['Stacja paliw po drodze','Jedź do najbliższej stacji','Ładowarka','Najbliższy MOP'],['Dodaj przystanek Sobótka','Pomiń przystanek'],['Jakie ograniczenie?','Ile mogę jechać?'],['Gdzie zaparkować?','Zapamiętaj parking','Gdzie jest moje auto?'],['Wycisz','Wycisz nawigację','Włącz głos'],['Tryb nocny','Przybliż','Zakończ trasę','Anuluj']];
+  ['Zgłoś korek','Zgłoś wypadek','Zgłoś awarię przejazdu'],['Stacja paliw po drodze','Jedź do najbliższej stacji','Ładowarka','Najbliższy MOP'],['Dodaj przystanek Sobótka','Pomiń przystanek'],['Jakie ograniczenie?','Ile mogę jechać?'],['Unikaj autostrad','Bez dróg płatnych'],['Gdzie zaparkować?','Zapamiętaj parking','Gdzie jest moje auto?'],['Wycisz','Wycisz nawigację','Włącz głos'],['Tryb nocny','Przybliż','Zakończ trasę','Anuluj']];
 function voiceHelp(){
   const items=VHELP.map(g=>g.map(x=>'„'+x+'”').join(', '));
   const pr=dlg({ic:'mic',title:'Polecenia głosowe',text:items.join('\n'),left:true,ok:'OK',no:false});
@@ -6898,7 +6898,10 @@ function voiceHelp(){
     network:'Rozpoznawanie mowy wymaga internetu.','language-not-supported':'Ta przeglądarka nie rozpoznaje mowy po polsku.'};
   window.voiceCmd=t=>cmd(t);   // Wersja 269: dostęp dla testów
   async function cmd(txt){
-    const raw=String(txt).trim(),t=raw.toLowerCase();show('„'+raw+'”');   // Wersja 323: na ekranie pisownia z rozpoznawania mowy
+    let raw=String(txt).trim(),t=raw.toLowerCase();show('„'+raw+'”');   // Wersja 323: na ekranie pisownia z rozpoznawania mowy
+    {const a=t.match(/\s+(?:bez|omijając|omijajac|unikając|unikajac)\s+(autostrad\S*|dróg płatnych|drog platnych|płatnych|platnych|opłat|oplat|bramek)$/);   // Wersja 333: „jedź do Krakowa bez autostrad”
+     if(a&&/\s(do|na)\s/.test(t.slice(0,a.index))){const k=/autostrad/.test(a[1])?'mw':'toll',el=$(k==='mw'?'avMw':'avToll');opts[k]=true;if(el)el.checked=true;try{localStorage.setItem('opts',JSON.stringify(opts))}catch(e){}
+       t=t.slice(0,a.index);raw=raw.slice(0,a.index);reply('Unikam '+(k==='mw'?'autostrad':'dróg płatnych')+'.')}}
     let m;
     if((m=t.match(/^(?:(?:jedź|jedz|prowadź|prowadz|nawiguj|zawieź|zawiez|zaprowadź|zaprowadz)\s+(?:mnie\s+)?|jak\s+(?:dojechać|dojechac|dojadę|dojade|dotrzeć|dotrzec)\s+|(?:chcę|chce)\s+(?:jechać|jechac|pojechać|pojechac|dojechać|dojechac|wrócić|wrocic)\s+|(?:wyznacz|pokaż|pokaz)\s+(?:mi\s+)?(?:trasę|trase|drogę|droge)\s+|(?:trasa|droga|nawigacja)\s+|(?:wracam|wracamy)\s+)(?:do\s+)?(domu|dom|pracy|praca)$/))){   // Wersja 319: także „jak dojechać do domu”, „chcę wrócić do domu”, „wracamy do domu”
       const home=/^dom/.test(m[1]),pl=home?places.home:places.work,nm=home?'domu':'pracy';
@@ -6956,6 +6959,10 @@ function voiceHelp(){
     }else if(/ile.*przejazd/.test(t)){
       const n=route&&route.xs?route.xs.filter(c=>{const rc=routeCross(c);return rc&&rc.off<20&&rc.along>route.along-15}).length:null;
       reply(n==null?'Nie ma wyznaczonej trasy':n===0?'Na trasie nie zostały już przejazdy kolejowe':'Na trasie '+(n===1?'został 1 przejazd kolejowy':plF(n,'','zostały','zostało')+' '+plN(n,'','przejazdy kolejowe','przejazdów kolejowych')))
+    }else if(/((unikaj|omijaj|omiń|omin|bez|nie chcę|nie chce)\s+(\S+\s+)?autostrad)/.test(t)){reply(await optVoice('mw',true))   // Wersja 333
+    }else if(/((jedź|jedz|możesz|mozesz|wolno|pozwól|pozwol|zezwól|zezwol)\s+(\S+\s+)?autostrad|autostrady (dozwolone|są dozwolone|mogą być|moga byc)|włącz autostrady|wlacz autostrady)/.test(t)){reply(await optVoice('mw',false))
+    }else if(/((unikaj|omijaj|omiń|omin|bez|nie chcę|nie chce)\s+(\S+\s+)?(płatn|platn|opłat|oplat|bramek))/.test(t)){reply(await optVoice('toll',true))
+    }else if(/((możesz|mozesz|wolno|pozwól|pozwol|zezwól|zezwol)\s+(\S+\s+)?(płatn|platn)|(płatne|platne) (dozwolone|są dozwolone|mogą być|moga byc))/.test(t)){reply(await optVoice('toll',false))
     }else if(/(szybsz\S* (trasa|trasę|trase|drog\S*)|przelicz\S* (trasę|trase|drogę|droge)|om(iń|in|inąć|inac) kor(ek|ki)|lepsz\S* (trasa|trasę|trase|drog\S*))/.test(t)){   // Wersja 329
       reply('Sprawdzam trasy…');reply(await fasterAsk())
     }else if(/(ile do celu|jak daleko|kiedy dojad|ile jeszcze|ile czasu|czas dojazdu|kiedy (będę|bede|będziemy|bedziemy|dotrę|dotre|dotrzemy)|o (której|ktorej) (dojad|będę|bede|będziemy|bedziemy|dotrę|dotre|dotrzemy))/.test(t)&&!/(pociąg|pociag)/.test(t)){reply(etaText()||'Nie ma wyznaczonej trasy')   // Wersja 310: także „o której dojadę”, „kiedy będę na miejscu"
@@ -8343,6 +8350,21 @@ setInterval(()=>{
 },3000);
 window.addEventListener('online',()=>{if(route){route.fsRetry=0;route.lastRr=0;route.nnSaid=0}});   // internet wrócił – korki od razu; poza trasą – nowa trasa od razu (wersja 279)
 // co ~2,5 min: sprawdź, czy nie ma szybszej trasy (np. przez nowy korek) i odśwież korki na trasie
+async function optVoice(k,on){   // Wersja 333: unikanie autostrad / dróg płatnych głosem; w czasie jazdy – nowa trasa od razu
+  const el=$(k==='mw'?'avMw':'avToll'),nm=k==='mw'?'autostrad':'dróg płatnych';
+  const lead=on?'Unikam '+nm+'.':k==='mw'?'Autostrady dozwolone.':'Drogi płatne dozwolone.';
+  const same=!!opts[k]===on;opts[k]=on;if(el)el.checked=on;try{localStorage.setItem('opts',JSON.stringify(opts))}catch(e){}
+  if(!route||!endPt||window.preview||window.browse||demo||sim)return lead+(same?'':' Dotyczy następnych tras.');
+  if(same)return lead;
+  const p=(typeof gpsOk!=='undefined'&&gpsOk)||last;if(!p||rerouting)return lead+' Nowa trasa – przy najbliższym przeliczeniu.';
+  const old=route;old.lastRr=Date.now();rerouting=true;try{navUpdate()}catch(e){}
+  try{
+    const x=await fetchRoute({lat:p.lat,lon:p.lon},endPt,(p.speed||0)>2?lastH:null);
+    if(route===old){setRoute(x.geometry.coordinates,x.duration,x.steps,x.jam,x.delay,x.inc);route.lastRr=Date.now()}
+    return lead+' Nowa trasa jest gotowa.';
+  }catch(e){return lead+' Nie udało się wyznaczyć nowej trasy – prowadzę dalej jak dotąd.'}
+  finally{rerouting=false;if(route)try{navUpdate()}catch(e){}}
+}
 async function fasterAsk(){   // Wersja 329: sprawdzenie na prośbę kierowcy (głos) – tekst odpowiedzi; szybsza o ≥ 2 min – od razu nowa trasa
   if(!route||!endPt||window.preview||window.browse)return 'Nie ma wyznaczonej trasy.';
   if(rerouting)return 'Chwileczkę, wyznaczam trasę.';
