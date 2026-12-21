@@ -1874,7 +1874,7 @@ body.night #xBoard #whFail{color:#ff8a80;box-shadow:inset 0 0 0 1.5px rgba(255,1
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 327</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 328</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -6001,7 +6001,7 @@ function showBoard(c){
      ap.slice(0,3).forEach(x=>{shown.add(x);const m=Math.max(0,Math.round((x.t-nowS)/60)),nm=String(x.name).split(' → ');
        h+='<div class="xr hot"><span class="xt" style="min-width:76px;font-size:.95rem">'+(m<1?'za chwilę':'za '+m+' min')+'</span><span class="xn">'+nm[0]+(nm[1]?' → '+nm[1]:'')+'<small>'+hh(x.t)+(x.along!=null?' · '+fmtKm(x.along)+' od przejazdu':'')+(x.sp!=null&&x.sp>3?' · '+Math.round(x.sp)+' km/h':'')+(x.late>=2?' · +'+x.late+' min':'')+(x.live?'':' · wg rozkładu')+'</small></span></div>'})}
    else if(gtfs)h+='<div class="xs">Według rozkładu i opóźnień żaden pociąg pasażerski nie dojedzie do tego przejazdu w ciągu 20 minut.</div>'}
-  if(L===null)h+='<div class="xs">Rozkład jazdy nie jest jeszcze wczytany – '+(OWNER?'poczekaj chwilę lub wczytaj go w ustawieniach.':'wczytuje się sam, gdy telefon ma internet. Poczekaj chwilę.')+'</div>';   // Wersja 307
+  if(L===null)h+='<div class="xs">'+(ttBusy?'Rozkład jazdy jeszcze się wczytuje – poczekaj chwilę.':'Rozkład jazdy jest niedostępny – '+(OWNER?'wczytaj go w ustawieniach albo poczekaj na kolejną próbę pobrania.':'aplikacja ponawia próby, gdy telefon ma internet. Na przejeździe patrz na sygnalizację i rogatki.'))+'</div>';   // Wersja 307, 328: wczytywanie albo brak rozkładu
   else if(!L.length)h+='<div class="xs">W ciągu 3 godzin nie ma kursów pasażerskich przez ten przejazd.</div>';
   else L.forEach(x=>{
     if(shown.has(x))return;   // ten pociąg jest już wyżej, w sekcji „Nadjeżdża teraz”
