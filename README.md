@@ -663,3 +663,21 @@ Każda wersja: `jz/patchNNN.py` (`python3 patchNNN.py poprzednia.html wynik.html
 - 338 `jz/patch338.py`, `pwt/t_v338.py`: „Co nowego” – wersja 337
 - regresja wersji 338: 115 testów (t_v338 … t_v231, t_core, t_hold, t_junc, t_v210, t_plates, t_gest, t_v213), 1112 z 1112 sprawdzeń;
   `pwt/x266soak.py tt` – 0 błędów; `pwt/x281axe.py` w dzień i w nocy – 0 naruszeń
+
+## Wersje 339–343 – podpowiedzi w komunikatach, ustawienia na wąskim ekranie, miejsca w pobliżu głosem
+
+- 339 `jz/patch339.py`, `pwt/t_v339.py`: komunikaty z podpowiedzią, co zrobić – „Brak pozycji GPS” (+ „Włącz lokalizację w telefonie i poczekaj chwilę
+  na sygnał.”), „Najpierw wyznacz trasę” (+ „Dotknij przycisku „Wyznacz trasę” na mapie i wybierz cel.”), „Nie zapisano jeszcze miejsca parkowania”
+  (+ „Po zaparkowaniu dotknij „Zapamiętaj miejsce parkowania” albo powiedz „zapamiętaj parking”.”); „jak szybko jadę?” przy odczycie GPS starszym
+  niż 20 s – „Nie mam aktualnej pozycji GPS.” (dotąd dawna prędkość)
+- 340 `jz/patch340.py`, `pwt/t_v340.py`: ustawienia na wąskim ekranie (320 px) – strzałka „›” odsunięta od tekstu długich przycisków (dotąd
+  „Zapamiętaj miejsce parkowania›”), tekst zawija się przed strzałką
+- 341 `jz/patch341.py`, `pwt/t_v341.py`: „gdzie jest toaleta?” – najbliższy MOP na trasie, inaczej stacja paliw (na trasie albo w pobliżu),
+  z podpowiedzią „Toalety są zwykle na stacjach paliw i w miejscach obsługi podróżnych.”
+- 342 `jz/patch342.py`, `pwt/t_v342.py`: „gdzie jest najbliższa pizzeria?”, „najbliższy bankomat”, „restauracja”, „hotel”, „kawa” („kawiarnia”),
+  „jedzenie” („restauracja”) – wyszukiwarka adresów wokół auta (do 50 km), najbliższy wynik głosem („Najbliżej: Pizzeria Roma, 400 metrów stąd.”)
+  i podpowiedź z „Prowadź” (z trasą także „Dodaj przystanek”); wynik „ulica – nazwa” podany nazwą. Test podstawia odpowiedzi wyszukiwarki
+- 343 `jz/patch343.py`, `pwt/t_v343.py`: „Co nowego” – wersje 341 i 342
+- `pwt/x336set.py` (ustawienia – każdy dział), `pwt/x340more.py` („Więcej opcji” w planerze, osiągnięcia) – zrzuty do obejrzenia
+- regresja wersji 343: 120 testów (t_v343 … t_v231, t_core, t_hold, t_junc, t_v210, t_plates, t_gest, t_v213), 1137 z 1137 sprawdzeń;
+  `pwt/x266soak.py tt` – 0 błędów; `pwt/x281axe.py` w dzień i w nocy – 0 naruszeń
