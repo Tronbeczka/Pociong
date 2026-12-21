@@ -1874,7 +1874,7 @@ body.night #xBoard #whFail{color:#ff8a80;box-shadow:inset 0 0 0 1.5px rgba(255,1
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 314</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 315</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -6858,9 +6858,12 @@ function voiceHelp(){
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return;
   const mic=$('mic'),to=$('micTo');mic.style.display='block';
   {const h=$('vhelp');if(h){h.style.display='';h.onclick=()=>voiceHelp()}}   // Wersja 295: przykłady w ustawieniach
-  const show=t=>{to.textContent=t;to.style.display='block';clearTimeout(show.t);show.t=setTimeout(()=>to.style.display='none',4500)};
+  const show=t=>{to.textContent=t;to.style.display='block';clearTimeout(show.t);show.t=setTimeout(()=>to.style.display='none',Math.min(12000,Math.max(4500,String(t).length*75)))};   // Wersja 315: dłuższa odpowiedź zostaje dłużej (na czas wypowiedzi)
   const reply=t=>{show(t);speak.force=true;speak(t);speak.force=false};
   let rec=null;
+  const MIC_ERR={'no-speech':'Nie słychać polecenia. Dotknij mikrofonu i powiedz je jeszcze raz.','audio-capture':'Mikrofon jest niedostępny – może używa go inna aplikacja.',
+    'not-allowed':'Brak zgody na mikrofon. Zezwól na mikrofon w ustawieniach przeglądarki.','service-not-allowed':'Brak zgody na mikrofon. Zezwól na mikrofon w ustawieniach przeglądarki.',
+    network:'Rozpoznawanie mowy wymaga internetu.','language-not-supported':'Ta przeglądarka nie rozpoznaje mowy po polsku.'};
   window.voiceCmd=t=>cmd(t);   // Wersja 269: dostęp dla testów
   async function cmd(txt){
     const t=txt.toLowerCase().trim();show('„'+t+'”');
@@ -6950,7 +6953,7 @@ function voiceHelp(){
       if(!(ovw&&freeCam))routeOverview();reply(ovw||(panGlide&&panGlide.fly)?'Pokazuję całą trasę':'Nie mogę teraz pokazać całej trasy.')}
     else if(/(wyśrodkuj|wysrodkuj|samochód|samochod|wróć do jazdy|wroc do jazdy|widok jazdy)/.test(t)){if($('recenter'))$('recenter').click()}
     else if(/(pomoc|co mogę powiedzieć|co moge powiedziec|jakie (są |sa )?polecenia|lista poleceń|lista polecen|co potrafisz|co umiesz)/.test(t)){voiceHelp();reply('Na przykład: jedź do domu, co przed nami, gdzie jestem albo zgłoś korek. Pełna lista jest na ekranie.')}   // Wersja 295
-    else reply('Nie rozumiem. Powiedz na przykład „gdzie jestem” albo „pomoc”.');
+    else{const q='Nie rozumiem. Powiedz na przykład „gdzie jestem” albo „pomoc”.';reply(q);show('Nie rozumiem „'+t+'”. Powiedz na przykład „gdzie jestem” albo „pomoc”.')}   // Wersja 315: na ekranie także to, co usłyszała aplikacja
   }
   window.__vcmd=cmd;   // do testów poleceń głosowych
   mic.onclick=()=>{
@@ -6958,7 +6961,8 @@ function voiceHelp(){
     rec=new SR();rec.lang='pl-PL';rec.interimResults=false;rec.maxAlternatives=1;
     mic.classList.add('on');show('Słucham…');
     rec.onresult=e=>{const r=e.results[0]&&e.results[0][0];if(r)cmd(r.transcript)};
-    rec.onerror=e=>{show(e.error==='not-allowed'?'Brak zgody na mikrofon':'Błąd mikrofonu: '+e.error)};
+    rec.onerror=e=>{const c=e&&e.error;if(c==='aborted'){to.style.display='none';return}   // Wersja 315: po polsku zamiast kodów przeglądarki
+      show(MIC_ERR[c]||'Nie udało się rozpoznać mowy ('+c+'). Spróbuj jeszcze raz.')};
     rec.onend=()=>{mic.classList.remove('on');rec=null};
     try{rec.start()}catch(e){mic.classList.remove('on');rec=null}
   };
