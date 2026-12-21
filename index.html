@@ -1634,6 +1634,9 @@ body.night #repSos{color:#ff8a80;box-shadow:inset 0 0 0 1.5px rgba(255,138,128,.
 /* ===== Wersja 293: kontrast białych napisów na akcencie w nocy ===== */
 body.night #srchAlong .ls button.add,body.night #brwGo,body.night #xBoard button.pri,body.night #pick .alt.on .rck{background:#2563eb;color:#fff}
 /* ===== END Wersja 293 ===== */
+/* ===== Wersja 295: przykłady poleceń głosowych ===== */
+#dlg p .vhh{display:block;margin:0 0 10px;text-align:left;color:var(--u-ink2,#586372)}
+/* ===== END Wersja 295 ===== */
 </style>
 </head>
 <body>
@@ -1711,6 +1714,7 @@ body.night #srchAlong .ls button.add,body.night #brwGo,body.night #xBoard button
   <label style="font-size:.9rem"><input type="checkbox" id="autonight" checked> Dzień/noc wg słońca</label>
   <select id="vsel" class="sec" style="max-width:100%"></select>
   <button id="vtest" class="sec" type="button">Sprawdź głos</button>
+  <button id="vhelp" class="sec" type="button" style="display:none">Polecenia głosowe – przykłady</button>
   <select id="sndmode" class="sec"><option value="all">Komunikaty: wszystkie</option><option value="nonav">Komunikaty: bez nawigacji (ostrzeżenia zostają)</option><option value="off">Komunikaty: wyciszone (bez głosu i dźwięków)</option></select>
   <select id="vmode" class="sec"><option value="all">Zakres komunikatów: wszystkie</option><option value="hazard">Zakres: tylko pociągi i zagrożenia</option></select>
   <select id="vbose" class="sec"><option value="full">Komunikaty: szczegółowe</option><option value="short">Komunikaty: krótkie</option><option value="beep">Tylko dźwięki (bez mowy)</option></select>
@@ -1855,7 +1859,7 @@ body.night #srchAlong .ls button.add,body.night #brwGo,body.night #xBoard button
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 294</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 295</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -5356,7 +5360,7 @@ var setCat;   // przełącza kategorię ustawień ('' = lista)
   mv('look',['night','mapmode','ortoCb','ortoHrSt','zoomSel','theme','uiSize','autonight','dimOn','dmCb','laneCb','crOn','leCb','sigDens','terrSel','det3Sel']);
   G('snd').prepend($('voice').closest('label'));
   mv('drive',['start']);
-  mv('snd',['sndmode','vsel','vtest','vmode','vbose','sndsel','volTrain','volNav','volRoad','vcTrain','vcNav','vcRoad','sigsnd','alarmOn']);
+  mv('snd',['sndmode','vsel','vtest','vhelp','vmode','vbose','sndsel','volTrain','volNav','volRoad','vcTrain','vcNav','vcRoad','sigsnd','alarmOn']);
   document.querySelectorAll('#cfg small').forEach(x=>{if(/^Samochód \(widok/.test(x.textContent))x.remove()});
   mv('car',['cars','carCols']);
   mv('drive',['hudBtn','eco','cvOn','mopOn','pkOn']);   // Wersja 260: ostrzeżenia i podpowiedzi z wersji 255–259
@@ -6754,10 +6758,21 @@ try{
   });
 }
 
+// ---- Wersja 295: przykłady poleceń głosowych ----
+const VHELP=[['Jedź do domu','Jedź do pracy','Nawiguj do Sky Tower'],['Co przed nami?','Powtórz','Ile do celu?'],['Gdzie jestem?','Kiedy najbliższy pociąg?','Najbliższy przejazd'],
+  ['Zgłoś korek','Zgłoś wypadek','Zgłoś awarię przejazdu'],['Zapamiętaj parking','Znajdź auto'],['Wycisz','Wycisz nawigację','Włącz głos'],['Tryb nocny','Przybliż','Zakończ trasę']];
+function voiceHelp(){
+  const items=VHELP.map(g=>g.map(x=>'„'+x+'”').join(', '));
+  const pr=dlg({ic:'mic',title:'Polecenia głosowe',text:items.join('\n'),left:true,ok:'OK',no:false});
+  const P=$('dlgP');if(P){P.textContent='';P.style.whiteSpace='normal';const hd=document.createElement('span');hd.className='vhh';hd.textContent='Dotknij mikrofonu i powiedz na przykład:';P.append(hd);
+    for(const x of items){const sp=document.createElement('span');sp.className='nw';sp.textContent=x;P.append(sp)}}
+  return pr;
+}
 // ---- Polecenia głosowe (Chrome/Android; wymaga zgody na mikrofon) ----
 (function(){
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return;
   const mic=$('mic'),to=$('micTo');mic.style.display='block';
+  {const h=$('vhelp');if(h){h.style.display='';h.onclick=()=>voiceHelp()}}   // Wersja 295: przykłady w ustawieniach
   const show=t=>{to.textContent=t;to.style.display='block';clearTimeout(show.t);show.t=setTimeout(()=>to.style.display='none',4500)};
   const reply=t=>{show(t);speak.force=true;speak(t);speak.force=false};
   let rec=null;
@@ -6803,7 +6818,7 @@ try{
       reply(wxNow?'Teraz '+wxNow.t+' stopni, '+(wxNow.kd==='bez opadów'?'bez opadów':wxNow.kd)+'.'+(wxTxt?' Na trasie '+wxTxt+'.':''):'Nie mam jeszcze danych o pogodzie')
     }else if(/(gdzie zaparkowa|prowadź do auta|prowadz do auta|znajdź auto|znajdz auto)/.test(t)){
       const P=LSget('park',null);if(!P){reply('Nie zapisałem miejsca parkowania')}else{reply('Pokazuję zaparkowane auto');enterBrowse({title:'Zaparkowane auto',sub:'',label:'Zaparkowane auto',lat:P.lat,lon:P.lon})}
-    }else if(/(zapamiętaj parking|zapamietaj parking|zaparkowałem|zaparkowalem)/.test(t)){saveParking();reply('Zapisałem miejsce parkowania')
+    }else if(/(zapamiętaj parking|zapamietaj parking|zaparkowałem|zaparkowalem|zaparkowałam|zaparkowalam)/.test(t)){saveParking();reply('Zapisałem miejsce parkowania')
     }else if(/(wycisz|wyłącz) (nawigacj|wskaz|skręt|skret)|bez nawigacji|bez wskazówek|bez wskazowek/.test(t)){reply('Wyciszam nawigację, ostrzeżenia zostają');setSndMode('nonav',1)}
     else if(/(wycisz|bez głosu|cisza|milcz)/.test(t)){reply('Dobrze, wyciszam wszystkie komunikaty');setSndMode('off',1)}
     else if(/(włącz głos|odcisz|mów|włącz komunikaty|wlacz komunikaty|włącz nawigacj|wlacz nawigacj)/.test(t)){setSndMode('all',1);reply('Komunikaty włączone')}
@@ -6823,7 +6838,8 @@ try{
     else if(/(przybliż|przybliz)/.test(t)){$('zin').click()}
     else if(/(oddal)/.test(t)){$('zout').click()}
     else if(/(wyśrodkuj|wysrodkuj|samochód|samochod)/.test(t)){if($('recenter'))$('recenter').click()}
-    else reply('Nie rozumiem polecenia');
+    else if(/(pomoc|co mogę powiedzieć|co moge powiedziec|jakie (są |sa )?polecenia|lista poleceń|lista polecen|co potrafisz|co umiesz)/.test(t)){voiceHelp();reply('Na przykład: jedź do domu, co przed nami, gdzie jestem albo zgłoś korek. Pełna lista jest na ekranie.')}   // Wersja 295
+    else reply('Nie rozumiem. Powiedz na przykład „gdzie jestem” albo „pomoc”.');
   }
   window.__vcmd=cmd;   // do testów poleceń głosowych
   mic.onclick=()=>{
