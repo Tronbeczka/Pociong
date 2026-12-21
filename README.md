@@ -649,3 +649,17 @@ Każda wersja: `jz/patchNNN.py` (`python3 patchNNN.py poprzednia.html wynik.html
 - `pwt/x334look.py`, `pwt/x336look.py`, `pwt/x336short.py` – zrzuty do obejrzenia (podpowiedzi szpital / apteka, lista poleceń, krótkie okienko)
 - regresja wersji 336: 113 testów (t_v336 … t_v231, t_core, t_hold, t_junc, t_v210, t_plates, t_gest, t_v213), 1090 z 1090 sprawdzeń;
   `pwt/x266soak.py tt` – 0 błędów; `pwt/x281axe.py` w dzień i w nocy – 0 naruszeń
+
+## Wersje 337–338 – więcej pytań kierowcy głosem
+
+- 337 `jz/patch337.py`, `pwt/t_v337.py`: polecenia głosowe (dotąd „Nie rozumiem”): „czy są korki?” / „korki” / „jaki jest ruch?” – najbliższy korek na trasie
+  („Korek za kilometr, na odcinku około 800 metrów. Dalej na trasie jeszcze jeden korek. Opóźnienie około 6 minut.”; „Jedziemy w korku, jeszcze około …”;
+  bez danych o ruchu – „Brak danych o ruchu na tej trasie.”); „czy są fotoradary?” – najbliższy fotoradar / odcinkowy pomiar na trasie z ograniczeniem
+  i ich liczbą, bez trasy – przed autem do 2,5 km (w kierunku jazdy); „jak szybko jadę?” – prędkość z GPS i ograniczenie; „która godzina?”;
+  „głośniej” – wszystkie głośności o krok, „ciszej” – wskazówki i komunikaty drogowe (ostrzeżenia o pociągach bez zmian), odpowiedź już nową głośnością;
+  „co teraz?”, „gdzie skręcam?”, „następny manewr” – jak „powtórz”; „ile kilometrów / minut do celu” – jak „ile do celu”; „jaka to ulica?”, „na jakiej
+  jestem drodze?” – jak „gdzie jestem”; samo „przejazd” – najbliższy przejazd; „najbliższa stacja” – stacja paliw (nie stacja kolejowa ani metra);
+  „zabierz mnie do …” – jak „jedź do …”; przykłady w „Polecenia głosowe”
+- 338 `jz/patch338.py`, `pwt/t_v338.py`: „Co nowego” – wersja 337
+- regresja wersji 338: 115 testów (t_v338 … t_v231, t_core, t_hold, t_junc, t_v210, t_plates, t_gest, t_v213), 1112 z 1112 sprawdzeń;
+  `pwt/x266soak.py tt` – 0 błędów; `pwt/x281axe.py` w dzień i w nocy – 0 naruszeń
