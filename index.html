@@ -1871,7 +1871,7 @@ body.night #xBoard #whFail{color:#ff8a80;box-shadow:inset 0 0 0 1.5px rgba(255,1
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 301</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 302</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -6797,7 +6797,7 @@ try{
 
 // ---- Wersja 295: przykłady poleceń głosowych ----
 const VHELP=[['Jedź do domu','Jedź do pracy','Nawiguj do Sky Tower'],['Co przed nami?','Powtórz','Ile do celu?'],['Gdzie jestem?','Kiedy najbliższy pociąg?','Najbliższy przejazd'],
-  ['Zgłoś korek','Zgłoś wypadek','Zgłoś awarię przejazdu'],['Stacja paliw po drodze','Ładowarka','Najbliższy MOP'],['Zapamiętaj parking','Znajdź auto'],['Wycisz','Wycisz nawigację','Włącz głos'],['Tryb nocny','Przybliż','Zakończ trasę']];
+  ['Zgłoś korek','Zgłoś wypadek','Zgłoś awarię przejazdu'],['Stacja paliw po drodze','Ładowarka','Najbliższy MOP'],['Jakie ograniczenie?','Ile mogę jechać?'],['Zapamiętaj parking','Znajdź auto'],['Wycisz','Wycisz nawigację','Włącz głos'],['Tryb nocny','Przybliż','Zakończ trasę']];
 function voiceHelp(){
   const items=VHELP.map(g=>g.map(x=>'„'+x+'”').join(', '));
   const pr=dlg({ic:'mic',title:'Polecenia głosowe',text:items.join('\n'),left:true,ok:'OK',no:false});
@@ -6834,6 +6834,9 @@ function voiceHelp(){
       reply((a?'Jesteś przy: '+a+'. ':'')+(q.w.road?'Droga '+q.w.road.replace(/ · /g,', ')+(q.w.dir?', kierunek '+q.w.dir:'')+'. ':'')+'Współrzędne są na ekranie.')
     }else if(/(stacj\w* (paliw|benzyn)|zatankowa|tankowa|benzyn|paliw|ładowar|ladowar|naładowa|naladowa|\bmop\b|mopy|mopie|miejsc\w* obsługi|miejsc\w* obslugi)/.test(t)&&!/(^|\s)(ile|zostało|zostalo|zasięg|zasieg)(\s|$)/.test(t)){   // Wersja 301 („ile paliwa zostało” – to nie szukanie stacji)
       reply(await pdVoice(/(ładowar|ladowar|naładowa|naladowa)/.test(t)?'charge':/(\bmop\b|mopy|mopie|obsługi|obslugi)/.test(t)?'mop':'fuel'))
+    }else if(/(ograniczeni\w* prędko|ograniczeni\w* predko|jakie (jest )?ograniczenie|jaki (jest )?limit|ile (mogę|moge) jechać|ile (mogę|moge) jechac|dozwolon\w* prędko|dozwolon\w* predko)/.test(t)){   // Wersja 302
+      const on=limV!=null&&Date.now()-limShow<10000;
+      reply(on?'Ograniczenie prędkości: '+limV+' kilometrów na godzinę'+(limImp?', ogólne dla tego typu drogi.':'.'):'Nie znam ograniczenia prędkości w tym miejscu.')
     }else if(/(powtórz|powtorz|jeszcze raz)/.test(t)){reply(navRepeatTxt()||'Nie ma wyznaczonej trasy')   // Wersja 269
     }else if(/(co (jest )?przed nami|co dalej|lista manewr|pokaż wskazówki|pokaz wskazowki|pokaż listę|pokaz liste)/.test(t)){   // Wersja 269
       if(!route||!nav){reply('Nie ma wyznaczonej trasy');return}
