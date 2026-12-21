@@ -1687,6 +1687,16 @@ body.night #dlg p .vht{color:#aab4c3}
   #hudSub{font-size:5vh;margin-top:1vh}
 }
 /* ===== END Wersja 346 ===== */
+/* ===== Wersja 347: „Zanim ruszysz” – podpowiedź przewijania, dwie kolumny w poziomie ===== */
+#intro .imore{display:none;flex:none;margin:6px 0 0;font-size:.85rem;font-weight:600;color:var(--u-ink2,#586372);text-align:center}
+#intro .card.more .imore{display:block}
+#intro .card.more>ul{-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 34px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 34px),transparent)}
+@media (orientation:landscape) and (max-height:500px){
+  #intro .card{max-width:min(94vw,820px)}
+  #intro .card>ul{display:grid;grid-template-columns:1fr 1fr;column-gap:22px;align-content:start}
+  #intro li{border-top:0;padding:8px 0}
+}
+/* ===== END Wersja 347 ===== */
 /* ===== Wersja 296: historia, statystyki, podsumowanie jazdy – arkusz od dołu ===== */
 #histbox#histbox{position:fixed;left:0;right:0;top:auto;bottom:0;margin:0;z-index:3250;max-height:min(80vh,calc(100% - env(safe-area-inset-top,0px) - 96px));
   border-radius:28px 28px 0 0;padding:4px 18px calc(env(safe-area-inset-bottom,0px) + 14px);box-shadow:0 -2px 8px rgba(16,24,40,.12),0 -18px 44px rgba(16,24,40,.30);
@@ -1720,7 +1730,7 @@ body.night #dlg p .vht{color:#aab4c3}
 <li data-ic="phone"><div><b>Trzymaj ekran włączony.</b> Gdy telefon się wygasi, przeglądarka wstrzyma GPS i ostrzeżenia nie dojdą.</div></li>
 <li data-ic="car"><div><b>Nie obsługuj telefonu w czasie jazdy.</b> Ustaw trasę przed ruszeniem albo użyj poleceń głosowych.</div></li>
 <li data-ic="map"><div>Ograniczenia prędkości i pasy pochodzą z OpenStreetMap i mogą być nieaktualne lub niepełne. Wysokości budynków, rzeźba terenu i ostrzeżenia o stromych zjazdach są przybliżone.</div></li>
-</ul><button id="introOk">Rozumiem</button></div></div>
+</ul><div class="imore" aria-hidden="true">Przewiń, aby przeczytać wszystkie punkty ↓</div><button id="introOk">Rozumiem</button></div></div>
 <div id="fps" style="display:none"></div><div id="dim"></div><canvas id="jp" width="336" height="336" style="display:none"></canvas><div id="wait" style="display:none"></div><div id="alarm" role="alertdialog" aria-label="Nadjeżdża pociąg"><div class="alb t"></div><svg class="alx" viewBox="0 0 120 100" aria-hidden="true"><g stroke="#fff" stroke-width="15" stroke-linecap="butt"><path d="M22 14L98 86M98 14L22 86"/></g></svg><div class="lamps"><i></i><i></i></div><div class="al1">NADJEŻDŻA POCIĄG</div><div class="al2" id="alT">–</div><div class="al3" id="alD"></div><button id="alOk" type="button">Widzę</button><div class="alb b"></div></div>
 <div id="histbox" style="display:none"></div>
 <div id="achv" role="dialog" aria-label="Osiągnięcia"><div class="sHead"><button id="achBack" aria-label="Wróć" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Osiągnięcia</h2></div><div class="sBody"><div id="achRank"></div><div class="achStats" id="achStats"></div><div class="achTabs" id="achTabs"></div><div class="achList" id="achList"></div></div></div>
@@ -1917,7 +1927,7 @@ body.night #dlg p .vht{color:#aab4c3}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 346</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 347</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -6931,7 +6941,12 @@ try{
   const el=$('intro');
   $('introOk').onclick=()=>{el.style.display='none';try{localStorage.setItem('intro1','1')}catch(e){}};
   $('about').onclick=()=>{$('menu').classList.remove('open');el.style.display='flex'};
-  if(!seen)el.style.display='flex';
+  {const C=el.querySelector('.card'),U=C&&C.querySelector('ul');   // Wersja 347: podpowiedź przewijania, gdy lista się nie mieści
+    const f=()=>{if(!C||!U||getComputedStyle(el).display==='none')return;C.classList.toggle('more',U.scrollTop+U.clientHeight<U.scrollHeight-6)};
+    if(U){U.addEventListener('scroll',f,{passive:true});addEventListener('resize',()=>setTimeout(f,80))}
+    window.introMore=()=>{setTimeout(f,60);setTimeout(f,500)}}
+  $('about').addEventListener('click',()=>window.introMore());
+  if(!seen){el.style.display='flex';window.introMore()}
   let hiddenAt=0;
   document.addEventListener('visibilitychange',()=>{
     if(document.visibilityState==='hidden'){hiddenAt=Date.now();return}
