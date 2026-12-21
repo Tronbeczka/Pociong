@@ -1874,7 +1874,7 @@ body.night #xBoard #whFail{color:#ff8a80;box-shadow:inset 0 0 0 1.5px rgba(255,1
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 323</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 324</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -6971,13 +6971,14 @@ function voiceHelp(){
   window.__vcmd=cmd;   // do testów poleceń głosowych
   mic.onclick=()=>{
     if(rec){try{rec.stop()}catch(e){}return}
-    rec=new SR();rec.lang='pl-PL';rec.interimResults=false;rec.maxAlternatives=1;
+    try{rec=new SR()}catch(e){rec=null;show('Rozpoznawanie mowy jest niedostępne w tej przeglądarce.');return}   // Wersja 324
+    rec.lang='pl-PL';rec.interimResults=false;rec.maxAlternatives=1;
     mic.classList.add('on');show('Słucham…');
     rec.onresult=e=>{const r=e.results[0]&&e.results[0][0];if(r)cmd(r.transcript)};
     rec.onerror=e=>{const c=e&&e.error;if(c==='aborted'){to.style.display='none';return}   // Wersja 315: po polsku zamiast kodów przeglądarki
       show(MIC_ERR[c]||'Nie udało się rozpoznać mowy ('+c+'). Spróbuj jeszcze raz.')};
     rec.onend=()=>{mic.classList.remove('on');rec=null};
-    try{rec.start()}catch(e){mic.classList.remove('on');rec=null}
+    try{rec.start()}catch(e){mic.classList.remove('on');rec=null;show('Nie udało się włączyć mikrofonu. Spróbuj jeszcze raz.')}   // Wersja 324: dotąd „Słucham…” bez słuchania
   };
 })();
 
