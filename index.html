@@ -1874,7 +1874,7 @@ body.night #xBoard #whFail{color:#ff8a80;box-shadow:inset 0 0 0 1.5px rgba(255,1
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 333</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 334</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -1981,7 +1981,9 @@ const ICO={
  mop:'M5 9.5h11V14a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5zM16 10.5h1.3a2.6 2.6 0 0 1 0 5.2h-1.8M8.5 3.5v3M12 3.5v3M4.5 21h12',
  toll:'M6 21V5.5M4 21h4M6 9.5h14v3.5H6zM10.5 9.5v3.5M15 9.5v3.5',
  bat:'M4.5 7.5h13A1.5 1.5 0 0 1 19 9v6a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 3 15V9a1.5 1.5 0 0 1 1.5-1.5zM21.5 10.5v3M6.5 10.5v3',
- search:'M10.5 17.5a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM15.6 15.6l4.9 4.9'
+ search:'M10.5 17.5a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM15.6 15.6l4.9 4.9',
+ hosp:'M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM12 7.5v9M7.5 12h9',
+ pill:'M10.83 18.83L18.83 10.83A4 4 0 0 0 13.17 5.17L5.17 13.17A4 4 0 0 0 10.83 18.83zM9.17 9.17l5.66 5.66'
 };
 const icoSvg=(k,c)=>'<svg class="ic'+(c?' '+c:'')+'" viewBox="0 0 24 24" aria-hidden="true"><path d="'+(ICO[k]||ICO.info)+'"/></svg>';
 const _p2d={};
@@ -5738,7 +5740,7 @@ function evActive(){
   return out;
 }
 // rodzaj powiadomienia wynika z emoji na początku tytułu (tak wołają je wszystkie wywołania) – na ekranie zamiast niego jest ikona SVG w kolorowej plakietce
-const EVK=[['📡','gpsoff','warn'],['💡','bulb','info'],['🅿','park','info'],['🧭','nav','info'],['📍','pin','info'],['🚆','train','info'],['★','star','warn'],['📋','copy','info'],['🔒','lock','mute'],['🏆','trophy','gold'],['🎯','target','ok'],['📅','cal','info'],['🪫','bat','warn'],['⛽','fuel','info'],['🔌','bolt','info'],['🛣','mop','info']];
+const EVK=[['📡','gpsoff','warn'],['💡','bulb','info'],['🅿','park','info'],['🧭','nav','info'],['📍','pin','info'],['🚆','train','info'],['★','star','warn'],['📋','copy','info'],['🔒','lock','mute'],['🏆','trophy','gold'],['🎯','target','ok'],['📅','cal','info'],['🪫','bat','warn'],['⛽','fuel','info'],['🔌','bolt','info'],['🛣','mop','info'],['🏥','hosp','info'],['💊','pill','info']];
 const EVC={info:['#2f7be5','#fff'],warn:['#f5a524','#2a1b00'],ok:['#1fa25a','#fff'],mute:['#6b7686','#fff'],gold:['#e0a100','#2a1b00']};
 function evKind(t1){
   const s=String(t1==null?'':t1).replace(/\uFE0F/g,''),cut=(i,n)=>(s.slice(0,i)+s.slice(i+n)).replace(/\s{2,}/g,' ').trim();
@@ -6273,6 +6275,27 @@ async function pdVoice(k){   // tekst odpowiedzi głosowej; na ekranie – podpo
   const it=L[0],nm=it.o.name||one;
   evToast(V[0]+' w pobliżu',nm+' · '+fmtD(it.d)+' stąd',[['Prowadź',()=>nbGo(it.o,nm)],['Więcej',()=>pdMore(k)]],15000);
   return it.o.name?V[1]+': '+nm+', '+sayDist(it.d)+' stąd.':V[1]+' jest '+sayDist(it.d)+' stąd.';
+}
+// ---- Wersja 334: najbliższy szpital / apteka (OpenStreetMap, na żądanie) ----
+const NB2={hosp:{q:'nwr(around:30000,LA,LO)[amenity=hospital][emergency!=no];',one:'Szpital',v:['🏥 Szpital','Najbliższy szpital','szpitali']},
+  pharm:{q:'nwr(around:5000,LA,LO)[amenity=pharmacy];',one:'Apteka',v:['💊 Apteka','Najbliższa apteka','aptek']}};
+var nb2C={};
+async function nb2Voice(k,go){
+  const D=NB2[k],p=(typeof gpsOk!=='undefined'&&gpsOk)||last;if(!p)return 'Nie mam jeszcze pozycji GPS.';
+  let C=nb2C[k];
+  if(!(C&&Date.now()-C.at<600000&&dist(C.lat,C.lon,p.lat,p.lon)<1000)){
+    try{const j=await fetchOverpass('[out:json][timeout:20];('+D.q.replace('LA',p.lat.toFixed(5)).replace('LO',p.lon.toFixed(5))+');out center tags 60;');
+      C=nb2C[k]={lat:p.lat,lon:p.lon,at:Date.now(),L:(j.elements||[]).map(e=>{const t=e.tags||{};return {id:e.id,kind:k,lat:e.lat??(e.center&&e.center.lat),lon:e.lon??(e.center&&e.center.lon),name:t.name||''}}).filter(x=>x.lat!=null)}}
+    catch(e){return 'Nie udało się pobrać miejsc w pobliżu. Sprawdź połączenie z internetem.'}}
+  const A=C.L.map(o=>({o,d:dist(p.lat,p.lon,o.lat,o.lon)})).sort((a,b)=>a.d-b.d);
+  if(!A.length)return 'W pobliżu nie ma '+D.v[2]+' na mapie.';
+  const it=A[0],nm=it.o.name||D.one,drv=route&&!window.preview&&!window.browse;
+  if(go){
+    if(drv&&k==='pharm'){if(rerouting)return 'Chwileczkę, wyznaczam trasę.';pdAddStop(it.o,nm);return 'Dodaję przystanek: '+nm+', '+sayDist(it.d)+' stąd.'}
+    nbGo(it.o,nm);voiceGo(true);return 'Wyznaczam trasę: '+nm+', '+sayDist(it.d)+' stąd.';
+  }
+  evToast(D.v[0]+' w pobliżu',nm+' · '+fmtD(it.d)+' stąd',drv?[['Dodaj przystanek',()=>pdAddStop(it.o,nm)],['Prowadź',()=>nbGo(it.o,nm)]]:[['Prowadź',()=>nbGo(it.o,nm)]],15000);
+  return (it.o.name?D.v[1]+': '+nm+', ':D.v[1]+' jest ')+sayDist(it.d)+' stąd.';
 }
 async function pdGoVoice(k){   // Wersja 310: „jedź do najbliższej stacji paliw / ładowarki / parkingu / MOP-u” – od razu, bez dotykania ekranu
   const V=PD_VO[k],one=PD_CAT.find(c=>c[0]===k)[3];
@@ -6876,7 +6899,7 @@ try{
 }
 
 // ---- Wersja 295: przykłady poleceń głosowych ----
-const VHELP=[['Jedź do domu','Jedź do pracy','Jak dojechać do Sky Tower?'],['Co przed nami?','Powtórz','Ile do celu?','Pokaż całą trasę','Czy jest szybsza trasa?'],['Gdzie jestem?','Kiedy najbliższy pociąg?','Najbliższy przejazd'],
+const VHELP=[['Jedź do domu','Jedź do pracy','Jak dojechać do Sky Tower?'],['Co przed nami?','Powtórz','Ile do celu?','Pokaż całą trasę','Czy jest szybsza trasa?'],['Gdzie jestem?','Kiedy najbliższy pociąg?','Najbliższy przejazd'],['Najbliższy szpital','Gdzie jest apteka?','Wezwij pomoc'],
   ['Zgłoś korek','Zgłoś wypadek','Zgłoś awarię przejazdu'],['Stacja paliw po drodze','Jedź do najbliższej stacji','Ładowarka','Najbliższy MOP'],['Dodaj przystanek Sobótka','Pomiń przystanek'],['Jakie ograniczenie?','Ile mogę jechać?'],['Unikaj autostrad','Bez dróg płatnych'],['Gdzie zaparkować?','Zapamiętaj parking','Gdzie jest moje auto?'],['Wycisz','Wycisz nawigację','Włącz głos'],['Tryb nocny','Przybliż','Zakończ trasę','Anuluj']];
 function voiceHelp(){
   const items=VHELP.map(g=>g.map(x=>'„'+x+'”').join(', '));
@@ -6914,6 +6937,8 @@ function voiceHelp(){
       else{reply('Pokazuję zaparkowane auto');enterBrowse({title:'Zaparkowane auto',sub:'',label:'Zaparkowane auto',lat:P.lat,lon:P.lon})}
     }else if((m=t.match(/^(?:(?:jedź|jedz|prowadź|prowadz|nawiguj|zawieź|zawiez|zaprowadź|zaprowadz)\s+(?:mnie\s+)?|jak\s+(?:dojechać|dojechac|dojadę|dojade|dotrzeć|dotrzec)\s+|(?:chcę|chce)\s+(?:jechać|jechac|pojechać|pojechac|dojechać|dojechac|wrócić|wrocic)\s+|(?:wyznacz|pokaż|pokaz)\s+(?:mi\s+)?(?:trasę|trase|drogę|droge)\s+|(?:trasa|droga|nawigacja)\s+|(?:wracam|wracamy)\s+)(?:do|na)\s+(?:(?:najbliższ|najblizsz|jakiejś|jakiejs|jakiegoś|jakiegos|jakiś|jakis)\S*\s+)?(stacj\S*(?:\s+(?:paliw|benzynow\S*|ładowania|ladowania))?|cpn|ładowark\S*|ladowark\S*|parking\S*|mop\S*)$/))){   // Wersja 310: „jedź do najbliższej stacji paliw” – od razu (dotąd adres „najbliższej stacji paliw” w wyszukiwarce)
       reply(await pdGoVoice(/(ładow|ladow)/.test(m[1])?'charge':/^parking/.test(m[1])?'parking':/^mop/.test(m[1])?'mop':'fuel'))
+    }else if((m=t.match(/^(?:(?:jedź|jedz|prowadź|prowadz|nawiguj|zawieź|zawiez|zaprowadź|zaprowadz)\s+(?:mnie\s+)?|jak\s+(?:dojechać|dojechac|dojadę|dojade|dotrzeć|dotrzec)\s+|(?:chcę|chce)\s+(?:jechać|jechac|pojechać|pojechac|dojechać|dojechac|wrócić|wrocic)\s+|(?:wyznacz|pokaż|pokaz)\s+(?:mi\s+)?(?:trasę|trase|drogę|droge)\s+|(?:trasa|droga|nawigacja)\s+|(?:wracam|wracamy)\s+)(?:do|na)\s+(?:(?:najbliższ|najblizsz|jakiegoś|jakiegos|jakiejś|jakiejs)\S*\s+)?(szpital\S*|apte\S*|sor)$/))){   // Wersja 334
+      reply(await nb2Voice(/^apte/.test(m[1])?'pharm':'hosp',true))
     }else if((m=t.match(/^(?:(?:jedź|jedz|prowadź|prowadz|nawiguj|zawieź|zawiez|zaprowadź|zaprowadz)\s+(?:mnie\s+)?|jak\s+(?:dojechać|dojechac|dojadę|dojade|dotrzeć|dotrzec)\s+|(?:chcę|chce)\s+(?:jechać|jechac|pojechać|pojechac|dojechać|dojechac|wrócić|wrocic)\s+|(?:wyznacz|pokaż|pokaz)\s+(?:mi\s+)?(?:trasę|trase|drogę|droge)\s+|(?:trasa|droga|nawigacja)\s+|(?:wracam|wracamy)\s+)(?:do|na)\s+(.+)/))){   // Wersja 310: także „zawieź mnie do …”, „jedź na lotnisko”; 319: „jak dojechać do …”, „wyznacz trasę do …”
       const q=raw.length===t.length?raw.slice(raw.length-m[1].length):m[1];   // Wersja 323: nazwa z wielkimi literami („Sky Tower”)
       reply('Szukam: '+q);
@@ -6971,6 +6996,10 @@ function voiceHelp(){
     }else if(/(pogod|jaka jest temperatura)/.test(t)){
       reply(wxNow?'Teraz '+wxNow.t+' '+plF(wxNow.t,'stopień','stopnie','stopni')+', '+(wxNow.kd==='bez opadów'?'bez opadów':wxNow.kd)+'.'+(wxTxt?' Na trasie '+wxTxt+'.':''):'Nie mam jeszcze danych o pogodzie')
     }else if(/(zapamiętaj parking|zapamietaj parking|zaparkowałem|zaparkowalem|zaparkowałam|zaparkowalam)/.test(t)){saveParking();reply('Zapisano miejsce parkowania')
+    }else if(/(wezwij|wołaj|wolaj) (pomoc|pogotowie|karetkę|karetke|policję|policje|straż|straz)|(zadzwoń|zadzwon|dzwoń|dzwon)\s+(\S+\s+)?(112|pogotowi|policj|straż|straz|alarmow)|^(pomocy|ratunku|sos)$/.test(t)){   // Wersja 334
+      const q=showWhere();reply(q?'Pokazuję, gdzie jesteś. Dotknij „Zadzwoń 112”, aby połączyć się z numerem alarmowym.':'Nie mam jeszcze pozycji GPS. W razie potrzeby zadzwoń pod 112.')
+    }else if(/(szpital|\bsor\b|izb\S* przyjęć|izb\S* przyjec)/.test(t)){reply(await nb2Voice('hosp'))   // Wersja 334
+    }else if(/(apte)/.test(t)){reply(await nb2Voice('pharm'))
     }else if(/(zaparkowa[cć]|znajdź parking|znajdz parking|szukaj parking|parking\S* (przy|koło|kolo|obok|blisko) cel|jakiś parking|jakis parking|najbliższy parking|najblizszy parking|parking\S* w pobliżu|parking\S* w poblizu|^parking$|^parkingi$)/.test(t)){   // Wersja 310: parking przy celu, bez trasy – w pobliżu (dotąd „gdzie zaparkować” pokazywało zaparkowane auto)
       reply(await pdVoice('parking'))
     }else if(/(wycisz|wyłącz) (nawigacj|wskaz|skręt|skret)|bez nawigacji|bez wskazówek|bez wskazowek/.test(t)){reply('Wyciszam nawigację, ostrzeżenia zostają');setSndMode('nonav',1)}
