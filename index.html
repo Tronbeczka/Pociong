@@ -1874,7 +1874,7 @@ body.night #xBoard #whFail{color:#ff8a80;box-shadow:inset 0 0 0 1.5px rgba(255,1
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 315</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 316</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -6873,7 +6873,7 @@ function voiceHelp(){
       if(!pl){reply('Adres '+nm+' nie jest zapisany. Zapisz go w planerze trasy.');return}
       reply('Prowadzę do '+nm);pickDest({label:pl.label,lat:pl.lat,lon:pl.lon});F.from.el.value='';F.from.pt=null;
       try{reply(await planRoute()?'Trasa do '+nm+' gotowa':'Nie udało się wyznaczyć trasy.')}catch(e){reply('Nie udało się wyznaczyć trasy.')}   // Wersja 312: także gdy planer zwróci błąd (dotąd cisza)
-    }else if(/^(?:jedź|jedz|prowadź|prowadz|nawiguj|zaprowadź|zaprowadz)\s+(?:mnie\s+)?do\s+(?:mojego\s+|zaparkowanego\s+)?(?:auta|samochodu)$|gdzie\s+(?:jest\s+|stoi\s+)?(?:moje\s+|mój\s+|moj\s+)?(?:auto|samochód|samochod)\b|gdzie\s+zaparkował|gdzie\s+zaparkowal|znajdź\s+(?:moje\s+|mój\s+)?(?:auto|samochód)|znajdz\s+(?:moje\s+|moj\s+)?(?:auto|samochod)/.test(t)){   // Wersja 310: zaparkowane auto („prowadź do auta” szukało dotąd miejsca o nazwie „auta”)
+    }else if(/^(?:jedź|jedz|prowadź|prowadz|nawiguj|zaprowadź|zaprowadz)\s+(?:mnie\s+)?do\s+(?:mojego\s+|zaparkowanego\s+)?(?:auta|samochodu)$|gdzie\s+(?:jest\s+|stoi\s+)?(?:moje\s+|mój\s+|moj\s+)?(?:auto|samochód|samochod)\b|gdzie\s+zaparkował|gdzie\s+zaparkowal|znajdź\s+(?:moje\s+|mój\s+)?(?:auto|samochód)|znajdz\s+(?:moje\s+|moj\s+)?(?:auto|samochod)|zaparkowan\S*\s+(?:auto|samochód|samochod)\b|^(?:moje|mój|moj)\s+(?:auto|samochód|samochod)$/.test(t)){   // Wersja 310: zaparkowane auto („prowadź do auta” szukało dotąd miejsca o nazwie „auta”)
       const P=LSget('park',null),p=last;if(!P){reply('Brak zapisanego miejsca parkowania. Po zaparkowaniu powiedz „zapamiętaj parking”.')}
       else if(route&&!window.preview){reply(p?'Zaparkowane auto jest '+sayDist(dist(p.lat,p.lon,P.lat,P.lon))+' stąd.':'Zaparkowane auto pokażę po zakończeniu trasy.')}   // w czasie jazdy tylko odległość: podgląd miejsca kończy trasę
       else{reply('Pokazuję zaparkowane auto');enterBrowse({title:'Zaparkowane auto',sub:'',label:'Zaparkowane auto',lat:P.lat,lon:P.lon})}
@@ -6926,7 +6926,7 @@ function voiceHelp(){
     }else if(/(następny przejazd|nastepny przejazd|najbliższy przejazd|najblizszy przejazd|przejazd kolejowy)/.test(t)){
       const c=nearestX(3000);reply(c?'Najbliższy przejazd kolejowy za '+kmSay(c.d)+(c.nb?', bez zapór':''):'Nie widzę przejazdów kolejowych w pobliżu')
     }else if(/(pogod|jaka jest temperatura)/.test(t)){
-      reply(wxNow?'Teraz '+wxNow.t+' stopni, '+(wxNow.kd==='bez opadów'?'bez opadów':wxNow.kd)+'.'+(wxTxt?' Na trasie '+wxTxt+'.':''):'Nie mam jeszcze danych o pogodzie')
+      reply(wxNow?'Teraz '+wxNow.t+' '+plF(wxNow.t,'stopień','stopnie','stopni')+', '+(wxNow.kd==='bez opadów'?'bez opadów':wxNow.kd)+'.'+(wxTxt?' Na trasie '+wxTxt+'.':''):'Nie mam jeszcze danych o pogodzie')
     }else if(/(zapamiętaj parking|zapamietaj parking|zaparkowałem|zaparkowalem|zaparkowałam|zaparkowalam)/.test(t)){saveParking();reply('Zapisano miejsce parkowania')
     }else if(/(zaparkowa[cć]|znajdź parking|znajdz parking|szukaj parking|parking\S* (przy|koło|kolo|obok|blisko) cel|jakiś parking|jakis parking|najbliższy parking|najblizszy parking|parking\S* w pobliżu|parking\S* w poblizu|^parking$|^parkingi$)/.test(t)){   // Wersja 310: parking przy celu, bez trasy – w pobliżu (dotąd „gdzie zaparkować” pokazywało zaparkowane auto)
       reply(await pdVoice('parking'))
@@ -6939,7 +6939,7 @@ function voiceHelp(){
       const a0=route&&aheadList&&aheadList[0],c=a0?Object.assign({},a0.c,{d:a0.d}):nearestX(5000);   // z trasą: najbliższy przejazd przed nami
       if(!c){reply('Nie widzę przejazdów kolejowych w pobliżu');return}
       const L=xDepartures(c),dd=kmSay(c.d);
-      if(L===null){reply('Rozkład jazdy jeszcze się wczytuje');return}
+      if(L===null){reply(ttBusy?'Rozkład jazdy jeszcze się wczytuje.':'Rozkład jazdy jest niedostępny – nie wiem, kiedy przejedzie pociąg. Na przejeździe patrz na sygnalizację i rogatki.');return}   // Wersja 316
       const f=L.find(x=>x.t>nowT()-30);
       reply(f?'Przy najbliższym przejeździe, '+dd+' stąd, najbliższy pociąg będzie '+(m=>m<1?'za chwilę':m===1?'za minutę':'za '+plN(m,'minutę','minuty','minut'))(Math.max(0,Math.round((f.t-nowT())/60))):'Przy najbliższym przejeździe, '+dd+' stąd, przez trzy godziny nie ma pociągów')
     }
