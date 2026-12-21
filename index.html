@@ -1874,7 +1874,7 @@ body.night #xBoard #whFail{color:#ff8a80;box-shadow:inset 0 0 0 1.5px rgba(255,1
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 322</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 323</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -6868,7 +6868,7 @@ function voiceHelp(){
     network:'Rozpoznawanie mowy wymaga internetu.','language-not-supported':'Ta przeglądarka nie rozpoznaje mowy po polsku.'};
   window.voiceCmd=t=>cmd(t);   // Wersja 269: dostęp dla testów
   async function cmd(txt){
-    const t=txt.toLowerCase().trim();show('„'+t+'”');
+    const raw=String(txt).trim(),t=raw.toLowerCase();show('„'+raw+'”');   // Wersja 323: na ekranie pisownia z rozpoznawania mowy
     let m;
     if((m=t.match(/^(?:(?:jedź|jedz|prowadź|prowadz|nawiguj|zawieź|zawiez|zaprowadź|zaprowadz)\s+(?:mnie\s+)?|jak\s+(?:dojechać|dojechac|dojadę|dojade|dotrzeć|dotrzec)\s+|(?:chcę|chce)\s+(?:jechać|jechac|pojechać|pojechac|dojechać|dojechac|wrócić|wrocic)\s+|(?:wyznacz|pokaż|pokaz)\s+(?:mi\s+)?(?:trasę|trase|drogę|droge)\s+|(?:trasa|droga|nawigacja)\s+|(?:wracam|wracamy)\s+)(?:do\s+)?(domu|dom|pracy|praca)$/))){   // Wersja 319: także „jak dojechać do domu”, „chcę wrócić do domu”, „wracamy do domu”
       const home=/^dom/.test(m[1]),pl=home?places.home:places.work,nm=home?'domu':'pracy';
@@ -6882,8 +6882,9 @@ function voiceHelp(){
     }else if((m=t.match(/^(?:(?:jedź|jedz|prowadź|prowadz|nawiguj|zawieź|zawiez|zaprowadź|zaprowadz)\s+(?:mnie\s+)?|jak\s+(?:dojechać|dojechac|dojadę|dojade|dotrzeć|dotrzec)\s+|(?:chcę|chce)\s+(?:jechać|jechac|pojechać|pojechac|dojechać|dojechac|wrócić|wrocic)\s+|(?:wyznacz|pokaż|pokaz)\s+(?:mi\s+)?(?:trasę|trase|drogę|droge)\s+|(?:trasa|droga|nawigacja)\s+|(?:wracam|wracamy)\s+)(?:do|na)\s+(?:(?:najbliższ|najblizsz|jakiejś|jakiejs|jakiegoś|jakiegos|jakiś|jakis)\S*\s+)?(stacj\S*(?:\s+(?:paliw|benzynow\S*|ładowania|ladowania))?|cpn|ładowark\S*|ladowark\S*|parking\S*|mop\S*)$/))){   // Wersja 310: „jedź do najbliższej stacji paliw” – od razu (dotąd adres „najbliższej stacji paliw” w wyszukiwarce)
       reply(await pdGoVoice(/(ładow|ladow)/.test(m[1])?'charge':/^parking/.test(m[1])?'parking':/^mop/.test(m[1])?'mop':'fuel'))
     }else if((m=t.match(/^(?:(?:jedź|jedz|prowadź|prowadz|nawiguj|zawieź|zawiez|zaprowadź|zaprowadz)\s+(?:mnie\s+)?|jak\s+(?:dojechać|dojechac|dojadę|dojade|dotrzeć|dotrzec)\s+|(?:chcę|chce)\s+(?:jechać|jechac|pojechać|pojechac|dojechać|dojechac|wrócić|wrocic)\s+|(?:wyznacz|pokaż|pokaz)\s+(?:mi\s+)?(?:trasę|trase|drogę|droge)\s+|(?:trasa|droga|nawigacja)\s+|(?:wracam|wracamy)\s+)(?:do|na)\s+(.+)/))){   // Wersja 310: także „zawieź mnie do …”, „jedź na lotnisko”; 319: „jak dojechać do …”, „wyznacz trasę do …”
-      reply('Szukam: '+m[1]);
-      let l;try{l=await geocode(m[1])}catch(e){reply('Nie udało się wyszukać miejsca. Sprawdź połączenie z internetem.');return}   // Wersja 312
+      const q=raw.length===t.length?raw.slice(raw.length-m[1].length):m[1];   // Wersja 323: nazwa z wielkimi literami („Sky Tower”)
+      reply('Szukam: '+q);
+      let l;try{l=await geocode(q)}catch(e){reply('Nie udało się wyszukać miejsca. Sprawdź połączenie z internetem.');return}   // Wersja 312
       if(!l.length){reply('Nie znaleziono takiego miejsca');return}
       F.to.el.value=l[0].label;F.to.pt={lat:l[0].lat,lon:l[0].lon,label:l[0].label};
       let ok=false;try{ok=await planRoute()}catch(e){}
@@ -6965,7 +6966,7 @@ function voiceHelp(){
     else if(/(wyśrodkuj|wysrodkuj|samochód|samochod|wróć do jazdy|wroc do jazdy|widok jazdy)/.test(t)){if($('recenter'))$('recenter').click()}
     else if(/(pomoc|co mogę powiedzieć|co moge powiedziec|jakie (są |sa )?polecenia|lista poleceń|lista polecen|co potrafisz|co umiesz)/.test(t)){voiceHelp();reply('Na przykład: jedź do domu, co przed nami, gdzie jestem albo zgłoś korek. Pełna lista jest na ekranie.')}   // Wersja 295
     else if(/^(anuluj|koniec|nieważne|niewazne|nie ważne|nie wazne|zapomnij|pomyłka|pomylka|nic|nic nie)$/.test(t)){reply('Dobrze.')}   // Wersja 317: rezygnacja z polecenia (dotąd „anuluj” i „koniec” kończyły trasę)
-    else{const q='Nie rozumiem. Powiedz na przykład „gdzie jestem” albo „pomoc”.';reply(q);show('Nie rozumiem „'+t+'”. Powiedz na przykład „gdzie jestem” albo „pomoc”.')}   // Wersja 315: na ekranie także to, co usłyszała aplikacja
+    else{const q='Nie rozumiem. Powiedz na przykład „gdzie jestem” albo „pomoc”.';reply(q);show('Nie rozumiem „'+raw+'”. Powiedz na przykład „gdzie jestem” albo „pomoc”.')}   // Wersja 315: na ekranie także to, co usłyszała aplikacja
   }
   window.__vcmd=cmd;   // do testów poleceń głosowych
   mic.onclick=()=>{
