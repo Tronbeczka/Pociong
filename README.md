@@ -692,3 +692,15 @@ Każda wersja: `jz/patchNNN.py` (`python3 patchNNN.py poprzednia.html wynik.html
   baner, czekanie na przejeździe, tablica, „Gdzie jestem”, planer w poziomie)
 - regresja wersji 344: 121 testów (t_v344 … t_v231, t_core, t_hold, t_junc, t_v210, t_plates, t_gest, t_v213), 1149 z 1149 sprawdzeń;
   `pwt/x266soak.py tt` – 0 błędów; `pwt/x281axe.py` w dzień i w nocy – 0 naruszeń
+
+## Wersje 345–347 – lista „Przed nami”, HUD i „Zanim ruszysz” na małym ekranie i w poziomie
+
+- 345 `jz/patch345.py`, `pwt/t_v345.py`: lista „Przed nami” – tytuł w jednym wierszu (dotąd przy 320 px „Przed / nami”), na telefonie w pionie
+  (poniżej 420 px) przycisk „Powtórz” zamiast „Powtórz wskazówkę” (pełna nazwa dla czytnika ekranu), tekst przycisku bez łamania
+- 346 `jz/patch346.py`, `pwt/t_v346.py`: tryb HUD z telefonem w poziomie (tak najczęściej leży na desce rozdzielczej) – odległość z ikoną i prędkość
+  obok siebie, komunikat pod nimi, rozmiary od wysokości ekranu; dotąd przy 844×390 prędkość była ucięta, a komunikat („Pociąg za 40 s”) poza ekranem.
+  Test w wersji 345 – 2 niepowodzenia
+- 347 `jz/patch347.py`, `pwt/t_v347.py`: ekran „Zanim ruszysz” – gdy punkty się nie mieszczą (w poziomie, ale też w pionie przy 390×844),
+  pod listą „Przewiń, aby przeczytać wszystkie punkty ↓” i zanikanie u dołu, aż do końca listy; w poziomie punkty w dwóch kolumnach. Dotąd przy
+  640×360 widać było 2 z 6 punktów bez znaku, że jest ich więcej (m.in. „Trzymaj ekran włączony”, „Nie obsługuj telefonu w czasie jazdy”)
+- `pwt/x345hud.py`, `pwt/x346intro.py` – zrzuty do obejrzenia (HUD w pionie i poziomie, „Zanim ruszysz” i „Polecenia głosowe” w poziomie)
