@@ -1885,7 +1885,7 @@ body.night #dlg p .vht{color:#aab4c3}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 340</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 341</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -6964,6 +6964,7 @@ function voiceHelp(){
       const q=showWhere();if(!q){reply('Nie mam jeszcze pozycji GPS');return}
       const a=await Promise.race([q.pr,new Promise(r=>setTimeout(()=>r(''),5000))]);
       reply((a?'Jesteś przy: '+a+'. ':'')+(q.w.road?'Droga '+q.w.road.replace(/ · /g,', ')+(q.w.dir?', kierunek '+q.w.dir:'')+'. ':'')+'Współrzędne są na ekranie.')
+    }else if(/(toalet|\bwc\b|łazienk|lazienk|ubikacj)/.test(t)){reply(await wcVoice())   // Wersja 341
     }else if(/(stacj\w* (paliw|benzyn)|zatankowa|tankowa|benzyn|paliw|ładowar|ladowar|naładowa|naladowa|\bmop\b|mopy|mopie|miejsc\w* obsługi|miejsc\w* obslugi|najbliższ\S* stacj|najblizsz\S* stacj|^stacja$)/.test(t)&&!/(^|\s)(ile|zostało|zostalo|zasięg|zasieg)(\s|$)/.test(t)&&!/(kolej|pkp|pociąg|pociag|dworzec|metra)/.test(t)){   // Wersja 301 („ile paliwa zostało” – to nie szukanie stacji)
       reply(await pdVoice(/(ładowar|ladowar|naładowa|naladowa)/.test(t)?'charge':/(\bmop\b|mopy|mopie|obsługi|obslugi)/.test(t)?'mop':'fuel'))
     }else if(/(ograniczeni\w* prędko|ograniczeni\w* predko|jakie (jest )?ograniczenie|jaki (jest )?limit|ile (mogę|moge) jechać|ile (mogę|moge) jechac|dozwolon\w* prędko|dozwolon\w* predko)/.test(t)){   // Wersja 302
@@ -8412,6 +8413,11 @@ async function optVoice(k,on){   // Wersja 333: unikanie autostrad / dróg płat
     return lead+' Nowa trasa jest gotowa.';
   }catch(e){return lead+' Nie udało się wyznaczyć nowej trasy – prowadzę dalej jak dotąd.'}
   finally{rerouting=false;if(route)try{navUpdate()}catch(e){}}
+}
+async function wcVoice(){   // Wersja 341: toaleta – MOP na trasie, inaczej stacja paliw
+  const pre='Toalety są zwykle na stacjach paliw i w miejscach obsługi podróżnych. ';
+  if(route&&!window.preview&&!window.browse&&featOn('mopOn')&&pdList('mop').length)return pre+await pdVoice('mop');
+  return pre+await pdVoice('fuel');
 }
 function jamVoice(){   // Wersja 337: „czy są korki?”
   if(!route||window.preview||window.browse)return 'Nie ma wyznaczonej trasy.';
