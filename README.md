@@ -681,3 +681,14 @@ Każda wersja: `jz/patchNNN.py` (`python3 patchNNN.py poprzednia.html wynik.html
 - `pwt/x336set.py` (ustawienia – każdy dział), `pwt/x340more.py` („Więcej opcji” w planerze, osiągnięcia) – zrzuty do obejrzenia
 - regresja wersji 343: 120 testów (t_v343 … t_v231, t_core, t_hold, t_junc, t_v210, t_plates, t_gest, t_v213), 1137 z 1137 sprawdzeń;
   `pwt/x266soak.py tt` – 0 błędów; `pwt/x281axe.py` w dzień i w nocy – 0 naruszeń
+
+## Wersja 344 – alarm „Nadjeżdża pociąg” zawsze widoczny
+
+- 344 `jz/patch344.py`, `pwt/t_v344.py`: alarm przy telefonie w poziomie (wysokość do 500 px) mieści się cały – mniejsze sekundy, lampy i odstępy,
+  krzyż przejazdu z boku (dotąd przy 640×360 przycisk „Widzę” był ucięty u dołu, a krzyż u góry); alarm nad otwartym okienkiem (np. „Co nowego”
+  po aktualizacji – dotąd okienko go przykrywało); ekran ładowania znika od razu, gdy pojawi się alarm (dotąd mógł go zasłaniać do 7 s po
+  uruchomieniu). Test w wersji 343 – 6 niepowodzeń
+- `pwt/x344look.py`, `pwt/x344al.py`, `pwt/x345land.py` – zrzuty do obejrzenia (alarm i lista „Przed nami” na małym ekranie i w poziomie,
+  baner, czekanie na przejeździe, tablica, „Gdzie jestem”, planer w poziomie)
+- regresja wersji 344: 121 testów (t_v344 … t_v231, t_core, t_hold, t_junc, t_v210, t_plates, t_gest, t_v213), 1149 z 1149 sprawdzeń;
+  `pwt/x266soak.py tt` – 0 błędów; `pwt/x281axe.py` w dzień i w nocy – 0 naruszeń
