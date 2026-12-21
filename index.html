@@ -1874,7 +1874,7 @@ body.night #xBoard #whFail{color:#ff8a80;box-shadow:inset 0 0 0 1.5px rgba(255,1
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 319</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 320</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -6844,8 +6844,8 @@ try{
 }
 
 // ---- Wersja 295: przykłady poleceń głosowych ----
-const VHELP=[['Jedź do domu','Jedź do pracy','Nawiguj do Sky Tower'],['Co przed nami?','Powtórz','Ile do celu?','Pokaż całą trasę'],['Gdzie jestem?','Kiedy najbliższy pociąg?','Najbliższy przejazd'],
-  ['Zgłoś korek','Zgłoś wypadek','Zgłoś awarię przejazdu'],['Stacja paliw po drodze','Jedź do najbliższej stacji','Ładowarka','Najbliższy MOP'],['Dodaj przystanek Sobótka','Pomiń przystanek'],['Jakie ograniczenie?','Ile mogę jechać?'],['Gdzie zaparkować?','Zapamiętaj parking','Gdzie jest moje auto?'],['Wycisz','Wycisz nawigację','Włącz głos'],['Tryb nocny','Przybliż','Zakończ trasę']];
+const VHELP=[['Jedź do domu','Jedź do pracy','Jak dojechać do Sky Tower?'],['Co przed nami?','Powtórz','Ile do celu?','Pokaż całą trasę'],['Gdzie jestem?','Kiedy najbliższy pociąg?','Najbliższy przejazd'],
+  ['Zgłoś korek','Zgłoś wypadek','Zgłoś awarię przejazdu'],['Stacja paliw po drodze','Jedź do najbliższej stacji','Ładowarka','Najbliższy MOP'],['Dodaj przystanek Sobótka','Pomiń przystanek'],['Jakie ograniczenie?','Ile mogę jechać?'],['Gdzie zaparkować?','Zapamiętaj parking','Gdzie jest moje auto?'],['Wycisz','Wycisz nawigację','Włącz głos'],['Tryb nocny','Przybliż','Zakończ trasę','Anuluj']];
 function voiceHelp(){
   const items=VHELP.map(g=>g.map(x=>'„'+x+'”').join(', '));
   const pr=dlg({ic:'mic',title:'Polecenia głosowe',text:items.join('\n'),left:true,ok:'OK',no:false});
@@ -14916,6 +14916,9 @@ setInterval(()=>verCheck(false),3*3600e3);
 setInterval(verAsk,60e3);   // po zakończeniu nawigacji
 // ---- Wersja 280: „Co nowego” ----
 const NEWS=[   // [wersja, nowość] – na liście najnowsze pierwsze, najwyżej 7
+ [319,'Mów naturalnie: „jak dojechać do …”, „chcę wrócić do domu”, „wyznacz trasę do …”'],
+ [317,'„Zakończ trasę” głosem kończy prowadzenie, a ostrzeżenia o przejazdach działają dalej; „anuluj” – rezygnacja z polecenia'],
+ [315,'Mikrofon: zrozumiałe komunikaty, gdy coś nie działa, i podgląd tego, co usłyszała aplikacja'],
  [310,'Więcej poleceń głosowych: „gdzie zaparkować”, „jedź do najbliższej stacji paliw”, „pokaż całą trasę”, „o której dojadę”, „gdzie jest moje auto”'],
  [305,'Dotknij żółtego ostrzeżenia u góry ekranu – wyjaśni, co oznacza i co zrobić'],
  [303,'Przystanki głosem: „dodaj przystanek Sobótka”, „pomiń przystanek”'],
