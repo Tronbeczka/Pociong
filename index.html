@@ -1874,7 +1874,7 @@ body.night #xBoard #whFail{color:#ff8a80;box-shadow:inset 0 0 0 1.5px rgba(255,1
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 308</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 309</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -4578,8 +4578,8 @@ async function detour(p,c){
     const x=await fetchRoute(p,endPt,(p.speed||0)>2?lastH:null);
     const ok=(x.alts||[x]).filter(r=>!passesNear(r.geometry.coordinates,c,35)).sort((a,b)=>a.duration-b.duration)[0];
     if(route!==old)return;
-    if(ok){setRoute(ok.geometry.coordinates,ok.duration,ok.steps,ok.jam,ok.delay,ok.inc);route.lastRr=Date.now();say('detoured','Wyznaczyłem objazd. Proszę jechać nową trasą.',[60]);spoken.detoured=0}
-    else say('nodetour','Nie znalazłem objazdu. Proszę uważać przy przejeździe.',[60]);
+    if(ok){setRoute(ok.geometry.coordinates,ok.duration,ok.steps,ok.jam,ok.delay,ok.inc);route.lastRr=Date.now();say('detoured','Wyznaczono objazd. Proszę jechać nową trasą.',[60]);spoken.detoured=0}
+    else say('nodetour','Nie znaleziono objazdu. Proszę uważać przy przejeździe.',[60]);
   }catch(e){}finally{rerouting=false;if(route)navUpdate()}
 }
 // --- typowy czas przejazdu i historia ---
@@ -6832,12 +6832,12 @@ function voiceHelp(){
     let m;
     if((m=t.match(/^(?:jedź|jedz|prowadź|nawiguj|zawieź|zawiez)\s+(?:mnie\s+)?(?:do\s+)?(domu|dom|pracy|praca)$/))){
       const home=/^dom/.test(m[1]),pl=home?places.home:places.work,nm=home?'domu':'pracy';
-      if(!pl){reply('Nie zapisałem adresu '+nm+'. Zapisz go w planerze trasy.');return}
+      if(!pl){reply('Adres '+nm+' nie jest zapisany. Zapisz go w planerze trasy.');return}
       reply('Prowadzę do '+nm);pickDest({label:pl.label,lat:pl.lat,lon:pl.lon});F.from.el.value='';F.from.pt=null;
       try{if(await planRoute())reply('Trasa do '+nm+' gotowa')}catch(e){reply('Nie udało się wyznaczyć trasy')}
     }else if((m=t.match(/^(?:jedź|jedz|prowadź|nawiguj)\s+do\s+(.+)/))){
       reply('Szukam: '+m[1]);
-      try{const l=await geocode(m[1]);if(!l.length){reply('Nie znalazłem takiego miejsca');return}
+      try{const l=await geocode(m[1]);if(!l.length){reply('Nie znaleziono takiego miejsca');return}
         F.to.el.value=l[0].label;F.to.pt={lat:l[0].lat,lon:l[0].lon,label:l[0].label};
         await planRoute();reply('Trasa do: '+l[0].title);
       }catch(e){reply('Nie udało się wyznaczyć trasy')}
@@ -6858,7 +6858,7 @@ function voiceHelp(){
       reply(await viaDrop()?'Pomijam przystanek'+nm+'. Prowadzę dalej do '+(viaList.length?'kolejnego przystanku':'celu')+'.':'Nie mogę pominąć przystanku. Prowadzę dalej jak dotąd.')
     }else if((m=t.match(/^(?:dodaj|dołóż|doloz)\s+(?:przystanek|postój|postoj)(?:\s+(?:w|we|na|do|przy|pod))?\s+(.+)/))){   // Wersja 303
       if(!route||window.preview||!endPt){reply('Najpierw wyznacz trasę – przystanek dopiszę do niej.');return}
-      try{const l=await geocode(m[1]);if(!l.length){reply('Nie znalazłem takiego miejsca');return}
+      try{const l=await geocode(m[1]);if(!l.length){reply('Nie znaleziono takiego miejsca');return}
         const nm=l[0].title||l[0].label;reply('Dodaję przystanek: '+nm);pdAddStop({lat:l[0].lat,lon:l[0].lon},nm);
       }catch(e){reply('Nie udało się znaleźć miejsca')}
     }else if(/(powtórz|powtorz|jeszcze raz)/.test(t)){reply(navRepeatTxt()||'Nie ma wyznaczonej trasy')   // Wersja 269
@@ -6871,7 +6871,7 @@ function voiceHelp(){
     }else if(/zgłoś|zgłosz|zglos/.test(t)&&/(wypad|kolizj)/.test(t)){reportEvent('accident');reply('Zgłaszam wypadek')
     }else if(/zgłoś|zgłosz|zglos/.test(t)&&/(korek|korki)/.test(t)){reportEvent('jam');reply('Zgłaszam korek')
     }else if(/zgłoś|zgłosz|zglos/.test(t)&&/(robot)/.test(t)){reportEvent('works');reply('Zgłaszam roboty drogowe')
-    }else if(/zgłoś|zgłosz|zglos/.test(t)&&/(błąd|blad|problem)/.test(t)){bbReport('głosowo').then(()=>{});reply('Zapisałem zgłoszenie problemu')
+    }else if(/zgłoś|zgłosz|zglos/.test(t)&&/(błąd|blad|problem)/.test(t)){bbReport('głosowo').then(()=>{});reply('Zapisano zgłoszenie problemu')
     }else if(/zgłoś|zgłosz|zglos/.test(t)&&/(przeszkod)/.test(t)){reportEvent('obstacle');reply('Zgłaszam przeszkodę na drodze')
     }else if(/zgłoś|zgłosz|zglos/.test(t)&&/(ślisk|slisk|mgł|mgl|gołoled)/.test(t)){reportEvent('hazard');reply('Zgłaszam trudne warunki na drodze')
     }else if(/ile.*przejazd/.test(t)){
@@ -6883,8 +6883,8 @@ function voiceHelp(){
     }else if(/(pogod|jaka jest temperatura)/.test(t)){
       reply(wxNow?'Teraz '+wxNow.t+' stopni, '+(wxNow.kd==='bez opadów'?'bez opadów':wxNow.kd)+'.'+(wxTxt?' Na trasie '+wxTxt+'.':''):'Nie mam jeszcze danych o pogodzie')
     }else if(/(gdzie zaparkowa|prowadź do auta|prowadz do auta|znajdź auto|znajdz auto)/.test(t)){
-      const P=LSget('park',null);if(!P){reply('Nie zapisałem miejsca parkowania')}else{reply('Pokazuję zaparkowane auto');enterBrowse({title:'Zaparkowane auto',sub:'',label:'Zaparkowane auto',lat:P.lat,lon:P.lon})}
-    }else if(/(zapamiętaj parking|zapamietaj parking|zaparkowałem|zaparkowalem|zaparkowałam|zaparkowalam)/.test(t)){saveParking();reply('Zapisałem miejsce parkowania')
+      const P=LSget('park',null);if(!P){reply('Brak zapisanego miejsca parkowania')}else{reply('Pokazuję zaparkowane auto');enterBrowse({title:'Zaparkowane auto',sub:'',label:'Zaparkowane auto',lat:P.lat,lon:P.lon})}
+    }else if(/(zapamiętaj parking|zapamietaj parking|zaparkowałem|zaparkowalem|zaparkowałam|zaparkowalam)/.test(t)){saveParking();reply('Zapisano miejsce parkowania')
     }else if(/(wycisz|wyłącz) (nawigacj|wskaz|skręt|skret)|bez nawigacji|bez wskazówek|bez wskazowek/.test(t)){reply('Wyciszam nawigację, ostrzeżenia zostają');setSndMode('nonav',1)}
     else if(/(wycisz|bez głosu|cisza|milcz)/.test(t)){reply('Dobrze, wyciszam wszystkie komunikaty');setSndMode('off',1)}
     else if(/(włącz głos|odcisz|mów|włącz komunikaty|wlacz komunikaty|włącz nawigacj|wlacz nawigacj)/.test(t)){setSndMode('all',1);reply('Komunikaty włączone')}
@@ -8262,7 +8262,7 @@ async function fasterCheck(){
     old.fastN=ok?(old.fastN||0)+1:0;
     if(ok&&(old.fastN>=2||jamM>=1000&&gain>=300)){
       bbEv('trasa','zmiana na szybszą: zysk '+Math.round(gain)+' s, korek '+Math.round(jamM)+' m');setRoute(x.geometry.coordinates,x.duration,x.steps,x.jam,x.delay,x.inc);route.lastRr=Date.now();
-      say('faster','Znalazłem szybszą trasę. Zaoszczędzimy około '+Math.round(gain/60)+' minut.',[80,60,80],'Jest szybsza trasa');
+      say('faster','Znaleziono szybszą trasę. Zaoszczędzimy około '+Math.round(gain/60)+' minut.',[80,60,80],'Jest szybsza trasa');
     }else if(cur&&(jamAheadM(cur,0)>=200)!==(jamM>=200)){   // ta sama trasa, ale zmieniła się informacja o korkach – odświeżamy ją; w innym razie zostaje bez zmian (bez przeliczania wskazówek od nowa)
       setRoute(cur.geometry.coordinates,cur.duration,cur.steps,cur.jam,cur.delay,cur.inc);route.lastRr=Date.now()}
   }catch(e){}
@@ -11238,7 +11238,7 @@ function bfog(c,f){   // c: 'rgb(r,g,b)' albo 'rgba(r,g,b,a)'; f=1 – bez zmian
   if(BFC.size>800)BFC.clear();BFC.set(key,v);return v;
 }
 // ---- Wersja 152: szczegóły 3D – dachy spadziste, okna, cień przy ścianach, drzewa; poziomy szczegółów ----
-// ustawienie „Szczegóły 3D” (pełne / podstawowe / same bryły) oraz automatyczne obniżanie poziomu, gdy rysowanie budynków jest wolne (a przy bardzo wolnym działa jeszcze „Uprościłem mapę”)
+// ustawienie „Szczegóły 3D” (pełne / podstawowe / same bryły) oraz automatyczne obniżanie poziomu, gdy rysowanie budynków jest wolne (a przy bardzo wolnym działa jeszcze „Mapa uproszczona”)
 $('det3Sel').value=d3K;$('det3Sel').onchange=()=>{d3K=$('det3Sel').value;try{localStorage.setItem('d3k',d3K)}catch{}d3Auto=2;d3Ema=0;d3Slow=0;d3Fast=0;bldCache=null};
 function d3Adapt(ms){
   d3Last=ms;if(window.__d3NoAdapt)return;
@@ -12489,7 +12489,7 @@ let liteEma=0,liteN=0,liteAsked=false;
 function liteTick(ms){
   if(lite||navigator.webdriver&&!window.__liteTest||document.visibilityState!=='visible')return;
   liteEma=liteEma?liteEma*.95+ms*.05:ms;const now=performance.now();
-  if(liteEma>(window.__liteThr||24)){if(!liteN)liteN=now;if(now-liteN>4000){lite=true;vd=null;try{evToast('Uprościłem mapę','Rysowanie było zbyt wolne – wyłączyłem budynki 3D i efekty trasy, żeby jazda była płynna.',null,7000)}catch(e){}}}
+  if(liteEma>(window.__liteThr||24)){if(!liteN)liteN=now;if(now-liteN>4000){lite=true;vd=null;try{evToast('Mapa uproszczona','Rysowanie było zbyt wolne – wyłączono budynki 3D i efekty trasy, żeby jazda była płynna.',null,7000)}catch(e){}}}
   else liteN=0;
 }
 const dmWant=()=>!!(dmPref&&vec&&route&&route.len>0&&!window.preview);   // czy ma działać widok kierowcy (też „za chwilę”, zanim zdąży to zauważyć pętla klatek)
