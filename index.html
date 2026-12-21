@@ -1871,7 +1871,7 @@ body.night #xBoard #whFail{color:#ff8a80;box-shadow:inset 0 0 0 1.5px rgba(255,1
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 302</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 303</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -6226,6 +6226,16 @@ async function pdVoice(k){   // tekst odpowiedzi głosowej; na ekranie – podpo
   evToast(V[0]+' w pobliżu',nm+' · '+fmtD(it.d)+' stąd',[['Prowadź',()=>nbGo(it.o,nm)],['Więcej',()=>pdMore(k)]],15000);
   return V[1]+': '+nm+', '+sayDist(it.d)+' stąd.';
 }
+function viaDrop(){   // Wersja 303: pominięcie najbliższego przystanku na prośbę kierowcy – nowa trasa do kolejnego albo do celu (Promise<true|false>)
+  const p=last;if(!route||!endPt||!p||rerouting||!viaList.length)return Promise.resolve(false);
+  const v=viaList.shift();viaPt=viaList[0]||null;
+  const old=route;old.lastRr=Date.now();rerouting=true;navUpdate();
+  return fetchRoute({lat:p.lat,lon:p.lon},endPt,(p.speed||0)>2?lastH:null).then(x=>{
+    if(route===old){setRoute(x.geometry.coordinates,x.duration,x.steps,x.jam,x.delay,x.inc);route.lastRr=Date.now()}
+    evToast('📍 Pominięto przystanek',String(v.label||'Przystanek po drodze').slice(0,60),[['Wróć do przystanku',()=>pdAddStop({lat:v.lat,lon:v.lon},v.label||'przystanek')],['OK',()=>{}]],20000);
+    return true;
+  }).catch(()=>{viaList.unshift(v);viaPt=viaList[0];try{note('Nie mogę pominąć przystanku','Brak połączenia z serwerem tras – prowadzę dalej jak dotąd')}catch{}return false}).finally(()=>{rerouting=false;navUpdate()});
+}
 $('srchfab').addEventListener('click',()=>{try{pdRender()}catch(e){}});
 $('srchIn').addEventListener('input',()=>{const b=$('srchAlong');if(b)b.style.display=$('srchIn').value.trim()||!b.firstChild?'none':'block'});
 $('brwFav').onclick=()=>{
@@ -6797,7 +6807,7 @@ try{
 
 // ---- Wersja 295: przykłady poleceń głosowych ----
 const VHELP=[['Jedź do domu','Jedź do pracy','Nawiguj do Sky Tower'],['Co przed nami?','Powtórz','Ile do celu?'],['Gdzie jestem?','Kiedy najbliższy pociąg?','Najbliższy przejazd'],
-  ['Zgłoś korek','Zgłoś wypadek','Zgłoś awarię przejazdu'],['Stacja paliw po drodze','Ładowarka','Najbliższy MOP'],['Jakie ograniczenie?','Ile mogę jechać?'],['Zapamiętaj parking','Znajdź auto'],['Wycisz','Wycisz nawigację','Włącz głos'],['Tryb nocny','Przybliż','Zakończ trasę']];
+  ['Zgłoś korek','Zgłoś wypadek','Zgłoś awarię przejazdu'],['Stacja paliw po drodze','Ładowarka','Najbliższy MOP'],['Dodaj przystanek Sobótka','Pomiń przystanek'],['Jakie ograniczenie?','Ile mogę jechać?'],['Zapamiętaj parking','Znajdź auto'],['Wycisz','Wycisz nawigację','Włącz głos'],['Tryb nocny','Przybliż','Zakończ trasę']];
 function voiceHelp(){
   const items=VHELP.map(g=>g.map(x=>'„'+x+'”').join(', '));
   const pr=dlg({ic:'mic',title:'Polecenia głosowe',text:items.join('\n'),left:true,ok:'OK',no:false});
@@ -6837,6 +6847,17 @@ function voiceHelp(){
     }else if(/(ograniczeni\w* prędko|ograniczeni\w* predko|jakie (jest )?ograniczenie|jaki (jest )?limit|ile (mogę|moge) jechać|ile (mogę|moge) jechac|dozwolon\w* prędko|dozwolon\w* predko)/.test(t)){   // Wersja 302
       const on=limV!=null&&Date.now()-limShow<10000;
       reply(on?'Ograniczenie prędkości: '+limV+' kilometrów na godzinę'+(limImp?', ogólne dla tego typu drogi.':'.'):'Nie znam ograniczenia prędkości w tym miejscu.')
+    }else if(/(pomiń|pomin|omiń|omin|usuń|usun|opuść|opusc)\s+(najbliższy |następny |nastepny |najblizszy |ten )?(przystanek|postój|postoj)/.test(t)){   // Wersja 303
+      if(!route||window.preview){reply('Nie ma wyznaczonej trasy.');return}
+      if(!viaList.length){reply('Na trasie nie ma przystanku do pominięcia.');return}
+      if(rerouting){reply('Chwileczkę, wyznaczam trasę.');return}
+      const v=viaList[0],nm=v&&v.label?': '+String(v.label).split(',')[0]:'';
+      reply(await viaDrop()?'Pomijam przystanek'+nm+'. Prowadzę dalej do '+(viaList.length?'kolejnego przystanku':'celu')+'.':'Nie mogę pominąć przystanku. Prowadzę dalej jak dotąd.')
+    }else if((m=t.match(/^(?:dodaj|dołóż|doloz)\s+(?:przystanek|postój|postoj)(?:\s+(?:w|we|na|do|przy|pod))?\s+(.+)/))){   // Wersja 303
+      if(!route||window.preview||!endPt){reply('Najpierw wyznacz trasę – przystanek dopiszę do niej.');return}
+      try{const l=await geocode(m[1]);if(!l.length){reply('Nie znalazłem takiego miejsca');return}
+        const nm=l[0].title||l[0].label;reply('Dodaję przystanek: '+nm);pdAddStop({lat:l[0].lat,lon:l[0].lon},nm);
+      }catch(e){reply('Nie udało się znaleźć miejsca')}
     }else if(/(powtórz|powtorz|jeszcze raz)/.test(t)){reply(navRepeatTxt()||'Nie ma wyznaczonej trasy')   // Wersja 269
     }else if(/(co (jest )?przed nami|co dalej|lista manewr|pokaż wskazówki|pokaz wskazowki|pokaż listę|pokaz liste)/.test(t)){   // Wersja 269
       if(!route||!nav){reply('Nie ma wyznaczonej trasy');return}
