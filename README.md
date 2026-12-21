@@ -592,3 +592,30 @@ Każda wersja: `jz/patchNNN.py` (`python3 patchNNN.py poprzednia.html wynik.html
 - zmienione testy: `pwt/t_v309.py` (komunikat o braku miejsca parkowania – początek zdania; dochodzi podpowiedź z wersji 310)
 - regresja wersji 320: 97 testów (t_v320 … t_v231, t_core, t_hold, t_junc, t_v210, t_plates, t_gest, t_v213), 991 z 991 sprawdzeń;
   `pwt/x266soak.py tt` – 0 błędów; `pwt/x281axe.py` w dzień i w nocy – 0 naruszeń
+
+## Wersje 321–328 – błędy trasy, odliczanie „Jedź”, planer, tablica przejazdu
+
+- 321 `jz/patch321.py`, `pwt/t_v321.py`: błędy wyznaczania trasy po polsku – kod serwera (OSRM) z odpowiedzi: NoSegment – „start albo cel jest za daleko
+  od drogi – wybierz punkt bliżej ulicy”, NoRoute – „nie ma drogi dojazdu między tymi miejscami” (dotąd „serwer tras: HTTP 400”, „nie znaleziono trasy
+  (NoRoute)”); HTTP 429 – jak brak połączenia („… spróbuj za chwilę”)
+- 322 `jz/patch322.py`, `pwt/t_v322.py`: szukanie w ustawieniach – „mikrofon”, „rozpoznawanie mowy” → „Polecenia głosowe – przykłady”, „mowa” → ustawienia głosu
+- 323 `jz/patch323.py`, `pwt/t_v323.py`: na ekranie i w szukaniu pisownia z rozpoznawania mowy („Szukam: Sky Tower”, „Nie rozumiem „Zrób mi kawę””);
+  polecenia rozpoznawane jak dotąd bez względu na wielkość liter
+- 324 `jz/patch324.py`, `pwt/t_v324.py`: mikrofon – start słuchania odrzucony przez przeglądarkę: „Nie udało się włączyć mikrofonu. Spróbuj jeszcze raz.”
+  (dotąd „Słucham…” bez słuchania); wyjątek przy tworzeniu rozpoznawania mowy – komunikat zamiast błędu strony
+- 325 `jz/patch325.py`, `pwt/t_v325.py`: trasa wyznaczona głosem („jedź do domu”, „jedź do …”, „jedź do najbliższej stacji” bez trasy) przy otwartym
+  planerze rusza sama po 8 s – odliczanie na przycisku („Jedź · 8” … „Jedź · 1”), jak w Waze; dotknięcie planera zatrzymuje odliczanie;
+  w czasie jazdy (planer schowany) – bez odliczania
+- 326 `jz/patch326.py`, `pwt/t_v326.py`: „Co nowego” – wersje 321 i 325
+- 327 `jz/patch327.py`, `pwt/t_v327.py`: planer – „Najszybsza” tylko przy jednej trasie (dotąd dwie, gdy druga była wolniejsza o mniej niż pół minuty),
+  pozostałe z prawie tym samym czasem – „Podobny czas”; ostatnie cele bez powtórki domu i pracy; „Zapisz jako Dom” schowane, gdy cel już jest domem
+- 328 `jz/patch328.py`, `pwt/t_v328.py`: tablica przejazdu bez rozkładu – po nieudanym pobraniu „Rozkład jazdy jest niedostępny – aplikacja ponawia próby,
+  gdy telefon ma internet. Na przejeździe patrz na sygnalizację i rogatki.” (dotąd zawsze „nie jest jeszcze wczytany … Poczekaj chwilę.”),
+  w trakcie pobierania – „jeszcze się wczytuje”
+- zmienione testy: `pwt/t_v312.py`, `pwt/t_v315.py`, `pwt/t_v319.py` („Szukam: …” i „Nie rozumiem „…”” bez względu na wielkość liter – od wersji 323
+  pisownia z rozpoznawania mowy), `pwt/t_v307.py` (tablica przejazdu: także nowy tekst z wersji 328)
+- `pwt/x325look.py` – zrzut odliczania na „Jedź”
+- `pwt/t_v320.py`, `pwt/t_v326.py`: lista „Co nowego” sprawdzana tylko do swojej wersji (późniejsze wpisy nie zmieniają wyniku) – w regresji wersji 328
+  `t_v320` z listą zapisaną na sztywno dawał 2 niepowodzenia (nowe wpisy 321 i 325); po poprawce 5/5
+- regresja wersji 328: 105 testów (t_v328 … t_v231, t_core, t_hold, t_junc, t_v210, t_plates, t_gest, t_v213), 1036 z 1038 sprawdzeń (2 – `t_v320`
+  przed poprawką testu); `pwt/x266soak.py tt` – 0 błędów; `pwt/x281axe.py` w dzień i w nocy – 0 naruszeń

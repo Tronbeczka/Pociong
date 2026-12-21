@@ -14,10 +14,10 @@ async def main():
             q=await pg.evaluate(DLG)
             if q:break
             await pg.wait_for_timeout(500)
-        nw=await pg.evaluate("()=>NEWS.filter(x=>x[0]>313).map(x=>x[0])")
+        nw=await pg.evaluate("()=>NEWS.filter(x=>x[0]>313&&x[0]<=320).map(x=>x[0])")   # (wersja 326) późniejsze wpisy nie zmieniają wyniku
         t('wpisy 319, 317, 315',nw==[319,317,315],nw)
         exp=await pg.evaluate("()=>{const L=NEWS.filter(x=>x[0]>313).sort((a,b)=>b[0]-a[0]);return L.slice(0,7).map(x=>x[1]).concat(L.length>7?['…i więcej drobniejszych poprawek']:[])}")
-        t('po aktualizacji z 313: nowości od najnowszej',q==exp and len(q)==3,(q,exp))
+        t('po aktualizacji z 313: nowości od najnowszej',q==exp and len(q)>=3,(q,exp))
         await pg.evaluate("()=>{if($('dlg').classList.contains('open'))$('dlgOk').click()}");await pg.wait_for_timeout(400)
         await pg.evaluate("()=>{voiceHelp()}");await pg.wait_for_timeout(300)
         L=await pg.evaluate("()=>[...$('dlgP').querySelectorAll('.nw')].map(x=>x.textContent).join(' ')")
