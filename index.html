@@ -1874,7 +1874,7 @@ body.night #xBoard #whFail{color:#ff8a80;box-shadow:inset 0 0 0 1.5px rgba(255,1
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 317</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 318</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -6932,10 +6932,12 @@ function voiceHelp(){
     }else if(/(zaparkowa[cć]|znajdź parking|znajdz parking|szukaj parking|parking\S* (przy|koło|kolo|obok|blisko) cel|jakiś parking|jakis parking|najbliższy parking|najblizszy parking|parking\S* w pobliżu|parking\S* w poblizu|^parking$|^parkingi$)/.test(t)){   // Wersja 310: parking przy celu, bez trasy – w pobliżu (dotąd „gdzie zaparkować” pokazywało zaparkowane auto)
       reply(await pdVoice('parking'))
     }else if(/(wycisz|wyłącz) (nawigacj|wskaz|skręt|skret)|bez nawigacji|bez wskazówek|bez wskazowek/.test(t)){reply('Wyciszam nawigację, ostrzeżenia zostają');setSndMode('nonav',1)}
-    else if(/(wycisz|bez głosu|cisza|milcz)/.test(t)){reply('Dobrze, wyciszam wszystkie komunikaty');setSndMode('off',1)}
+    else if(/(wycisz|bez głosu|cisza|milcz|nie mów|nie mow|(wyłącz|wylacz) (głos|glos|dźwięk|dzwiek|komunikat|mow|mów))/.test(t)){reply('Dobrze, wyciszam wszystkie komunikaty');setSndMode('off',1)}   // Wersja 318: także „wyłącz głos”, „nie mów"
     else if(/(włącz głos|odcisz|mów|włącz komunikaty|wlacz komunikaty|włącz nawigacj|wlacz nawigacj)/.test(t)){setSndMode('all',1);reply('Komunikaty włączone')}
-    else if(/(tryb\S* nocn|nocny tryb|włącz noc|wlacz noc|^noc$|^nocny$|ciemn\S* (tryb|motyw|map))/.test(t)){if(!night)$('night').click();reply('Tryb nocny')}   // Wersja 310: dotąd „noc” w dowolnym miejscu („znajdź nocleg”)
-    else if(/(tryb\S* dzienn|dzienny tryb|włącz dzie[nń]|wlacz dzien|^dzie[nń]$|^dzienny$|jasn\S* (tryb|motyw|map))/.test(t)){if(night)$('night').click();reply('Tryb dzienny')}   // dotąd także „dzień dobry"
+    else if(/(wyłącz|wylacz)\s+(tryb\S*\s+)?(noc|ciemn)/.test(t)){if(night)$('night').click();reply('Tryb dzienny')}   // Wersja 318: „wyłącz tryb nocny” włączało dotąd tryb nocny
+    else if(/(wyłącz|wylacz)\s+(tryb\S*\s+)?(dzie|jasn)/.test(t)){if(!night)$('night').click();reply('Tryb nocny')}
+    else if(/(tryb\S* nocn|tryb\S* ciemn|nocny tryb|włącz noc|wlacz noc|^noc$|^nocny$|ciemn\S* (tryb|motyw|map))/.test(t)){if(!night)$('night').click();reply('Tryb nocny')}   // Wersja 310: dotąd „noc” w dowolnym miejscu („znajdź nocleg”)
+    else if(/(tryb\S* dzienn|tryb\S* jasn|dzienny tryb|włącz dzie[nń]|wlacz dzien|^dzie[nń]$|^dzienny$|jasn\S* (tryb|motyw|map))/.test(t)){if(night)$('night').click();reply('Tryb dzienny')}   // dotąd także „dzień dobry"
     else if(/(kiedy|następny|nastepny|najbliższy|najblizszy).*(pociąg|pociag)/.test(t)){
       const a0=route&&aheadList&&aheadList[0],c=a0?Object.assign({},a0.c,{d:a0.d}):nearestX(5000);   // z trasą: najbliższy przejazd przed nami
       if(!c){reply('Nie widzę przejazdów kolejowych w pobliżu');return}
