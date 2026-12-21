@@ -1867,7 +1867,7 @@ body.night #srchAlong .ls button.add,body.night #brwGo,body.night #xBoard button
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 296</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 297</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -4832,7 +4832,7 @@ function showReport(tr,dur){
    [[fmtMin(dur/60),'czas'],[(tr.dist/1000).toFixed(1).replace('.',',')+' km','dystans'],[Math.round(tr.dist/mov*3.6)+' km/h','średnio w ruchu']].forEach(([v,l])=>{const d=document.createElement('div');d.innerHTML='<b></b><small></small>';d.firstChild.textContent=v;d.lastChild.textContent=l;g.appendChild(d)});b.appendChild(g)}
   [['Cel',tr.to],
    ['Maksymalna prędkość',Math.round(tr.max*3.6)+' km/h'],
-   ['Postoje i korki',Math.round(tr.stop/60)+' min'],['Przejazdy kolejowe',String(tr.xs.size)]].concat(tr.xw>=5?[['Czekanie na przejazdach',Math.round(tr.xw/60*10)/10+' min ('+tr.xn+' '+(tr.xn===1?'raz':'razy')+')']]:[]).concat(tr.ds>=120?[['Spokojna jazda',Math.round(100*(tr.cs||0)/tr.ds)+'%'+(tr.hb?' · gwałtownych hamowań: '+tr.hb:'')]]:[]).forEach(([k,v])=>{
+   ['Postoje i korki',Math.round(tr.stop/60)+' min'],['Przejazdy kolejowe',String(tr.xs.size)]].concat(tr.xw>=5?[['Czekanie na przejazdach',pl1(tr.xw/60)+' min ('+tr.xn+' '+(tr.xn===1?'raz':'razy')+')']]:[]).concat(tr.ds>=120?[['Spokojna jazda',Math.round(100*(tr.cs||0)/tr.ds)+'%'+(tr.hb?' · gwałtownych hamowań: '+tr.hb:'')]]:[]).forEach(([k,v])=>{
     const d=document.createElement('div');d.className='it';d.innerHTML='<small></small><br><b></b>';d.querySelector('small').textContent=k;d.querySelector('b').textContent=v;b.appendChild(d)});
   const c=document.createElement('button');c.textContent='Zamknij';c.onclick=()=>b.style.display='none';b.appendChild(c);b.style.display='block';
 }
@@ -5337,13 +5337,13 @@ $('xstat').onclick=()=>{
   if(!arr.length)b.innerHTML+='<p>Brak danych. Pojawią się po przejazdach, na których musisz zaczekać (zamknięte rogatki).</p>';
   else{
     const tot=arr.reduce((t,o)=>({n:t.n+o.n,s:t.s+o.s}),{n:0,s:0});
-    const p=document.createElement('p');p.textContent='Czekanie na przejazdach: '+tot.n+' '+(tot.n===1?'raz':'razy')+', razem '+Math.round(tot.s/60*10)/10+' min.';b.appendChild(p);
+    const p=document.createElement('p');p.textContent='Czekanie na przejazdach: '+tot.n+' '+(tot.n===1?'raz':'razy')+', razem '+pl1(tot.s/60)+' min.';b.appendChild(p);
     const dn=['nd','pn','wt','śr','czw','pt','sob'];
     arr.slice(0,8).forEach((o,i)=>{
       const d=document.createElement('div');d.className='it';d.innerHTML='<b></b><br><small></small> <a target="_blank" rel="noopener">na mapie</a>';
       d.firstChild.textContent=(i===0?'Najgorszy: ':'')+'przejazd '+o.lat.toFixed(4)+', '+o.lon.toFixed(4);
       let when='';const h=C[o.id];if(h){const k=Object.keys(h).sort((u,v)=>h[v]-h[u])[0];if(k!=null){const kk=+k;when=' · najczęściej zamknięty: '+dn[Math.floor(kk/24)%7]+' ok. '+(kk%24)+':00'}}
-      d.querySelector('small').textContent=o.n+' '+(o.n===1?'postój':'postoje/ów')+' · śr. '+Math.round(o.s/o.n)+' s · razem '+Math.round(o.s/60*10)/10+' min'+when;
+      d.querySelector('small').textContent=plN(o.n,'postój','postoje','postojów')+' · śr. '+Math.round(o.s/o.n)+' s · razem '+pl1(o.s/60)+' min'+when;
       d.querySelector('a').href='https://www.openstreetmap.org/?mlat='+o.lat+'&mlon='+o.lon+'#map=18/'+o.lat+'/'+o.lon;
       b.appendChild(d)});
   }
