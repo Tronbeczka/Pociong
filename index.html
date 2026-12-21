@@ -1874,7 +1874,7 @@ body.night #xBoard #whFail{color:#ff8a80;box-shadow:inset 0 0 0 1.5px rgba(255,1
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 324</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 325</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -6179,6 +6179,23 @@ function nbLoad(p){
   }).finally(()=>{nbLoad.busy=null});
   return nbLoad.busy;
 }
+// ---- Wersja 325: trasa z polecenia głosowego rusza sama po 8 s (odliczanie na „Jedź”); dotknięcie planera zatrzymuje odliczanie ----
+function voiceGo(wait){   // wait: czekaj na trasę (planowanie w tle), najwyżej 20 s
+  const g=$('go'),P=$('pick');if(!g||!P)return;
+  if(voiceGo.stop)voiceGo.stop();
+  const vis=()=>getComputedStyle(P).display!=='none';
+  if(wait){const t0=Date.now();const w=setInterval(()=>{if(route&&!rerouting&&vis()&&$('rinfo').textContent.indexOf('Trasa:')>=0){clearInterval(w);voiceGo(false)}else if(Date.now()-t0>20000)clearInterval(w)},250);return}
+  if(!route||window.preview||window.browse||demo||!vis())return;
+  const lab=g.textContent;let n=8,tm=null;
+  const stop=()=>{clearInterval(tm);voiceGo.stop=null;g.textContent=lab;P.removeEventListener('pointerdown',stop,true);P.removeEventListener('keydown',stop,true)};
+  voiceGo.stop=stop;P.addEventListener('pointerdown',stop,true);P.addEventListener('keydown',stop,true);
+  g.textContent=lab+' · '+n;
+  tm=setInterval(()=>{
+    if(!route||window.preview||window.browse||!vis()){stop();return}
+    if(--n>0){g.textContent=lab+' · '+n;return}
+    stop();P.style.display='none';exitPreview(true);startGps(false);   // jak „Jedź” (trasa już wyznaczona – bez ponownego planowania)
+  },1000);
+}
 function nbGo(o,nm){   // jak „Prowadź tutaj” w podglądzie miejsca: plan trasy od auta
   pdClose();window.browseIt={title:nm,sub:'',label:nm,lat:o.lat,lon:o.lon};$('brwGo').onclick();
 }
@@ -6263,7 +6280,7 @@ async function pdGoVoice(k){   // Wersja 310: „jedź do najbliższej stacji pa
   if(!(nbC&&Date.now()-nbC.at<600000&&dist(nbC.lat,nbC.lon,p.lat,p.lon)<700)){try{await nbLoad(p)}catch(e){return 'Nie udało się pobrać miejsc w pobliżu. Sprawdź połączenie z internetem.'}}
   const L=(nbC?nbC.L:[]).filter(o=>o.kind===k).map(o=>({o,d:dist(p.lat,p.lon,o.lat,o.lon)})).sort((a,b)=>a.d-b.d);
   if(!L.length)return 'W pobliżu nie ma '+V[2]+' na mapie.';
-  const it=L[0],nm=it.o.name||one;nbGo(it.o,nm);
+  const it=L[0],nm=it.o.name||one;nbGo(it.o,nm);voiceGo(true);   // Wersja 325: po wyznaczeniu trasy – odliczanie na „Jedź”
   return 'Wyznaczam trasę: '+nm+', '+sayDist(it.d)+' stąd.';
 }
 function viaDrop(){   // Wersja 303: pominięcie najbliższego przystanku na prośbę kierowcy – nowa trasa do kolejnego albo do celu (Promise<true|false>)
@@ -6874,7 +6891,7 @@ function voiceHelp(){
       const home=/^dom/.test(m[1]),pl=home?places.home:places.work,nm=home?'domu':'pracy';
       if(!pl){reply('Adres '+nm+' nie jest zapisany. Zapisz go w planerze trasy.');return}
       reply('Prowadzę do '+nm);pickDest({label:pl.label,lat:pl.lat,lon:pl.lon});F.from.el.value='';F.from.pt=null;
-      try{reply(await planRoute()?'Trasa do '+nm+' gotowa':'Nie udało się wyznaczyć trasy.')}catch(e){reply('Nie udało się wyznaczyć trasy.')}   // Wersja 312: także gdy planer zwróci błąd (dotąd cisza)
+      let ok=false;try{ok=await planRoute()}catch(e){}reply(ok?'Trasa do '+nm+' gotowa':'Nie udało się wyznaczyć trasy.');if(ok)voiceGo();   // Wersja 325: rusza sama po 8 s   // Wersja 312: także gdy planer zwróci błąd (dotąd cisza)
     }else if(/^(?:(?:jedź|jedz|prowadź|prowadz|nawiguj|zawieź|zawiez|zaprowadź|zaprowadz)\s+(?:mnie\s+)?|jak\s+(?:dojechać|dojechac|dojadę|dojade|dotrzeć|dotrzec)\s+|(?:chcę|chce)\s+(?:jechać|jechac|pojechać|pojechac|dojechać|dojechac|wrócić|wrocic)\s+|(?:wyznacz|pokaż|pokaz)\s+(?:mi\s+)?(?:trasę|trase|drogę|droge)\s+|(?:trasa|droga|nawigacja)\s+|(?:wracam|wracamy)\s+)do\s+(?:mojego\s+|zaparkowanego\s+)?(?:auta|samochodu)$|gdzie\s+(?:jest\s+|stoi\s+)?(?:moje\s+|mój\s+|moj\s+)?(?:auto|samochód|samochod)\b|gdzie\s+zaparkował|gdzie\s+zaparkowal|znajdź\s+(?:moje\s+|mój\s+)?(?:auto|samochód)|znajdz\s+(?:moje\s+|moj\s+)?(?:auto|samochod)|zaparkowan\S*\s+(?:auto|samochód|samochod)\b|^(?:moje|mój|moj)\s+(?:auto|samochód|samochod)$/.test(t)){   // Wersja 310: zaparkowane auto („prowadź do auta” szukało dotąd miejsca o nazwie „auta”)
       const P=LSget('park',null),p=last;if(!P){reply('Brak zapisanego miejsca parkowania. Po zaparkowaniu powiedz „zapamiętaj parking”.')}
       else if(route&&!window.preview){reply(p?'Zaparkowane auto jest '+sayDist(dist(p.lat,p.lon,P.lat,P.lon))+' stąd.':'Zaparkowane auto pokażę po zakończeniu trasy.')}   // w czasie jazdy tylko odległość: podgląd miejsca kończy trasę
@@ -6888,7 +6905,7 @@ function voiceHelp(){
       if(!l.length){reply('Nie znaleziono takiego miejsca');return}
       F.to.el.value=l[0].label;F.to.pt={lat:l[0].lat,lon:l[0].lon,label:l[0].label};
       let ok=false;try{ok=await planRoute()}catch(e){}
-      reply(ok?'Trasa do: '+(l[0].title||l[0].label):'Nie udało się wyznaczyć trasy.');   // Wersja 312: „Trasa do: …” tylko po wyznaczeniu trasy
+      reply(ok?'Trasa do: '+(l[0].title||l[0].label):'Nie udało się wyznaczyć trasy.');if(ok)voiceGo();   // Wersja 325: rusza sama po 8 s   // Wersja 312: „Trasa do: …” tylko po wyznaczeniu trasy
     }else if(/(gdzie jestem|gdzie jesteśmy|gdzie jestesmy|moja lokalizacja|moja pozycja|gdzie się znajduję|gdzie sie znajduje)/.test(t)){   // Wersja 289
       const q=showWhere();if(!q){reply('Nie mam jeszcze pozycji GPS');return}
       const a=await Promise.race([q.pr,new Promise(r=>setTimeout(()=>r(''),5000))]);
