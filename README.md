@@ -633,3 +633,19 @@ Każda wersja: `jz/patchNNN.py` (`python3 patchNNN.py poprzednia.html wynik.html
 - 332 `jz/patch332.py`, `pwt/t_v332.py`: tablica przejazdu bez rozkładu – bez dopisku „najbliższe pociągi (wg rozkładu i opóźnień na żywo)” pod nazwą
 - regresja wersji 332: 109 testów (t_v332 … t_v231, t_core, t_hold, t_junc, t_v210, t_plates, t_gest, t_v213), 1061 z 1061 sprawdzeń;
   `pwt/x266soak.py tt` – 0 błędów; `pwt/x281axe.py` w dzień i w nocy – 0 naruszeń
+
+## Wersje 333–335 – unikanie autostrad głosem, szpital i apteka, wezwanie pomocy
+
+- 333 `jz/patch333.py`, `pwt/t_v333.py`: „unikaj autostrad”, „bez dróg płatnych”, „autostrady dozwolone”, „płatne dozwolone” – opcje „Unikaj” z planera
+  głosem (zapamiętane jak dotąd); w czasie jazdy od razu nowa trasa od bieżącej pozycji („Unikam autostrad. Nowa trasa jest gotowa.”), bez trasy –
+  „Dotyczy następnych tras.”; „jedź do Krakowa bez autostrad”, „jedź do domu bez dróg płatnych” – opcja ustawiona przed wyznaczeniem trasy
+- 334 `jz/patch334.py`, `pwt/t_v334.py`: „najbliższy szpital” (do 30 km, z izbą przyjęć), „gdzie jest apteka” (do 5 km) – zapytanie do OpenStreetMap
+  na żądanie, odpowiedź głosem i podpowiedź z „Prowadź” (z trasą także „Dodaj przystanek”), nowe ikony szpitala i apteki; „jedź do najbliższego szpitala”
+  – od razu trasa (z odliczaniem na „Jedź”), apteka w czasie jazdy – przystanek; „wezwij pomoc”, „zadzwoń na 112 / pogotowie”, „pomocy” – karta
+  „Gdzie jestem” z „Zadzwoń 112” (aplikacja sama nie dzwoni). Test podstawia odpowiedzi OpenStreetMap
+- 335 `jz/patch335.py`, `pwt/t_v335.py`: „Co nowego” – wersje 333 i 334
+- 336 `jz/patch336.py`, `pwt/t_v336.py`: „Polecenia głosowe” – przykłady w nazwanych grupach („Dokąd jechać”, „W czasie jazdy”, „W nagłej sytuacji”, „Dźwięk”…);
+  długie okienka otwierają się od początku treści (dotąd fokus na „OK” przewijał listę na sam dół), przyciski okienka przyklejone do dołu
+- `pwt/x334look.py`, `pwt/x336look.py`, `pwt/x336short.py` – zrzuty do obejrzenia (podpowiedzi szpital / apteka, lista poleceń, krótkie okienko)
+- regresja wersji 336: 113 testów (t_v336 … t_v231, t_core, t_hold, t_junc, t_v210, t_plates, t_gest, t_v213), 1090 z 1090 sprawdzeń;
+  `pwt/x266soak.py tt` – 0 błędów; `pwt/x281axe.py` w dzień i w nocy – 0 naruszeń
