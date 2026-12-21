@@ -1874,7 +1874,7 @@ body.night #xBoard #whFail{color:#ff8a80;box-shadow:inset 0 0 0 1.5px rgba(255,1
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 313</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 314</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -4907,7 +4907,7 @@ function pfReport(){
     'Ekran: '+vpW()+'×'+vpH()+' px'+(window.visualViewport&&Math.abs(visualViewport.scale-1)>.01?' (strona powiększona ×'+visualViewport.scale.toFixed(2)+')':'')+', gęstość '+(window.devicePixelRatio||1)+(navigator.hardwareConcurrency?', rdzenie: '+navigator.hardwareConcurrency:'')+(navigator.deviceMemory?', pamięć: '+navigator.deviceMemory+' GB':''),
     'Ustawienia: '+st.join(', '),
     'Ostatnie '+Math.round(T/1000)+' s: '+Math.round(F/(T/1000))+' klatek na sekundę; połowa klatek krótsza niż '+Math.round(q(.5))+' ms, 95% krótszych niż '+Math.round(q(.95))+' ms, najdłuższa '+Math.round(fs.length?fs[fs.length-1]:0)+' ms',
-    'Rysowanie nakładki: średnio '+n1(mkn?mk/mkn:0)+' ms na klatkę; malowanie mapy: '+pts.length+' razy'+(pts.length?' (średnio '+Math.round(pts.reduce((a,b)=>a+b,0)/pts.length)+' ms, najdłużej '+Math.round(Math.max(...pts))+' ms)':''),
+    'Rysowanie nakładki: średnio '+n1(mkn?mk/mkn:0)+' ms na klatkę; malowanie mapy: '+plN(pts.length,'raz','razy','razy')+(pts.length?' (średnio '+Math.round(pts.reduce((a,b)=>a+b,0)/pts.length)+' ms, najdłużej '+Math.round(Math.max(...pts))+' ms)':''),
     'Czas warstw (% czasu działania):'];
   for(const [l,ms] of [...S].sort((a,b)=>b[1]-a[1]))if(ms/T*100>=.05)L.push('  '+l+': '+pfPct(ms/T*100));
   return L.join('\n');
@@ -4932,7 +4932,7 @@ $('impFile').onchange=async e=>{
   if(!OWNER)return;
   const f=e.target.files[0];if(!f)return;
   try{const j=JSON.parse(await f.text());if(j.app!=='przejazd'||!j.data)throw new Error('to nie jest kopia ustawień');
-    if(!await dlg({ic:'hist',title:'Wczytać kopię ustawień?',ok:'Wczytaj',text:'('+Object.keys(j.data).length+' wpisów: miejsca, historia, statystyki'+(j.idb&&((j.idb.tracks||[]).length||(j.idb.vis||[]).length)?', przejechane trasy':'')+') Zastąpi bieżące dane o tych samych nazwach.'}))return;
+    if(!await dlg({ic:'hist',title:'Wczytać kopię ustawień?',ok:'Wczytaj',text:'('+plN(Object.keys(j.data).length,'wpis','wpisy','wpisów')+': miejsca, historia, statystyki'+(j.idb&&((j.idb.tracks||[]).length||(j.idb.vis||[]).length)?', przejechane trasy':'')+') Zastąpi bieżące dane o tych samych nazwach.'}))return;
     for(const k in j.data)localStorage.setItem(k,j.data[k]);
     if(j.idb){   // trasy i ulice z kopii dołączamy do tych, które już są
       if(Array.isArray(j.idb.tracks)&&j.idb.tracks.length){const cur=(await idbGet('tracks').catch(()=>null))||[],ids=new Set(cur.map(t=>t&&t.t0));await idbSet('tracks',cur.concat(j.idb.tracks.filter(t=>t&&t.pts&&!ids.has(t.t0))))}
@@ -5176,7 +5176,7 @@ $('logFile').onchange=async e=>{
   const by={};d.forEach(x=>{if(x.thr&&!by[x.thr.id])by[x.thr.id]=x});
   const b=$('histbox');b.innerHTML='<h3>Analiza logu jazdy</h3>';
   const dur=(d[d.length-1].t-d[0].t)/1000,mxv=Math.max(...d.map(x=>x.v||0));
-  const sm=document.createElement('div');sm.className='it';sm.textContent=d.length+' próbek · '+Math.round(dur/60)+' min · maks. '+Math.round(mxv)+' km/h';b.appendChild(sm);
+  const sm=document.createElement('div');sm.className='it';sm.textContent=plN(d.length,'próbka','próbki','próbek')+' · '+Math.round(dur/60)+' min · maks. '+Math.round(mxv)+' km/h';b.appendChild(sm);
   const ids=Object.keys(by);
   if(!ids.length){const o=document.createElement('div');o.className='it';o.textContent='W tym logu nie było ostrzeżeń o nadjeżdżającym pociągu.';b.appendChild(o)}
   ids.forEach(id=>{const x=by[id],v=Math.max(1,(x.v||1)/3.6),carT=x.thr.d/v,margin=x.thr.eta-carT,o=document.createElement('div');o.className='it';
@@ -5615,7 +5615,7 @@ function voiceUnlock(by){
       u._t=performance.now();u._fin=()=>VLIVE.delete(u);
       const ok=()=>{VLIVE.delete(u);if(VX.unl)return;VX.unl=1;VX.unlAt=new Date();VX.unlBy=by;if(VX.err==='not-allowed')VX.err='';
         const lost=[...VLIVE].filter(x=>x._t<u._t);lost.forEach(x=>x._fin&&x._fin());   // wypowiedzi sprzed odblokowania nie ruszyły (Safari je porzucił; kolejka jest po kolei) – zwalniamy ich „done”
-        vlog('odblokowanie ('+by+'): mowa działa'+(lost.length?' · '+lost.length+' wcześniejszych wypowiedzi przepadło':''))};
+        vlog('odblokowanie ('+by+'): mowa działa'+(lost.length?' · '+lost.length+' '+plF(lost.length,'wcześniejsza wypowiedź przepadła','wcześniejsze wypowiedzi przepadły','wcześniejszych wypowiedzi przepadło'):''))};
       u.onstart=ok;u.onend=ok;
       u.onerror=e=>{VLIVE.delete(u);const c=(e&&e.error)||'?';if(c==='canceled'||c==='interrupted')return;if(VX.uerr!==c){VX.uerr=c;vlog('odblokowanie ('+by+'): błąd '+c)}};
       VLIVE.add(u);
@@ -8550,7 +8550,7 @@ function d3Text(){
     L.push('Szczegóły: dachy spadziste '+S.roof+' z '+S.n+' budynków (kształt zgadywany z obrysu) · drzewa '+S.tr+(S.trMs?' ('+S.trMs+' ms)':'')+' · pasy dla pieszych w zasięgu '+zebN);
   }
   L.push('Szczegóły 3D: '+({full:'pełne',basic:'podstawowe',off:'same bryły'}[d3K]||d3K)+' · poziom teraz '+d3Lvl()+' z 2 · rysowanie budynków '+d3Last.toFixed(1).replace('.',',')+' ms (średnio '+d3Ema.toFixed(1).replace('.',',')+' ms)'+(d3Hist.length?' · zmiany: '+d3Hist.join(', '):'')+' · w klatce: okien '+d3St.win+', dachów '+d3St.roof+', drzew '+d3St.tr);
-  if(d3Acc.tiles.size>1)L.push('Cała jazda ('+d3Acc.tiles.size+' obszarów): budynków '+d3Acc.n+', wysokość z danych '+pc(d3Acc.n-d3Acc.est,d3Acc.n)+', mostów '+d3Acc.br+' – ocena: '+d3Rate(d3Acc.n,d3Acc.est));
+  if(d3Acc.tiles.size>1)L.push('Cała jazda ('+plN(d3Acc.tiles.size,'obszar','obszary','obszarów')+'): budynków '+d3Acc.n+', wysokość z danych '+pc(d3Acc.n-d3Acc.est,d3Acc.n)+', mostów '+d3Acc.br+' – ocena: '+d3Rate(d3Acc.n,d3Acc.est));
   const M=demSt.mos;
   L.push('Rzeźba terenu: '+(terrK==='off'?'wyłączona':terrK==='strong'?'wyraźna':'delikatna')+(M?' · mozaika '+M.n+'/9 kafelków z'+M.z+' ('+M.mpp.toFixed(1).replace('.',',')+' m/px, '+demSt.mosMs+' ms) · narysowana '+demSt.drawn+'×':terrK==='off'?'':' · brak danych'+(demSt.err?' ('+d3Err(demSt.err)+')':demSt.busy?' (pobieranie…)':'')));
   L.push('Kafelki wysokości: pobrane '+demSt.ok+' · błędy '+demSt.fail+(demSt.host?' · ostatnio '+demSt.host+' w '+demSt.ms+' ms':'')+(demSt.fail&&demSt.err?' · ostatni błąd: '+d3Err(demSt.err):''));
@@ -12912,7 +12912,7 @@ function achStatsTab(L){
    +'<div class="achH">Ostatnie 14 dni (km)</div>'+bars(dv,dl)+'<div class="achH">Ostatnie 8 tygodni (km)</div>'+bars(wv,wl)
    +'<div style="color:var(--mut);font-size:.8rem;margin:0 0 10px">Spokojna jazda to udział czasu bez gwałtownego hamowania i przyspieszania oraz bez przekraczania limitu o więcej niż 10 km/h. Gwałtowne hamowania: '+ACH_ST.hb+'.</div>';
   L.appendChild(c);
-  const hb=document.createElement('button');hb.className='sec';hb.type='button';hb.style.cssText='width:100%;margin:0 0 8px';hb.textContent=(heatOn?'Ukryj':'Pokaż')+' przejechane ulice na mapie ('+vis.size+' pól)';
+  const hb=document.createElement('button');hb.className='sec';hb.type='button';hb.style.cssText='width:100%;margin:0 0 8px';hb.textContent=(heatOn?'Ukryj':'Pokaż')+' przejechane ulice na mapie ('+plN(vis.size,'pole','pola','pól')+')';
   hb.onclick=()=>{setHeat(!heatOn);if(heatOn)$('achv').classList.remove('open');achRender()};L.appendChild(hb);
   const h=document.createElement('div');h.className='achH';h.textContent='Zapisane przejazdy (GPX)';L.appendChild(h);
   if(!tracks.length){const e=document.createElement('div');e.style.cssText='color:var(--mut);font-size:.85rem';e.textContent='Brak zapisanych przejazdów – pojawią się po jeździe z GPS.';L.appendChild(e)}
@@ -14049,7 +14049,7 @@ function vWhy(full){
   if(!full&&!prob){L.push(on?'Głos: działa'+(VX.okAt?' (ostatnio ruszył '+liveAgo(pn-VX.okAt)+' temu)':''):'Głos: wyłączony');return L}
   let all=0,pl=[],pv=null;try{all=ss.getVoices().length;pl=plVoices();pv=pickVoice()}catch{}
   L.push('Głos: '+(on?'włączony':'wyłączony')+' · komunikaty: '+mode+(voiceMuted?' · WYCISZONE (przycisk z głośnikiem)':vcOff.Nav?' · nawigacja wyciszona':''));
-  L.push('• głosy: '+(pl.length?pl.length+' polskich, używany: '+(pv?pv.name:'?'):all?'brak polskiego (jest '+all+' innych)':'lista pusta (ładuje się albo brak głosów w systemie)'));
+  L.push('• głosy: '+(pl.length?plN(pl.length,'polski','polskie','polskich')+', używany: '+(pv?pv.name:'?'):all?'brak polskiego (jest '+all+' innych)':'lista pusta (ładuje się albo brak głosów w systemie)'));
   L.push('• odblokowanie: '+(VX.unl?'tak ('+VX.unlBy+', '+VX.unlAt.toLocaleTimeString('pl-PL')+')':VX.tries?'brak potwierdzenia (prób: '+VX.tries+(VX.uerr?', błąd: '+VX.uerr:'')+')':'jeszcze nie było dotknięcia ekranu'));
   L.push('• sygnały: '+(audio?({running:'działają',suspended:'wstrzymane – dotknij ekranu',interrupted:'przerwane – dotknij ekranu',closed:'zamknięte'}[audio.state]||audio.state):'jeszcze nie uruchomione')+' · nagrania: '+(VX.clip==='ok'?'odblokowane':VX.clip||'jeszcze nie'));
   L.push('• mowa: '+(VX.okAt?'ostatnio ruszyła '+liveAgo(pn-VX.okAt)+' temu':'jeszcze nie ruszyła')+(VX.err?' · błąd: '+VX.err:''));
@@ -14739,7 +14739,7 @@ async function bbOpenList(){
   list.forEach((rep,i)=>{
     const o=document.createElement('div');o.className='it';o.innerHTML='<b></b><br><small></small><br>';
     o.firstChild.textContent=new Date(rep.t).toLocaleString('pl-PL')+(rep.why?' · '+rep.why:'');
-    o.querySelector('small').textContent=(rep.samples||[]).length+' próbek · '+(rep.events||[]).length+' zdarzeń'+(rep.route?' · trasa '+(rep.route.len/1000).toFixed(1)+' km':'')+' · '+(rep.banner||'');
+    o.querySelector('small').textContent=plN((rep.samples||[]).length,'próbka','próbki','próbek')+' · '+plN((rep.events||[]).length,'zdarzenie','zdarzenia','zdarzeń')+(rep.route?' · trasa '+(rep.route.len/1000).toFixed(1)+' km':'')+' · '+(rep.banner||'');
     const mk=(t,f)=>{const x=document.createElement('button');x.textContent=t;x.style.marginRight='6px';x.onclick=f;o.appendChild(x)};
     mk('Wyślij / zapisz plik',()=>bbShare(rep));
     mk('Odtwórz na mapie',()=>bbReplay(rep));
