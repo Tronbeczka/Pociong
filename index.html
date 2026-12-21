@@ -1874,7 +1874,7 @@ body.night #xBoard #whFail{color:#ff8a80;box-shadow:inset 0 0 0 1.5px rgba(255,1
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 321</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 322</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -5450,7 +5450,8 @@ var setCat;   // przełącza kategorię ustawień ('' = lista)
     const norm=t=>String(t||'').toLowerCase().replace(/ł/g,'l').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
     const txt=el=>{const c=el.cloneNode(true);c.querySelectorAll('select,option,small,svg,input,.val,.lkR').forEach(x=>x.remove());return c.textContent.replace(/\s+/g,' ').trim()};
     const shown=(el,sec)=>{for(let x=el;x&&x!==sec;x=x.parentElement)if(getComputedStyle(x).display==='none')return false;return true};
-    const SYN={ciemn:'noc',kamer:'fotoradar',cisz:'wycisz',glosno:'glosnosc',jasnos:'przyciemnij',lotnic:'zdjecia lotnicze',satel:'zdjecia lotnicze'};
+    const SYN={ciemn:'noc',kamer:'fotoradar',cisz:'wycisz',glosno:'glosnosc',jasnos:'przyciemnij',lotnic:'zdjecia lotnicze',satel:'zdjecia lotnicze',
+      mikrof:'polecenia glosowe',rozpozn:'polecenia glosowe',asyst:'polecenia glosowe',mowa:'glos',mowy:'glos',lektor:'glos'};   // Wersja 322: „mikrofon”, „rozpoznawanie mowy”
     let IX=null,IXt=0;
     const okCat=c=>{if(!c||(c[5]==='own'&&!OWNER))return false;const row=S.querySelector('.setRow[data-cat="'+c[0]+'"]');return !(row&&getComputedStyle(row).display==='none')};   // dział niedostępny (np. bez wspólnej bazy)
     const index=()=>{
