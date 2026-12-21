@@ -1874,7 +1874,7 @@ body.night #xBoard #whFail{color:#ff8a80;box-shadow:inset 0 0 0 1.5px rgba(255,1
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 329</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 330</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -5200,6 +5200,18 @@ function replayLog(d){
 
 // ---- Planer: mapa i pozycja najpierw, panel wyboru trasy dopiero potem ----
 let plannerShown=false;const t0load=Date.now();
+// ---- Wersja 330: krótsza podpowiedź w polu planera, gdy długa się nie mieści (pomiar szerokości tekstu przy każdej zmianie rozmiaru pola) ----
+(function(){
+  const P={from:['Start: Twoja lokalizacja (GPS)','Start: Twoja lokalizacja'],via:['Przystanek po drodze (opcjonalnie)','Przystanek (opcjonalnie)'],to:['Cel: wpisz ulicę lub adres','Cel: ulica lub adres']};
+  let cv=null;try{cv=document.createElement('canvas').getContext('2d')}catch(e){}
+  const fit=e=>{const p=P[e.id];if(!p||!cv||!e.clientWidth)return;const cs=getComputedStyle(e);
+    cv.font=cs.fontStyle+' '+cs.fontWeight+' '+cs.fontSize+' '+cs.fontFamily;
+    const room=e.clientWidth-(parseFloat(cs.paddingLeft)||0)-(parseFloat(cs.paddingRight)||0)-2;
+    const v=cv.measureText(p[0]).width<=room?p[0]:p[1];if(e.placeholder!==v)e.placeholder=v};
+  window.phFit=()=>{for(const id in P){const e=$(id);if(e)fit(e)}};
+  try{const ro=new ResizeObserver(es=>{for(const x of es)fit(x.target)});for(const id in P){const e=$(id);if(e)ro.observe(e)}}catch(e){}
+  try{document.fonts&&document.fonts.ready.then(()=>window.phFit())}catch(e){}
+})();
 function showPlanner(){$('evToast').style.display='none';plannerShown=true;$('pick').style.display='flex';$('planfab').style.display='none'}
 $('pickx').onclick=()=>{$('pick').style.display='none';$('sug').innerHTML=''};
 $('planfab').onclick=showPlanner;
