@@ -24,7 +24,7 @@ async def main():
         await pg.evaluate("()=>{window.__sp=[]}")
         await pg.evaluate("()=>window.voiceCmd('zaparkowałam')");await pg.wait_for_timeout(300)
         sp=await pg.evaluate("()=>window.__sp.slice()");park=await pg.evaluate("()=>!!LSget('park',null)")
-        t('„zaparkowałam” – zapisane miejsce parkowania',park and 'Zapisałem miejsce parkowania' in sp,(park,sp))
+        t('„zaparkowałam” – zapisane miejsce parkowania',park and any(x in sp for x in ('Zapisałem miejsce parkowania','Zapisano miejsce parkowania')),(park,sp))   # (wersja 309) „Zapisano…”
         # ustawienia
         await pg.evaluate("()=>{$('setfab').click()}");await pg.wait_for_timeout(300)
         await pg.fill('#sFind','polecenia');await pg.wait_for_timeout(300)

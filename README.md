@@ -542,3 +542,30 @@ Każda wersja: `jz/patchNNN.py` (`python3 patchNNN.py poprzednia.html wynik.html
   doczytują, pas rozbiegowy bywał chwilowo na liście (bez ostrzeżenia głosem i w okienku) i test czasem kończył się niepowodzeniem; aplikacja bez zmian
 - regresja wersji 306: 83 testy (t_v306 … t_v231, t_core, t_hold, t_junc, t_v210, t_plates, t_gest, t_v213) – zaliczone (t_v276 po poprawce testu);
   `pwt/x266soak.py tt` – 0 błędów; `pwt/x281axe.py` w dzień i w nocy – 0 naruszeń na 16 ekranach
+
+## Wersje 307–313 – komunikaty, polecenia głosowe, polszczyzna liczb
+
+- 307 `jz/patch307.py`, `pwt/t_v307.py`: przy niedostępnym rozkładzie zwykły użytkownik widzi „Ponawiam próby – sprawdź połączenie z internetem.”
+  (dotąd „plik zip możesz też wskazać w ustawieniach” – plik i ręczne ładowanie są tylko w ustawieniach właściciela), na tablicy przejazdu
+  „wczytuje się sam, gdy telefon ma internet”; przy błędzie innym niż brak sieci – „Spróbuj ponownie” w wyjaśnieniu ostrzeżenia; właściciel – jak dotąd
+- 308 `jz/patch308.py`, `pwt/t_v308.py`: „Brak sygnału GPS” (szacowanie pozycji w tunelu) nie zastępuje podpowiedzi z przyciskami
+  („Pominięto przystanek – Wróć do przystanku”, „Jesteś na parkingu – Zapisz”) – pojawia się po jej zamknięciu; test w wersji 307 kończy się niepowodzeniem
+- 309 `jz/patch309.py`, `pwt/t_v309.py`: komunikaty bez czasowników w rodzaju męskim (głos syntezatora bywa kobiecy): „Zapisano miejsce parkowania”,
+  „Brak zapisanego miejsca parkowania”, „Adres domu nie jest zapisany…”, „Nie znaleziono takiego miejsca”, „Znaleziono szybszą trasę”, „Wyznaczono objazd”,
+  „Nie znaleziono objazdu”, „Mapa uproszczona – … wyłączono budynki 3D …”
+- 310 `jz/patch310.py`, `pwt/t_v310.py`: polecenia głosowe – „prowadź do auta” (dotąd szukało adresu „auta”), „gdzie jest moje auto / mój samochód”
+  (w czasie jazdy tylko odległość – podgląd miejsca kończy trasę); „gdzie zaparkować” – parking przy celu, bez trasy w pobliżu (dotąd zaparkowane auto);
+  „jedź do najbliższej stacji paliw / ładowarki / na parking” – od razu (z trasą przystanek, parking – prowadzenie na parking przy celu, bez trasy – trasa);
+  „pokaż całą trasę”, „wróć do jazdy”; „o której dojadę”, „kiedy będę na miejscu”; „zawieź mnie do …”, „jedź na …”; tryb nocny / dzienny tylko na wyraźne
+  polecenie (dotąd „znajdź nocleg” włączało noc, „dzień dobry” – dzień); odpowiedź bez nazwy miejsca: „Najbliższa stacja paliw jest 900 metrów stąd.”
+- 311 `jz/patch311.py`, `pwt/t_v311.py`: odległości w komunikatach (nowa funkcja `kmSay`): „Za kilometr przejazd kolejowy” (dotąd „Za 1,0 kilometra”),
+  „Do celu zostały 2 kilometry”, „Do celu został kilometr”, „Najbliższy przejazd kolejowy za 2 kilometry”, odpoczynek „za około 2 kilometrów”,
+  „Na trasie zostały 2 przejazdy kolejowe”, stromy zjazd „przez 22 kilometry”, „rozkład jazdy sprzed 1 doby”
+- 312 `jz/patch312.py`, `pwt/t_v312.py`: „jedź do domu” – „Nie udało się wyznaczyć trasy.”, gdy planer zwróci błąd (dotąd cisza); „jedź do …” – „Trasa do: …”
+  tylko po wyznaczeniu trasy; błąd wyszukiwania – „Nie udało się wyszukać miejsca. Sprawdź połączenie z internetem.”; test w wersji 311 – 3 niepowodzenia
+- 313 `jz/patch313.py`, `pwt/t_v313.py`: „Co nowego” – wpis o nowych poleceniach głosowych
+- zmienione testy: `pwt/t_v295.py` (przyjmuje „Zapisano miejsce parkowania”), `pwt/t_v309.py` (komunikat o braku miejsca parkowania z podpowiedzią)
+- `pwt/xalts.py` – zrzuty tras alternatywnych do obejrzenia
+- regresja wersji 313: 90 testów (t_v313 … t_v231, t_core, t_hold, t_junc, t_v210, t_plates, t_gest, t_v213), 926 z 927 sprawdzeń – jedno niepowodzenie
+  w `t_v237` (położenie podpowiedzi 100 ms po zamknięciu ustawień, 3 px), w dwóch osobnych uruchomieniach 30/30; `pwt/x266soak.py tt` – 0 błędów;
+  `pwt/x281axe.py` w dzień i w nocy – 0 naruszeń
