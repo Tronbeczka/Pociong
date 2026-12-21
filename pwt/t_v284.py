@@ -14,8 +14,11 @@ async def main():
             q=await pg.evaluate(DLG)
             if q:break
             await pg.wait_for_timeout(500)
-        ix=[next((i for i,x in enumerate(q or []) if x.startswith(k)),-1) for k in ('Szukanie w ustawieniach','Słaba bateria','Lista „Przed nami”')]
-        t('po aktualizacji z 280: trzy nowości (szukanie w ustawieniach, bateria, czytnik ekranu), od najnowszej',q and min(ix)>=0 and ix==sorted(ix),(ix,q))
+        # (wersja 300) lista rośnie z każdą wersją – wpisy 281–283 sprawdzamy w tablicy NEWS, a okienko porównujemy z oczekiwaną listą z tej tablicy
+        nw=await pg.evaluate("()=>NEWS.filter(x=>x[0]>=281&&x[0]<=283).map(x=>x[0]+' '+x[1])")
+        t('wpisy 281–283: szukanie w ustawieniach, bateria, czytnik ekranu',[x[:3] for x in nw]==['283','282','281'] and nw[0].startswith('283 Szukanie w ustawieniach') and nw[1].startswith('282 Słaba bateria') and nw[2].startswith('281 Lista „Przed nami”'),nw)
+        exp=await pg.evaluate("()=>{const L=NEWS.filter(x=>x[0]>280).sort((a,b)=>b[0]-a[0]);return L.slice(0,7).map(x=>x[1]).concat(L.length>7?['…i więcej drobniejszych poprawek']:[])}")
+        t('po aktualizacji z 280: nowości od najnowszej (najwyżej 7 i „…więcej”)',q==exp,(q,exp))
         await pg.evaluate("()=>$('dlgOk').click()")
         await plan(pg,51.03,16.77)
         await pg.wait_for_function("()=>!!route&&!!endPt",timeout=40000)

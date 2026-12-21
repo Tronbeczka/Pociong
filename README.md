@@ -500,3 +500,24 @@ Każda wersja: `jz/patchNNN.py` (`python3 patchNNN.py poprzednia.html wynik.html
 - regresja wersji 287: 64 testy – 63 zaliczone, t_v239 po poprawce testu zaliczony; regresja wersji 293: t_v293 … t_v231, t_core, t_hold, t_junc, t_v210,
   t_plates, t_gest, t_v213 – 70 testów, 767/767 sprawdzeń; `pwt/x266soak.py tt` na wersji 293 – 0 błędów; `pwt/x281axe.py` na wersji 292 – w dzień
   0 naruszeń, w nocy jedno (kontrast „Dodaj”) – poprawione w 293
+
+## Wersje 294–300 – fotoradar z ograniczeniem, „pomoc” w poleceniach głosowych, panel historii, polszczyzna, „Gdzie jestem” przy przejeździe
+
+- 294 `jz/patch294.py`, `pwt/t_v294.py`: fotoradar i odcinkowy pomiar – w zapowiedzi ograniczenie z tagu maxspeed punktu albo relacji odcinka
+  („Za 300 metrów fotoradar. Ograniczenie do 50 kilometrów na godzinę.”), krótko „Fotoradar, limit 50”; bez danych – jak dotąd; napis „limit PL:urban” → „limit 50”
+- 295 `jz/patch295.py`, `pwt/t_v295.py`, `pwt/x295look.py`: „pomoc” / „co mogę powiedzieć” – okienko z przykładami poleceń i krótka odpowiedź głosem;
+  po niezrozumianym poleceniu „Nie rozumiem. Powiedz na przykład „gdzie jestem” albo „pomoc”.”; przycisk „Polecenia głosowe – przykłady” w „Głos i dźwięk”
+  (tylko gdy przeglądarka rozpoznaje mowę); „zaparkowałam” jak „zaparkowałem”
+- 296 `jz/patch296.py`, `pwt/t_v296.py`, `pwt/x296look.py`: historia, statystyki, podsumowanie jazdy – arkusz od dołu jak karta przejazdu (dotąd okno 70 px
+  od góry zasłaniało baner ze wskazówką); w poziomie panel po prawej
+- 297 `jz/patch297.py`, `pwt/t_v297.py`: liczby dziesiętne z przecinkiem („3,2 min”), „2 postoje / 5 postojów” zamiast „postoje/ów”
+- 298 `jz/patch298.py`, `pwt/t_v298.py`, `pwt/xintro.py`: wstęp – „żółta informacja z ostrzeżeniem” zamiast nieaktualnego „czerwonego paska”
+- 299 `jz/patch299.py`, `pwt/t_v299.py`: „Gdzie jestem” przy przejeździe (do 150 m) – wiersz z odległością i rodzajem przejazdu, przycisk karty awarii przejazdu,
+  wzmianka w udostępnianym tekście
+- 300 `jz/patch300.py`, `pwt/t_v300.py`: „Co nowego” dla 294–299
+- `pwt/xscreens.py` – zrzuty kilku ekranów do przeglądu (planer, tablica przejazdu, osiągnięcia, statystyki, historia)
+- zmienione testy: `pwt/t_v284.py`, `t_v291.py` (lista nowości rośnie – wpisy sprawdzane w tablicy NEWS, okienko z oczekiwaną listą z tej tablicy),
+  `pwt/t_v295.py` (liczba grup przykładów z tablicy VHELP), `pwt/t_v241.py` (przed „widokiem całej trasy” czeka na gotową trasę – przy zimnym starcie
+  liczyła się czasem dłużej niż 2,5 s i test bywał niestabilny; aplikacja bez zmian), `pwt/x281axe.py` (także „Gdzie jestem”, polecenia głosowe, historia)
+- regresja wersji 300: 77 testów (t_v300 … t_v231, t_core, t_hold, t_junc, t_v210, t_plates, t_gest, t_v213) – zaliczone, t_v241 po poprawce testu
+  3 razy z rzędu; `pwt/x266soak.py night` – 0 błędów; `pwt/x281axe.py` w dzień i w nocy – 0 naruszeń na 16 ekranach

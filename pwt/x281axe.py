@@ -36,6 +36,9 @@ async def main():
         await pg.evaluate("()=>{newsShow(0)}");await pg.wait_for_timeout(400);await scan(pg,'co nowego',acc);await pg.evaluate("()=>$('dlgOk').click()")
         if await pg.evaluate("()=>typeof showWhere==='function'"):
             await pg.evaluate("()=>{showWhere()}");await pg.wait_for_timeout(1500);await scan(pg,'gdzie jestem',acc);await pg.evaluate("()=>$('xBoardX').click()")
+        if await pg.evaluate("()=>typeof voiceHelp==='function'"):
+            await pg.evaluate("()=>{voiceHelp()}");await pg.wait_for_timeout(400);await scan(pg,'polecenia głosowe',acc);await pg.evaluate("()=>$('dlgOk').click()")
+        await pg.evaluate("()=>{$('hist').click()}");await pg.wait_for_timeout(400);await scan(pg,'historia',acc);await pg.evaluate("()=>{$('histbox').style.display='none'}")
         if await pg.evaluate("()=>!!$('sFind')"):
             await pg.evaluate("()=>{$('setfab').click()}");await pg.wait_for_timeout(300);await pg.fill('#sFind','głos');await pg.wait_for_timeout(300);await scan(pg,'szukaj w ustawieniach',acc);await pg.evaluate("()=>closeSettings()")
         await b.close()

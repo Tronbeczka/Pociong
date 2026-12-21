@@ -67,7 +67,7 @@ async def main():
         for zp in ('1','2.1'):
             b,pg,logs=await launch(p,lat=A[0],lon=A[1],app=APP,ls={'ortoOn':'false','zoomPref':zp})
             await goto(pg,A[0],A[1],hd=270,speed=0,zoom=1,tilt=50,wait=1200)
-            await plan(pg,B[0],B[1]);await pg.wait_for_timeout(2500)
+            await plan(pg,B[0],B[1]);await pg.wait_for_function("()=>!!route&&!!nav",timeout=40000);await pg.wait_for_timeout(2500)   # (wersja 301) najpierw gotowa trasa – przy zimnym starcie liczy się dłużej niż 2,5 s
             await pg.evaluate("()=>{try{$('pick').style.display='none'}catch(e){}$('ovBtn').click()}");await pg.wait_for_timeout(3500)
             res[zp]=await pg.evaluate("()=>({tgt:scaleTgt,ovw:!!ovw})")
             await b.close()
