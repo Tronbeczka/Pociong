@@ -1874,7 +1874,7 @@ body.night #xBoard #whFail{color:#ff8a80;box-shadow:inset 0 0 0 1.5px rgba(255,1
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 310</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 311</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -4271,6 +4271,12 @@ function viaSkip(v){   // Wersja 275: przystanek pominięty – głos i możliwo
   say('n0s'+route.sid+'_'+viaList.length,'Pominięto przystanek. Prowadzę dalej do '+(viaList.length?'kolejnego przystanku':'celu')+'.',[80],'Przystanek pominięty');
   evToast('📍 Pominięto przystanek',String(v.label||'Przystanek po drodze').slice(0,60),[['Wróć do przystanku',()=>pdAddStop({lat:v.lat,lon:v.lon},v.label||'przystanek')],['OK',()=>{}]],20000);
 }
+function kmSay(d,mr,gen){   // Wersja 311: odległość w zdaniu z jedną cyfrą po przecinku – „kilometr”, „1,4 kilometra”, „2 kilometry”, „12 kilometrów”, „800 metrów”
+  // (dotąd „1,0 kilometra”, „2,0 kilometra”); mr – zaokrąglenie metrów (10, 50, 100); gen – po „około” (dopełniacz): „około 2 kilometrów”, „około 1 kilometra”
+  mr=mr||10;const m=Math.round(d/mr)*mr;if(m<1000)return Math.max(mr,m)+' metrów';
+  const r=Math.round(d/100)/10;
+  return r%1?String(r).replace('.',',')+' kilometra':gen?r+(r===1?' kilometra':' kilometrów'):r===1?'kilometr':r+' '+kmhW(r);
+}
 function sayDist(d){   // odległość słownie – dowolna (farWords kończy się na 2 km)
   if(d<950)return Math.max(50,Math.round(d/50)*50)+' metrów';
   if(d<1250)return 'kilometr';
@@ -4745,7 +4751,7 @@ function earlyTrainWarn(p){
       if(rs)for(const r of rs){
         if(!r.passed&&r.eta>0&&r.eta-carEta<50&&carEta-r.eta<50+r.unc*.5){   // pociąg bywa spóźniony bardziej, niż wynika z danych – okno szersze w stronę „pociąg po nas”
           earlyAt[c.id]=Date.now();
-          say('e'+c.id,'Za '+(d>=1000?(d/1000).toFixed(1).replace('.',',')+' kilometra':Math.round(d/100)*100+' metrów')+' przejazd kolejowy. Według '+(r.q==='sched'?'rozkładu':'danych o pociągach')+' pociąg minie go mniej więcej wtedy, gdy tam dojedziemy. Proszę rozważyć zwolnienie.',[150,80,150],'Pociąg może być przy przejeździe');
+          say('e'+c.id,'Za '+kmSay(d,100)+' przejazd kolejowy. Według '+(r.q==='sched'?'rozkładu':'danych o pociągach')+' pociąg minie go mniej więcej wtedy, gdy tam dojedziemy. Proszę rozważyć zwolnienie.',[150,80,150],'Pociąg może być przy przejeździe');
           return;
         }
       }
@@ -4761,7 +4767,7 @@ function fatigue(p){
   if(drv.s>7200&&now-drv.said>1800000){
     drv.said=now;
     let near=null,nd=1e9;poi.forEach(x=>{if(x.kind==='toll')return;const d=dist(p.lat,p.lon,x.lat,x.lon);if(d<nd){nd=d;near=x}});
-    const where=near&&nd<15000?' Najbliżej jest '+(near.kind==='mop'?'miejsce obsługi podróżnych':near.kind==='fuel'?'stacja paliw':near.kind==='charge'?'ładowarka':'parking')+' za około '+(nd>=1000?(nd/1000).toFixed(1).replace('.',',')+' kilometra':Math.round(nd/100)*100+' metrów')+'.':'';
+    const where=near&&nd<15000?' Najbliżej jest '+(near.kind==='mop'?'miejsce obsługi podróżnych':near.kind==='fuel'?'stacja paliw':near.kind==='charge'?'ładowarka':'parking')+' za około '+kmSay(nd,100,1)+'.':'';
     say('rest','Jedziemy już ponad dwie godziny. Proszę rozważyć krótki postój.'+where,[150,100,150],'Proszę rozważyć postój');
   }
 }
@@ -6635,9 +6641,9 @@ async function evScanRoutes(){
 function etaText(){
   if(!route||!endPt)return null;
   const rem=Math.max(0,route.len-route.along),mins=Math.max(1,Math.round(routeRem(route)/60));
-  const km=rem>=995?(rem/1000).toFixed(1).replace('.',',')+' kilometra':Math.round(rem/10)*10+' metrów';
+  const km=kmSay(rem),r=Math.round(rem/100)/10,zw=Math.round(rem/10)*10<1000||r%1?'zostało':plF(r,'został','zostały','zostało');   // Wersja 311: „zostały 2 kilometry”, „został kilometr”
   const hh=Math.floor(mins/60),mm=mins%60,mw=n=>n+(n===1?' minuty':' minut'),tt=hh?hh+(hh===1?' godziny':' godzin')+(mm?' i '+mw(mm):''):mw(mins);   // „około 2 godzin i 5 minut”, „około 1 minuty” (wersja 284)
-  return 'Do celu zostało '+km+', około '+tt+'. Przyjazd o '+new Date(Date.now()+mins*60000).toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'})+'.';
+  return 'Do celu '+zw+' '+km+', około '+tt+'. Przyjazd o '+new Date(Date.now()+mins*60000).toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'})+'.';
 }
 function nearestX(max){
   const p=(typeof gpsOk!=='undefined'&&gpsOk)||last;if(!p)return null;let b=null,bd=max;
@@ -6911,10 +6917,10 @@ function voiceHelp(){
     }else if(/zgłoś|zgłosz|zglos/.test(t)&&/(ślisk|slisk|mgł|mgl|gołoled)/.test(t)){reportEvent('hazard');reply('Zgłaszam trudne warunki na drodze')
     }else if(/ile.*przejazd/.test(t)){
       const n=route&&route.xs?route.xs.filter(c=>{const rc=routeCross(c);return rc&&rc.off<20&&rc.along>route.along-15}).length:null;
-      reply(n==null?'Nie ma wyznaczonej trasy':n===0?'Na trasie nie zostały już przejazdy kolejowe':'Na trasie '+(n===1?'został 1 przejazd kolejowy':'zostało '+n+' '+((n%10>=2&&n%10<=4&&(n%100<10||n%100>=20))?'przejazdy kolejowe':'przejazdów kolejowych')))
+      reply(n==null?'Nie ma wyznaczonej trasy':n===0?'Na trasie nie zostały już przejazdy kolejowe':'Na trasie '+(n===1?'został 1 przejazd kolejowy':plF(n,'','zostały','zostało')+' '+plN(n,'','przejazdy kolejowe','przejazdów kolejowych')))
     }else if(/(ile do celu|jak daleko|kiedy dojad|ile jeszcze|ile czasu|czas dojazdu|kiedy (będę|bede|będziemy|bedziemy|dotrę|dotre|dotrzemy)|o (której|ktorej) (dojad|będę|bede|będziemy|bedziemy|dotrę|dotre|dotrzemy))/.test(t)&&!/(pociąg|pociag)/.test(t)){reply(etaText()||'Nie ma wyznaczonej trasy')   // Wersja 310: także „o której dojadę”, „kiedy będę na miejscu"
     }else if(/(następny przejazd|nastepny przejazd|najbliższy przejazd|najblizszy przejazd|przejazd kolejowy)/.test(t)){
-      const c=nearestX(3000);reply(c?'Najbliższy przejazd kolejowy za '+(c.d>=1000?(c.d/1000).toFixed(1).replace('.',',')+' kilometra':Math.round(c.d/10)*10+' metrów')+(c.nb?', bez zapór':''):'Nie widzę przejazdów kolejowych w pobliżu')
+      const c=nearestX(3000);reply(c?'Najbliższy przejazd kolejowy za '+kmSay(c.d)+(c.nb?', bez zapór':''):'Nie widzę przejazdów kolejowych w pobliżu')
     }else if(/(pogod|jaka jest temperatura)/.test(t)){
       reply(wxNow?'Teraz '+wxNow.t+' stopni, '+(wxNow.kd==='bez opadów'?'bez opadów':wxNow.kd)+'.'+(wxTxt?' Na trasie '+wxTxt+'.':''):'Nie mam jeszcze danych o pogodzie')
     }else if(/(zapamiętaj parking|zapamietaj parking|zaparkowałem|zaparkowalem|zaparkowałam|zaparkowalam)/.test(t)){saveParking();reply('Zapisano miejsce parkowania')
@@ -6928,7 +6934,7 @@ function voiceHelp(){
     else if(/(kiedy|następny|nastepny|najbliższy|najblizszy).*(pociąg|pociag)/.test(t)){
       const a0=route&&aheadList&&aheadList[0],c=a0?Object.assign({},a0.c,{d:a0.d}):nearestX(5000);   // z trasą: najbliższy przejazd przed nami
       if(!c){reply('Nie widzę przejazdów kolejowych w pobliżu');return}
-      const L=xDepartures(c),dd=c.d>=1000?(c.d/1000).toFixed(1).replace('.',',')+' kilometra':Math.round(c.d/10)*10+' metrów';
+      const L=xDepartures(c),dd=kmSay(c.d);
       if(L===null){reply('Rozkład jazdy jeszcze się wczytuje');return}
       const f=L.find(x=>x.t>nowT()-30);
       reply(f?'Przy najbliższym przejeździe, '+dd+' stąd, najbliższy pociąg będzie '+(m=>m<1?'za chwilę':m===1?'za minutę':'za '+plN(m,'minutę','minuty','minut'))(Math.max(0,Math.round((f.t-nowT())/60))):'Przy najbliższym przejeździe, '+dd+' stąd, przez trzy godziny nie ma pociągów')
@@ -8495,7 +8501,7 @@ function demUI(R){
   el.innerHTML='<div>'+t+'</div>'+svg;
 }
 setInterval(()=>{const el=$('relev');if(el&&el.firstChild&&!route)el.innerHTML=''},2000);   // trasa usunięta – znika też profil
-const demKmW=m=>{const k=m/1000;if(k<1)return Math.max(50,Math.round(m/50)*50)+' metrów';const r=Math.round(k*10)/10;if(Math.abs(r-Math.round(r))<.05){const q=Math.round(r);return q+(q===1?' kilometr':q<=4?' kilometry':' kilometrów')}return String(r).replace('.',',')+' kilometra'};
+const demKmW=m=>kmSay(m,50);   // Wersja 311: „przez kilometr”, „przez 22 kilometry” (dotąd „22 kilometrów”)
 var steepSaid={},demTc=null;
 function demTun(R,z){   // czy początek stromego zjazdu leży w tunelu (wg mapy)? Wtedy spadek jest pozorny: model terenu pokazuje górę nad tunelem
   const D=vecData;if(!D||!D.P||!D.P.tun)return false;
@@ -13985,7 +13991,7 @@ function xWhy(){
   if(!near||OWNER||X_LOG.probe){
     if(S&&S.cells.length)for(const c of S.cells){
       const f=c.v.filter(x=>!/ B w /.test(x)).join('; '),ago=ms=>ms<5400000?liveAgo(ms):ms<172800000?Math.round(ms/3600000)+' godz.':Math.round(ms/86400000)+' dni';
-      L.push('• komórka '+c.k+': '+(!c.via?'pobieranie…'+(f?' ('+f+')':''):c.via==='błąd'?'✗ '+f:/^brak/.test(c.via)?c.via:c.via.startsWith('kopia')?'kopia z urządzenia'+(c.age?' (sprzed '+ago(c.age)+')':'')+', '+c.n+' przejazdów – sieć: '+f:c.n+' przejazdów, '+(c.f?'pełna':'częściowa')+' ('+c.via+', '+sec(c.ms)+')'+(f?' – wcześniej: '+f:'')));
+      L.push('• komórka '+c.k+': '+(!c.via?'pobieranie…'+(f?' ('+f+')':''):c.via==='błąd'?'✗ '+f:/^brak/.test(c.via)?c.via:c.via.startsWith('kopia')?'kopia z urządzenia'+(c.age?' (sprzed '+ago(c.age)+')':'')+', '+plN(c.n,'przejazd','przejazdy','przejazdów')+' – sieć: '+f:plN(c.n,'przejazd','przejazdy','przejazdów')+', '+(c.f?'pełna':'częściowa')+' ('+c.via+', '+sec(c.ms)+')'+(f?' – wcześniej: '+f:'')));
     }
     if(bl)L.push(bl);
     const o=[...X_LOG.ov].reverse().find(x=>/^x2?\|/.test(x.tag));
@@ -14157,7 +14163,8 @@ async function fetchZip(st){
 const ttK=()=>window.__ttK||1;   // skala czasu (tylko testy)
 let ttFails=0,ttRetryAt=0,ttRollAt=0,ttStale=0;   // ttStale = doba (rrrrmmdd) starszego rozkładu, z którego korzystamy, gdy nie udało się pobrać świeżego
 const ymdMs=y=>Date.UTC(Math.floor(y/10000),Math.floor(y/100)%100-1,y%100);
-function ttStaleNote(){return ttStale?'rozkład jazdy sprzed '+Math.round((ymdMs(wToday())-ymdMs(ttStale))/864e5)+' dób – nie udało się pobrać nowszego':''}
+function dobW(n){return n===1?'1 doby':n+' dób'}   // Wersja 311: „sprzed 1 doby”, „sprzed 3 dób” (dotąd „sprzed 1 dób”)
+function ttStaleNote(){return ttStale?'rozkład jazdy sprzed '+dobW(Math.round((ymdMs(wToday())-ymdMs(ttStale))/864e5))+' – nie udało się pobrać nowszego':''}
 async function loadTimetable(force,roll){   // roll = zmiana doby w trakcie sesji: rozkład w pamięci urządzenia obejmuje też nową dobę, więc nie pobieramy go od nowa
   if(ttBusy)return;ttBusy=true;
   const st=t=>{$('gstat').textContent=t;const e=$('ttstat');if(e)e.textContent='Rozkład jazdy: '+t;if(!last&&!window.gpsErr)setBanner('warn','Import rozkładu',t)};
@@ -14189,7 +14196,7 @@ async function loadTimetable(force,roll){   // roll = zmiana doby w trakcie sesj
     ttFails=0;ttStale=stale;
     if(stale){   // starszy rozkład: nie zapisujemy gotowego wyniku jako „dzisiejszego”, a świeży rozkład próbujemy pobrać w tle
       ttRetryAt=Date.now()+60000*ttK();
-      st('gotowy, '+plN(d.trips.length,'kurs','kursy','kursów')+' – rozkład sprzed '+Math.round((ymdMs(today)-ymdMs(stale))/864e5)+' dób, próbuję pobrać nowszy');
+      st('gotowy, '+plN(d.trips.length,'kurs','kursy','kursów')+' – rozkład sprzed '+dobW(Math.round((ymdMs(today)-ymdMs(stale))/864e5))+', próbuję pobrać nowszy');
     }else{
       st('gotowy, '+plN(d.trips.length,'kurs','kursy','kursów')+' (dziś i jutro)'+(center?' w promieniu '+center.r/1000+' km':''));
       if(!old)try{await idbSet('gtfs',d)}catch(e){}
