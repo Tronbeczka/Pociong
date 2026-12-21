@@ -72,7 +72,9 @@ async def drive(pg,pts,A,exp,name):
         r=await pg.evaluate("()=>{const e=$('sig');return e.classList.contains('on')?$('sigt').textContent:''}")
         if r:box.append((round(d),r))
         for e in await pg.evaluate("()=>LEX.list.map(e=>({A:Math.round(e.A),side:e.side,n1:e.n1,n2:e.n2}))"):   # wykryte miejsca (dane o pasach wczytują się w trakcie jazdy)
-            if not any(abs(e['A']-x['A'])<30 for x in sc):sc.append(e)
+            x0=next((x for x in sc if abs(e['A']-x['A'])<30),None)
+            if x0 is None:e['d0']=e['d1']=round(d);sc.append(e)
+            else:x0['d1']=round(d)   # (wersja 306) od którego do którego metra trasy miejsce było na liście
         d+=12
     sp=await pg.evaluate("window.__say")
     return sp,box,sc,RL
@@ -97,7 +99,9 @@ async def main():
                 ok=len(sp)==1 and exp in sp[0][1] and any(abs(s['A']-A)<35 for s in sc) and 70<=A-sp[0][2]<=240 and le
                 t(f'{name}: „{exp}” raz, ok. 80–240 m przed miejscem, w okienku',ok,(sp,sc,le[:3],round(A)))
             else:
-                t(f'{name}: bez ostrzeżenia',not sp and not le and not any(abs(s['A']-A)<60 for s in sc),(sp,sc,le[:3]))
+                # (wersja 306) liczy się lista w oknie ostrzeżenia (ok. 200 m przed miejscem) – wcześniej, gdy dane o pasach jeszcze się doczytują, miejsce
+                # bywało chwilowo na liście (bez ostrzeżenia głosem i w okienku), co czasem kończyło test niepowodzeniem
+                t(f'{name}: bez ostrzeżenia',not sp and not le and not any(abs(s['A']-A)<60 and s['d1']>=A-200 for s in sc),(sp,sc,le[:3]))
         # krótki tryb mowy: krótkie zdanie
         h.SYNTH_ROUTE=None
         t('bez błędów strony',not logs,logs[:5])

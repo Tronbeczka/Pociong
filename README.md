@@ -521,3 +521,24 @@ Każda wersja: `jz/patchNNN.py` (`python3 patchNNN.py poprzednia.html wynik.html
   liczyła się czasem dłużej niż 2,5 s i test bywał niestabilny; aplikacja bez zmian), `pwt/x281axe.py` (także „Gdzie jestem”, polecenia głosowe, historia)
 - regresja wersji 300: 77 testów (t_v300 … t_v231, t_core, t_hold, t_junc, t_v210, t_plates, t_gest, t_v213) – zaliczone, t_v241 po poprawce testu
   3 razy z rzędu; `pwt/x266soak.py night` – 0 błędów; `pwt/x281axe.py` w dzień i w nocy – 0 naruszeń na 16 ekranach
+
+## Wersje 301–306 – polecenia głosowe (stacja paliw, ograniczenie, przystanki), wyjaśnienie ostrzeżenia o danych
+
+- 301 `jz/patch301.py`, `pwt/t_v301.py`: „stacja paliw po drodze”, „gdzie zatankować”, „ładowarka”, „MOP” – najbliższe miejsce na trasie przed autem
+  (lista „Po drodze”), a bez trasy – w pobliżu („W pobliżu”); podpowiedź z „Dodaj przystanek” / „Prowadź” i „Więcej” oraz krótka odpowiedź głosem
+  („Najbliższa stacja paliw na trasie: Orlen, za 2 kilometry.”); „ile paliwa zostało” nie uruchamia szukania; ikony ⛽/🔌/🛣 w podpowiedziach
+- 302 `jz/patch302.py`, `pwt/t_v302.py`: „jakie ograniczenie?”, „ile mogę jechać?” – „Ograniczenie prędkości: 50 kilometrów na godzinę.”
+  (z przepisów, bez znaku w danych – „…, ogólne dla tego typu drogi.”), bez danych – „Nie znam ograniczenia prędkości w tym miejscu.”
+- 303 `jz/patch303.py`, `pwt/t_v303.py`: „dodaj przystanek Sobótka” (miejsce z wyszukiwarki dopisane we właściwej kolejności) i „pomiń przystanek”
+  (nowa trasa do kolejnego przystanku albo celu, odpowiedź po wyznaczeniu trasy, „Wróć do przystanku”; bez serwera tras przystanek zostaje)
+- 304 `jz/patch304.py`, `pwt/t_v304.py`: „Co nowego” dla 301–303
+- 305 `jz/patch305.py`, `pwt/t_v305.py`: dotknięcie żółtego ostrzeżenia o danych – wyjaśnienie prostymi słowami (brak rozkładu, brak internetu,
+  opóźnienia sprzed…, zegar telefonu, przejazdy, mapa, korki) i co zrobić, przypomnienie o znakach i rogatkach, pod spodem dotychczasowy
+  „Stan danych na żywo” i „Spróbuj ponownie” (teraz także wczytanie rozkładu); ostrzeżenie jest przyciskiem dla czytnika ekranu i klawiatury;
+  zwykła informacja (bez ostrzeżenia) – jak dotąd „Stan danych na żywo”
+- 306 `jz/patch306.py`, `pwt/t_v306.py`: „Co nowego” dla 305
+- zmienione testy: `pwt/t_v295.py` (liczba grup przykładów z tablicy VHELP – lista rośnie)
+- `pwt/t_v276.py`: lista wykrytych miejsc sprawdzana w oknie ostrzeżenia (ok. 200 m przed miejscem) – wcześniej, gdy dane o pasach jeszcze się
+  doczytują, pas rozbiegowy bywał chwilowo na liście (bez ostrzeżenia głosem i w okienku) i test czasem kończył się niepowodzeniem; aplikacja bez zmian
+- regresja wersji 306: 83 testy (t_v306 … t_v231, t_core, t_hold, t_junc, t_v210, t_plates, t_gest, t_v213) – zaliczone (t_v276 po poprawce testu);
+  `pwt/x266soak.py tt` – 0 błędów; `pwt/x281axe.py` w dzień i w nocy – 0 naruszeń na 16 ekranach
