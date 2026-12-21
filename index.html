@@ -1855,7 +1855,7 @@ body.night #srchAlong .ls button.add,body.night #brwGo,body.night #xBoard button
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 293</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 294</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -6231,6 +6231,16 @@ function camParse(j){
   out.rels=rels;
   return out;
 }
+function camLim(c){   // Wersja 294: ograniczenie przy fotoradarze – tag maxspeed punktu albo relacji odcinkowego pomiaru (km/h albo null)
+  let v=null;try{v=c&&c.ms?parseMax(c.ms):null}catch(e){}
+  if(v==null&&c&&c.avg)for(const r of oppRels.values()){if(r.ms&&r.from.some(f=>dist(f.lat,f.lon,c.lat,c.lon)<60)){v=r.ms;break}}
+  return v>=5&&v<=140?Math.round(v):null;
+}
+function camSay(avg,dm,lim){   // pełna i krótka zapowiedź (wersja 294)
+  if(avg)return lim?['Za '+dm+' metrów odcinkowy pomiar prędkości. Ograniczenie do '+lim+' kilometrów na godzinę na całym odcinku.','Odcinkowy pomiar, limit '+lim]
+    :['Za '+dm+' metrów odcinkowy pomiar prędkości. Proszę zachować dozwoloną prędkość na całym odcinku.','Odcinkowy pomiar'];
+  return lim?['Za '+dm+' metrów fotoradar. Ograniczenie do '+lim+' kilometrów na godzinę.','Fotoradar, limit '+lim]:['Za '+dm+' metrów fotoradar. Proszę zachować dozwoloną prędkość.','Fotoradar'];
+}
 function camRebuild(){
   const m=new Map();for(const c of camCells.values())for(const x of c.list)if(!m.has(x.id))m.set(x.id,x);
   cams=[...m.values()];
@@ -6283,8 +6293,7 @@ function camTick(p){
     }
     camAl[c.id+stg]=1;if(!annOnce(c.avg?'avg':'cam',c.lat,c.lon,stg))continue;const dm=Math.round(d/50)*50;
     if(stg==='near'){say('cam'+c.id+'n',c.avg?'Odcinkowy pomiar prędkości.':'Fotoradar.',[150,80,150],c.avg?'Odcinkowy pomiar':'Fotoradar');break}
-    if(c.avg)say('cam'+c.id,'Za '+dm+' metrów odcinkowy pomiar prędkości. Proszę zachować dozwoloną prędkość na całym odcinku.',[150,80,150],'Odcinkowy pomiar');
-    else say('cam'+c.id,'Za '+dm+' metrów fotoradar. Proszę zachować dozwoloną prędkość.',[150,80,150],'Fotoradar');
+    {const q=camSay(c.avg,dm,camLim(c));say('cam'+c.id,q[0],[150,80,150],q[1])}   // Wersja 294: z ograniczeniem, gdy jest w danych
     break;
   }
 }
@@ -7083,7 +7092,7 @@ function signCheck(p){
   if(!best){if(lz){$('sigi').innerHTML=SIG_ICON[lz.ic];$('sigt').textContent=lz.txt;el.classList.add('on')}else el.classList.remove('on');return}
   const K=best.sg.kind,dd=Math.max(10,Math.round(best.d/10)*10);
   $('sigi').innerHTML=SIG_ICON[K];
-  $('sigt').textContent='Za '+dd+' m '+({stop:'znak STOP',give_way:'ustąp pierwszeństwa',camera:(best.sg.avg?'odcinkowy pomiar prędkości':'fotoradar')+(best.sg.ms?' · limit '+best.sg.ms:''),bump:'próg zwalniający',crossing:'przejście dla pieszych'})[K];
+  $('sigt').textContent='Za '+dd+' m '+({stop:'znak STOP',give_way:'ustąp pierwszeństwa',camera:(best.sg.avg?'odcinkowy pomiar prędkości':'fotoradar')+(camLim(best.sg)?' · limit '+camLim(best.sg):''),bump:'próg zwalniający',crossing:'przejście dla pieszych'})[K];
   el.classList.add('on');
   const now=Date.now();
   if($('sigsnd').checked){
@@ -7091,7 +7100,7 @@ function signCheck(p){
     if(annOnce(K==='camera'?(best.sg.avg?'avg':'cam'):K,best.sg.lat,best.sg.lon,stg)){
       sigSeen[best.sg.id]=now;chime(K==='stop'?'stop':'give_way');if(navigator.vibrate)try{navigator.vibrate(30)}catch(e){}
       if(K==='camera'&&stg==='near')speak(best.sg.avg?'Odcinkowy pomiar':'Fotoradar');
-      else if(K==='camera'){if(best.sg.avg)speak(vbose==='short'?'Odcinkowy pomiar':'Za '+dd+' metrów odcinkowy pomiar prędkości. Proszę zachować dozwoloną prędkość na całym odcinku.');else if(!playClip('camera',volRoad))speak(vbose==='short'?'Fotoradar':'Za '+dd+' metrów fotoradar. Proszę zachować dozwoloną prędkość.')}
+      else if(K==='camera'){const q=camSay(best.sg.avg,dd,camLim(best.sg));if(best.sg.avg)speak(vbose==='short'?q[1]:q[0]);else if(!playClip('camera',volRoad))speak(vbose==='short'?q[1]:q[0])}   // Wersja 294
       else if(K==='bump'){if(!playClip('bump',volRoad))speak(vbose==='short'?'Próg zwalniający':'Za '+dd+' metrów próg zwalniający. Proszę zwolnić.')}
     }
   }
