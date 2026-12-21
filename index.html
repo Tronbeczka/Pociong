@@ -1882,7 +1882,7 @@ body.night #dlg p .vht{color:#aab4c3}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 336</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 337</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -6907,8 +6907,8 @@ try{
 }
 
 // ---- Wersja 295: przykłady poleceń głosowych ----
-const VHELP=[['Jedź do domu','Jedź do pracy','Jak dojechać do Sky Tower?'],['Co przed nami?','Powtórz','Ile do celu?','Pokaż całą trasę','Czy jest szybsza trasa?'],['Gdzie jestem?','Kiedy najbliższy pociąg?','Najbliższy przejazd'],['Najbliższy szpital','Gdzie jest apteka?','Wezwij pomoc'],
-  ['Zgłoś korek','Zgłoś wypadek','Zgłoś awarię przejazdu'],['Stacja paliw po drodze','Jedź do najbliższej stacji','Ładowarka','Najbliższy MOP'],['Dodaj przystanek Sobótka','Pomiń przystanek'],['Jakie ograniczenie?','Ile mogę jechać?'],['Unikaj autostrad','Bez dróg płatnych'],['Gdzie zaparkować?','Zapamiętaj parking','Gdzie jest moje auto?'],['Wycisz','Wycisz nawigację','Włącz głos'],['Tryb nocny','Przybliż','Zakończ trasę','Anuluj']];
+const VHELP=[['Jedź do domu','Jedź do pracy','Jak dojechać do Sky Tower?'],['Co przed nami?','Powtórz','Ile do celu?','Czy są korki?','Pokaż całą trasę','Czy jest szybsza trasa?'],['Gdzie jestem?','Kiedy najbliższy pociąg?','Najbliższy przejazd'],['Najbliższy szpital','Gdzie jest apteka?','Wezwij pomoc'],
+  ['Zgłoś korek','Zgłoś wypadek','Zgłoś awarię przejazdu'],['Stacja paliw po drodze','Jedź do najbliższej stacji','Ładowarka','Najbliższy MOP'],['Dodaj przystanek Sobótka','Pomiń przystanek'],['Jakie ograniczenie?','Jak szybko jadę?','Czy są fotoradary?'],['Unikaj autostrad','Bez dróg płatnych'],['Gdzie zaparkować?','Zapamiętaj parking','Gdzie jest moje auto?'],['Głośniej','Ciszej','Wycisz','Wycisz nawigację','Włącz głos'],['Tryb nocny','Przybliż','Zakończ trasę','Anuluj']];
 const VHT=['Dokąd jechać','W czasie jazdy','Gdzie jestem i przejazdy','W nagłej sytuacji','Zgłoszenia dla innych kierowców','Po drodze','Przystanki',
   'Ograniczenia prędkości','Unikanie dróg','Parkowanie','Dźwięk','Mapa i trasa'];   // Wersja 336: nazwy grup przykładów (kolejność jak w VHELP)
 function voiceHelp(){
@@ -6936,20 +6936,20 @@ function voiceHelp(){
      if(a&&/\s(do|na)\s/.test(t.slice(0,a.index))){const k=/autostrad/.test(a[1])?'mw':'toll',el=$(k==='mw'?'avMw':'avToll');opts[k]=true;if(el)el.checked=true;try{localStorage.setItem('opts',JSON.stringify(opts))}catch(e){}
        t=t.slice(0,a.index);raw=raw.slice(0,a.index);reply('Unikam '+(k==='mw'?'autostrad':'dróg płatnych')+'.')}}
     let m;
-    if((m=t.match(/^(?:(?:jedź|jedz|prowadź|prowadz|nawiguj|zawieź|zawiez|zaprowadź|zaprowadz)\s+(?:mnie\s+)?|jak\s+(?:dojechać|dojechac|dojadę|dojade|dotrzeć|dotrzec)\s+|(?:chcę|chce)\s+(?:jechać|jechac|pojechać|pojechac|dojechać|dojechac|wrócić|wrocic)\s+|(?:wyznacz|pokaż|pokaz)\s+(?:mi\s+)?(?:trasę|trase|drogę|droge)\s+|(?:trasa|droga|nawigacja)\s+|(?:wracam|wracamy)\s+)(?:do\s+)?(domu|dom|pracy|praca)$/))){   // Wersja 319: także „jak dojechać do domu”, „chcę wrócić do domu”, „wracamy do domu”
+    if((m=t.match(/^(?:(?:jedź|jedz|prowadź|prowadz|nawiguj|zawieź|zawiez|zaprowadź|zaprowadz|zabierz)\s+(?:mnie\s+)?|jak\s+(?:dojechać|dojechac|dojadę|dojade|dotrzeć|dotrzec)\s+|(?:chcę|chce)\s+(?:jechać|jechac|pojechać|pojechac|dojechać|dojechac|wrócić|wrocic)\s+|(?:wyznacz|pokaż|pokaz)\s+(?:mi\s+)?(?:trasę|trase|drogę|droge)\s+|(?:trasa|droga|nawigacja)\s+|(?:wracam|wracamy)\s+)(?:do\s+)?(domu|dom|pracy|praca)$/))){   // Wersja 319: także „jak dojechać do domu”, „chcę wrócić do domu”, „wracamy do domu”
       const home=/^dom/.test(m[1]),pl=home?places.home:places.work,nm=home?'domu':'pracy';
       if(!pl){reply('Adres '+nm+' nie jest zapisany. Zapisz go w planerze trasy.');return}
       reply('Prowadzę do '+nm);pickDest({label:pl.label,lat:pl.lat,lon:pl.lon});F.from.el.value='';F.from.pt=null;
       let ok=false;try{ok=await planRoute()}catch(e){}reply(ok?'Trasa do '+nm+' gotowa':'Nie udało się wyznaczyć trasy.');if(ok)voiceGo();   // Wersja 325: rusza sama po 8 s   // Wersja 312: także gdy planer zwróci błąd (dotąd cisza)
-    }else if(/^(?:(?:jedź|jedz|prowadź|prowadz|nawiguj|zawieź|zawiez|zaprowadź|zaprowadz)\s+(?:mnie\s+)?|jak\s+(?:dojechać|dojechac|dojadę|dojade|dotrzeć|dotrzec)\s+|(?:chcę|chce)\s+(?:jechać|jechac|pojechać|pojechac|dojechać|dojechac|wrócić|wrocic)\s+|(?:wyznacz|pokaż|pokaz)\s+(?:mi\s+)?(?:trasę|trase|drogę|droge)\s+|(?:trasa|droga|nawigacja)\s+|(?:wracam|wracamy)\s+)do\s+(?:mojego\s+|zaparkowanego\s+)?(?:auta|samochodu)$|gdzie\s+(?:jest\s+|stoi\s+)?(?:moje\s+|mój\s+|moj\s+)?(?:auto|samochód|samochod)\b|gdzie\s+zaparkował|gdzie\s+zaparkowal|znajdź\s+(?:moje\s+|mój\s+)?(?:auto|samochód)|znajdz\s+(?:moje\s+|moj\s+)?(?:auto|samochod)|zaparkowan\S*\s+(?:auto|samochód|samochod)\b|^(?:moje|mój|moj)\s+(?:auto|samochód|samochod)$/.test(t)){   // Wersja 310: zaparkowane auto („prowadź do auta” szukało dotąd miejsca o nazwie „auta”)
+    }else if(/^(?:(?:jedź|jedz|prowadź|prowadz|nawiguj|zawieź|zawiez|zaprowadź|zaprowadz|zabierz)\s+(?:mnie\s+)?|jak\s+(?:dojechać|dojechac|dojadę|dojade|dotrzeć|dotrzec)\s+|(?:chcę|chce)\s+(?:jechać|jechac|pojechać|pojechac|dojechać|dojechac|wrócić|wrocic)\s+|(?:wyznacz|pokaż|pokaz)\s+(?:mi\s+)?(?:trasę|trase|drogę|droge)\s+|(?:trasa|droga|nawigacja)\s+|(?:wracam|wracamy)\s+)do\s+(?:mojego\s+|zaparkowanego\s+)?(?:auta|samochodu)$|gdzie\s+(?:jest\s+|stoi\s+)?(?:moje\s+|mój\s+|moj\s+)?(?:auto|samochód|samochod)\b|gdzie\s+zaparkował|gdzie\s+zaparkowal|znajdź\s+(?:moje\s+|mój\s+)?(?:auto|samochód)|znajdz\s+(?:moje\s+|moj\s+)?(?:auto|samochod)|zaparkowan\S*\s+(?:auto|samochód|samochod)\b|^(?:moje|mój|moj)\s+(?:auto|samochód|samochod)$/.test(t)){   // Wersja 310: zaparkowane auto („prowadź do auta” szukało dotąd miejsca o nazwie „auta”)
       const P=LSget('park',null),p=last;if(!P){reply('Brak zapisanego miejsca parkowania. Po zaparkowaniu powiedz „zapamiętaj parking”.')}
       else if(route&&!window.preview){reply(p?'Zaparkowane auto jest '+sayDist(dist(p.lat,p.lon,P.lat,P.lon))+' stąd.':'Zaparkowane auto pokażę po zakończeniu trasy.')}   // w czasie jazdy tylko odległość: podgląd miejsca kończy trasę
       else{reply('Pokazuję zaparkowane auto');enterBrowse({title:'Zaparkowane auto',sub:'',label:'Zaparkowane auto',lat:P.lat,lon:P.lon})}
-    }else if((m=t.match(/^(?:(?:jedź|jedz|prowadź|prowadz|nawiguj|zawieź|zawiez|zaprowadź|zaprowadz)\s+(?:mnie\s+)?|jak\s+(?:dojechać|dojechac|dojadę|dojade|dotrzeć|dotrzec)\s+|(?:chcę|chce)\s+(?:jechać|jechac|pojechać|pojechac|dojechać|dojechac|wrócić|wrocic)\s+|(?:wyznacz|pokaż|pokaz)\s+(?:mi\s+)?(?:trasę|trase|drogę|droge)\s+|(?:trasa|droga|nawigacja)\s+|(?:wracam|wracamy)\s+)(?:do|na)\s+(?:(?:najbliższ|najblizsz|jakiejś|jakiejs|jakiegoś|jakiegos|jakiś|jakis)\S*\s+)?(stacj\S*(?:\s+(?:paliw|benzynow\S*|ładowania|ladowania))?|cpn|ładowark\S*|ladowark\S*|parking\S*|mop\S*)$/))){   // Wersja 310: „jedź do najbliższej stacji paliw” – od razu (dotąd adres „najbliższej stacji paliw” w wyszukiwarce)
+    }else if((m=t.match(/^(?:(?:jedź|jedz|prowadź|prowadz|nawiguj|zawieź|zawiez|zaprowadź|zaprowadz|zabierz)\s+(?:mnie\s+)?|jak\s+(?:dojechać|dojechac|dojadę|dojade|dotrzeć|dotrzec)\s+|(?:chcę|chce)\s+(?:jechać|jechac|pojechać|pojechac|dojechać|dojechac|wrócić|wrocic)\s+|(?:wyznacz|pokaż|pokaz)\s+(?:mi\s+)?(?:trasę|trase|drogę|droge)\s+|(?:trasa|droga|nawigacja)\s+|(?:wracam|wracamy)\s+)(?:do|na)\s+(?:(?:najbliższ|najblizsz|jakiejś|jakiejs|jakiegoś|jakiegos|jakiś|jakis)\S*\s+)?(stacj\S*(?:\s+(?:paliw|benzynow\S*|ładowania|ladowania))?|cpn|ładowark\S*|ladowark\S*|parking\S*|mop\S*)$/))){   // Wersja 310: „jedź do najbliższej stacji paliw” – od razu (dotąd adres „najbliższej stacji paliw” w wyszukiwarce)
       reply(await pdGoVoice(/(ładow|ladow)/.test(m[1])?'charge':/^parking/.test(m[1])?'parking':/^mop/.test(m[1])?'mop':'fuel'))
-    }else if((m=t.match(/^(?:(?:jedź|jedz|prowadź|prowadz|nawiguj|zawieź|zawiez|zaprowadź|zaprowadz)\s+(?:mnie\s+)?|jak\s+(?:dojechać|dojechac|dojadę|dojade|dotrzeć|dotrzec)\s+|(?:chcę|chce)\s+(?:jechać|jechac|pojechać|pojechac|dojechać|dojechac|wrócić|wrocic)\s+|(?:wyznacz|pokaż|pokaz)\s+(?:mi\s+)?(?:trasę|trase|drogę|droge)\s+|(?:trasa|droga|nawigacja)\s+|(?:wracam|wracamy)\s+)(?:do|na)\s+(?:(?:najbliższ|najblizsz|jakiegoś|jakiegos|jakiejś|jakiejs)\S*\s+)?(szpital\S*|apte\S*|sor)$/))){   // Wersja 334
+    }else if((m=t.match(/^(?:(?:jedź|jedz|prowadź|prowadz|nawiguj|zawieź|zawiez|zaprowadź|zaprowadz|zabierz)\s+(?:mnie\s+)?|jak\s+(?:dojechać|dojechac|dojadę|dojade|dotrzeć|dotrzec)\s+|(?:chcę|chce)\s+(?:jechać|jechac|pojechać|pojechac|dojechać|dojechac|wrócić|wrocic)\s+|(?:wyznacz|pokaż|pokaz)\s+(?:mi\s+)?(?:trasę|trase|drogę|droge)\s+|(?:trasa|droga|nawigacja)\s+|(?:wracam|wracamy)\s+)(?:do|na)\s+(?:(?:najbliższ|najblizsz|jakiegoś|jakiegos|jakiejś|jakiejs)\S*\s+)?(szpital\S*|apte\S*|sor)$/))){   // Wersja 334
       reply(await nb2Voice(/^apte/.test(m[1])?'pharm':'hosp',true))
-    }else if((m=t.match(/^(?:(?:jedź|jedz|prowadź|prowadz|nawiguj|zawieź|zawiez|zaprowadź|zaprowadz)\s+(?:mnie\s+)?|jak\s+(?:dojechać|dojechac|dojadę|dojade|dotrzeć|dotrzec)\s+|(?:chcę|chce)\s+(?:jechać|jechac|pojechać|pojechac|dojechać|dojechac|wrócić|wrocic)\s+|(?:wyznacz|pokaż|pokaz)\s+(?:mi\s+)?(?:trasę|trase|drogę|droge)\s+|(?:trasa|droga|nawigacja)\s+|(?:wracam|wracamy)\s+)(?:do|na)\s+(.+)/))){   // Wersja 310: także „zawieź mnie do …”, „jedź na lotnisko”; 319: „jak dojechać do …”, „wyznacz trasę do …”
+    }else if((m=t.match(/^(?:(?:jedź|jedz|prowadź|prowadz|nawiguj|zawieź|zawiez|zaprowadź|zaprowadz|zabierz)\s+(?:mnie\s+)?|jak\s+(?:dojechać|dojechac|dojadę|dojade|dotrzeć|dotrzec)\s+|(?:chcę|chce)\s+(?:jechać|jechac|pojechać|pojechac|dojechać|dojechac|wrócić|wrocic)\s+|(?:wyznacz|pokaż|pokaz)\s+(?:mi\s+)?(?:trasę|trase|drogę|droge)\s+|(?:trasa|droga|nawigacja)\s+|(?:wracam|wracamy)\s+)(?:do|na)\s+(.+)/))){   // Wersja 310: także „zawieź mnie do …”, „jedź na lotnisko”; 319: „jak dojechać do …”, „wyznacz trasę do …”
       const q=raw.length===t.length?raw.slice(raw.length-m[1].length):m[1];   // Wersja 323: nazwa z wielkimi literami („Sky Tower”)
       reply('Szukam: '+q);
       let l;try{l=await geocode(q)}catch(e){reply('Nie udało się wyszukać miejsca. Sprawdź połączenie z internetem.');return}   // Wersja 312
@@ -6957,15 +6957,20 @@ function voiceHelp(){
       F.to.el.value=l[0].label;F.to.pt={lat:l[0].lat,lon:l[0].lon,label:l[0].label};
       let ok=false;try{ok=await planRoute()}catch(e){}
       reply(ok?'Trasa do: '+(l[0].title||l[0].label):'Nie udało się wyznaczyć trasy.');if(ok)voiceGo();   // Wersja 325: rusza sama po 8 s   // Wersja 312: „Trasa do: …” tylko po wyznaczeniu trasy
-    }else if(/(gdzie jestem|gdzie jesteśmy|gdzie jestesmy|moja lokalizacja|moja pozycja|gdzie się znajduję|gdzie sie znajduje)/.test(t)){   // Wersja 289
+    }else if(/(gdzie jestem|gdzie ja jestem|gdzie jesteśmy|gdzie jestesmy|moja lokalizacja|moja pozycja|gdzie się znajduję|gdzie sie znajduje|jaka to (ulica|droga)|co to za (ulica|droga)|jak się nazywa ta (ulica|droga)|jak sie nazywa ta (ulica|droga)|na jakiej (jestem |jesteśmy |jestesmy |jedziemy )?(drodze|ulicy))/.test(t)){   // Wersja 289
       const q=showWhere();if(!q){reply('Nie mam jeszcze pozycji GPS');return}
       const a=await Promise.race([q.pr,new Promise(r=>setTimeout(()=>r(''),5000))]);
       reply((a?'Jesteś przy: '+a+'. ':'')+(q.w.road?'Droga '+q.w.road.replace(/ · /g,', ')+(q.w.dir?', kierunek '+q.w.dir:'')+'. ':'')+'Współrzędne są na ekranie.')
-    }else if(/(stacj\w* (paliw|benzyn)|zatankowa|tankowa|benzyn|paliw|ładowar|ladowar|naładowa|naladowa|\bmop\b|mopy|mopie|miejsc\w* obsługi|miejsc\w* obslugi)/.test(t)&&!/(^|\s)(ile|zostało|zostalo|zasięg|zasieg)(\s|$)/.test(t)){   // Wersja 301 („ile paliwa zostało” – to nie szukanie stacji)
+    }else if(/(stacj\w* (paliw|benzyn)|zatankowa|tankowa|benzyn|paliw|ładowar|ladowar|naładowa|naladowa|\bmop\b|mopy|mopie|miejsc\w* obsługi|miejsc\w* obslugi|najbliższ\S* stacj|najblizsz\S* stacj|^stacja$)/.test(t)&&!/(^|\s)(ile|zostało|zostalo|zasięg|zasieg)(\s|$)/.test(t)&&!/(kolej|pkp|pociąg|pociag|dworzec|metra)/.test(t)){   // Wersja 301 („ile paliwa zostało” – to nie szukanie stacji)
       reply(await pdVoice(/(ładowar|ladowar|naładowa|naladowa)/.test(t)?'charge':/(\bmop\b|mopy|mopie|obsługi|obslugi)/.test(t)?'mop':'fuel'))
     }else if(/(ograniczeni\w* prędko|ograniczeni\w* predko|jakie (jest )?ograniczenie|jaki (jest )?limit|ile (mogę|moge) jechać|ile (mogę|moge) jechac|dozwolon\w* prędko|dozwolon\w* predko)/.test(t)){   // Wersja 302
       const on=limV!=null&&Date.now()-limShow<10000;
       reply(on?'Ograniczenie prędkości: '+limV+' kilometrów na godzinę'+(limImp?', ogólne dla tego typu drogi.':'.'):'Nie znam ograniczenia prędkości w tym miejscu.')
+    }else if(/(jak szybko jad|z jaką prędkością|z jaka predkoscia|jaka (jest )?(moja |nasza )?prędkość|jaka (jest )?(moja |nasza )?predkosc|^prędkość$|^predkosc$)/.test(t)){reply(speedVoice())   // Wersja 337
+    }else if(/((któr|ktor)\S* (jest )?godzin|jaka (jest )?godzina|^godzina$)/.test(t)){reply('Jest '+new Date().toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'})+'.')
+    }else if(/(fotoradar|odcinkow\S* pomiar|kamer\S* (prędkości|predkosci)|\bradar)/.test(t)&&!/(pogod|opad|deszcz|burz)/.test(t)){reply(camVoice())
+    }else if(/^(głośniej|glosniej|podgłoś|podglos|zwiększ głośność|zwieksz glosnosc|głośniej proszę|glosniej prosze)$/.test(t)){const ok=volStep(1);show(ok?'Głośniej':'Głośność jest już największa');speak.force=true;speak(ok?'Głośniej.':'Głośność jest już największa. Możesz zwiększyć głośność multimediów w telefonie.',volNav);speak.force=false
+    }else if(/^(ciszej|przycisz|zmniejsz głośność|zmniejsz glosnosc|ciszej proszę|ciszej prosze)$/.test(t)){const ok=volStep(-1);show(ok?'Ciszej':'Głośność jest już najmniejsza');speak.force=true;speak(ok?'Ciszej.':'Głośność jest już najmniejsza. Możesz wyciszyć wskazówki: powiedz „wycisz nawigację”.',volNav);speak.force=false
     }else if(/(pomiń|pomin|omiń|omin|usuń|usun|opuść|opusc)\s+(najbliższy |następny |nastepny |najblizszy |ten )?(przystanek|postój|postoj)/.test(t)){   // Wersja 303
       if(!route||window.preview){reply('Nie ma wyznaczonej trasy.');return}
       if(!viaList.length){reply('Na trasie nie ma przystanku do pominięcia.');return}
@@ -6977,7 +6982,7 @@ function voiceHelp(){
       try{const l=await geocode(m[1]);if(!l.length){reply('Nie znaleziono takiego miejsca');return}
         const nm=l[0].title||l[0].label;reply('Dodaję przystanek: '+nm);pdAddStop({lat:l[0].lat,lon:l[0].lon},nm);
       }catch(e){reply('Nie udało się znaleźć miejsca')}
-    }else if(/(powtórz|powtorz|jeszcze raz)/.test(t)){reply(navRepeatTxt()||'Nie ma wyznaczonej trasy')   // Wersja 269
+    }else if(/(powtórz|powtorz|jeszcze raz|następny manewr|nastepny manewr|co teraz|gdzie (teraz )?(skręcam|skrecam|skręcić|skrecic)|kiedy (skręcam|skrecam|skręcić|skrecic)|gdzie (mam )?(jechać|jechac)|którędy|ktoredy)/.test(t)){reply(navRepeatTxt()||'Nie ma wyznaczonej trasy')   // Wersja 269
     }else if(/(co (jest )?przed nami|co dalej|lista manewr|pokaż wskazówki|pokaz wskazowki|pokaż listę|pokaz liste)/.test(t)){   // Wersja 269
       if(!route||!nav){reply('Nie ma wyznaczonej trasy');return}
       stepListOpen();reply(aheadSay(3)||'Przed nami już tylko cel podróży')
@@ -7000,8 +7005,9 @@ function voiceHelp(){
     }else if(/((możesz|mozesz|wolno|pozwól|pozwol|zezwól|zezwol)\s+(\S+\s+)?(płatn|platn)|(płatne|platne) (dozwolone|są dozwolone|mogą być|moga byc))/.test(t)){reply(await optVoice('toll',false))
     }else if(/(szybsz\S* (trasa|trasę|trase|drog\S*)|przelicz\S* (trasę|trase|drogę|droge)|om(iń|in|inąć|inac) kor(ek|ki)|lepsz\S* (trasa|trasę|trase|drog\S*))/.test(t)){   // Wersja 329
       reply('Sprawdzam trasy…');reply(await fasterAsk())
-    }else if(/(ile do celu|jak daleko|kiedy dojad|ile jeszcze|ile czasu|czas dojazdu|kiedy (będę|bede|będziemy|bedziemy|dotrę|dotre|dotrzemy)|o (której|ktorej) (dojad|będę|bede|będziemy|bedziemy|dotrę|dotre|dotrzemy))/.test(t)&&!/(pociąg|pociag)/.test(t)){reply(etaText()||'Nie ma wyznaczonej trasy')   // Wersja 310: także „o której dojadę”, „kiedy będę na miejscu"
-    }else if(/(następny przejazd|nastepny przejazd|najbliższy przejazd|najblizszy przejazd|przejazd kolejowy)/.test(t)){
+    }else if(/(korek|korki|korków|korkow|zator|natężeni\S* ruchu|nateżeni\S* ruchu|jaki (jest )?ruch|jak (jest )?(z )?ruchem)/.test(t)){reply(jamVoice())   // Wersja 337
+    }else if(/(ile (\S+ )?do celu|jak daleko|kiedy dojad|ile jeszcze|ile czasu|czas dojazdu|kiedy (będę|bede|będziemy|bedziemy|dotrę|dotre|dotrzemy)|o (której|ktorej) (dojad|będę|bede|będziemy|bedziemy|dotrę|dotre|dotrzemy))/.test(t)&&!/(pociąg|pociag)/.test(t)){reply(etaText()||'Nie ma wyznaczonej trasy')   // Wersja 310: także „o której dojadę”, „kiedy będę na miejscu"
+    }else if(/(następny przejazd|nastepny przejazd|najbliższy przejazd|najblizszy przejazd|przejazd kolejowy|^przejazd$|^przejazdy$|gdzie (jest )?przejazd)/.test(t)){
       const c=nearestX(3000);reply(c?'Najbliższy przejazd kolejowy za '+kmSay(c.d)+(c.nb?', bez zapór':''):'Nie widzę przejazdów kolejowych w pobliżu')
     }else if(/(pogod|jaka jest temperatura)/.test(t)){
       reply(wxNow?'Teraz '+wxNow.t+' '+plF(wxNow.t,'stopień','stopnie','stopni')+', '+(wxNow.kd==='bez opadów'?'bez opadów':wxNow.kd)+'.'+(wxTxt?' Na trasie '+wxTxt+'.':''):'Nie mam jeszcze danych o pogodzie')
@@ -8403,6 +8409,42 @@ async function optVoice(k,on){   // Wersja 333: unikanie autostrad / dróg płat
     return lead+' Nowa trasa jest gotowa.';
   }catch(e){return lead+' Nie udało się wyznaczyć nowej trasy – prowadzę dalej jak dotąd.'}
   finally{rerouting=false;if(route)try{navUpdate()}catch(e){}}
+}
+function jamVoice(){   // Wersja 337: „czy są korki?”
+  if(!route||window.preview||window.browse)return 'Nie ma wyznaczonej trasy.';
+  if(!route.jam)return 'Brak danych o ruchu na tej trasie.';
+  const L=slJams(route),al=route.along||0,dl=route.delay>=120?' Opóźnienie około '+Math.round(route.delay/60)+' minut.':'';
+  if(!L.length)return 'Na trasie przed nami nie ma korków.'+dl;
+  const j=L[0],m=L.length-1,left='około '+kmSay(j.len,50,1);
+  const first=j.al-al<100?'Jedziemy w korku, jeszcze '+left+'.':'Korek za '+kmSay(j.al-al,50)+', na odcinku '+left+'.';
+  return first+(m?' Dalej na trasie jeszcze '+(m===1?'jeden korek':plN(m,'korek','korki','korków'))+'.':'')+dl;
+}
+function camVoice(){   // Wersja 337: „czy są fotoradary?”
+  if(!$('camShow').checked)return 'Fotoradary są wyłączone w ustawieniach mapy.';
+  const nm=c=>c.avg?'Odcinkowy pomiar prędkości':'Fotoradar',lim=v=>v?', ograniczenie '+v+' '+kmhW(v)+' na godzinę':'';
+  if(route&&!window.preview&&!window.browse){
+    const L=slCams(route),al=route.along||0;if(!L.length)return 'Na trasie przed nami nie ma fotoradarów.';
+    const c=L[0];return nm(c)+' za '+kmSay(c.al-al,50)+lim(c.lim)+'.'+(L.length>1?' Na trasie '+plF(L.length,'jest','są','jest')+' '+plN(L.length,'fotoradar','fotoradary','fotoradarów')+'.':'');
+  }
+  const p=(typeof gpsOk!=='undefined'&&gpsOk)||last;if(!p)return 'Nie mam jeszcze pozycji GPS.';
+  const mv=(p.speed||0)>2&&lastH!=null;let best=null,bd=2500;
+  for(const c of cams){if(c.role==='to')continue;const d=dist(p.lat,p.lon,c.lat,c.lon);if(d>=bd)continue;
+    if(mv&&(angDiff(bear(p.lat,p.lon,c.lat,c.lon),lastH)>45||(c.dir!=null&&angDiff(c.dir,lastH)>70)))continue;
+    bd=d;best=c}
+  if(!best)return mv?'Przed nami nie ma fotoradarów.':'W pobliżu nie ma fotoradarów.';
+  return nm(best)+(mv?' za '+kmSay(bd,50):' '+kmSay(bd,50)+' stąd')+lim(/^\d+$/.test(String(best.ms||''))?+best.ms:null)+'.';
+}
+function speedVoice(){   // Wersja 337: „jak szybko jadę?”
+  const p=typeof gpsOk!=='undefined'&&gpsOk;if(!p)return 'Nie mam jeszcze pozycji GPS.';
+  const v=Math.round((p.speed||0)*3.6),on=limV!=null&&Date.now()-limShow<10000;
+  return (v<3?'Stoimy.':'Jedziemy '+v+' '+kmhW(v)+' na godzinę.')+(on?' Ograniczenie: '+limV+'.':'');
+}
+function volStep(dir){   // Wersja 337: „głośniej” (wszystkie głośności) / „ciszej” (wskazówki i komunikaty drogowe – ostrzeżenia o pociągach bez zmian)
+  let ch=false;
+  for(const id of dir>0?['volTrain','volNav','volRoad']:['volNav','volRoad']){const e=$(id);if(!e)continue;
+    const v=Math.max(3,Math.min(10,Math.round(+e.value||9)+dir));if(v!==+e.value)ch=true;e.value=v;const f=v/10;
+    if(id==='volTrain')volTrain=f;else if(id==='volNav')volNav=f;else volRoad=f;try{localStorage.setItem(id,f)}catch(e){}}
+  return ch;
 }
 async function fasterAsk(){   // Wersja 329: sprawdzenie na prośbę kierowcy (głos) – tekst odpowiedzi; szybsza o ≥ 2 min – od razu nowa trasa
   if(!route||!endPt||window.preview||window.browse)return 'Nie ma wyznaczonej trasy.';
