@@ -2052,7 +2052,7 @@ body.night #dlg p .vht{color:#aab4c3}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 401</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 402</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -16052,7 +16052,7 @@ function ortoLeaf(){   // tryb kafelków (Leaflet): zdjęcia nad mapą OSM (poza
     if(p){try{p[1]()}catch(er){}
       if(exitT){exitT=0;try{if(/Wstecz jeszcze raz/.test($('evT1').textContent))$('evToast').style.display='none'}catch(er){}}}   // Wersja 384: Wstecz zamknęło okno – wyjście znów dopiero po komunikacie
     else{exitT=Date.now()+3000;try{evToast('Naciśnij Wstecz jeszcze raz, aby zamknąć aplikację',watchId!=null?'Ostrzeżenia o pociągach przestaną działać.':'',null,3000)}catch(er){}}
-    setTimeout(sync,60);
+    try{sync()}catch(er){}setTimeout(sync,60);   // Wersja 402: od razu (i jeszcze raz po chwili, gdy okno zamyka się z animacją)
   });
   setInterval(sync,350);window.backSync=sync;
   window.backClose=()=>{const p=P.find(q=>{if(q[2])return false;try{return q[0]()}catch(e){return false}});if(!p)return false;try{p[1]()}catch(e){}setTimeout(sync,60);return true};   // Wersja 353: „zamknij” głosem
