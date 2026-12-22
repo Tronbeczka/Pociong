@@ -16,7 +16,10 @@ async def main():
             await pg.wait_for_timeout(500)
         nw=await pg.evaluate("()=>NEWS.filter(x=>x[0]>=348&&x[0]<=351).sort((a,b)=>b[0]-a[0]).map(x=>x[0]+': '+x[1])")
         t('wpisy 348–350: „Wstecz”, HUD, telefon w poziomie',len(nw)==3 and '„Wstecz”' in nw[2] and 'HUD' in nw[1] and 'w poziomie' in nw[0],nw)
-        t('po aktualizacji z 347: lista „Co nowego” z trzema nowościami, od najnowszej',q is not None and len(q)==3 and q[0].startswith('Telefon w poziomie') and q[2].startswith('Przycisk „Wstecz”'),q)
+        # (od wersji 357 test nie zakłada, że nowszych wpisów nie ma – lista to najnowsze od 348 w górę, najwyżej 7)
+        exp=await pg.evaluate("()=>{const L=NEWS.filter(x=>x[0]>347).sort((a,b)=>b[0]-a[0]);return L.slice(0,7).map(x=>x[1]).concat(L.length>7?['…i więcej drobniejszych poprawek']:[])}")
+        own=await pg.evaluate("()=>NEWS.filter(x=>x[0]>=348&&x[0]<=350).sort((a,b)=>b[0]-a[0]).map(x=>x[1])")
+        t('po aktualizacji z 347: lista „Co nowego” od najnowszej, z trzema nowościami 348–350',q is not None and q==exp and all(x in q for x in own) and q.index(own[0])<q.index(own[2]),(q,exp))
         err=[l for l in logs if 'pageerror' in l]
         t('bez błędów strony',not err,err[:3])
         await b.close()

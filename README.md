@@ -721,3 +721,23 @@ Każda wersja: `jz/patchNNN.py` (`python3 patchNNN.py poprzednia.html wynik.html
   kolumnie chowa się najpierw wyszukiwarka, a mikrofon zostaje; panel zgłoszeń z przyciskiem zamknięcia w rogu i krótszym tytułem
   „Zgłoś zdarzenie” (w jednym wierszu także przy 320 px); „Powtórz wskazówkę” bez podwójnego odstępu
 - 351 `jz/patch351.py`, `pwt/t_v351.py`: „Co nowego” – wpisy dla 348–350
+
+## Wersje 352–357 – głos: „zamknij”, „tryb HUD”, odpowiedzi na pytania w okienkach; pierwsze uruchomienie
+
+- 352 `jz/patch352.py`, `pwt/t_v352.py`: wyszukiwarka – „W pobliżu” i „Po drodze”: liczba miejsc w kategorii jako znaczek obok nazwy (w wybranej
+  kategorii w kolorze akcentu); treść przycisku dla czytnika bez zmian („Parkingi 2”)
+- 353 `jz/patch353.py`, `pwt/t_v353.py`: „zamknij” / „zamknij listę” / „schowaj” / „wstecz” głosem zamyka otwarte okno (jak „Wstecz”);
+  „tryb HUD”, „wyłącz HUD” (dotąd „zakończ HUD” kończyło trasę); „Wstecz” w czasie alarmu „Nadjeżdża pociąg” nic nie robi – podpowiedź
+  o zamykaniu aplikacji była pod alarmem, więc drugie dotknięcie zamykało aplikację w najgorszym momencie
+- 354 `jz/patch354.py`, `pwt/t_v354.py`: polecenia głosowe ze znakami przestankowymi z rozpoznawania mowy („Głośniej.”, „Gdzie jestem?”,
+  „Jedź do domu.”) działają jak bez nich; na ekranie nadal to, co usłyszała aplikacja
+- 355 `jz/patch355.py`, `pwt/t_v355.py`: pierwsze uruchomienie – gdy przeglądarka jeszcze nie pytała o lokalizację, GPS włącza się po „Rozumiem”
+  (prośba o dostęp po przeczytaniu ekranu i w odpowiedzi na dotknięcie), nad przyciskiem wyjaśnienie; ekran ładowania nie zasłania „Zanim
+  ruszysz”. Gdy dostęp już jest albo to kolejne uruchomienie – GPS od razu, jak dotąd (test podmienia `navigator.permissions.query`)
+- 356 `jz/patch356.py`, `pwt/t_v356.py`: odpowiedź głosem na pytanie w okienku z przyciskami – napis z przycisku, „tak” (pierwszy przycisk)
+  albo „nie” („Nie” / „Już nie ma”, a gdy go nie ma – okienko znika); „Czy nadal tu jest?” – „Dziękuję.”; po dotknięciu mikrofonu okienko
+  z pytaniem czeka 12 s na odpowiedź
+- 357 `jz/patch357.py`, `pwt/t_v357.py`: „Co nowego” – wpisy dla 353, 354 i 356
+- `pwt/t_v351.py` poprawiony: lista „Co nowego” po aktualizacji z 347 – test nie zakłada już, że nowszych wpisów nie ma (w regresji wersji 357 to
+  był jedyny błąd, 1303/1304); tak samo `pwt/t_v357.py`
+- `pwt/x355look.py` – zrzuty: „Zanim ruszysz” z wyjaśnieniem o lokalizacji (pion i poziom), znaczki z liczbą miejsc w wyszukiwarce
