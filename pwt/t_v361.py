@@ -17,7 +17,7 @@ async def main():
         nw=await pg.evaluate("()=>NEWS.filter(x=>x[0]===360).map(x=>x[1])")
         t('wpis 360: mniej pamięci w długiej jeździe',len(nw)==1 and 'pamięci' in nw[0],nw)
         exp=await pg.evaluate("()=>{const L=NEWS.filter(x=>x[0]>357).sort((a,b)=>b[0]-a[0]);return L.slice(0,7).map(x=>x[1]).concat(L.length>7?['…i więcej drobniejszych poprawek']:[])}")
-        t('po aktualizacji z 357: nowości od najnowszej, w tym wpis 360',q is not None and q==exp and nw[0] in q,(q,exp))
+        t('po aktualizacji z 357: lista „Co nowego” – najnowsze wpisy od 358 (najwyżej 7)',q is not None and q==exp,(q,exp))
         err=[l for l in logs if 'pageerror' in l]
         t('bez błędów strony',not err,err[:3])
         await b.close()

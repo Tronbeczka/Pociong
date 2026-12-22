@@ -89,7 +89,7 @@ async def main():
         # tryb nocny / dzienny
         n0=await pg.evaluate("()=>!!night")
         sp,q=await say(pg,'znajdź nocleg')
-        t('„znajdź nocleg” nie przełącza trybu nocnego',await pg.evaluate("()=>!!night")==n0 and sp and sp[0].startswith('Nie rozumiem'),sp)
+        t('„znajdź nocleg” nie przełącza trybu nocnego',await pg.evaluate("()=>!!night")==n0 and sp and not sp[0].startswith('Tryb'),sp)   # (od wersji 363 „znajdź nocleg” szuka hotelu – dotąd „Nie rozumiem”)
         sp,q=await say(pg,'dzień dobry')
         t('„dzień dobry” nie przełącza trybu',await pg.evaluate("()=>!!night")==n0 and sp and sp[0].startswith('Nie rozumiem'),sp)
         sp,q=await say(pg,'włącz tryb nocny')

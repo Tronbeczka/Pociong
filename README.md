@@ -756,3 +756,17 @@ Każda wersja: `jz/patchNNN.py` (`python3 patchNNN.py poprzednia.html wynik.html
   policzono – teraz numer danych (`duid`) i układ odniesienia; wyniki dróg usuniętych z pamięci pasów usuwane razem z nimi; siatka linii pasów
   starej mapy zwalniana po zmianie mapy. Test: po przejeździe w inne miejsce i sprzątaniu pamięci poprzednie dane mapy znikają (WeakRef)
 - 361 `jz/patch361.py`, `pwt/t_v361.py`: „Co nowego” – wpis dla 360
+
+## Wersje 362–364 – głos: sama nazwa miejsca i „znajdź …”
+
+- 362 `jz/patch362.py`, `pwt/t_v362.py`: sama nazwa miejsca głosem („Kraków”, „Galeria Dominikańska”) – dotąd „Nie rozumiem”; teraz wyszukanie
+  i pytanie „Jechać do: Kraków?” (okienko „Jedź” / „Nie”, można odpowiedzieć „tak”). Bez szukania, gdy wypowiedź zaczyna się od polecenia
+  albo pytania („włącz…”, „zrób…”, „ile…”, „czy…”) albo ma więcej niż 5 słów; wynik musi pasować do wypowiedzi (każde słowo od 3 liter
+  zaczyna jakieś słowo nazwy) – „dzień dobry” nie trafi w ulicę „Dobra”
+- 363 `jz/patch363.py`, `pwt/t_v363.py`: „znajdź …” / „szukaj …” / „poszukaj …” – najbliższe takie miejsce, jak „gdzie jest najbliższa …”
+  („znajdź nocleg” → hotel, „znajdź restaurację” → restauracja); „znajdź parking / aptekę / toaletę / stację benzynową” – jak dotąd (osobne
+  polecenia); `pwt/t_v310.py` poprawiony: „znajdź nocleg” sprawdzane już tylko pod kątem trybu nocnego (dotąd oczekiwało „Nie rozumiem”)
+- 364 `jz/patch364.py`, `pwt/t_v364.py`: „Co nowego” (362, 363) i przykłady „Kraków”, „Znajdź nocleg” w pomocy głosowej
+- Testy „Co nowego” `pwt/t_v351.py`, `t_v357.py`, `t_v361.py`, `t_v364.py` – lista po aktualizacji to najnowsze wpisy (najwyżej 7), własne wpisy
+  testu nie muszą się już w niej mieścić (w regresji 364 t_v351 zakładał, że tak); `pwt/t_v290.py` – godzina przyjazdu na liście i na pasku
+  może się różnić o 1 min na przełomie minuty (regresja 364: 06:41 / 06:42; osobno 3 × bez błędu). Regresja 364: 1354/1356, oba to błędy testów

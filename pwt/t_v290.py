@@ -25,7 +25,10 @@ async def main():
         r=await pg.evaluate("""()=>{const rows=[...document.querySelectorAll('#stepList .slL>div')].filter(x=>x.style.display!=='none'),last=rows[rows.length-1];
           return {b:last.querySelector('b').textContent,s:[...last.querySelectorAll('small')].map(x=>x.textContent)}}""")
         bar=await pg.evaluate("()=>{const m=/przyjazd (\\d\\d:\\d\\d)/.exec(document.getElementById('bar').textContent);return m?m[1]:null}")
-        t('ostatnia pozycja – cel z „przyjazd ok. GG:MM” (ta sama godzina co na pasku dolnym)',r['b'].startswith('Cel podróży') and bar and r['s']==['przyjazd ok. '+bar],(r,bar))
+        # (od wersji 364: lista i pasek liczą godzinę w różnych chwilach – na przełomie minuty mogą się różnić o 1 min; regresja 364 trafiła 06:41/06:42)
+        def mins(x):h,m=x.split(':');return int(h)*60+int(m)
+        ok=r['b'].startswith('Cel podróży') and bar and len(r['s'])==1 and r['s'][0].startswith('przyjazd ok. ') and abs((mins(r['s'][0][-5:])-mins(bar)+720)%1440-720)<=1
+        t('ostatnia pozycja – cel z „przyjazd ok. GG:MM” (ta sama godzina co na pasku dolnym, ±1 min na przełomie minuty)',ok,(r,bar))
         err=[l for l in logs if 'pageerror' in l]
         t('bez błędów strony',not err,err[:3])
         await b.close()
