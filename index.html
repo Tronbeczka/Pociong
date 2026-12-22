@@ -2052,7 +2052,7 @@ body.night #dlg p .vht{color:#aab4c3}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 396</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 397</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -7324,6 +7324,20 @@ function voiceHelp(){
       reply(await nb2Voice(/^apte/.test(m[1])?'pharm':'hosp',true))
     }else if((m=t.match(/^(?:(?:jedź|jedz|prowadź|prowadz|nawiguj|zawieź|zawiez|zaprowadź|zaprowadz|zabierz)\s+(?:mnie\s+)?|jak\s+(?:dojechać|dojechac|dojadę|dojade|dotrzeć|dotrzec)\s+|(?:chcę|chce)\s+(?:jechać|jechac|pojechać|pojechac|dojechać|dojechac|wrócić|wrocic)\s+|(?:wyznacz|pokaż|pokaz)\s+(?:mi\s+)?(?:trasę|trase|drogę|droge)\s+|(?:trasa|droga|nawigacja)\s+|(?:wracam|wracamy)\s+)(?:do|na)\s+(.+)/))){   // Wersja 310: także „zawieź mnie do …”, „jedź na lotnisko”; 319: „jak dojechać do …”, „wyznacz trasę do …”
       const q=raw.length===t.length?raw.slice(raw.length-m[1].length):m[1];   // Wersja 323: nazwa z wielkimi literami („Sky Tower”)
+      {const pz=q.match(/^(.+?)\s+przez\s+(.+)$/i);if(pz){   // Wersja 397: „jedź do X przez Y” – cel X, przystanek Y
+        const find=async x=>{const lx=x.toLowerCase();
+          if(/^(dom|domu)$/.test(lx)&&places.home)return {title:'Dom',label:places.home.label,lat:places.home.lat,lon:places.home.lon};
+          if(/^(praca|pracy)$/.test(lx)&&places.work)return {title:'Praca',label:places.work.label,lat:places.work.lat,lon:places.work.lon};
+          const fv=favMatch(x);if(fv)return {title:fv.title,label:fv.label||fv.title,lat:fv.lat,lon:fv.lon};
+          let l=await geocode(x);
+          if(!l.length&&/[a-ząćęłńóśźż]{3,}ę$/i.test(x)){try{l=await geocode(x.slice(0,-1)+'a')}catch(e){}}   // biernik: „Oławę” → „Oława”
+          return l[0]||null};
+        reply('Szukam: '+pz[1]+' przez '+pz[2]);
+        let A=null,B=null;try{[A,B]=await Promise.all([find(pz[1]),find(pz[2])])}catch(e){reply('Nie udało się wyszukać miejsca. Sprawdź połączenie z internetem.');return}
+        if(!A||!B){reply('Nie znaleziono: '+(!A?pz[1]:pz[2]));return}
+        tripFresh();F.to.el.value=A.label;F.to.pt={lat:A.lat,lon:A.lon,label:A.label};F.via.el.value=B.label;F.via.pt={lat:B.lat,lon:B.lon,label:B.label};
+        let ok=false;try{ok=await planRoute()}catch(e){}
+        reply(ok?'Trasa do: '+(A.title||A.label)+', przez: '+(B.title||B.label):'Nie udało się wyznaczyć trasy.');if(ok)voiceGo();return}}
       if(/^(ostatni|poprzedni)\S*\s+(cel|celu|miejsc\S*|adres\S*)$/.test(m[1])){   // Wersja 388: „jedź do ostatniego celu”
         const same=(a,b)=>!!a&&!!b&&Math.abs(a.lat-b.lat)<.0007&&Math.abs(a.lon-b.lon)<.0011,R=(places.recent||[]).filter(r=>r&&r.label&&isFinite(r.lat)&&!(route&&same(r,endPt)));
         if(!R.length){reply('Nie ma jeszcze ostatnich celów.');return}
