@@ -1927,7 +1927,7 @@ body.night #dlg p .vht{color:#aab4c3}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 347</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 348</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -15527,6 +15527,46 @@ function ortoLeaf(){   // tryb kafelków (Leaflet): zdjęcia nad mapą OSM (poza
   ortoLeaf();
   if(vec&&vecData)$('attr').textContent=vecAttr();
 }}}
+// ---- Wersja 348: przycisk „Wstecz” (Android, gest cofania) zamyka otwarte okno, zamiast zamykać aplikację ----
+{
+  const sh=id=>{const e=$(id);return !!e&&getComputedStyle(e).display!=='none'},op=id=>{const e=$(id);return !!e&&e.classList.contains('open')};
+  const P=[   // [otwarte?, zamknij] – od wierzchniego
+    [()=>sh('hud'),()=>$('hudX').click()],
+    [()=>op('dlg'),()=>{const n=$('dlgNo');(n.style.display==='none'?$('dlgOk'):n).click()}],
+    [()=>op('achv'),()=>$('achBack').click()],
+    [()=>op('settings'),()=>$('setBack').click()],   // z kategorii – do listy, z listy – zamyka
+    [()=>sh('stepList'),()=>stepListClose()],
+    [()=>sh('repSheet'),()=>$('repCancel').click()],
+    [()=>sh('srchBox'),()=>$('srchX').click()],
+    [()=>sh('histbox'),()=>{$('histbox').style.display='none'}],
+    [()=>sh('xBoard'),()=>{const B=$('xBoard'),x=$('xBoardX');if(x&&B.contains(x))x.click();else B.style.display='none'}],
+    [()=>op('qs'),()=>$('qs').classList.remove('open')],
+    [()=>sh('pick'),()=>$('pickx').click()],
+    [()=>op('menu'),()=>$('menu').classList.remove('open')],
+    [()=>!!window.browse&&sh('brwBack'),()=>$('brwBack').click()],
+    [()=>!!window.preview&&!window.browse,()=>$('closeNav').click()],   // podgląd trasy z wybranego startu – z powrotem do planowania
+  ];
+  const top=()=>P.find(p=>{try{return p[0]()}catch(e){return false}});
+  // wpis w historii dodajemy dopiero po pierwszym dotknięciu – Chrome pomija przy cofaniu wpisy dodane bez udziału użytkownika
+  const act=()=>{try{return !navigator.userActivation||navigator.userActivation.hasBeenActive}catch(e){return true}};
+  const mine=()=>{try{return !!(history.state&&history.state.ppBack)}catch(e){return false}};
+  let skip=0,exitT=0;
+  const sync=()=>{
+    if(!act())return;
+    const need=!!top()||Date.now()>exitT;
+    if(need&&!mine()){try{history.pushState({ppBack:1},'')}catch(e){}}
+    else if(!need&&mine()){skip++;setTimeout(()=>{skip=0},1500);try{history.back()}catch(e){skip=0}}
+  };
+  addEventListener('popstate',e=>{
+    if(skip>0){skip--;return}
+    if(e.state&&e.state.ppBack)return;   // „Dalej” w przeglądarce
+    const p=top();
+    if(p){try{p[1]()}catch(er){}}
+    else{exitT=Date.now()+3000;try{evToast('Naciśnij Wstecz jeszcze raz, aby zamknąć aplikację',watchId!=null?'Ostrzeżenia o pociągach przestaną działać.':'',null,3000)}catch(er){}}
+    setTimeout(sync,60);
+  });
+  setInterval(sync,350);window.backSync=sync;
+}
 </script>
 </body>
 </html>
