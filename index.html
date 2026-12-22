@@ -1965,7 +1965,7 @@ body.night #dlg p .vht{color:#aab4c3}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 355</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 356</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -7050,6 +7050,13 @@ function voiceHelp(){
      if(a&&/\s(do|na)\s/.test(t.slice(0,a.index))){const k=/autostrad/.test(a[1])?'mw':'toll',el=$(k==='mw'?'avMw':'avToll');opts[k]=true;if(el)el.checked=true;try{localStorage.setItem('opts',JSON.stringify(opts))}catch(e){}
        t=t.slice(0,a.index);raw=raw.slice(0,a.index);reply('Unikam '+(k==='mw'?'autostrad':'dróg płatnych')+'.')}}
     let m;
+    {const tb=$('evB'),tv=tb&&tb.children.length&&getComputedStyle($('evToast')).display!=='none'?[...tb.children]:null;   // Wersja 356: odpowiedź na pytanie w okienku
+     if(tv){const lab=x=>x.textContent.toLowerCase().replace(/[.,!?…]/g,'').replace(/\s+/g,' ').trim(),no=tv.find(x=>/^(nie|już nie ma)$/.test(lab(x)));
+       let b=tv.find(x=>lab(x)===t)||null;
+       if(!b&&/^(tak|tak tak|tak proszę|tak prosze|dobrze|ok|okej|zgoda|jasne|potwierdzam|nadal|nadal jest|wciąż jest|wciaz jest|dalej jest|jest|stoi)$/.test(t))b=tv.find(x=>x!==no)||null;
+       if(!b&&/^(nie|nie nie|nie dziękuję|nie dziekuje|nie trzeba|nie ma|już nie ma|juz nie ma|nie ma już|nie ma juz|zniknął|zniknal|zniknęło|zniknelo|zniknęła|zniknela)$/.test(t)){
+         if(no)b=no;else{$('evToast').style.display='none';reply('Dobrze.');return}}
+       if(b){const l=lab(b);b.click();reply(/^(nadal jest|już nie ma)$/.test(l)?'Dziękuję.':'Dobrze.');return}}}
     if((m=t.match(/^(?:(?:jedź|jedz|prowadź|prowadz|nawiguj|zawieź|zawiez|zaprowadź|zaprowadz|zabierz)\s+(?:mnie\s+)?|jak\s+(?:dojechać|dojechac|dojadę|dojade|dotrzeć|dotrzec)\s+|(?:chcę|chce)\s+(?:jechać|jechac|pojechać|pojechac|dojechać|dojechac|wrócić|wrocic)\s+|(?:wyznacz|pokaż|pokaz)\s+(?:mi\s+)?(?:trasę|trase|drogę|droge)\s+|(?:trasa|droga|nawigacja)\s+|(?:wracam|wracamy)\s+)(?:do\s+)?(domu|dom|pracy|praca)$/))){   // Wersja 319: także „jak dojechać do domu”, „chcę wrócić do domu”, „wracamy do domu”
       const home=/^dom/.test(m[1]),pl=home?places.home:places.work,nm=home?'domu':'pracy';
       if(!pl){reply('Adres '+nm+' nie jest zapisany. Zapisz go w planerze trasy.');return}
@@ -7178,6 +7185,8 @@ function voiceHelp(){
   window.__vcmd=cmd;   // do testów poleceń głosowych
   mic.onclick=()=>{
     if(rec){try{rec.stop()}catch(e){}return}
+    {const et=$('evToast');if(et&&getComputedStyle(et).display!=='none'&&$('evB').children.length){clearTimeout(evToast.t);evToast.t=setTimeout(()=>{et.style.display='none'},12000);   // Wersja 356: pytanie w okienku czeka na odpowiedź głosem
+      const tm=$('evTm');if(tm){tm.style.animation='none';void tm.offsetWidth;tm.style.animation='';tm.style.setProperty('--evms','12000ms')}}}
     try{rec=new SR()}catch(e){rec=null;show('Rozpoznawanie mowy jest niedostępne w tej przeglądarce.');return}   // Wersja 324
     rec.lang='pl-PL';rec.interimResults=false;rec.maxAlternatives=1;
     mic.classList.add('on');show('Słucham…');
