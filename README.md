@@ -867,3 +867,33 @@ Każda wersja: `jz/patchNNN.py` (`python3 patchNNN.py poprzednia.html wynik.html
   (tekst „nadałeś” we wpisie 386 „Co nowego” – forma męska, zmieniony na „z Twoich ulubionych”; wersje 389–390 przebudowane); po poprawkach
   t_v292 6/6, t_v383 8/8, t_v389 8/8, t_v390 17/17. Dostępność dzień i noc bez uwag (też nowe listy, podpowiedzi, przystanki, Historia i dane –
   `pwt/x390axe.py`), długi test jazdy bez błędów
+
+## Wersje 391–399 – dom i praca w ustawieniach, przystanki zgodne z trasą, „jedź do … przez …”, odporność danych
+
+- 391 `jz/patch391.py`, `pwt/t_v391.py`: Ustawienia → Historia i dane – „Adres domu”, „Adres pracy” (adres po prawej, usunięcie
+  z potwierdzeniem; bez adresu – podpowiedź) i „Wyczyść ostatnie cele” (liczba po prawej, ulubione zostają)
+- 392 `jz/patch392.py`, `pwt/t_v392.py`: pola przystanków w planerze zgodne z trasą – przystanek osiągnięty/pominięty znika z pól (kolejna
+  trasa nie zawraca do niego), dodany w czasie jazdy pojawia się w nich; przystanki z planera z nazwą w trasie
+- 393 `jz/patch393.py`, `pwt/t_v393.py`: nowa trasa głosem („jedź do domu”, adres, ulubione, ostatni cel) – od auta, bez przystanków
+  i startu wpisanych wcześniej w planerze
+- 394 `jz/patch394.py`, `pwt/t_v394.py`: „Co nowego” (391–392)
+- 395 `jz/patch395.py`, `pwt/t_v395.py`: „Jedź” przy wpisanym, niewybranym adresie – wyszukanie i pierwszy wynik (własne miejsca
+  najpierw); nic nie znalezione – „nie znaleziono „…” – popraw cel”
+- 396 `jz/patch396.py`, `pwt/t_v396.py`: uszkodzone dane w pamięci (ulubione, dom, praca, ostatnie cele) – błędne wpisy pomijane,
+  współrzędne zamieniane na liczby
+- 397 `jz/patch397.py`, `pwt/t_v397.py`: głos – „jedź do X przez Y” (cel i przystanek; dom, praca, ulubione, adresy; „przez Oławę”
+  szukane też jako „Oława”)
+- 398 `jz/patch398.py`, `pwt/t_v398.py`: „Co nowego” (395, 397), przykład „Jedź do Opola przez Brzeg”
+- 399 `jz/patch399.py`, `pwt/t_v399.py`: po szybkim wyborze podpowiedzi (Enter, własne miejsce przed wynikami z internetu) lista nie wraca
+  po chwili – czekające wyszukiwanie anulowane; w wyszukiwarce także przy zamknięciu okna
+- `pwt/x394vhelp.py` (nowy): każdy przykład z pomocy głosowej w trzech stanach (bez trasy, jazda, podgląd miejsca) – odpowiedzi,
+  „Nie rozumiem” i błędy strony
+- 400 `jz/patch400.py`, `pwt/t_v400.py`: karty tras w planerze z godziną przyjazdu („… km · przyjazd 18:35”; przy wyjeździe o wybranej
+  godzinie – od niej)
+- 401 `jz/patch401.py`, `pwt/t_v401.py`: karty tras z główną drogą („przez DK94 · …”) – najdłuższy odcinek o tym samym numerze albo nazwie;
+  numery krajowe i wojewódzkie jako DK/DW; tylko gdy obejmuje co najmniej ¼ trasy (albo 3 km)
+- 402 `jz/patch402.py`, `pwt/t_v402.py`: dwa szybkie „Wstecz” (np. kategoria ustawień → lista → zamknięcie) nie zamykają aplikacji – wpis
+  w historii wraca od razu po obsłudze „Wstecz”, nie po 60 ms (znalezione testem „małpy”)
+- Regresja 402: 1669/1669 w 179 testach, dostępność dzień i noc bez uwag, długi test jazdy bez błędów; przykłady z pomocy głosowej
+  (`pwt/x394vhelp.py`) w trzech stanach bez „Nie rozumiem” (poza nazwą miejsca, której zamiennik wyszukiwarki w teście nie zna); test
+  „małpy” na 401: 2 ziarna × 400 kroków bez błędów (jedno wyjście z aplikacji – dwa szybkie „Wstecz”, poprawione w 402)
