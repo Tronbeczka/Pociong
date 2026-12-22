@@ -1965,7 +1965,7 @@ body.night #dlg p .vht{color:#aab4c3}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 367</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 368</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -4317,7 +4317,9 @@ function stepListOpen(){
       r.setAttribute('role','button');r.tabIndex=0;r.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();r.onclick()}};   // Wersja 281
     }
     if(!r.onclick&&route&&route.len>0){const q=routeAt(route,Math.min(route.len,Math.max(0,it.al)));r.classList.add('pv');r.setAttribute('role','button');r.tabIndex=0;   // Wersja 366: podgląd miejsca na mapie
-      r.onclick=()=>{stepListClose();try{ptFly(q[0],q[1])}catch(e){}};r.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();r.onclick()}}}
+      r.onclick=()=>{const t1=(T.querySelector('b')||{}).textContent||'',sub=(T.querySelector('small')||{}).textContent||'',dd=D.textContent;stepListClose();
+        let ok=false;try{ok=ptFly(q[0],q[1])}catch(e){}
+        if(ok)try{evToast('📍 Podgląd: '+t1,[sub,dd?'za '+dd:'','mapa sama wróci do jazdy'].filter(Boolean).join(' · '),null,5000)}catch(e){}};   /* Wersja 368: co pokazuje mapa */r.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();r.onclick()}}}
     r.append(I,T,D);L.append(r);slRows.push({r,D,al:it.al,i:it.k==='m'?it.i:null,xr,jr,ar,end});
   }
   e.append(H,L);e.style.display='flex';
