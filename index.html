@@ -1965,7 +1965,7 @@ body.night #dlg p .vht{color:#aab4c3}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 357</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 358</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -5646,7 +5646,7 @@ function openSettings(){
 function closeSettings(){$('settings').classList.remove('open');try{evPlace()}catch(e){}}
 $('start').addEventListener('click',closeSettings);
 $('menu').style.display='none';   // dawne menu ⋮ zostało przeniesione do ustawień
-$('setfab').onclick=openSettings;$('pickset').onclick=openSettings;$('ownLock').onclick=ownLock;$('setBack').onclick=()=>{if($('settings').dataset.cat)setCat('');else closeSettings()};
+$('setfab').onclick=openSettings;$('pickset').onclick=openSettings;$('ownLock').onclick=ownLock;$('setBack').onclick=()=>{const S=$('settings');if(S.dataset.cat)setCat('');else if(S.classList.contains('sFinding')&&window.setFind)window.setFind('');else closeSettings()};   // Wersja 358: najpierw czyści wyszukiwanie
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('settings').classList.contains('open')&&$('settings').dataset.cat)setCat('');else closeSettings()}});
 
 // ================= Własne nagrania komunikatów (zamiast głosu lektora) =================
