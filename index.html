@@ -2052,7 +2052,7 @@ body.night #dlg p .vht{color:#aab4c3}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 394</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 395</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -4171,6 +4171,11 @@ $('osrm').onchange=()=>{try{localStorage.setItem('osrm',$('osrm').value.trim())}
 async function planRoute(){
   const info=t=>{$('rinfo').textContent=t};
   try{
+    for(const k of ['to','from','via','via2','via3']){const f=F[k],q=f.el.value.trim();   // Wersja 395: wpisany adres bez wybranej podpowiedzi – pierwszy wynik wyszukiwania
+      if(!q||f.pt||q.length<3)continue;
+      info('Szukam: '+q.slice(0,40)+'…');let l=null,er=null;try{l=sugMerge(locSug(q),await geocode(q))}catch(e){er=e;l=locSug(q)}
+      if(!l.length){if(er)throw er;throw new Error('nie znaleziono „'+q.slice(0,40)+'” – popraw '+({to:'cel',from:'start'}[k]||'przystanek'))}
+      f.el.value=l[0].label;f.pt={lat:l[0].lat,lon:l[0].lon,label:l[0].label};$('sug').innerHTML='';clearTimeout(sugTimer);sugTok++}
     if(!F.to.pt)throw new Error('wybierz cel z podpowiedzi');
     if(F.from.el.value.trim()&&!F.from.pt)throw new Error('wybierz start z podpowiedzi albo wyczyść pole (⌖ = GPS)');
     if(!F.from.pt)info('Ustalanie pozycji…');
