@@ -1766,6 +1766,11 @@ body.night #dlg p .vht{color:#aab4c3}
   #repGrid button span .ic{width:19px;height:19px}
 }
 /* ===== END Wersja 373 ===== */
+/* ===== Wersja 375: przykładowe ostrzeżenie ===== */
+#alarm.demo::before{content:'Przykład – tak wygląda ostrzeżenie';position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + 28px);transform:translateX(-50%);
+  white-space:nowrap;padding:7px 14px;border-radius:999px;background:#fff;color:#a3180f;font:800 .9rem/1.2 Barlow,system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+@media (max-height:500px){#alarm.demo::before{content:'Przykład';left:calc(env(safe-area-inset-left,0px) + 14px);transform:none;top:calc(env(safe-area-inset-top,0px) + 24px)}}   /* niski ekran: krótko, w rogu – nie zasłania lampek */
+/* ===== END Wersja 375 ===== */
 /* ===== Wersja 296: historia, statystyki, podsumowanie jazdy – arkusz od dołu ===== */
 #histbox#histbox{position:fixed;left:0;right:0;top:auto;bottom:0;margin:0;z-index:3250;max-height:min(80vh,calc(100% - env(safe-area-inset-top,0px) - 96px));
   border-radius:28px 28px 0 0;padding:4px 18px calc(env(safe-area-inset-bottom,0px) + 14px);box-shadow:0 -2px 8px rgba(16,24,40,.12),0 -18px 44px rgba(16,24,40,.30);
@@ -1851,6 +1856,7 @@ body.night #dlg p .vht{color:#aab4c3}
   <label style="font-size:.9rem"><input type="checkbox" id="autonight" checked> Dzień/noc wg słońca</label>
   <select id="vsel" class="sec" style="max-width:100%"></select>
   <button id="vtest" class="sec" type="button">Sprawdź głos</button>
+  <button id="atest" class="sec" type="button">Pokaż przykładowe ostrzeżenie o pociągu</button>
   <button id="vhelp" class="sec" type="button" style="display:none">Polecenia głosowe – przykłady</button>
   <select id="sndmode" class="sec"><option value="all">Komunikaty: wszystkie</option><option value="nonav">Komunikaty: bez nawigacji (ostrzeżenia zostają)</option><option value="off">Komunikaty: wyciszone (bez głosu i dźwięków)</option></select>
   <select id="vmode" class="sec"><option value="all">Zakres komunikatów: wszystkie</option><option value="hazard">Zakres: tylko pociągi i zagrożenia</option></select>
@@ -1996,7 +2002,7 @@ body.night #dlg p .vht{color:#aab4c3}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 374</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 375</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -5541,12 +5547,20 @@ const alarm={last:0,dis:null,id:null};
 $('alarmOn').checked=LSget('alarmOn',true);$('alarmOn').onchange=()=>LSput('alarmOn',$('alarmOn').checked);
 function showAlarm(s,m,id){
   if(!$('alarmOn').checked||alarm.dis===id||window.preview)return;
-  const el=$('alarm');if(el.style.display!=='flex'){el.style.display='flex';$('evToast').style.display='none';/* Wersja 344: ekran ładowania nie zasłania alarmu */try{const sp=$('splash');if(sp)sp.classList.add('out')}catch(e){}try{navigator.vibrate&&navigator.vibrate([300,120,300,120,300])}catch(e){}}
+  const el=$('alarm');el.classList.toggle('demo',id==='demo');   /* Wersja 375: napis „Przykład” tylko przy przykładowym alarmie */
+  if(el.style.display!=='flex'){el.style.display='flex';$('evToast').style.display='none';/* Wersja 344: ekran ładowania nie zasłania alarmu */try{const sp=$('splash');if(sp)sp.classList.add('out')}catch(e){}try{navigator.vibrate&&navigator.vibrate([300,120,300,120,300])}catch(e){}}
   alarm.last=Date.now();alarm.id=id;$('alT').textContent=Math.max(0,Math.round(s/5)*5)+' s';$('alD').textContent='Przejazd za '+m+' m'+(s<=25?' · rogatki mogą być już zamknięte':'');
 }
-$('alOk').onclick=()=>{alarm.dis=alarm.id;$('alarm').style.display='none'};
+$('alOk').onclick=()=>{alarm.dis=alarm.id;$('alarm').style.display='none'};$('atest').onclick=alarmDemo;   // Wersja 375
 setInterval(()=>{const el=$('alarm');if(el.style.display==='flex'&&Date.now()-alarm.last>2000)el.style.display='none';if(alarm.dis!=null&&Date.now()-alarm.last>8000)alarm.dis=null},500);
 
+// Wersja 375: przykładowe ostrzeżenie – jak przy prawdziwym pociągu (alarm, sygnał, wibracja, komunikat), z napisem „Przykład”
+function alarmDemo(){
+  try{closeSettings()}catch(e){}
+  if(!$('alarmOn').checked)note('Alarm pełnoekranowy jest wyłączony','Włącz „Alarm pełnoekranowy przy pociągu” w ustawieniach (Głos i dźwięk). Komunikat głosowy brzmi tak:');
+  else{alarm.dis=null;let n=0;const tm=setInterval(()=>{if(alarm.dis==='demo'||alarm.id!=='demo'||++n>6){clearInterval(tm);return}showAlarm(40-5*n,400-50*n,'demo')},1000);showAlarm(40,400,'demo')}
+  say('t'+Date.now(),'To tylko przykład. Proszę uważać, nadjeżdża pociąg. Przejazd kolejowy za 400 metrów. Proszę zwolnić.',[300,120,300],'Przykład ostrzeżenia o pociągu');
+}
 var setCat;   // przełącza kategorię ustawień ('' = lista)
 // ================= Ekran ustawień (przenosi istniejące kontrolki w czytelne grupy) =================
 {
@@ -5555,7 +5569,7 @@ var setCat;   // przełącza kategorię ustawień ('' = lista)
   mv('look',['night','mapmode','ortoCb','ortoHrSt','zoomSel','theme','uiSize','autonight','dimOn','dmCb','laneCb','crOn','leCb','sigDens','terrSel','det3Sel']);
   G('snd').prepend($('voice').closest('label'));
   mv('drive',['start']);
-  mv('snd',['sndmode','vsel','vtest','vhelp','vmode','vbose','sndsel','volTrain','volNav','volRoad','vcTrain','vcNav','vcRoad','sigsnd','alarmOn']);
+  mv('snd',['sndmode','vsel','vtest','atest','vhelp','vmode','vbose','sndsel','volTrain','volNav','volRoad','vcTrain','vcNav','vcRoad','sigsnd','alarmOn']);
   document.querySelectorAll('#cfg small').forEach(x=>{if(/^Samochód \(widok/.test(x.textContent))x.remove()});
   mv('car',['cars','carCols']);
   mv('drive',['hudBtn','eco','cvOn','mopOn','pkOn']);   // Wersja 260: ostrzeżenia i podpowiedzi z wersji 255–259
@@ -7133,6 +7147,7 @@ function voiceHelp(){
       else{if(!on)$('hudBtn').onclick();reply('Tryb HUD. Połóż telefon pod przednią szybą.')}
     }else if(/^(zamknij|zamknij (to|okno|okienko|listę|liste|panel|kartę|karte|tablicę|tablice|wyszukiwanie|wyszukiwarkę|wyszukiwarke|ustawienia|zgłoszenia|zgloszenia)|schowaj( to| listę| liste)?|wstecz|cofnij)$/.test(t)){   // Wersja 353
       reply(window.backClose&&window.backClose()?'Zamknięte':'Nie ma otwartego okna')
+    }else if(/((test|przykład\S*|przyklad\S*|sprawdź|sprawdz|pokaż|pokaz)\s+(\S+\s+)?(ostrzeżeni\S*|ostrzezeni\S*|alarm\S*))/.test(t)){alarmDemo()   // Wersja 375
     }else if(/(gdzie jestem|gdzie ja jestem|gdzie jesteśmy|gdzie jestesmy|moja lokalizacja|moja pozycja|gdzie się znajduję|gdzie sie znajduje|jaka to (ulica|droga)|co to za (ulica|droga)|jak się nazywa ta (ulica|droga)|jak sie nazywa ta (ulica|droga)|na jakiej (jestem |jesteśmy |jestesmy |jedziemy )?(drodze|ulicy))/.test(t)){   // Wersja 289
       const q=showWhere();if(!q){reply('Nie mam jeszcze pozycji GPS');return}
       const a=await Promise.race([q.pr,new Promise(r=>setTimeout(()=>r(''),5000))]);
