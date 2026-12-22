@@ -1988,7 +1988,7 @@ body.night #dlg p .vht{color:#aab4c3}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 371</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 372</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -15719,7 +15719,8 @@ function ortoLeaf(){   // tryb kafelków (Leaflet): zdjęcia nad mapą OSM (poza
     [()=>sh('pick'),()=>$('pickx').click()],
     [()=>op('menu'),()=>$('menu').classList.remove('open')],
     [()=>!!window.browse&&sh('brwBack'),()=>$('brwBack').click()],
-    [()=>!!window.preview&&!window.browse,()=>$('closeNav').click()],   // podgląd trasy z wybranego startu – z powrotem do planowania
+    [()=>!!window.preview&&!window.browse,()=>$('closeNav').click()],
+    [()=>freeCam&&!window.preview&&!window.browse&&!demo&&!!vec&&!!last,()=>recenter()],   // Wersja 372: przesunięta mapa, cała trasa, podgląd manewru – z powrotem do jazdy   // podgląd trasy z wybranego startu – z powrotem do planowania
   ];
   const top=()=>P.find(p=>{try{return p[0]()}catch(e){return false}});
   // wpis w historii dodajemy dopiero po pierwszym dotknięciu – Chrome pomija przy cofaniu wpisy dodane bez udziału użytkownika
