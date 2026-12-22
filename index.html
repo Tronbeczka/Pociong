@@ -2008,7 +2008,7 @@ body.night #dlg p .vht{color:#aab4c3}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 377</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 378</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -6314,9 +6314,10 @@ function renderFavs(){
   const b=$('srchFavs');b.innerHTML='';if(!favs.length)return;
   const h=document.createElement('b');h.className='h';h.innerHTML=icoSvg('star')+'Ulubione miejsca';b.appendChild(h);
   favs.forEach((f,i)=>{const d=document.createElement('div'),sp=document.createElement('span'),x=document.createElement('button');
-    sp.textContent=f.title;sp.style.padding='11px 6px';x.textContent='✕';x.setAttribute('aria-label','Usuń');
+    sp.textContent=f.title;sp.style.padding='11px 6px';x.textContent='✕';x.setAttribute('aria-label','Usuń z ulubionych: '+f.title);
     sp.onclick=()=>{$('srchBox').style.display='none';placePick(f)};
-    x.onclick=e=>{e.stopPropagation();favs.splice(i,1);LSput('favs',favs);renderFavs()};
+    x.onclick=e=>{e.stopPropagation();const it=favs[i];favs.splice(i,1);LSput('favs',favs);renderFavs();   // Wersja 378: z możliwością cofnięcia
+      try{evToast('📍 Usunięto z ulubionych',it.title,[['Cofnij',()=>{if(!favs.includes(it)){favs.splice(Math.min(i,favs.length),0,it);LSput('favs',favs)}renderFavs()}]],7000)}catch(er){}};
     d.appendChild(sp);d.appendChild(x);b.appendChild(d)});
 }
 $('srchfab').addEventListener('click',()=>renderFavs());
