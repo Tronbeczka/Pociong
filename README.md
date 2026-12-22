@@ -897,3 +897,21 @@ Każda wersja: `jz/patchNNN.py` (`python3 patchNNN.py poprzednia.html wynik.html
 - Regresja 402: 1669/1669 w 179 testach, dostępność dzień i noc bez uwag, długi test jazdy bez błędów; przykłady z pomocy głosowej
   (`pwt/x394vhelp.py`) w trzech stanach bez „Nie rozumiem” (poza nazwą miejsca, której zamiennik wyszukiwarki w teście nie zna); test
   „małpy” na 401: 2 ziarna × 400 kroków bez błędów (jedno wyjście z aplikacji – dwa szybkie „Wstecz”, poprawione w 402)
+
+## Wersje 403–408 – pogoda i data głosem, „jedziemy”, karty tras, trasa od razu po wyborze celu
+
+- 403 `jz/patch403.py`, `pwt/t_v403.py`: głos – pogoda także na „czy będzie padać”, „czy pada”, „jaka temperatura”, „ile stopni”, „czy będzie
+  ślisko”; data na „jaki dziś dzień”, „którego dziś”, „jaka data”
+- 404 `jz/patch404.py`, `pwt/t_v404.py`: głos – „start” / „jedź” / „jedziemy” / „rozpocznij nawigację” (rusza od razu z wyznaczoną trasą;
+  bez trasy – „Dokąd jedziemy?”), „zatrzymaj / przerwij nawigację”, „następny skręt”, „inna trasa” / „trasa alternatywna”, „centruj” /
+  „wróć do nawigacji”, „gdzie jest stacja”, „otwórz ustawienia”, „dziękuję”
+- 405 `jz/patch405.py`, `pwt/t_v405.py`: „Co nowego” (400, 401, 403, 404), przykłady „Jedziemy”, „Czy będzie padać?”
+- 406 `jz/patch406.py`, `pwt/t_v406.py`: karty tras – nazwa ulicy po dwukropku („przez: Legnicka” – bez odmiany), numer drogi bez zmian
+  („przez DK94”); `pwt/t_v401.py` przyjmuje obie formy
+- 407 `jz/patch407.py`, `pwt/t_v407.py`: wybór celu w planerze (podpowiedź, Enter, Dom / Praca / ostatni cel), gdy nie trwa jazda z trasą,
+  od razu wyznacza trasę od GPS i pokazuje ją w planerze (czas, odległość, przyjazd, trasy do wyboru, przejazdy); „Jedź” rusza tą trasą,
+  zamknięcie planera bez „Jedź” porzuca podgląd; w czasie jazdy nowy cel – dopiero po „Jedź”; przystanek i polecenia głosowe nie mylą stanu
+- 408 `jz/patch408.py`, `pwt/t_v408.py`: „Co nowego” (407); `pwt/x407look.py` – zrzuty planera z trasą po wyborze celu (pion dzień/noc, poziom)
+- Regresja 408: 1718/1718 w 185 testach, dostępność dzień i noc bez uwag, długi test jazdy bez błędów; test „małpy” na 408: 2 ziarna
+  × 400 kroków bez błędów; `pwt/t_v404.py` poprawiony przed regresją (odliczanie przed ruszeniem widać tylko przy otwartym planerze,
+  „następny skręt” po odczycie GPS)
