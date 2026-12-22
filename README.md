@@ -704,3 +704,20 @@ Każda wersja: `jz/patchNNN.py` (`python3 patchNNN.py poprzednia.html wynik.html
   pod listą „Przewiń, aby przeczytać wszystkie punkty ↓” i zanikanie u dołu, aż do końca listy; w poziomie punkty w dwóch kolumnach. Dotąd przy
   640×360 widać było 2 z 6 punktów bez znaku, że jest ich więcej (m.in. „Trzymaj ekran włączony”, „Nie obsługuj telefonu w czasie jazdy”)
 - `pwt/x345hud.py`, `pwt/x346intro.py` – zrzuty do obejrzenia (HUD w pionie i poziomie, „Zanim ruszysz” i „Polecenia głosowe” w poziomie)
+
+## Wersje 348–351 – przycisk „Wstecz”, HUD z ograniczeniem i przyjazdem, telefon w poziomie
+
+- 348 `jz/patch348.py`, `pwt/t_v348.py`: przycisk „Wstecz” na Androidzie (i gest cofania) zamyka otwarte okno od wierzchniego – okno pytania,
+  HUD, osiągnięcia, ustawienia (z kategorii najpierw do listy), „Przed nami”, zgłoszenia, wyszukiwarka, historia, karta przejazdu
+  i „Gdzie jestem”, szybkie ustawienia, planowanie trasy, podgląd. Dotąd „Wstecz” od razu zamykało aplikację (koniec ostrzeżeń). Bez otwartych
+  okien pierwsze „Wstecz” tylko podpowiada („Naciśnij Wstecz jeszcze raz, aby zamknąć aplikację”), drugie w ciągu 3 s zamyka. Wpis w historii
+  dopiero po pierwszym dotknięciu strony (Chrome pomija przy cofaniu wpisy dodane bez udziału użytkownika – w Chromium bez okna strona jest
+  „aktywna” od startu, więc test sprawdza ten warunek z podmienionym `navigator.userActivation`)
+- 349 `jz/patch349.py`, `pwt/t_v349.py`, `pwt/x349hud.py`: tryb HUD – ograniczenie prędkości (czerwony pierścień bez białego wypełnienia,
+  na szybie nie daje jasnej plamy; przerywany, gdy ograniczenie wynika z przepisów), prędkość na czerwono po przekroczeniu, pod komunikatem
+  czas do celu, odległość i godzina przyjazdu; w pionie i w poziomie (także „120” przy 320×568 i 640×360) wszystko na ekranie
+- 350 `jz/patch350.py`, `pwt/t_v350.py`, `pwt/x348drive.py`, `pwt/x348land.py`: w poziomie przegląd trasy w wolnym polu na prawo od banera
+  i paska dolnego, gdy pole pod nimi jest niskie (dotąd przy 844×390 cel był pod paskiem); w czasie jazdy z trasą przy braku miejsca w lewej
+  kolumnie chowa się najpierw wyszukiwarka, a mikrofon zostaje; panel zgłoszeń z przyciskiem zamknięcia w rogu i krótszym tytułem
+  „Zgłoś zdarzenie” (w jednym wierszu także przy 320 px); „Powtórz wskazówkę” bez podwójnego odstępu
+- 351 `jz/patch351.py`, `pwt/t_v351.py`: „Co nowego” – wpisy dla 348–350
