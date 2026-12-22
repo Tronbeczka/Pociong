@@ -824,3 +824,11 @@ Każda wersja: `jz/patchNNN.py` (`python3 patchNNN.py poprzednia.html wynik.html
 - Przegląd ekranów w pionie (`pwt/x375tour.py`) – bez uwag; pomiar szybkości ze spowolnionym procesorem (`pwt/x375perf.py`) w środowisku testowym
   bez karty graficznej nie jest miarodajny (rysowanie płótna programowo)
 - Regresja 376: 1446/1446 w 153 testach, dostępność dzień i noc bez uwag
+
+## Wersje 377–378 – „Przykład ostrzeżenia” na ekranie startowym, „Cofnij” w ulubionych
+
+- 377 `jz/patch377.py`, `pwt/t_v377.py`, `pwt/x377look.py`: „Zanim ruszysz” – przycisk „Przykład ostrzeżenia” (alarm z wersji 375) przy
+  „Rozumiem”: w poziomie obok siebie („Rozumiem” szerszy), na wąskim ekranie w pionie jeden pod drugim, „Rozumiem” na dole
+- 378 `jz/patch378.py`, `pwt/t_v378.py`: ulubione w wyszukiwarce – po ✕ okienko „Usunięto z ulubionych” z „Cofnij” (miejsce wraca na to samo
+  miejsce listy); ✕ dla czytnika „Usuń z ulubionych: <nazwa>”
+- Regresja 378: 1462/1462 w 155 testach, dostępność dzień i noc bez uwag
