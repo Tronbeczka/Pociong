@@ -1781,6 +1781,9 @@ body.night #dlg p .vht{color:#aab4c3}
 #pick .pkRoute #via:placeholder-shown+.vx{display:none}
 #pick .pkRoute .fld .vx svg,#pick .pkRoute .fld .vx .ic{width:18px;height:18px}
 /* ===== END Wersja 379 ===== */
+/* ===== Wersja 380 ===== */
+#sug>div:focus-visible,#srchSug>div:focus-visible,#srchFavs span:focus-visible,#srchAlong .ls .t:focus-visible{outline-offset:-3px}
+/* ===== END Wersja 380 ===== */
 /* ===== Wersja 296: historia, statystyki, podsumowanie jazdy – arkusz od dołu ===== */
 #histbox#histbox{position:fixed;left:0;right:0;top:auto;bottom:0;margin:0;z-index:3250;max-height:min(80vh,calc(100% - env(safe-area-inset-top,0px) - 96px));
   border-radius:28px 28px 0 0;padding:4px 18px calc(env(safe-area-inset-bottom,0px) + 14px);box-shadow:0 -2px 8px rgba(16,24,40,.12),0 -18px 44px rgba(16,24,40,.30);
@@ -1967,7 +1970,7 @@ body.night #dlg p .vht{color:#aab4c3}
 <div id="evToast"><div class="evh"><i id="evIc" aria-hidden="true"></i><div class="evx"><b id="evT1"></b><span id="evT2"></span></div></div><div class="evb" id="evB"></div><em id="evTm" aria-hidden="true"></em></div>
 <button id="srchfab" aria-label="Szukaj miejsca" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button>
 <div id="stepList" role="dialog" aria-label="Przed nami"></div>
-<div id="srchBox"><div id="srchRow"><input id="srchIn" placeholder="Miejscowość lub ulica…" autocomplete="off"><button id="srchX" type="button" aria-label="Zamknij"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="srchAlong"></div><div id="srchSug"></div><div id="srchFavs"></div></div>
+<div id="srchBox"><div id="srchRow"><input id="srchIn" enterkeyhint="search" placeholder="Miejscowość lub ulica…" autocomplete="off"><button id="srchX" type="button" aria-label="Zamknij"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="srchAlong"></div><div id="srchSug"></div><div id="srchFavs"></div></div>
 <div id="hud"><div id="hudCtl"><button type="button" id="hudMir">↔ Lustro: wł.</button><button type="button" id="hudX">✕ Zamknij</button></div><div id="hudBody"><div id="hudTop"><svg id="hudIc" viewBox="0 0 40 40"></svg><div id="hudDist"></div></div><div id="hudSpdB"><div id="hudSpd">0</div><div id="hudU">km/h</div><div id="hudLim" hidden></div></div><div><div id="hudMsg"></div><div id="hudSub"></div><div id="hudTrip"></div></div></div></div>
 <div id="nextStrip"></div>
 <div id="xBoard"></div>
@@ -1983,11 +1986,11 @@ body.night #dlg p .vht{color:#aab4c3}
   <div id="pickcars"></div>
   <div id="rt"><div id="rtL">
     <div class="pkRoute">
-      <div class="fld a"><span></span><input id="from" placeholder="Start: Twoja lokalizacja (GPS)" autocomplete="off"><button id="fromGps" class="sec" aria-label="Użyj GPS jako start" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button></div>
-      <div class="fld v"><span></span><input id="via" placeholder="Przystanek po drodze (opcjonalnie)" autocomplete="off"><button class="sec vx" type="button" aria-label="Usuń przystanek" data-ic="x"></button></div>
-      <div class="fld v" id="via2w" style="display:none"><span></span><input id="via2" placeholder="Drugi przystanek" autocomplete="off"><button class="sec vx" type="button" aria-label="Usuń przystanek" data-ic="x"></button></div>
-      <div class="fld v" id="via3w" style="display:none"><span></span><input id="via3" placeholder="Trzeci przystanek" autocomplete="off"><button class="sec vx" type="button" aria-label="Usuń przystanek" data-ic="x"></button></div>
-      <div class="fld b"><span></span><input id="to" placeholder="Cel: wpisz ulicę lub adres" autocomplete="off"><button id="swapAB" class="sec" aria-label="Zamień start i cel" type="button" data-ic="swap"></button></div>
+      <div class="fld a"><span></span><input id="from" enterkeyhint="search" placeholder="Start: Twoja lokalizacja (GPS)" autocomplete="off"><button id="fromGps" class="sec" aria-label="Użyj GPS jako start" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button></div>
+      <div class="fld v"><span></span><input id="via" enterkeyhint="search" placeholder="Przystanek po drodze (opcjonalnie)" autocomplete="off"><button class="sec vx" type="button" aria-label="Usuń przystanek" data-ic="x"></button></div>
+      <div class="fld v" id="via2w" style="display:none"><span></span><input id="via2" enterkeyhint="search" placeholder="Drugi przystanek" autocomplete="off"><button class="sec vx" type="button" aria-label="Usuń przystanek" data-ic="x"></button></div>
+      <div class="fld v" id="via3w" style="display:none"><span></span><input id="via3" enterkeyhint="search" placeholder="Trzeci przystanek" autocomplete="off"><button class="sec vx" type="button" aria-label="Usuń przystanek" data-ic="x"></button></div>
+      <div class="fld b"><span></span><input id="to" enterkeyhint="search" placeholder="Cel: wpisz ulicę lub adres" autocomplete="off"><button id="swapAB" class="sec" aria-label="Zamień start i cel" type="button" data-ic="swap"></button></div>
     </div>
     <button id="addvia" class="sec" type="button" data-ic="plus">Dodaj przystanek</button>
     <div id="sug"></div>
@@ -2012,7 +2015,7 @@ body.night #dlg p .vht{color:#aab4c3}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 379</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 380</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -4085,7 +4088,7 @@ async function geoPhoton(q,b){
   }).filter(x=>x.title);
 }
 function showSug(list,k){
-  const box=$('sug');box.innerHTML='';
+  const box=$('sug');box.innerHTML='';box.dataset.k=k;   // Wersja 380: do którego pola należą podpowiedzi (Enter, strzałki)
   list.forEach(it=>{
     const d=document.createElement('div'),b=document.createElement('b'),s=document.createElement('small');
     b.textContent=it.title;s.textContent=it.sub;d.appendChild(b);d.appendChild(s);
@@ -4110,6 +4113,19 @@ $('swapAB').onclick=()=>{
   $('rinfo').textContent=F.to.pt?'':'Wybierz cel';
   if(F.from.pt&&F.to.pt)planRoute();
 };
+// Wersja 380: Enter (klawisz „Szukaj”) wybiera pierwszą podpowiedź tego pola, a gdy jeszcze jej nie ma – szuka od razu i bierze pierwszy wynik;
+// strzałka w dół – do podpowiedzi. Na ekranie dotykowym po wyborze klawiatura się chowa (widać trasę), przy klawiaturze fizycznej kursor zostaje w polu
+['from','via','via2','via3','to'].forEach(k=>F[k].el.addEventListener('keydown',e=>{
+  const first=()=>$('sug').dataset.k===k?[...$('sug').children].find(d=>typeof d.onclick==='function'):null;
+  const pick=d=>{d.click();try{if(matchMedia('(pointer:coarse)').matches)F[k].el.blur()}catch(er){}};
+  if(e.key==='ArrowDown'){const d=first();if(d){e.preventDefault();d.focus()}return}
+  if(e.key!=='Enter'||e.isComposing)return;
+  e.preventDefault();
+  const d=first();if(d){pick(d);return}
+  const q=F[k].el.value.trim();if(q.length<3||F[k].pt)return;
+  clearTimeout(sugTimer);const tok=++sugTok;
+  geocode(q).then(r=>{if(tok!==sugTok)return;showSug(r,k);const d=first();if(d)pick(d)}).catch(er=>{if(tok===sugTok)$('rinfo').textContent='Podpowiedzi niedostępne: '+netErr(er)});
+}));
 $('fromGps').onclick=()=>{F.from.el.value='';F.from.pt=null;$('sug').innerHTML='';$('rinfo').textContent='Start: Twoja lokalizacja (GPS)'};
 try{$('osrm').value=localStorage.getItem('osrm')||''}catch(e){}
 $('osrm').onchange=()=>{try{localStorage.setItem('osrm',$('osrm').value.trim())}catch(e){}};
@@ -6102,7 +6118,29 @@ window.browse=false;
       }catch(e){sg.innerHTML='';const d=document.createElement('div');d.textContent='Wyszukiwanie niedostępne: '+netErr(e);sg.appendChild(d)}   // Wersja 238: bez „Failed to fetch”
     },350);
   });
-  inp.addEventListener('keydown',e=>{if(e.key==='Enter'){const d=sg.querySelector('div');if(d&&d.onclick)d.onclick()}});
+  inp.addEventListener('keydown',e=>{   // Wersja 380: Enter zanim przyszły podpowiedzi – szuka od razu i bierze pierwszy wynik; strzałka w dół – do podpowiedzi
+    const first=()=>[...sg.children].find(d=>typeof d.onclick==='function');
+    if(e.key==='ArrowDown'){const d=first();if(d){e.preventDefault();d.focus()}return}
+    if(e.key!=='Enter'||e.isComposing)return;
+    const d=first();if(d){d.click();return}
+    const q=inp.value.trim();if(q.length<3)return;
+    clearTimeout(tm);const t=++tok;
+    geocode(q).then(l=>{if(t!==tok)return;if(l.length){close();placePick(l[0])}else{sg.innerHTML='';const x=document.createElement('div');x.textContent='Brak wyników';sg.appendChild(x)}})
+      .catch(er=>{if(t!==tok)return;sg.innerHTML='';const x=document.createElement('div');x.textContent='Wyszukiwanie niedostępne: '+netErr(er);sg.appendChild(x)});
+  });
+}
+// Wersja 380: wiersze list dotykane palcem (podpowiedzi adresów, wyniki wyszukiwarki, ulubione, „Po drodze”) – też z klawiatury i dla czytnika
+// ekranu: rola przycisku, Tab, Enter/spacja; w podpowiedziach strzałki przechodzą między wierszami, a w górę z pierwszego – z powrotem do pola
+{const isRow=e=>e instanceof HTMLElement&&typeof e.onclick==='function'&&!/^(BUTTON|A|INPUT|SELECT|SUMMARY|LABEL)$/.test(e.tagName);
+ const mark=n=>{if(!(n instanceof HTMLElement))return;[n,...n.querySelectorAll('div,span')].forEach(e=>{if(isRow(e)&&!e.hasAttribute('role')){e.setAttribute('role','button');e.tabIndex=0}})};
+ const mo=new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(mark)));
+ const back={sug:()=>{const f=F[$('sug').dataset.k];return f&&f.el},srchSug:()=>$('srchIn')};
+ ['sug','srchSug','srchFavs','srchAlong'].forEach(id=>{const B=$(id);if(!B)return;mark(B);mo.observe(B,{childList:true,subtree:true});
+   B.addEventListener('keydown',e=>{const t=e.target;if(!isRow(t))return;
+     if(e.key==='Enter'||e.key===' '){e.preventDefault();t.click();return}
+     if((e.key==='ArrowDown'||e.key==='ArrowUp')&&back[id]){const L=[...B.children].filter(isRow),i=L.indexOf(t);if(i<0)return;e.preventDefault();
+       const j=i+(e.key==='ArrowDown'?1:-1);if(j>=0&&j<L.length)L[j].focus();else if(j<0){const x=back[id]();if(x)x.focus()}}
+   })});
 }
 // ---- Wersja 274: miejsce wybrane w wyszukiwarce przy trasie – przystanek, nowy cel albo nic (podgląd czyściłby trasę) ----
 function placePick(it){
