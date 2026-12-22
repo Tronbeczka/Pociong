@@ -2052,7 +2052,7 @@ body.night #dlg p .vht{color:#aab4c3}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 399</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 400</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -6956,7 +6956,8 @@ function renderAlts(){
     if(!multi&&r.xsN==null&&route&&route.xs)r.xsN=route.xs;   // jedna trasa: przejazdy policzył już loadRouteCrossings (bez drugiego zapytania)
     const b=document.createElement(multi?'button':'div');if(multi)b.type='button';b.className='alt rc'+(multi?'':' one')+(r===sel?' on':'');
     const mn=Math.round(r.duration/60),d=Math.round((r.duration-fast)/60),ev=altEvents(r),xs=r.xsN,nb=xs?xs.filter(x=>x.nb).length:0;
-    const km=(r.distance/1000).toFixed(1).replace('.',',')+' km'+(r.delay>=180?' · korki +'+Math.round(r.delay/60)+' min':'');
+    const km=(r.distance/1000).toFixed(1).replace('.',',')+' km'+(r.delay>=180?' · korki +'+Math.round(r.delay/60)+' min':'')+
+      (isFinite(r.duration)?' · przyjazd '+new Date((planRoute.dt instanceof Date?planRoute.dt.getTime():Date.now())+r.duration*1000).toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'}):'');   // Wersja 400
     const tags=(multi?'<em class="tg'+(r===fastR?' fast':'')+'">'+(r===fastR?'Najszybsza':d<=0?'Podobny czas':'+'+d+' min')+'</em>':'')+(shortest===r&&r!==fastR?'<em class="tg">Najkrótsza</em>':'')+(fewest===r?'<em class="tg few">Mniej przejazdów</em>':'');
     b.innerHTML=(multi?'<span class="lt">'+(i+1)+'</span>':'<span class="lt one">'+icoSvg('route')+'</span>')+
       '<span class="rcm"><span class="rct"><b>'+fmtMin(mn)+'</b>'+tags+'</span>'+
