@@ -1954,7 +1954,7 @@ body.night #dlg p .vht{color:#aab4c3}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 352</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 353</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -7001,7 +7001,7 @@ try{
 
 // ---- Wersja 295: przykłady poleceń głosowych ----
 const VHELP=[['Jedź do domu','Jedź do pracy','Jak dojechać do Sky Tower?'],['Co przed nami?','Powtórz','Ile do celu?','Czy są korki?','Pokaż całą trasę','Czy jest szybsza trasa?'],['Gdzie jestem?','Kiedy najbliższy pociąg?','Najbliższy przejazd'],['Najbliższy szpital','Gdzie jest apteka?','Wezwij pomoc'],
-  ['Zgłoś korek','Zgłoś wypadek','Zgłoś awarię przejazdu'],['Stacja paliw po drodze','Jedź do najbliższej stacji','Ładowarka','Najbliższy MOP'],['Dodaj przystanek Sobótka','Pomiń przystanek'],['Jakie ograniczenie?','Jak szybko jadę?','Czy są fotoradary?'],['Unikaj autostrad','Bez dróg płatnych'],['Gdzie zaparkować?','Zapamiętaj parking','Gdzie jest moje auto?'],['Głośniej','Ciszej','Wycisz','Wycisz nawigację','Włącz głos'],['Tryb nocny','Przybliż','Zakończ trasę','Anuluj']];
+  ['Zgłoś korek','Zgłoś wypadek','Zgłoś awarię przejazdu'],['Stacja paliw po drodze','Jedź do najbliższej stacji','Ładowarka','Najbliższy MOP'],['Dodaj przystanek Sobótka','Pomiń przystanek'],['Jakie ograniczenie?','Jak szybko jadę?','Czy są fotoradary?'],['Unikaj autostrad','Bez dróg płatnych'],['Gdzie zaparkować?','Zapamiętaj parking','Gdzie jest moje auto?'],['Głośniej','Ciszej','Wycisz','Wycisz nawigację','Włącz głos'],['Tryb nocny','Tryb HUD','Przybliż','Zamknij','Zakończ trasę','Anuluj']];
 const VHT=['Dokąd jechać','W czasie jazdy','Gdzie jestem i przejazdy','W nagłej sytuacji','Zgłoszenia dla innych kierowców','Po drodze','Przystanki',
   'Ograniczenia prędkości','Unikanie dróg','Parkowanie','Dźwięk','Mapa i trasa'];   // Wersja 336: nazwy grup przykładów (kolejność jak w VHELP)
 function voiceHelp(){
@@ -7050,6 +7050,12 @@ function voiceHelp(){
       F.to.el.value=l[0].label;F.to.pt={lat:l[0].lat,lon:l[0].lon,label:l[0].label};
       let ok=false;try{ok=await planRoute()}catch(e){}
       reply(ok?'Trasa do: '+(l[0].title||l[0].label):'Nie udało się wyznaczyć trasy.');if(ok)voiceGo();   // Wersja 325: rusza sama po 8 s   // Wersja 312: „Trasa do: …” tylko po wyznaczeniu trasy
+    }else if(/(\bhud\w*|odbici\S* na szyb|wyświetlacz\S* przeziern|wyswietlacz\S* przeziern)/.test(t)){   // Wersja 353: tryb HUD głosem (przed „zakończ…”, które kończyło trasę)
+      const on=getComputedStyle($('hud')).display!=='none';
+      if(/(wyłącz|wylacz|zamknij|zakończ|zakoncz|schowaj|koniec)/.test(t)){if(on){$('hudX').click();reply('Wyłączono tryb HUD')}else reply('Tryb HUD jest wyłączony')}
+      else{if(!on)$('hudBtn').onclick();reply('Tryb HUD. Połóż telefon pod przednią szybą.')}
+    }else if(/^(zamknij|zamknij (to|okno|okienko|listę|liste|panel|kartę|karte|tablicę|tablice|wyszukiwanie|wyszukiwarkę|wyszukiwarke|ustawienia|zgłoszenia|zgloszenia)|schowaj( to| listę| liste)?|wstecz|cofnij)$/.test(t)){   // Wersja 353
+      reply(window.backClose&&window.backClose()?'Zamknięte':'Nie ma otwartego okna')
     }else if(/(gdzie jestem|gdzie ja jestem|gdzie jesteśmy|gdzie jestesmy|moja lokalizacja|moja pozycja|gdzie się znajduję|gdzie sie znajduje|jaka to (ulica|droga)|co to za (ulica|droga)|jak się nazywa ta (ulica|droga)|jak sie nazywa ta (ulica|droga)|na jakiej (jestem |jesteśmy |jestesmy |jedziemy )?(drodze|ulicy))/.test(t)){   // Wersja 289
       const q=showWhere();if(!q){reply('Nie mam jeszcze pozycji GPS');return}
       const a=await Promise.race([q.pr,new Promise(r=>setTimeout(()=>r(''),5000))]);
@@ -15578,6 +15584,7 @@ function ortoLeaf(){   // tryb kafelków (Leaflet): zdjęcia nad mapą OSM (poza
   const sh=id=>{const e=$(id);return !!e&&getComputedStyle(e).display!=='none'},op=id=>{const e=$(id);return !!e&&e.classList.contains('open')};
   const P=[   // [otwarte?, zamknij] – od wierzchniego
     [()=>sh('hud'),()=>$('hudX').click()],
+    [()=>sh('alarm'),()=>{},1],   // Wersja 353: w czasie alarmu „Wstecz” nic nie robi (alarm zamyka „Widzę”); 1 – nie dla „zamknij” głosem
     [()=>op('dlg'),()=>{const n=$('dlgNo');(n.style.display==='none'?$('dlgOk'):n).click()}],
     [()=>op('achv'),()=>$('achBack').click()],
     [()=>op('settings'),()=>$('setBack').click()],   // z kategorii – do listy, z listy – zamyka
@@ -15612,6 +15619,7 @@ function ortoLeaf(){   // tryb kafelków (Leaflet): zdjęcia nad mapą OSM (poza
     setTimeout(sync,60);
   });
   setInterval(sync,350);window.backSync=sync;
+  window.backClose=()=>{const p=P.find(q=>{if(q[2])return false;try{return q[0]()}catch(e){return false}});if(!p)return false;try{p[1]()}catch(e){}setTimeout(sync,60);return true};   // Wersja 353: „zamknij” głosem
 }
 </script>
 </body>
