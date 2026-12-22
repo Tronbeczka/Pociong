@@ -800,3 +800,15 @@ Każda wersja: `jz/patchNNN.py` (`python3 patchNNN.py poprzednia.html wynik.html
   pierwsza wypowiedź (na trasie w tej samej chwili padła wskazówka nawigacji – regresja 370)
 - Regresja 371: 1410/1410 w 148 testach. Dostępność noc: pierwszy przebieg pokazał 6 uwag kontrastu w „Przed nami” (kolory w trakcie
   pojawiania się panelu – półprzezroczyste), drugi przebieg i przebieg dla 367 bez uwag
+
+## Wersje 372–374 – „Wstecz” do widoku jazdy, zgłoszenia w poziomie; zrzuty ekranu w manifeście
+
+- 372 `jz/patch372.py`, `pwt/t_v372.py`: „Wstecz” przy przesuniętej mapie, w widoku całej trasy i w podglądzie manewru – powrót do widoku jazdy
+  (jak przycisk powrotu), zamiast podpowiedzi o zamykaniu aplikacji; w widoku jazdy – jak dotąd
+- 373 `jz/patch373.py`, `pwt/t_v373.py`, `pwt/x373rep.py`: „Zgłoś zdarzenie” w poziomie od 800 px – kafelki w trzech kolumnach, cały panel
+  (z 112 i „Anuluj”) bez przewijania; węziej i w pionie – dwie kolumny
+- 374 `jz/patch374.py`, `pwt/t_v374.py`: „Co nowego” (372, 373)
+- Osobno (gałąź główna, poza `index.html`): `manifest.webmanifest` – trzy zrzuty ekranu (`ikony/ekran-jazda.jpg`, `ekran-alarm.jpg`,
+  `ekran-noc.jpg`, 780×1688, `form_factor: narrow`) – bogatsze okno instalacji w Chrome na Androidzie; zrzuty z `pwt/x371shots.py`
+  (bez żółtej informacji o braku danych testowych, bez motywu świątecznego), wstawka do manifestu – `pwt/manifest_shots.py`
+- Regresja 374: 1431/1431 w 151 testach, dostępność dzień i noc bez uwag
