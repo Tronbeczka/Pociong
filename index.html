@@ -1697,6 +1697,22 @@ body.night #dlg p .vht{color:#aab4c3}
   #intro li{border-top:0;padding:8px 0}
 }
 /* ===== END Wersja 347 ===== */
+/* ===== Wersja 349: HUD – ograniczenie prędkości, przekroczenie, przyjazd ===== */
+#hudSpdB{position:relative}
+#hudLim{position:absolute;left:100%;top:6%;margin-left:3vw;width:15vw;height:15vw;max-width:110px;max-height:110px;box-sizing:border-box;border-radius:50%;border:1.7vw solid #ff5252;
+  display:flex;align-items:center;justify-content:center;font-size:6.4vw;font-weight:800;line-height:1;color:#fff}
+#hudLim[hidden]{display:none}
+#hudLim.imp{border-style:dashed;opacity:.7}
+#hud.over #hudSpd{color:#ff5252}
+#hudTrip{font-size:4.2vw;opacity:.6;margin-top:2vw;font-family:Barlow,system-ui,sans-serif;font-weight:600}
+#hudTrip:empty{display:none}
+@media (orientation:landscape){   /* w poziomie znak obok prędkości w układzie (zawija się razem z nią, nie wychodzi poza ekran) */
+  #hudSpdB{display:grid;grid-template-columns:auto;column-gap:2.5vh;align-items:center}
+  #hudSpd{grid-column:1;grid-row:1}#hudU{grid-column:1;grid-row:2}
+  #hudLim{position:static;grid-column:2;grid-row:1 / span 2;margin:0;width:17vh;height:17vh;border-width:1.8vh;font-size:7.5vh}
+  #hudTrip{font-size:4.6vh;margin-top:1.4vh}
+}
+/* ===== END Wersja 349 ===== */
 /* ===== Wersja 296: historia, statystyki, podsumowanie jazdy – arkusz od dołu ===== */
 #histbox#histbox{position:fixed;left:0;right:0;top:auto;bottom:0;margin:0;z-index:3250;max-height:min(80vh,calc(100% - env(safe-area-inset-top,0px) - 96px));
   border-radius:28px 28px 0 0;padding:4px 18px calc(env(safe-area-inset-bottom,0px) + 14px);box-shadow:0 -2px 8px rgba(16,24,40,.12),0 -18px 44px rgba(16,24,40,.30);
@@ -1883,7 +1899,7 @@ body.night #dlg p .vht{color:#aab4c3}
 <button id="srchfab" aria-label="Szukaj miejsca" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button>
 <div id="stepList" role="dialog" aria-label="Przed nami"></div>
 <div id="srchBox"><div id="srchRow"><input id="srchIn" placeholder="Miejscowość lub ulica…" autocomplete="off"><button id="srchX" type="button" aria-label="Zamknij"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="srchAlong"></div><div id="srchSug"></div><div id="srchFavs"></div></div>
-<div id="hud"><div id="hudCtl"><button type="button" id="hudMir">↔ Lustro: wł.</button><button type="button" id="hudX">✕ Zamknij</button></div><div id="hudBody"><div id="hudTop"><svg id="hudIc" viewBox="0 0 40 40"></svg><div id="hudDist"></div></div><div><div id="hudSpd">0</div><div id="hudU">km/h</div></div><div><div id="hudMsg"></div><div id="hudSub"></div></div></div></div>
+<div id="hud"><div id="hudCtl"><button type="button" id="hudMir">↔ Lustro: wł.</button><button type="button" id="hudX">✕ Zamknij</button></div><div id="hudBody"><div id="hudTop"><svg id="hudIc" viewBox="0 0 40 40"></svg><div id="hudDist"></div></div><div id="hudSpdB"><div id="hudSpd">0</div><div id="hudU">km/h</div><div id="hudLim" hidden></div></div><div><div id="hudMsg"></div><div id="hudSub"></div><div id="hudTrip"></div></div></div></div>
 <div id="nextStrip"></div>
 <div id="xBoard"></div>
 <button id="brwGo" type="button" data-ic="nav">Prowadź tutaj</button>
@@ -1927,7 +1943,7 @@ body.night #dlg p .vht{color:#aab4c3}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 348</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 349</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -6797,6 +6813,12 @@ $('brwGo').onclick=()=>{
     $('hudSpd').textContent=$('spd').textContent;$('hudDist').textContent=$('dist').textContent;
     $('hudIc').innerHTML=$('bicon').innerHTML;$('hudMsg').textContent=$('big').textContent;$('hudSub').textContent=$('sub').textContent;
     const c=$('banner').className;H.classList.toggle('warn',/warn/.test(c));H.classList.toggle('bad',/bad/.test(c));
+    // Wersja 349: ograniczenie prędkości i przekroczenie (jak przy prędkościomierzu na mapie), czas i godzina przyjazdu
+    const L=$('lim'),hl=$('hudLim'),lon=!!L&&L.style.display==='flex';hl.hidden=!lon;
+    if(lon){hl.textContent=$('limv').textContent;hl.classList.toggle('imp',L.classList.contains('imp'))}
+    H.classList.toggle('over',lon&&$('speed').classList.contains('over'));
+    const tr=typeof route!=='undefined'&&route&&route.len>0&&!window.preview;
+    $('hudTrip').textContent=tr?($('bmain').textContent+' · '+$('bsub').textContent):'';
   };
   const setMir=v=>{mir=v;LSput('hudMir',v);H.classList.toggle('mir',v);$('hudMir').textContent='↔ Lustro: '+(v?'wł.':'wył.')};
   $('hudBtn').onclick=()=>{closeSettings();H.style.display='block';setMir(mir);upd();showCtl();clearInterval(tm);tm=setInterval(upd,250);try{if(navigator.wakeLock)navigator.wakeLock.request('screen').catch(()=>{})}catch(e){}};
