@@ -2052,7 +2052,7 @@ body.night #dlg p .vht{color:#aab4c3}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 391</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 392</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -3874,8 +3874,8 @@ function routeUpdate(p){
   if(viaList.length){   // Wersja 275: przystanek osiągnięty (do 60 m albo koniec drogi do niego) albo pominięty (auto już daleko za nim na trasie)
     const v=viaList[0],dv=dist(p.lat,p.lon,v.lat,v.lon),ra=route.along||0;
     let c=route.vaC;if(!c||c.v!==v){const q=projRoute(route,v.lat,v.lon,0,route.pts.length-2);c=route.vaC={v,al:q.along,off:q.off}}   // najbliższy punkt trasy
-    if(dv<60||(dv<c.off+60&&Math.abs(ra-c.al)<40)){viaList.shift();viaPt=viaList[0]||null;try{viaSay()}catch(e){}}   // osiągnięty – dalsze przeliczenia już bez niego
-    else if(ra>c.al+200&&dv>c.off+120){viaList.shift();viaPt=viaList[0]||null;try{viaSkip(v)}catch(e){}}   // pominięty – przeliczenia nie zawracają do niego
+    if(dv<60||(dv<c.off+60&&Math.abs(ra-c.al)<40)){viaList.shift();viaPt=viaList[0]||null;try{viaToFields()}catch(e){}try{viaSay()}catch(e){}}   // osiągnięty – dalsze przeliczenia już bez niego
+    else if(ra>c.al+200&&dv>c.off+120){viaList.shift();viaPt=viaList[0]||null;try{viaToFields()}catch(e){}try{viaSkip(v)}catch(e){}}   // pominięty – przeliczenia nie zawracają do niego
   }
   const n=route.pts.length-2;
   const tn=Date.now(),dt=Math.max(.5,Math.min(30,(tn-(route.alT||tn-2000))/1000));route.alT=tn;   // czas od poprzedniego rzutu: ile najwyżej mogliśmy przejechać
@@ -4176,7 +4176,7 @@ async function planRoute(){
     if(!F.from.pt)info('Ustalanie pozycji…');
     for(const k of ['via','via2','via3'])if(F[k].el.value.trim()&&!F[k].pt)throw new Error('wybierz przystanek z podpowiedzi albo wyczyść pole');
     const a=F.from.pt||await gpsNow(), b=F.to.pt;
-    {const rest=['via','via2','via3'].filter(k=>F[k].pt).map(k=>({lat:F[k].pt.lat,lon:F[k].pt.lon})),ord=[];let cur=a;   // kolejność: zawsze najbliższy kolejny przystanek
+    {const rest=['via','via2','via3'].filter(k=>F[k].pt).map(k=>({lat:F[k].pt.lat,lon:F[k].pt.lon,label:F[k].pt.label})),ord=[];let cur=a;   // kolejność: zawsze najbliższy kolejny przystanek
      while(rest.length){let bi=0;rest.forEach((q,i)=>{if(dist(cur.lat,cur.lon,q.lat,q.lon)<dist(cur.lat,cur.lon,rest[bi].lat,rest[bi].lon))bi=i});cur=rest.splice(bi,1)[0];ord.push(cur)}
      viaList=ord;viaPt=ord[0]||null}
     depTime=null;{const dv=$('dep').value;if(dv){const d=new Date(dv);if(d.getTime()>Date.now()+300000)depTime=d}}
@@ -6577,11 +6577,11 @@ function pdAddStop(o,nm){   // przystanek przed dalszymi przystankami na trasie;
   const p=last;if(!route||!endPt||!p||rerouting)return;
   const s={lat:o.lat,lon:o.lon,label:nm},al=o.ra&&o.ra.sid===route.sid?o.ra.al:projRoute(route,o.lat,o.lon,0,route.pts.length-2).along;
   let k=0;while(k<viaList.length){const v=viaList[k],m=projRoute(route,v.lat,v.lon,0,route.pts.length-2);if(m.along>al)break;k++}
-  viaList.splice(k,0,s);viaPt=viaList[0];
+  viaList.splice(k,0,s);viaPt=viaList[0];try{viaToFields()}catch(e){}
   const old=route;old.lastRr=Date.now();rerouting=true;navUpdate();
   fetchRoute({lat:p.lat,lon:p.lon},endPt,(p.speed||0)>2?lastH:null).then(x=>{
     if(route===old){setRoute(x.geometry.coordinates,x.duration,x.steps,x.jam,x.delay,x.inc);route.lastRr=Date.now();say('viaAdd','Dodano przystanek: '+nm,[60])}
-  }).catch(()=>{const j=viaList.indexOf(s);if(j>=0)viaList.splice(j,1);viaPt=viaList[0]||null;try{note('Nie mogę dodać przystanku','Brak połączenia z serwerem tras – prowadzę dalej jak dotąd')}catch{}}).finally(()=>{rerouting=false;if(route)navUpdate()});
+  }).catch(()=>{const j=viaList.indexOf(s);if(j>=0)viaList.splice(j,1);viaPt=viaList[0]||null;try{viaToFields()}catch(e){}try{note('Nie mogę dodać przystanku','Brak połączenia z serwerem tras – prowadzę dalej jak dotąd')}catch{}}).finally(()=>{rerouting=false;if(route)navUpdate()});
 }
 // ---- Wersja 301: „stacja paliw po drodze” głosem – najbliższe miejsce na trasie (bez trasy: w pobliżu) z przyciskiem ----
 const PD_VO={fuel:['⛽ Stacja paliw','Najbliższa stacja paliw','stacji paliw'],charge:['🔌 Ładowarka','Najbliższa ładowarka','ładowarek'],mop:['🛣 MOP','Najbliższy MOP','MOP-ów'],parking:['🅿 Parking','Najbliższy parking','parkingów']};   // Wersja 310: parking
@@ -6653,15 +6653,23 @@ async function pdGoVoice(k){   // Wersja 310: „jedź do najbliższej stacji pa
   const it=L[0],nm=it.o.name||one;nbGo(it.o,nm);voiceGo(true);   // Wersja 325: po wyznaczeniu trasy – odliczanie na „Jedź”
   return 'Wyznaczam trasę: '+nm+', '+sayDist(it.d)+' stąd.';
 }
+// Wersja 392: pola przystanków w planerze = przystanki przed autem (nazwy z pól zostają; nowe – z nazwą przystanku)
+function viaToFields(){
+  const K=['via','via2','via3'],old=K.map(k=>F[k].pt?{pt:F[k].pt,v:F[k].el.value}:null).filter(Boolean);
+  const same=(a,b)=>Math.abs(a.lat-b.lat)<1e-5&&Math.abs(a.lon-b.lon)<1e-5;
+  const L=viaList.slice(0,3).map(v=>old.find(x=>same(x.pt,v))||{pt:{lat:v.lat,lon:v.lon,label:v.label||'Przystanek'},v:v.label||'Przystanek'});
+  K.forEach((k,i)=>{const it=L[i];F[k].el.value=it?it.v:'';F[k].pt=it?it.pt:null});
+  $('via2w').style.display=L.length>=2?'flex':'none';$('via3w').style.display=L.length>=3?'flex':'none';$('addvia').style.display=L.length>=3?'none':'';
+}
 function viaDrop(){   // Wersja 303: pominięcie najbliższego przystanku na prośbę kierowcy – nowa trasa do kolejnego albo do celu (Promise<true|false>)
   const p=last;if(!route||!endPt||!p||rerouting||!viaList.length)return Promise.resolve(false);
-  const v=viaList.shift();viaPt=viaList[0]||null;
+  const v=viaList.shift();viaPt=viaList[0]||null;try{viaToFields()}catch(e){}
   const old=route;old.lastRr=Date.now();rerouting=true;navUpdate();
   return fetchRoute({lat:p.lat,lon:p.lon},endPt,(p.speed||0)>2?lastH:null).then(x=>{
     if(route===old){setRoute(x.geometry.coordinates,x.duration,x.steps,x.jam,x.delay,x.inc);route.lastRr=Date.now()}
     evToast('📍 Pominięto przystanek',String(v.label||'Przystanek po drodze').slice(0,60),[['Wróć do przystanku',()=>pdAddStop({lat:v.lat,lon:v.lon},v.label||'przystanek')],['OK',()=>{}]],20000);
     return true;
-  }).catch(()=>{viaList.unshift(v);viaPt=viaList[0];try{note('Nie mogę pominąć przystanku','Brak połączenia z serwerem tras – prowadzę dalej jak dotąd')}catch{}return false}).finally(()=>{rerouting=false;navUpdate()});
+  }).catch(()=>{viaList.unshift(v);viaPt=viaList[0];try{viaToFields()}catch(e){}try{note('Nie mogę pominąć przystanku','Brak połączenia z serwerem tras – prowadzę dalej jak dotąd')}catch{}return false}).finally(()=>{rerouting=false;navUpdate()});
 }
 $('srchfab').addEventListener('click',()=>{try{pdRender()}catch(e){}});
 $('srchIn').addEventListener('input',()=>{const b=$('srchAlong');if(b)b.style.display=$('srchIn').value.trim()||!b.firstChild?'none':'block'});
