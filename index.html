@@ -2015,7 +2015,7 @@ body.night #dlg p .vht{color:#aab4c3}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 380</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 381</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -7219,9 +7219,21 @@ function voiceHelp(){
       const q=showWhere();if(!q){reply('Nie mam jeszcze pozycji GPS');return}
       const a=await Promise.race([q.pr,new Promise(r=>setTimeout(()=>r(''),5000))]);
       reply((a?'Jesteś przy: '+a+'. ':'')+(q.w.road?'Droga '+q.w.road.replace(/ · /g,', ')+(q.w.dir?', kierunek '+q.w.dir:'')+'. ':'')+'Współrzędne są na ekranie.')
+    }else if(/(zmęczon|zmeczon|śpiąc|spiac|\bsenn[yaei]\b|chce mi się spać|chce mi sie spac|zasypiam|oczy mi się zamykają|oczy mi sie zamykaja)/.test(t)||/((muszę|musze|chcę|chce|chciałbym|chcialbym|chciałabym|chcialabym|gdzie (mogę |moge )?)\s*odpocz|(zrobić|zrobic|zróbmy|zrobmy|zrobię|zrobie|zrób|zrob|potrzebuję|potrzebuje|czas na|pora na)\s+(\S+\s+)?przerw|^przerwa$|^odpoczynek$|^przerw\S* na (kawę|kawe|kawkę|kawke|odpoczynek|chwilę|chwile)$)/.test(t)){   // Wersja 381: zmęczenie, przerwa
+      const tired=/(zmęczon|zmeczon|śpiąc|spiac|\bsenn[yaei]\b|chce mi się spać|chce mi sie spac|zasypiam|oczy mi się zamykają|oczy mi sie zamykaja)/.test(t),drv=route&&!window.preview&&!window.browse,no=x=>/^Na trasie przed nami nie ma/.test(x);
+      const pre=tired?'Zmęczenie za kierownicą jest groźne – zrób przerwę w bezpiecznym miejscu.':'';
+      const km=t.match(/\s(?:w|we|na|do|przy|pod)\s+(?:najbliższ\S*\s+|najblizsz\S*\s+)?(stacj\S*|ładowar\S*|ladowar\S*|mop\S*|miejsc\S* obsługi|miejsc\S* obslugi)(\s.*)?$/);   // „…zatrzymaj się na stacji” – od razu przystanek
+      if(km){const w=km[1]+(km[2]||'');reply((pre?pre+' ':'')+await pdGoVoice(/(ładow|ladow)/.test(w)?'charge':/^(mop|miejsc)/.test(w)?'mop':'fuel'));return}
+      let a='';
+      if(drv){a=await pdVoice('mop');if(no(a)){const b=await pdVoice('fuel');a=no(b)?'':b}}
+      else{const b=await pdVoice('fuel');a=/^Najbliższa/.test(b)?b:''}
+      reply([pre,a].filter(Boolean).join(' ')||'Zatrzymaj się w bezpiecznym miejscu.')
+    }else if((m=t.match(/^(?:(?:dodaj|dołóż|doloz|zrób|zrob|zróbmy|zrobmy)\s+)?(?:przystanek|postój|postoj|przerwę|przerwe|przerwa)\s+(?:w|we|na|do|przy|pod)\s+(?:najbliższ\S*\s+|najblizsz\S*\s+)?(stacj\S*|ładowar\S*|ladowar\S*|mop\S*|miejsc\S* obsługi|miejsc\S* obslugi)(\s.*)?$/))||(m=t.match(/^(?:zatrzymaj|zatrzymajmy|stańmy|stanmy|staniemy)\s+(?:się\s+|sie\s+)?(?:w|we|na|do|przy|pod)\s+(?:najbliższ\S*\s+|najblizsz\S*\s+)?(stacj\S*|ładowar\S*|ladowar\S*|mop\S*|miejsc\S* obsługi|miejsc\S* obslugi)(\s.*)?$/))){   // Wersja 381: przystanek na stacji / przy ładowarce / na MOP-ie
+      const w=m[1]+(m[2]||'');
+      reply(await pdGoVoice(/(ładow|ladow)/.test(w)?'charge':/^(mop|miejsc)/.test(w)?'mop':'fuel'))
     }else if(/(toalet|\bwc\b|łazienk|lazienk|ubikacj)/.test(t)){reply(await wcVoice())   // Wersja 341
-    }else if(/(stacj\w* (paliw|benzyn)|zatankowa|tankowa|benzyn|paliw|ładowar|ladowar|naładowa|naladowa|\bmop\b|mopy|mopie|miejsc\w* obsługi|miejsc\w* obslugi|najbliższ\S* stacj|najblizsz\S* stacj|^stacja$)/.test(t)&&!/(^|\s)(ile|zostało|zostalo|zasięg|zasieg)(\s|$)/.test(t)&&!/(kolej|pkp|pociąg|pociag|dworzec|metra)/.test(t)){   // Wersja 301 („ile paliwa zostało” – to nie szukanie stacji)
-      reply(await pdVoice(/(ładowar|ladowar|naładowa|naladowa)/.test(t)?'charge':/(\bmop\b|mopy|mopie|obsługi|obslugi)/.test(t)?'mop':'fuel'))
+    }else if(/(stacj\w* (paliw|benzyn|ładowania|ladowania)|stacj\S* (po drodze|na trasie)|zatankowa|tankowa|benzyn|paliw|ładowar|ladowar|naładowa|naladowa|\bmop\b|mopy|mopie|miejsc\w* obsługi|miejsc\w* obslugi|najbliższ\S* stacj|najblizsz\S* stacj|^stacja$)/.test(t)&&!/(^|\s)(ile|zostało|zostalo|zasięg|zasieg)(\s|$)/.test(t)&&!/(kolej|pkp|pociąg|pociag|dworzec|metra)/.test(t)){   // Wersja 301 („ile paliwa zostało” – to nie szukanie stacji)
+      reply(await pdVoice(/(ładowar|ladowar|naładowa|naladowa|ładowania|ladowania)/.test(t)?'charge':/(\bmop\b|mopy|mopie|obsługi|obslugi)/.test(t)?'mop':'fuel'))
     }else if(/(ograniczeni\w* prędko|ograniczeni\w* predko|jakie (jest )?ograniczenie|jaki (jest )?limit|ile (mogę|moge) jechać|ile (mogę|moge) jechac|dozwolon\w* prędko|dozwolon\w* predko)/.test(t)){   // Wersja 302
       const on=limV!=null&&Date.now()-limShow<10000;
       reply(on?'Ograniczenie prędkości: '+limV+' kilometrów na godzinę'+(limImp?', ogólne dla tego typu drogi.':'.'):'Nie znam ograniczenia prędkości w tym miejscu.')
@@ -7236,7 +7248,7 @@ function voiceHelp(){
       if(rerouting){reply('Chwileczkę, wyznaczam trasę.');return}
       const v=viaList[0],nm=v&&v.label?': '+String(v.label).split(',')[0]:'';
       reply(await viaDrop()?'Pomijam przystanek'+nm+'. Prowadzę dalej do '+(viaList.length?'kolejnego przystanku':'celu')+'.':'Nie mogę pominąć przystanku. Prowadzę dalej jak dotąd.')
-    }else if((m=t.match(/^(?:dodaj|dołóż|doloz)\s+(?:przystanek|postój|postoj)(?:\s+(?:w|we|na|do|przy|pod))?\s+(.+)/))){   // Wersja 303
+    }else if((m=t.match(/^(?:dodaj|dołóż|doloz)\s+(?:przystanek|postój|postoj)(?:\s+(?:w|we|na|do|przy|pod))?\s+(.+)/))||(m=t.match(/^(?:przystanek|postój|postoj)\s+(?:w|we|na|do|przy|pod)\s+(.+)/))){   // Wersja 303; 381: także bez „dodaj”
       if(!route||window.preview||!endPt){reply('Najpierw wyznacz trasę – przystanek dopiszę do niej.');return}
       try{const l=await geocode(m[1]);if(!l.length){reply('Nie znaleziono takiego miejsca');return}
         const nm=l[0].title||l[0].label;reply('Dodaję przystanek: '+nm);pdAddStop({lat:l[0].lat,lon:l[0].lon},nm);
