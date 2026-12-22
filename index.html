@@ -2052,7 +2052,7 @@ body.night #dlg p .vht{color:#aab4c3}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 395</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 396</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -4055,6 +4055,12 @@ function gpsNow(){return new Promise((ok,no)=>{
 const F={from:{el:$('from'),pt:null},via:{el:$('via'),pt:null},via2:{el:$('via2'),pt:null},via3:{el:$('via3'),pt:null},to:{el:$('to'),pt:null}};
 var places={home:null,work:null,recent:[]},viaPt=null,viaList=[],depTime=null,opts={mw:false,toll:false,x:false};
 try{places=Object.assign(places,JSON.parse(localStorage.getItem('places')||'{}'));opts=Object.assign(opts,JSON.parse(localStorage.getItem('opts')||'{}'));if(!localStorage.getItem('xoff84')){opts.x=false;localStorage.setItem('xoff84','1');localStorage.setItem('opts',JSON.stringify(opts))}}catch(e){}
+{const okPt=q=>!!q&&typeof q==='object'&&q.lat!==null&&q.lon!==null&&q.lat!==''&&q.lon!==''&&isFinite(q.lat)&&isFinite(q.lon)&&Math.abs(q.lat)<=90&&Math.abs(q.lon)<=180;   // Wersja 396: uszkodzone dane – pomijane
+ const num=q=>Object.assign({},q,{lat:+q.lat,lon:+q.lon});
+ if(!places||typeof places!=='object'||Array.isArray(places))places={home:null,work:null,recent:[]};
+ ['home','work'].forEach(k=>{const h=places[k];places[k]=h&&okPt(h)&&typeof h.label==='string'?num(h):null});
+ places.recent=Array.isArray(places.recent)?places.recent.filter(r=>okPt(r)&&typeof r.label==='string'&&r.label.trim()).map(num):[];
+ window.okPt=okPt}
 const savePlaces=()=>{try{localStorage.setItem('places',JSON.stringify(places))}catch(e){}};
 $('avMw').checked=!!opts.mw;$('avToll').checked=!!opts.toll;$('avFer').checked=!!opts.fer;
 $('avX').checked=opts.x===true;
@@ -6427,6 +6433,7 @@ window.mapTap=(x,y)=>{
 };
 // ================= Ulubione miejsca =================
 let favs=LSget('favs',[]);
+favs=(Array.isArray(favs)?favs:[]).filter(f=>window.okPt(f)).map(f=>Object.assign({},f,{lat:+f.lat,lon:+f.lon,title:typeof f.title==='string'&&f.title.trim()?f.title:String(f.label||'Miejsce')}));   // Wersja 396: uszkodzone dane – pomijane
 function renderFavs(){
   const b=$('srchFavs');b.innerHTML='';if(!favs.length)return;
   const h=document.createElement('b');h.className='h';h.innerHTML=icoSvg('star')+'Ulubione miejsca';b.appendChild(h);
