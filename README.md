@@ -812,3 +812,15 @@ Każda wersja: `jz/patchNNN.py` (`python3 patchNNN.py poprzednia.html wynik.html
   `ekran-noc.jpg`, 780×1688, `form_factor: narrow`) – bogatsze okno instalacji w Chrome na Androidzie; zrzuty z `pwt/x371shots.py`
   (bez żółtej informacji o braku danych testowych, bez motywu świątecznego), wstawka do manifestu – `pwt/manifest_shots.py`
 - Regresja 374: 1431/1431 w 151 testach, dostępność dzień i noc bez uwag
+
+## Wersje 375–376 – przykładowe ostrzeżenie o pociągu
+
+- 375 `jz/patch375.py`, `pwt/t_v375.py`, `pwt/x375demo.py`, `pwt/x375demo2.py`: „Pokaż przykładowe ostrzeżenie o pociągu” (Ustawienia → Głos
+  i dźwięk; głosem „test ostrzeżenia”, „pokaż przykładowe ostrzeżenie”) – pełnoekranowy alarm jak przy prawdziwym pociągu (odliczanie, lampki),
+  z napisem „Przykład – tak wygląda ostrzeżenie” (na niskim ekranie w rogu: „Przykład”), sygnał, wibracja i komunikat „To tylko przykład…”
+  z głośnością ostrzeżeń o pociągach; znika sam po kilku sekundach albo po „Widzę”; prawdziwy alarm nigdy nie ma tego napisu; przy wyłączonym
+  alarmie pełnoekranowym – informacja i sam komunikat
+- 376 `jz/patch376.py`, `pwt/t_v376.py`: „Co nowego” (375) i przykład „Test ostrzeżenia” w pomocy głosowej
+- Przegląd ekranów w pionie (`pwt/x375tour.py`) – bez uwag; pomiar szybkości ze spowolnionym procesorem (`pwt/x375perf.py`) w środowisku testowym
+  bez karty graficznej nie jest miarodajny (rysowanie płótna programowo)
+- Regresja 376: 1446/1446 w 153 testach, dostępność dzień i noc bez uwag
