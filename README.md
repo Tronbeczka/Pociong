@@ -741,3 +741,18 @@ Każda wersja: `jz/patchNNN.py` (`python3 patchNNN.py poprzednia.html wynik.html
 - `pwt/t_v351.py` poprawiony: lista „Co nowego” po aktualizacji z 347 – test nie zakłada już, że nowszych wpisów nie ma (w regresji wersji 357 to
   był jedyny błąd, 1303/1304); tak samo `pwt/t_v357.py`
 - `pwt/x355look.py` – zrzuty: „Zanim ruszysz” z wyjaśnieniem o lokalizacji (pion i poziom), znaczki z liczbą miejsc w wyszukiwarce
+
+## Wersje 358–361 – pamięć w długiej jeździe, „Wstecz” w ustawieniach, propozycja instalacji
+
+- 358 `jz/patch358.py`, `pwt/t_v358.py`: ustawienia – „Wstecz” (strzałka i przycisk Androida) przy wpisanym wyszukiwaniu najpierw czyści
+  wyszukiwanie, z działu otwartego z wyników wraca do wyników, dopiero potem zamyka ustawienia
+- 359 `jz/patch359.py`, `pwt/t_v359.py`: propozycja „Dodaj aplikację do ekranu głównego” – raz, przy trzecim uruchomieniu w przeglądarce, gdy
+  przeglądarka pozwala zainstalować (albo to iPhone), auto stoi, nie ma trasy i ekran jest wolny; „Dodaj” otwiera okno instalacji
+  (na iPhonie – instrukcję), „Nie teraz”; najwyżej ok. 2 min prób, potem przy następnym uruchomieniu
+- 360 `jz/patch360.py`, `pwt/t_v360.py`: pamięć w długiej jeździe. Pomiar `pwt/x358mem.py` (trzy przejazdy tej samej trasy 26 km, po każdym
+  sprzątanie pamięci): przed poprawką sterta 63 → 113 → 158 MB, po poprawce ok. 29 MB po każdym przejeździe. Przyczyny znalezione w zrzutach
+  sterty (`pwt/x358snap.py`, `pwt/snapan.py` – największe Mapy i ścieżki od korzenia; `pwt/x360diag.py`, `pwt/snapmark.py` – kto trzyma
+  oznaczone stare dane mapy): wyniki linii pasów (`LL.res`) i znaki przejść dla pieszych (`sg.zD`) trzymały całe dane mapy, dla których je
+  policzono – teraz numer danych (`duid`) i układ odniesienia; wyniki dróg usuniętych z pamięci pasów usuwane razem z nimi; siatka linii pasów
+  starej mapy zwalniana po zmianie mapy. Test: po przejeździe w inne miejsce i sprzątaniu pamięci poprzednie dane mapy znikają (WeakRef)
+- 361 `jz/patch361.py`, `pwt/t_v361.py`: „Co nowego” – wpis dla 360
