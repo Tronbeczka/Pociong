@@ -10,6 +10,7 @@ PH=[]
 async def photon(route):
     PH.append(route.request.url)
     await route.fulfill(status=200,content_type='application/json',body=json.dumps({'features':[]}))
+# (wersja 370: odpowiedź sprawdzana jako pierwsza wypowiedź – na trasie w tym samym czasie może paść wskazówka nawigacji, regresja 370)
 async def say(pg,txt,wait=600):
     await pg.evaluate("()=>{window.__sp=[];$('evToast').style.display='none'}")
     await pg.evaluate("(x)=>window.voiceCmd(x)",txt);await pg.wait_for_timeout(wait)
@@ -93,9 +94,9 @@ async def main():
         sp,q=await say(pg,'dzień dobry')
         t('„dzień dobry” nie przełącza trybu',await pg.evaluate("()=>!!night")==n0 and sp and sp[0].startswith('Nie rozumiem'),sp)
         sp,q=await say(pg,'włącz tryb nocny')
-        t('„włącz tryb nocny”: noc',await pg.evaluate("()=>!!night") and sp==['Tryb nocny'],sp)
+        t('„włącz tryb nocny”: noc',await pg.evaluate("()=>!!night") and sp[:1]==['Tryb nocny'],sp)
         sp,q=await say(pg,'tryb dzienny')
-        t('„tryb dzienny”: dzień',not await pg.evaluate("()=>!!night") and sp==['Tryb dzienny'],sp)
+        t('„tryb dzienny”: dzień',not await pg.evaluate("()=>!!night") and sp[:1]==['Tryb dzienny'],sp)
         # przykłady poleceń
         await say(pg,'pomoc')
         L=await pg.evaluate("()=>[...$('dlgP').querySelectorAll('.nw')].map(x=>x.textContent).join(' ')")

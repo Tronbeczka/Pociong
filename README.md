@@ -781,3 +781,22 @@ Każda wersja: `jz/patchNNN.py` (`python3 patchNNN.py poprzednia.html wynik.html
 - 367 `jz/patch367.py`, `pwt/t_v367.py`: „Co nowego” (365, 366) i przykład „Widok 2D” w pomocy głosowej
 - `pwt/x366look.py` – zrzut: lista „Przed nami” i podgląd manewru; `pwt/t_v364.py`, `t_v367.py` – lista „Co nowego” bez założenia, że własne
   wpisy się w niej zmieszczą (jak `t_v351.py`). Regresja 367: 1381/1381 w 144 testach
+
+## Wersje 368–370 – podpis podglądu manewru, planowanie w poziomie w dwóch kolumnach
+
+- 368 `jz/patch368.py`, `pwt/t_v368.py`: podgląd manewru z listy „Przed nami” – podpis „Podgląd: Skręć w lewo” i „Świdnicka · za 930 m · mapa
+  sama wróci do jazdy” (na pasku u góry jest nadal bieżąca wskazówka)
+- 369 `jz/patch369.py`, `pwt/t_v369.py`, `pwt/x368plan.py`: planowanie trasy w poziomie – po wyznaczeniu trasy dwie kolumny (adresy i opcje |
+  wynik, trasy do wyboru, przejazdy); dotąd przy 640×360 wynik był pod przyciskiem „Jedź”, po przewinięciu. Bez trasy i w pionie jak dotąd
+  (`#rtL`, `#rtR` z `display:contents`; dwie kolumny przez `:has()`)
+- 370 `jz/patch370.py`, `pwt/t_v370.py`: „Co nowego” – wpis dla 369
+- Sprawdzone przy okazji: pamięć przy postoju z włączoną aplikacją (`pwt/x368idle.py`, 10 min): 36,4 → 37,2 → 37,5 MB, bez wycieku;
+  nowe elementy w trybie nocnym (`pwt/x368night.py`) – bez uwag
+- 371 `jz/patch371.py`, `pwt/t_v371.py`, `pwt/x371set.py`: ustawienia w poziomie – działy w dwóch kolumnach (przy 844×390 widać wszystkie 6,
+  przy 640×360 cztery; dotąd 2–2,5), wyszukiwarka i „Osiągnięcia” tej samej szerokości co lista, ciaśniejsze odstępy; linie między działami
+  rysuje każdy dział sam (cień 1 px) – ukryty dział (np. tylko dla właściciela) nie psuje układu
+- Poprawka w 369 przed publikacją: szersza ramka planowania w poziomie wchodziła pod wcięcie ekranu iPhone’a (regresja 370: `t_v239`
+  „poziomo, plan trasy”) – teraz szerokość pomniejszona o marginesy wcięcia. `pwt/t_v310.py`: odpowiedź na „tryb dzienny” sprawdzana jako
+  pierwsza wypowiedź (na trasie w tej samej chwili padła wskazówka nawigacji – regresja 370)
+- Regresja 371: 1410/1410 w 148 testach. Dostępność noc: pierwszy przebieg pokazał 6 uwag kontrastu w „Przed nami” (kolory w trakcie
+  pojawiania się panelu – półprzezroczyste), drugi przebieg i przebieg dla 367 bez uwag
