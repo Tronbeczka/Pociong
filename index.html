@@ -1758,6 +1758,14 @@ body.night #dlg p .vht{color:#aab4c3}
   #settings .setList .setRow>i{width:34px;height:34px}
 }
 /* ===== END Wersja 371 ===== */
+/* ===== Wersja 373: zgłoszenia w poziomie – trzy kolumny kafelków ===== */
+@media (orientation:landscape) and (max-height:540px) and (min-width:800px){
+  #repGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  #repGrid button{gap:9px;padding:8px 9px;font-size:.9rem}
+  #repGrid button span{width:34px;height:34px}
+  #repGrid button span .ic{width:19px;height:19px}
+}
+/* ===== END Wersja 373 ===== */
 /* ===== Wersja 296: historia, statystyki, podsumowanie jazdy – arkusz od dołu ===== */
 #histbox#histbox{position:fixed;left:0;right:0;top:auto;bottom:0;margin:0;z-index:3250;max-height:min(80vh,calc(100% - env(safe-area-inset-top,0px) - 96px));
   border-radius:28px 28px 0 0;padding:4px 18px calc(env(safe-area-inset-bottom,0px) + 14px);box-shadow:0 -2px 8px rgba(16,24,40,.12),0 -18px 44px rgba(16,24,40,.30);
@@ -1988,7 +1996,7 @@ body.night #dlg p .vht{color:#aab4c3}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 372</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 373</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
