@@ -2052,7 +2052,7 @@ body.night #dlg p .vht{color:#aab4c3}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 398</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 399</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -4135,7 +4135,7 @@ function showSug(list,k){
   list.forEach(it=>{
     const d=document.createElement('div'),b=document.createElement('b'),s=document.createElement('small');
     b.textContent=it.title;s.textContent=it.sub;d.appendChild(b);d.appendChild(s);if(it.lk)d.className='lk-'+it.lk;   // Wersja 387: własne miejsce – inna ikona
-    d.onclick=()=>{F[k].el.value=it.label;F[k].pt={lat:it.lat,lon:it.lon,label:it.label};box.innerHTML='';$('rinfo').textContent='';if(k==='to')renderChips();if((k==='from'||k==='to')&&F.from.pt&&F.to.pt)planRoute();else if(/^via/.test(k)&&window.viaReplan)window.viaReplan()};   // Wersja 379: przystanek – trasa od nowa
+    d.onclick=()=>{clearTimeout(sugTimer);sugTok++;F[k].el.value=it.label;F[k].pt={lat:it.lat,lon:it.lon,label:it.label};box.innerHTML='';$('rinfo').textContent='';if(k==='to')renderChips();if((k==='from'||k==='to')&&F.from.pt&&F.to.pt)planRoute();else if(/^via/.test(k)&&window.viaReplan)window.viaReplan()};   // Wersja 379: przystanek – trasa od nowa
     box.appendChild(d);
   });
   if(!list.length){const d=document.createElement('div');d.textContent='Brak wyników';box.appendChild(d)}
@@ -6168,7 +6168,7 @@ window.browse=false;
 {
   let tm=null,tok=0;
   const box=$('srchBox'),inp=$('srchIn'),sg=$('srchSug');
-  const close=()=>{box.style.display='none';sg.innerHTML='';inp.blur()};
+  const close=()=>{clearTimeout(tm);tok++;box.style.display='none';sg.innerHTML='';inp.blur()};   // Wersja 399: bez spóźnionych wyników
   $('srchfab').onclick=()=>{box.style.display='block';inp.value='';sg.innerHTML='';setTimeout(()=>inp.focus(),80)};
   $('srchX').onclick=close;
   inp.addEventListener('input',()=>{
