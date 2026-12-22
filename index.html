@@ -1724,6 +1724,17 @@ body.night #dlg p .vht{color:#aab4c3}
   background:var(--u-surf,#fff);color:var(--u-ink2,#586372);font-size:.76rem;font-weight:700;font-variant-numeric:tabular-nums;line-height:1;box-shadow:inset 0 0 0 1px var(--u-hair,#e3e5e8)}
 #srchAlong .ch button.on .n{background:var(--u-acc,#1a73e8);color:#fff;box-shadow:none}
 /* ===== END Wersja 352 ===== */
+/* ===== Wersja 355: „Zanim ruszysz” – wyjaśnienie prośby o lokalizację ===== */
+#intro .iloc{flex:none;margin:10px 0 0;padding:9px 12px;border-radius:12px;background:var(--u-accSoft,#e6effd);color:var(--u-ink,#1d2530);font-size:.9rem;line-height:1.35}
+#intro .iloc[hidden]{display:none}
+@media (orientation:landscape) and (max-height:500px){   /* w poziomie ciaśniejszy nagłówek i wyjaśnienie – więcej miejsca na punkty */
+  #intro .card{padding:14px 18px 12px}
+  #intro .ih{margin-bottom:4px}
+  #intro .ih svg{width:32px;height:32px}
+  #intro .ih h2{font-size:1.3rem}
+  #intro .iloc{margin-top:6px;padding:6px 10px;font-size:.84rem;line-height:1.3}
+}
+/* ===== END Wersja 355 ===== */
 /* ===== Wersja 296: historia, statystyki, podsumowanie jazdy – arkusz od dołu ===== */
 #histbox#histbox{position:fixed;left:0;right:0;top:auto;bottom:0;margin:0;z-index:3250;max-height:min(80vh,calc(100% - env(safe-area-inset-top,0px) - 96px));
   border-radius:28px 28px 0 0;padding:4px 18px calc(env(safe-area-inset-bottom,0px) + 14px);box-shadow:0 -2px 8px rgba(16,24,40,.12),0 -18px 44px rgba(16,24,40,.30);
@@ -1757,7 +1768,7 @@ body.night #dlg p .vht{color:#aab4c3}
 <li data-ic="phone"><div><b>Trzymaj ekran włączony.</b> Gdy telefon się wygasi, przeglądarka wstrzyma GPS i ostrzeżenia nie dojdą.</div></li>
 <li data-ic="car"><div><b>Nie obsługuj telefonu w czasie jazdy.</b> Ustaw trasę przed ruszeniem albo użyj poleceń głosowych.</div></li>
 <li data-ic="map"><div>Ograniczenia prędkości i pasy pochodzą z OpenStreetMap i mogą być nieaktualne lub niepełne. Wysokości budynków, rzeźba terenu i ostrzeżenia o stromych zjazdach są przybliżone.</div></li>
-</ul><div class="imore" aria-hidden="true">Przewiń, aby przeczytać wszystkie punkty ↓</div><button id="introOk">Rozumiem</button></div></div>
+</ul><div class="imore" aria-hidden="true">Przewiń, aby przeczytać wszystkie punkty ↓</div><p id="introLoc" class="iloc" hidden>Po dotknięciu „Rozumiem” przeglądarka zapyta o dostęp do lokalizacji. Zezwól – bez niego aplikacja nie ostrzeże o pociągach.</p><button id="introOk">Rozumiem</button></div></div>
 <div id="fps" style="display:none"></div><div id="dim"></div><canvas id="jp" width="336" height="336" style="display:none"></canvas><div id="wait" style="display:none"></div><div id="alarm" role="alertdialog" aria-label="Nadjeżdża pociąg"><div class="alb t"></div><svg class="alx" viewBox="0 0 120 100" aria-hidden="true"><g stroke="#fff" stroke-width="15" stroke-linecap="butt"><path d="M22 14L98 86M98 14L22 86"/></g></svg><div class="lamps"><i></i><i></i></div><div class="al1">NADJEŻDŻA POCIĄG</div><div class="al2" id="alT">–</div><div class="al3" id="alD"></div><button id="alOk" type="button">Widzę</button><div class="alb b"></div></div>
 <div id="histbox" style="display:none"></div>
 <div id="achv" role="dialog" aria-label="Osiągnięcia"><div class="sHead"><button id="achBack" aria-label="Wróć" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Osiągnięcia</h2></div><div class="sBody"><div id="achRank"></div><div class="achStats" id="achStats"></div><div class="achTabs" id="achTabs"></div><div class="achList" id="achList"></div></div></div>
@@ -1954,7 +1965,7 @@ body.night #dlg p .vht{color:#aab4c3}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 354</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 355</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -5311,7 +5322,15 @@ setInterval(()=>{
   const busy=!!route||demo||!!sim;
   $('planfab').style.display=(!busy&&$('pick').style.display==='none'&&!window.preview)?'flex':'none';   // panel trasy otwiera się dopiero po dotknięciu przycisku
 },500);
-setTimeout(()=>{if(navigator.geolocation&&watchId==null&&!demo)startGps(true)},400);
+setTimeout(async()=>{   // Wersja 355: przy pierwszym uruchomieniu, gdy przeglądarka jeszcze nie pytała o lokalizację – GPS dopiero po „Rozumiem”
+  if(!navigator.geolocation||watchId!=null||demo)return;
+  let first=false;try{first=localStorage.getItem('intro1')!=='1'}catch(e){}
+  if(first&&getComputedStyle($('intro')).display!=='none'){
+    let st='prompt';try{if(navigator.permissions&&navigator.permissions.query)st=(await navigator.permissions.query({name:'geolocation'})).state}catch(e){}
+    if(st==='prompt'){window.gpsAfterIntro=true;try{$('introLoc').hidden=false;if(window.introMore)window.introMore()}catch(e){}return}
+  }
+  if(watchId==null&&!demo)startGps(true);
+},400);
 
 // ---- Dopasowanie linii trasy do jezdni na mapie (map matching): punkty trasy przyciągane do osi najbliższej drogi o zgodnym kierunku ----
 function dAt(R,d){
@@ -6976,13 +6995,14 @@ try{
 {
   const sp=$('splash'),t0=Date.now();let done=false;
   const hide=()=>{if(done)return;done=true;sp.classList.add('out');setTimeout(()=>sp.remove(),900)};
-  const tick=setInterval(()=>{const dt=Date.now()-t0;if(dt>7000||(dt>(window.__spMin||1200)&&(window.gpsErr||(typeof last!=='undefined'&&last&&typeof vecData!=='undefined'&&vecData)||(provCam&&vecData)))){clearInterval(tick);hide()}},150);
+  const tick=setInterval(()=>{const dt=Date.now()-t0;if(dt>7000||(dt>(window.__spMin||1200)&&(window.gpsErr||window.gpsAfterIntro||(typeof last!=='undefined'&&last&&typeof vecData!=='undefined'&&vecData)||(provCam&&vecData)))){clearInterval(tick);hide()}},150);
 }
 // ---- Ekran informacyjny (raz) i ostrzeżenie o pracy w tle ----
 {
   let seen=false;try{seen=localStorage.getItem('intro1')==='1'}catch(e){}
   const el=$('intro');
-  $('introOk').onclick=()=>{el.style.display='none';try{localStorage.setItem('intro1','1')}catch(e){}};
+  $('introOk').onclick=()=>{el.style.display='none';try{localStorage.setItem('intro1','1')}catch(e){}
+    if(window.gpsAfterIntro){window.gpsAfterIntro=false;try{$('introLoc').hidden=true}catch(e){}if(watchId==null&&!demo)startGps(true)}};   // Wersja 355
   $('about').onclick=()=>{$('menu').classList.remove('open');el.style.display='flex'};
   {const C=el.querySelector('.card'),U=C&&C.querySelector('ul');   // Wersja 347: podpowiedź przewijania, gdy lista się nie mieści
     const f=()=>{if(!C||!U||getComputedStyle(el).display==='none')return;C.classList.toggle('more',U.scrollTop+U.clientHeight<U.scrollHeight-6)};
