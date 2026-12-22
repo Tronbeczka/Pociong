@@ -1965,7 +1965,7 @@ body.night #dlg p .vht{color:#aab4c3}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 358</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 359</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -5849,7 +5849,7 @@ function evActive(){
   return out;
 }
 // rodzaj powiadomienia wynika z emoji na początku tytułu (tak wołają je wszystkie wywołania) – na ekranie zamiast niego jest ikona SVG w kolorowej plakietce
-const EVK=[['📡','gpsoff','warn'],['💡','bulb','info'],['🅿','park','info'],['🧭','nav','info'],['📍','pin','info'],['🚆','train','info'],['★','star','warn'],['📋','copy','info'],['🔒','lock','mute'],['🏆','trophy','gold'],['🎯','target','ok'],['📅','cal','info'],['🪫','bat','warn'],['⛽','fuel','info'],['🔌','bolt','info'],['🛣','mop','info'],['🏥','hosp','info'],['💊','pill','info']];
+const EVK=[['📡','gpsoff','warn'],['💡','bulb','info'],['🅿','park','info'],['🧭','nav','info'],['📍','pin','info'],['🚆','train','info'],['★','star','warn'],['📋','copy','info'],['🔒','lock','mute'],['🏆','trophy','gold'],['🎯','target','ok'],['📅','cal','info'],['🪫','bat','warn'],['⛽','fuel','info'],['🔌','bolt','info'],['🛣','mop','info'],['🏥','hosp','info'],['💊','pill','info'],['📲','down','info']];
 const EVC={info:['#2f7be5','#fff'],warn:['#f5a524','#2a1b00'],ok:['#1fa25a','#fff'],mute:['#6b7686','#fff'],gold:['#e0a100','#2a1b00']};
 function evKind(t1){
   const s=String(t1==null?'':t1).replace(/\uFE0F/g,''),cut=(i,n)=>(s.slice(0,i)+s.slice(i+n)).replace(/\s{2,}/g,' ').trim();
@@ -15175,6 +15175,25 @@ function pwaBtn(){   // Wersja 218: przycisk zawsze widoczny; w aplikacji urucho
   const b=$('pwaInst');if(!b)return;b.style.display='';b.textContent=pwaStandalone()?'Aplikacja jest na ekranie głównym':'Dodaj aplikację do ekranu głównego';
 }
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();pwaEvt=e;pwaBtn()});
+// Wersja 359: propozycja dodania do ekranu głównego – raz, przy trzecim uruchomieniu w przeglądarce, gdy auto stoi i ekran jest wolny
+{
+  let n=0;try{n=(+localStorage.getItem('runs')||0)+1;localStorage.setItem('runs',String(n))}catch(e){}
+  const ios=()=>{const ua=navigator.userAgent||'';return /iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)};
+  let k=0;
+  window.pwaAskTry=()=>{   // true – pokazano albo nie ma czego proponować (koniec prób)
+    try{
+      if(pwaStandalone()||LSget('pwaAsk',0)||n<3)return true;
+      if(!pwaEvt&&!ios())return true;   // przeglądarka nie pozwala zainstalować (np. aplikacja już jest albo przeglądarka tego nie obsługuje)
+      if(route||window.preview||window.browse||demo||uiBusy())return false;
+      const g=typeof gpsOk!=='undefined'&&gpsOk;if(g&&Date.now()-g.t<15000&&(g.speed||0)>3)return false;   // w czasie jazdy – później
+      LSput('pwaAsk',Date.now());
+      evToast('📲 Dodaj aplikację do ekranu głównego','Uruchomisz ją jednym dotknięciem, na pełnym ekranie, bez paska przeglądarki.',[['Dodaj',()=>$('pwaInst').click()],['Nie teraz',()=>{}]],15000);
+      return true;
+    }catch(e){return true}
+  };
+  const loop=()=>{if(window.pwaAskTry()||++k>24)return;setTimeout(loop,5000)};   // najwyżej ok. 2 min prób, potem przy następnym uruchomieniu
+  setTimeout(loop,20000);
+}
 window.addEventListener('appinstalled',()=>{pwaEvt=null;pwaBtn();note('Aplikacja jest na ekranie głównym','Uruchamiaj ją z ikony – otworzy się bez paska przeglądarki.')});
 $('pwaInst').onclick=async()=>{
   if(pwaStandalone()){dlg({ic:'check',title:'Aplikacja jest na ekranie głównym',text:'Korzystasz z aplikacji uruchomionej z ikony. Nowe wersje wczytują się same – gdy jakaś będzie, aplikacja zapyta o odświeżenie.',ok:'OK',no:false});return}
