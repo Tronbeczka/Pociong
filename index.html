@@ -2052,7 +2052,7 @@ body.night #dlg p .vht{color:#aab4c3}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 392</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 393</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -6661,6 +6661,12 @@ function viaToFields(){
   K.forEach((k,i)=>{const it=L[i];F[k].el.value=it?it.v:'';F[k].pt=it?it.pt:null});
   $('via2w').style.display=L.length>=2?'flex':'none';$('via3w').style.display=L.length>=3?'flex':'none';$('addvia').style.display=L.length>=3?'none':'';
 }
+// Wersja 393: nowa trasa głosem – od auta (GPS), bez przystanków z planera
+function tripFresh(){
+  F.from.el.value='';F.from.pt=null;
+  ['via','via2','via3'].forEach(k=>{F[k].el.value='';F[k].pt=null});
+  $('via2w').style.display='none';$('via3w').style.display='none';$('addvia').style.display='';
+}
 function viaDrop(){   // Wersja 303: pominięcie najbliższego przystanku na prośbę kierowcy – nowa trasa do kolejnego albo do celu (Promise<true|false>)
   const p=last;if(!route||!endPt||!p||rerouting||!viaList.length)return Promise.resolve(false);
   const v=viaList.shift();viaPt=viaList[0]||null;try{viaToFields()}catch(e){}
@@ -7294,7 +7300,7 @@ function voiceHelp(){
     if((m=t.match(/^(?:(?:jedź|jedz|prowadź|prowadz|nawiguj|zawieź|zawiez|zaprowadź|zaprowadz|zabierz)\s+(?:mnie\s+)?|jak\s+(?:dojechać|dojechac|dojadę|dojade|dotrzeć|dotrzec)\s+|(?:chcę|chce)\s+(?:jechać|jechac|pojechać|pojechac|dojechać|dojechac|wrócić|wrocic)\s+|(?:wyznacz|pokaż|pokaz)\s+(?:mi\s+)?(?:trasę|trase|drogę|droge)\s+|(?:trasa|droga|nawigacja)\s+|(?:wracam|wracamy)\s+)(?:do\s+)?(domu|dom|pracy|praca)$/))){   // Wersja 319: także „jak dojechać do domu”, „chcę wrócić do domu”, „wracamy do domu”
       const home=/^dom/.test(m[1]),pl=home?places.home:places.work,nm=home?'domu':'pracy';
       if(!pl){reply('Adres '+nm+' nie jest zapisany. Zapisz go w planerze trasy.');return}
-      reply('Prowadzę do '+nm);pickDest({label:pl.label,lat:pl.lat,lon:pl.lon});F.from.el.value='';F.from.pt=null;
+      reply('Prowadzę do '+nm);tripFresh();pickDest({label:pl.label,lat:pl.lat,lon:pl.lon});
       let ok=false;try{ok=await planRoute()}catch(e){}reply(ok?'Trasa do '+nm+' gotowa':'Nie udało się wyznaczyć trasy.');if(ok)voiceGo();   // Wersja 325: rusza sama po 8 s   // Wersja 312: także gdy planer zwróci błąd (dotąd cisza)
     }else if(/^(?:(?:jedź|jedz|prowadź|prowadz|nawiguj|zawieź|zawiez|zaprowadź|zaprowadz|zabierz)\s+(?:mnie\s+)?|jak\s+(?:dojechać|dojechac|dojadę|dojade|dotrzeć|dotrzec)\s+|(?:chcę|chce)\s+(?:jechać|jechac|pojechać|pojechac|dojechać|dojechac|wrócić|wrocic)\s+|(?:wyznacz|pokaż|pokaz)\s+(?:mi\s+)?(?:trasę|trase|drogę|droge)\s+|(?:trasa|droga|nawigacja)\s+|(?:wracam|wracamy)\s+)do\s+(?:mojego\s+|zaparkowanego\s+)?(?:auta|samochodu)$|gdzie\s+(?:jest\s+|stoi\s+)?(?:moje\s+|mój\s+|moj\s+)?(?:auto|samochód|samochod)\b|gdzie\s+zaparkował|gdzie\s+zaparkowal|znajdź\s+(?:moje\s+|mój\s+)?(?:auto|samochód)|znajdz\s+(?:moje\s+|moj\s+)?(?:auto|samochod)|zaparkowan\S*\s+(?:auto|samochód|samochod)\b|^(?:moje|mój|moj)\s+(?:auto|samochód|samochod)$/.test(t)){   // Wersja 310: zaparkowane auto („prowadź do auta” szukało dotąd miejsca o nazwie „auta”)
       const P=LSget('park',null),p=last;if(!P){reply('Brak zapisanego miejsca parkowania. Po zaparkowaniu powiedz „zapamiętaj parking”.')}
@@ -7309,14 +7315,14 @@ function voiceHelp(){
       if(/^(ostatni|poprzedni)\S*\s+(cel|celu|miejsc\S*|adres\S*)$/.test(m[1])){   // Wersja 388: „jedź do ostatniego celu”
         const same=(a,b)=>!!a&&!!b&&Math.abs(a.lat-b.lat)<.0007&&Math.abs(a.lon-b.lon)<.0011,R=(places.recent||[]).filter(r=>r&&r.label&&isFinite(r.lat)&&!(route&&same(r,endPt)));
         if(!R.length){reply('Nie ma jeszcze ostatnich celów.');return}
-        const it=R[0],nm=it.label.split(',')[0];reply('Prowadzę do: '+nm);F.to.el.value=it.label;F.to.pt={lat:it.lat,lon:it.lon,label:it.label};
+        const it=R[0],nm=it.label.split(',')[0];reply('Prowadzę do: '+nm);tripFresh();F.to.el.value=it.label;F.to.pt={lat:it.lat,lon:it.lon,label:it.label};
         let ok=false;try{ok=await planRoute()}catch(e){}reply(ok?'Trasa do: '+nm+' gotowa':'Nie udało się wyznaczyć trasy.');if(ok)voiceGo();return}
-      {const fv=favMatch(m[1]);if(fv){const lab=fv.label||fv.title;reply('Prowadzę do: '+fv.title);F.to.el.value=lab;F.to.pt={lat:fv.lat,lon:fv.lon,label:lab};   // Wersja 386: nazwa z ulubionych
+      {const fv=favMatch(m[1]);if(fv){const lab=fv.label||fv.title;reply('Prowadzę do: '+fv.title);tripFresh();F.to.el.value=lab;F.to.pt={lat:fv.lat,lon:fv.lon,label:lab};   // Wersja 386: nazwa z ulubionych
         let ok=false;try{ok=await planRoute()}catch(e){}reply(ok?'Trasa do: '+fv.title+' gotowa':'Nie udało się wyznaczyć trasy.');if(ok)voiceGo();return}}
       reply('Szukam: '+q);
       let l;try{l=await geocode(q)}catch(e){reply('Nie udało się wyszukać miejsca. Sprawdź połączenie z internetem.');return}   // Wersja 312
       if(!l.length){reply('Nie znaleziono takiego miejsca');return}
-      F.to.el.value=l[0].label;F.to.pt={lat:l[0].lat,lon:l[0].lon,label:l[0].label};
+      tripFresh();F.to.el.value=l[0].label;F.to.pt={lat:l[0].lat,lon:l[0].lon,label:l[0].label};
       let ok=false;try{ok=await planRoute()}catch(e){}
       reply(ok?'Trasa do: '+(l[0].title||l[0].label):'Nie udało się wyznaczyć trasy.');if(ok)voiceGo();   // Wersja 325: rusza sama po 8 s   // Wersja 312: „Trasa do: …” tylko po wyznaczeniu trasy
     }else if(/(\bhud\w*|odbici\S* na szyb|wyświetlacz\S* przeziern|wyswietlacz\S* przeziern)/.test(t)){   // Wersja 353: tryb HUD głosem (przed „zakończ…”, które kończyło trasę)
@@ -7457,7 +7463,7 @@ function voiceHelp(){
       const w=t.split(' ');
       if(w.length<=5&&/[a-ząćęłńóśźż]{3}/.test(t)&&!/^(włącz|wlacz|wyłącz|wylacz|pokaż|pokaz|powiedz|zrób|zrob|daj|ustaw|zmień|zmien|otwórz|otworz|zamknij|puść|pusc|graj|zagraj|odtwórz|odtworz|zadzwoń|zadzwon|wyślij|wyslij|napisz|przeczytaj|sprawdź|sprawdz|dodaj|usuń|usun|zapisz|wróć|wroc|idź|idz|stop|start|wycisz|przełącz|przelacz|jaka|jaki|jakie|jakim|ile|kiedy|czy|gdzie|co|kto|dlaczego|jak|proszę|prosze|hej|ok|okej|dzięki|dzieki|dziękuję|dziekuje|tak|nie|halo|siema|cześć|czesc|znajdź|znajdz|szukaj|wyszukaj|poszukaj|dzień|dzien|dobry|dobranoc|witaj|witam|elo|jedź|jedz|prowadź|prowadz|nawiguj|zawieź|zawiez|zabierz|chcę|chce)$/.test(w[0])){   // (wersja 365: także czasowniki jazdy – „jedź z góry” to nie nazwa miejsca)
         {const fv=favMatch(t);if(fv){const lab=fv.label||fv.title;   // Wersja 386: nazwa z ulubionych – bez szukania w internecie
-          const go=async()=>{F.to.el.value=lab;F.to.pt={lat:fv.lat,lon:fv.lon,label:lab};let ok=false;try{ok=await planRoute()}catch(e){}reply(ok?'Trasa do: '+fv.title:'Nie udało się wyznaczyć trasy.');if(ok)voiceGo()};
+          const go=async()=>{tripFresh();F.to.el.value=lab;F.to.pt={lat:fv.lat,lon:fv.lon,label:lab};let ok=false;try{ok=await planRoute()}catch(e){}reply(ok?'Trasa do: '+fv.title:'Nie udało się wyznaczyć trasy.');if(ok)voiceGo()};
           evToast('🧭 Jechać do: '+fv.title+'?',['Ulubione',last?fmtD(dist(last.lat,last.lon,fv.lat,fv.lon))+' stąd':''].filter(Boolean).join(' · '),[['Jedź',go],['Nie',()=>{}]],15000);
           reply('Jechać do: '+fv.title+'?');return}}
         let l=null;try{l=await geocode(raw)}catch(e){l=null}
@@ -7466,7 +7472,7 @@ function voiceHelp(){
         const fit=it=>{const hw=fold((it.title||'')+' '+(it.label||'')).split(/[^a-z0-9]+/).filter(Boolean);return fold(t).split(/[^a-z0-9]+/).filter(x=>x.length>=3).every(x=>hw.some(h=>h.startsWith(x.slice(0,4))))};
         if(l)l=l.filter(fit);
         if(l&&l.length){const it=l[0],nm=it.title||it.label;
-          const go=async()=>{F.to.el.value=it.label;F.to.pt={lat:it.lat,lon:it.lon,label:it.label};let ok=false;try{ok=await planRoute()}catch(e){}
+          const go=async()=>{tripFresh();F.to.el.value=it.label;F.to.pt={lat:it.lat,lon:it.lon,label:it.label};let ok=false;try{ok=await planRoute()}catch(e){}
             reply(ok?'Trasa do: '+nm:'Nie udało się wyznaczyć trasy.');if(ok)voiceGo()};
           evToast('🧭 Jechać do: '+nm+'?',[it.sub&&it.sub!==nm?it.sub:'',last?fmtD(dist(last.lat,last.lon,it.lat,it.lon))+' stąd':''].filter(Boolean).join(' · '),[['Jedź',go],['Nie',()=>{}]],15000);
           reply('Jechać do: '+nm+'?');return}
