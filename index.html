@@ -1965,7 +1965,7 @@ body.night #dlg p .vht{color:#aab4c3}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 362</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 363</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -7177,8 +7177,10 @@ function voiceHelp(){
       if(!(ovw&&freeCam))routeOverview();reply(ovw||(panGlide&&panGlide.fly)?'Pokazuję całą trasę':'Nie mogę teraz pokazać całej trasy.')}
     else if(/(wyśrodkuj|wysrodkuj|samochód|samochod|wróć do jazdy|wroc do jazdy|widok jazdy)/.test(t)){if($('recenter'))$('recenter').click()}
     else if(/(pomoc|co mogę powiedzieć|co moge powiedziec|jakie (są |sa )?polecenia|lista poleceń|lista polecen|co potrafisz|co umiesz)/.test(t)){voiceHelp();reply('Na przykład: jedź do domu, co przed nami, gdzie jestem albo zgłoś korek. Pełna lista jest na ekranie.')}   // Wersja 295
-    else if((m=t.match(/^(?:gdzie (?:jest |są |sa |znajdę |znajde )?)?(?:najbliższ\S*|najblizsz\S*|jakaś|jakas|jakiś|jakis|jakieś|jakies)\s+(.{3,40})$/))||(m=t.match(/^(restauracja|restauracje|pizzeria|kawiarnia|hotel|hotele|bankomat|sklep|market|piekarnia|jedzenie|kawa|nocleg|mcdonald\S*|kfc)$/))){   // Wersja 342
-      const q={jedzenie:'restauracja',kawa:'kawiarnia',nocleg:'hotel'}[m[1]]||m[1];reply(await nearVoice(q))}
+    else if((m=t.match(/^(?:gdzie (?:jest |są |sa |znajdę |znajde )?)?(?:najbliższ\S*|najblizsz\S*|jakaś|jakas|jakiś|jakis|jakieś|jakies)\s+(.{3,40})$/))||(m=t.match(/^(?:znajdź|znajdz|szukaj|wyszukaj|poszukaj)\s+(?:mi\s+)?(?:(?:najbliższ\S*|najblizsz\S*|jakąś|jakas|jakaś|jakiś|jakis|jakieś|jakies)\s+)?(.{3,40})$/))||(m=t.match(/^(restauracja|restauracje|pizzeria|kawiarnia|hotel|hotele|bankomat|sklep|market|piekarnia|jedzenie|kawa|nocleg|mcdonald\S*|kfc)$/))){   // Wersja 342
+      let q={jedzenie:'restauracja','coś do jedzenia':'restauracja','cos do jedzenia':'restauracja',kawa:'kawiarnia','kawę':'kawiarnia',kawe:'kawiarnia',nocleg:'hotel',noclegi:'hotel','miejsce na nocleg':'hotel'}[m[1]]||m[1];
+      if(/^[a-ząćęłńóśźż]{4,}ę$/.test(q))q=q.slice(0,-1)+'a';   // Wersja 363: „restaurację” → „restauracja”, „kawiarnię” → „kawiarnia”
+      reply(await nearVoice(q))}
     else if(/^(anuluj|koniec|nieważne|niewazne|nie ważne|nie wazne|zapomnij|pomyłka|pomylka|nic|nic nie)$/.test(t)){reply('Dobrze.')}   // Wersja 317: rezygnacja z polecenia (dotąd „anuluj” i „koniec” kończyły trasę)
     else{
       // Wersja 362: sama nazwa miejsca – wyszukanie i pytanie „Jechać do …?” (bez słów poleceń i pytań na początku)
