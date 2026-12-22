@@ -770,3 +770,14 @@ Każda wersja: `jz/patchNNN.py` (`python3 patchNNN.py poprzednia.html wynik.html
 - Testy „Co nowego” `pwt/t_v351.py`, `t_v357.py`, `t_v361.py`, `t_v364.py` – lista po aktualizacji to najnowsze wpisy (najwyżej 7), własne wpisy
   testu nie muszą się już w niej mieścić (w regresji 364 t_v351 zakładał, że tak); `pwt/t_v290.py` – godzina przyjazdu na liście i na pasku
   może się różnić o 1 min na przełomie minuty (regresja 364: 06:41 / 06:42; osobno 3 × bez błędu). Regresja 364: 1354/1356, oba to błędy testów
+
+## Wersje 365–367 – widok 2D/3D głosem, podgląd manewru z listy „Przed nami”
+
+- 365 `jz/patch365.py`, `pwt/t_v365.py`: „widok 2D” / „mapa płaska” / „widok z góry” / „wyłącz 3D” i „widok 3D” / „włącz 3D” / „trójwymiarowa”
+  (jak przycisk 2D/3D); czasowniki jazdy („jedź z góry”) nie są brane za nazwę miejsca (wersja 362)
+- 366 `jz/patch366.py`, `pwt/t_v366.py`: lista „Przed nami” – dotknięcie manewru (także fotoradaru, korka, bramek) pokazuje to miejsce na mapie:
+  lot nad skrzyżowanie (widok z góry, ok. 220 m, punkt na środku wolnego pola), powrót sam po 16 s albo przyciskiem – z poprzednim nachyleniem;
+  wiersze to przyciski (klawiatura, czytnik); przejazdy kolejowe – jak dotąd tablica z pociągami
+- 367 `jz/patch367.py`, `pwt/t_v367.py`: „Co nowego” (365, 366) i przykład „Widok 2D” w pomocy głosowej
+- `pwt/x366look.py` – zrzut: lista „Przed nami” i podgląd manewru; `pwt/t_v364.py`, `t_v367.py` – lista „Co nowego” bez założenia, że własne
+  wpisy się w niej zmieszczą (jak `t_v351.py`). Regresja 367: 1381/1381 w 144 testach
