@@ -832,3 +832,38 @@ Każda wersja: `jz/patchNNN.py` (`python3 patchNNN.py poprzednia.html wynik.html
 - 378 `jz/patch378.py`, `pwt/t_v378.py`: ulubione w wyszukiwarce – po ✕ okienko „Usunięto z ulubionych” z „Cofnij” (miejsce wraca na to samo
   miejsce listy); ✕ dla czytnika „Usuń z ulubionych: <nazwa>”
 - Regresja 378: 1462/1462 w 155 testach, dostępność dzień i noc bez uwag
+
+## Wersje 379–383 – przystanki z ✕, klawisz „Szukaj”, przerwa i zasięg głosem
+
+- `pwt/x379monkey.py` (nowy): test „małpy” – losowe dotknięcia widocznych przycisków, wpisywanie w pola, komendy głosowe, obroty ekranu,
+  „Wstecz”, przesuwanie mapy i jazda; zbiera błędy JavaScript. Na wersji 378: 7 ziaren × 250–400 kroków, 0 błędów
+- 379 `jz/patch379.py`, `pwt/t_v379.py`, `pwt/x379look.py`: przystanki w planerze – ✕ przy każdym („Usuń przystanek”): dalsze przesuwają
+  się w górę, puste dodatkowe pole znika, „Dodaj przystanek” wraca; „Dodaj przystanek” przy pustym polu przenosi do niego kursor; gdy w planerze
+  widać trasę, wybór lub usunięcie przystanku liczy ją od nowa
+- 380 `jz/patch380.py`, `pwt/t_v380.py`: Enter (klawisz „Szukaj”, enterkeyhint) w planerze wybiera pierwszą podpowiedź, a przed jej
+  nadejściem szuka od razu; w wyszukiwarce miejsc to samo; strzałki po podpowiedziach; wiersze list (podpowiedzi, wyniki, ulubione,
+  „Po drodze”) z rolą przycisku, Tab i Enter/spacją
+- 381 `jz/patch381.py`, `pwt/t_v381.py`: głos – „jestem zmęczony”, „zróbmy przerwę”, „przerwa na kawę” (ostrzeżenie przy zmęczeniu, MOP albo
+  stacja po drodze, bez trasy – stacja w pobliżu); „dodaj przystanek na stacji”, „zatrzymaj się na MOP-ie” – od razu przystanek;
+  „przystanek w Oławie” bez „dodaj”; „stacja po drodze”, „stacja ładowania po drodze”
+- 382 `jz/patch382.py`, `pwt/t_v382.py`: głos – zasięg („ile paliwa zostało”, „jaki mam zasięg”, „czy starczy paliwa do celu”, „czy dojadę
+  bez tankowania”, „ile mam baterii”): zasięg, stan baku/baterii, czy wystarczy do celu i gdzie zatankować po drodze
+- 383 `jz/patch383.py`, `pwt/t_v383.py`: „Co nowego” (379–382) i przykłady w pomocy głosowej
+- 384 `jz/patch384.py`, `pwt/t_v384.py`: „Wstecz” – gdy po komunikacie „Naciśnij Wstecz jeszcze raz…” otworzysz okno i zamkniesz je
+  przyciskiem Wstecz, następne Wstecz znów tylko pokazuje komunikat (dotąd przez resztę 3 sekund zamykało aplikację; znalezione testem „małpy”)
+- 385 `jz/patch385.py`, `pwt/t_v385.py`, `pwt/x385look.py`: wyszukiwarka – „Ostatnie cele” (do 5, bez ulubionych; ✕ z „Cofnij”, znika też
+  z podpowiedzi planera), ulubione i ostatnie w wyglądzie wyników (ikona w kółku, linie, wielokropek), zaparkowane auto z ikoną „P”; przy
+  wynikach wyszukiwania listy schowane; okno przewija się, gdy jest wyższe niż ekran
+- 386 `jz/patch386.py`, `pwt/t_v386.py`: ulubione w poleceniach głosowych – „jedź do działki” → „Działka”, sama nazwa → „Jechać do: …?”;
+  odmiana: słowa bez polskich znaków, końcówka do 3 liter różnicy, dopasowanie w obie strony („dom kultury” ≠ „Dom”)
+- 387 `jz/patch387.py`, `pwt/t_v387.py`: podpowiedzi w planerze i wyszukiwarce – od razu dom, praca, ulubione i ostatnie cele (ikony domu,
+  teczki, gwiazdki, zegara), potem wyniki z internetu bez powtórzeń; bez internetu własne miejsca zostają
+- 388 `jz/patch388.py`, `pwt/t_v388.py`: głos – „pokaż ulubione”, „ostatnie cele”, „dodaj do ulubionych” / „zapisz to miejsce” (oglądane
+  miejsce albo cel trasy), „jedź do ostatniego celu” / „poprzedni cel”
+- 389 `jz/patch389.py`, `pwt/t_v389.py`: „Co nowego” (385–388) i przykłady w pomocy głosowej
+- 390 `jz/patch390.py`, `pwt/t_v390.py`, `pwt/x390tab.py`: szerokie ekrany – „Osiągnięcia” szerokości listy ustawień; wyszukiwarka od 700 px
+  jako panel z lewej (do 640 px); na tablecie „Zgłoś zdarzenie” i tablica odjazdów wyśrodkowane (do 680 px)
+- Regresja 390: 1597/1599 w 167 testach; 2 niezaliczone: t_v383 (błąd testu – liczba wpisów „Co nowego” na sztywno, poprawiony) i t_v292
+  (tekst „nadałeś” we wpisie 386 „Co nowego” – forma męska, zmieniony na „z Twoich ulubionych”; wersje 389–390 przebudowane); po poprawkach
+  t_v292 6/6, t_v383 8/8, t_v389 8/8, t_v390 17/17. Dostępność dzień i noc bez uwag (też nowe listy, podpowiedzi, przystanki, Historia i dane –
+  `pwt/x390axe.py`), długi test jazdy bez błędów

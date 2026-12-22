@@ -1,0 +1,48 @@
+# Wersja 382: zasięg głosem – „ile paliwa zostało”, „jaki mam zasięg”, „czy starczy paliwa do celu” (nie szukanie stacji), „ile mam baterii”
+import asyncio,sys,os,json,re
+sys.path.insert(0,'/tmp/pwt')
+from h import *
+APP=os.environ.get('APP','/tmp/app/v382.html');VER=os.environ.get('VER','wersja 382')
+async def say(pg,txt,wait=500):
+    await pg.evaluate("()=>{window.__sp=[];$('evToast').style.display='none'}")
+    await pg.evaluate("(x)=>window.voiceCmd(x)",txt);await pg.wait_for_timeout(wait)
+    return await pg.evaluate("()=>window.__sp.slice()")
+async def main():
+    t=T()
+    async with async_playwright() as p:
+        b,pg,logs=await launch(p,w=390,h=844,dpr=2,lat=51.1079,lon=17.0385,app=APP,ls={'wxMap':'false','xhint':'true','fuel':None})
+        t('wersja',await pg.evaluate("()=>document.getElementById('ver').textContent")==VER)
+        await pg.evaluate("()=>{const o=speak;speak=function(x){(window.__sp=window.__sp||[]).push(x);return o.apply(this,arguments)}}")
+        await goto(pg,51.1079,17.0385,hd=30,speed=0,zoom=1,tilt=50,wait=500)
+        await pg.evaluate("()=>{fuel.cap=0;fuel.cons=0;fuel.lvl=100;fuel.ev=false}")
+        sp=await say(pg,'ile paliwa zostało')
+        t('bez ustawień paliwa – gdzie je wpisać',sp==['Nie znam zasięgu. W planerze trasy, w „Więcej opcji”, wpisz pojemność baku i spalanie.'],sp)
+        await pg.evaluate("()=>{fuel.cap=50;fuel.cons=6.25;fuel.lvl=60}")
+        sp=await say(pg,'Jaki mam zasięg?')
+        t('bez trasy: zasięg i stan baku',sp==['Zasięg około 480 kilometrów. Stan baku: 60 procent.'],sp)
+        await pg.evaluate("()=>{fuel.lvl=4}")
+        sp=await say(pg,'stan baku')
+        t('mały zasięg bez trasy – „Proszę zatankować.”',sp==['Zasięg około 32 kilometrów. Stan baku: 4 procent. Proszę zatankować.'],sp)
+        # z trasą
+        await plan(pg,51.03,16.77)
+        await pg.wait_for_function("()=>!!route&&!!nav&&dist(endPt.lat,endPt.lon,51.03,16.77)<300",timeout=40000)
+        await pg.evaluate("()=>{$('pick').style.display='none'}")
+        await fix(pg,51.1079,17.0385,30,10);await pg.wait_for_timeout(500)
+        rem=await pg.evaluate("()=>Math.max(1,Math.round((route.len-route.along)/1000))")
+        await pg.evaluate("()=>{fuel.lvl=60}")
+        sp=await say(pg,'czy starczy paliwa do celu')
+        t('z trasą: „Do celu N kilometrów – paliwa wystarczy.” (bez szukania stacji)',sp==[f'Zasięg około 480 kilometrów. Stan baku: 60 procent. Do celu {rem} kilometrów – paliwa wystarczy.'] and await pg.evaluate("()=>$('evToast').style.display")=='none',(sp,rem))
+        await pg.evaluate("()=>{const al=route.along||0,a=routeAt(route,al+2000),c=routeAt(route,al+3000);poi=[{id:7,kind:'fuel',lat:a[0],lon:a[1],name:'Orlen'},{id:9,kind:'charge',lat:c[0],lon:c[1],name:'GreenWay'}];fuel.cons=10;fuel.lvl=4}")
+        sp=await say(pg,'czy dojadę bez tankowania')
+        t('za mało paliwa: ostrzeżenie i stacja po drodze',sp==[f'Zasięg około 20 kilometrów. Stan baku: 4 procent. Paliwa może nie wystarczyć do celu – zostało {rem} kilometrów. Zatankuj po drodze: Orlen, za 2 kilometry.'],(sp,rem))
+        await pg.evaluate("()=>{fuel.ev=true}")
+        sp=await say(pg,'ile mam baterii')
+        t('auto elektryczne: bateria i ładowarka po drodze',sp==[f'Zasięg około 20 kilometrów. Stan baterii: 4 procent. Energii może nie wystarczyć do celu – zostało {rem} kilometrów. Naładuj po drodze: GreenWay, za 3 kilometry.'],(sp,rem))
+        await pg.evaluate("()=>{fuel.ev=false;fuel.cap=0;fuel.cons=0;fuel.lvl=100}")
+        sp=await say(pg,'stacja paliw')
+        t('„stacja paliw” nadal szuka stacji',len(sp)==1 and sp[0].startswith('Najbliższa stacja paliw na trasie: Orlen'),sp)
+        err=[l for l in logs if 'pageerror' in l]
+        t('bez błędów strony',not err,err[:3])
+        await b.close()
+    t.end()
+asyncio.run(main())
