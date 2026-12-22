@@ -23,5 +23,10 @@
     {"src": "ikony/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
     {"src": "ikony/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
     {"src": "ikony/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ],
+  "screenshots": [
+    {"src": "ikony/ekran-jazda.jpg", "sizes": "780x1688", "type": "image/jpeg", "form_factor": "narrow", "label": "Prowadzenie po trasie z ostrzeżeniami o przejazdach kolejowych"},
+    {"src": "ikony/ekran-alarm.jpg", "sizes": "780x1688", "type": "image/jpeg", "form_factor": "narrow", "label": "Ostrzeżenie o nadjeżdżającym pociągu"},
+    {"src": "ikony/ekran-noc.jpg", "sizes": "780x1688", "type": "image/jpeg", "form_factor": "narrow", "label": "Jazda nocą"}
   ]
 }
