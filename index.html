@@ -2052,7 +2052,7 @@ body.night #dlg p .vht{color:#aab4c3}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 404</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 405</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -7283,7 +7283,7 @@ try{
 }
 
 // ---- Wersja 295: przykłady poleceń głosowych ----
-const VHELP=[['Jedź do domu','Jedź do pracy','Jak dojechać do Sky Tower?','Kraków','Jedź do ostatniego celu','Pokaż ulubione','Dodaj do ulubionych'],['Co przed nami?','Powtórz','Ile do celu?','Czy są korki?','Pokaż całą trasę','Czy jest szybsza trasa?'],['Gdzie jestem?','Kiedy najbliższy pociąg?','Najbliższy przejazd'],['Najbliższy szpital','Gdzie jest apteka?','Wezwij pomoc'],
+const VHELP=[['Jedź do domu','Jedź do pracy','Jak dojechać do Sky Tower?','Kraków','Jedź do ostatniego celu','Pokaż ulubione','Dodaj do ulubionych'],['Jedziemy','Co przed nami?','Powtórz','Ile do celu?','Czy są korki?','Pokaż całą trasę','Czy jest szybsza trasa?','Czy będzie padać?'],['Gdzie jestem?','Kiedy najbliższy pociąg?','Najbliższy przejazd'],['Najbliższy szpital','Gdzie jest apteka?','Wezwij pomoc'],
   ['Zgłoś korek','Zgłoś wypadek','Zgłoś awarię przejazdu'],['Stacja paliw po drodze','Jedź do najbliższej stacji','Ładowarka','Najbliższy MOP','Jestem zmęczony','Ile paliwa zostało?','Znajdź nocleg'],['Dodaj przystanek Sobótka','Jedź do Opola przez Brzeg','Przystanek na stacji','Pomiń przystanek'],['Jakie ograniczenie?','Jak szybko jadę?','Czy są fotoradary?'],['Unikaj autostrad','Bez dróg płatnych'],['Gdzie zaparkować?','Zapamiętaj parking','Gdzie jest moje auto?'],['Głośniej','Ciszej','Wycisz','Wycisz nawigację','Włącz głos','Test ostrzeżenia'],['Tryb nocny','Tryb HUD','Widok 2D','Przybliż','Zamknij','Zakończ trasę','Anuluj']];
 const VHT=['Dokąd jechać','W czasie jazdy','Gdzie jestem i przejazdy','W nagłej sytuacji','Zgłoszenia dla innych kierowców','Po drodze','Przystanki',
   'Ograniczenia prędkości','Unikanie dróg','Parkowanie','Dźwięk','Mapa i trasa'];   // Wersja 336: nazwy grup przykładów (kolejność jak w VHELP)
@@ -15582,6 +15582,10 @@ setInterval(()=>verCheck(false),3*3600e3);
 setInterval(verAsk,60e3);   // po zakończeniu nawigacji
 // ---- Wersja 280: „Co nowego” ----
 const NEWS=[   // [wersja, nowość] – na liście najnowsze pierwsze, najwyżej 7
+ [404,'Powiedz „jedziemy”, żeby ruszyć od razu, albo „zatrzymaj nawigację”, „następny skręt”, „gdzie jest stacja”'],
+ [403,'Zapytaj „czy będzie padać?” albo „jaki dziś dzień?”'],
+ [401,'Karty tras w planerze pokazują główną drogę, np. „przez DK94”'],
+ [400,'Karty tras w planerze pokazują godzinę przyjazdu'],
  [397,'Powiedz „jedź do Opola przez Brzeg” – cel i przystanek w jednym poleceniu'],
  [395,'Wpisany adres nie musi być wybrany z podpowiedzi – „Jedź” sam go wyszuka'],
  [392,'Osiągnięty przystanek znika z planera – kolejna trasa nie zawraca do niego; przystanek dodany w czasie jazdy widać w planerze'],
