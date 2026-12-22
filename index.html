@@ -1965,7 +1965,7 @@ body.night #dlg p .vht{color:#aab4c3}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 364</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 365</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -7169,6 +7169,10 @@ function voiceHelp(){
         clearRoute();$('then').style.display='none';setDist('');setBanner('ok','Trasa zakończona','Ostrzeżenia o przejazdach działają dalej');
         reply('Zakończono trasę. Ostrzeżenia o przejazdach działają dalej.')}
       else{$('closeNav').click();reply('Zakończono trasę')}}
+    else if(/^((widok|mapa|mapę|mape|tryb|włącz|wlacz|przełącz|przelacz|pokaż|pokaz)\s+)?(na\s+|w\s+)?(2\s?d|dwa\s?de|dwuwymiarow\S*|płask\S*|plask\S*|z góry|z gory)$|^(wyłącz|wylacz)\s+(widok\s+)?(3\s?d|trzy\s?de|trójwymiar\S*|trojwymiar\S*)$/.test(t)){   // Wersja 365
+      tiltDeg=0;tiltDyn=0;tiltOv=tiltGo=null;ovTilt=null;tiltLbl();applyRot();reply('Widok 2D')}
+    else if(/^((widok|mapa|mapę|mape|tryb|włącz|wlacz|przełącz|przelacz|pokaż|pokaz)\s+)?(na\s+|w\s+)?(3\s?d|trzy\s?de|trójwymiarow\S*|trojwymiarow\S*)$/.test(t)){
+      tiltDeg=50;tiltDyn=0;tiltOv=tiltGo=null;ovTilt=null;tiltLbl();applyRot();reply('Widok 3D')}
     else if(/(przybliż|przybliz)/.test(t)){$('zin').click()}
     else if(/(oddal)/.test(t)){$('zout').click()}
     else if(/(pokaż (całą |cala |calą )?trasę|pokaz (cala |całą |calą )?trase|cała trasa|cala trasa|całą trasę|przegląd trasy|przeglad trasy|widok trasy|podgląd trasy|podglad trasy)/.test(t)){   // Wersja 310
@@ -7185,7 +7189,7 @@ function voiceHelp(){
     else{
       // Wersja 362: sama nazwa miejsca – wyszukanie i pytanie „Jechać do …?” (bez słów poleceń i pytań na początku)
       const w=t.split(' ');
-      if(w.length<=5&&/[a-ząćęłńóśźż]{3}/.test(t)&&!/^(włącz|wlacz|wyłącz|wylacz|pokaż|pokaz|powiedz|zrób|zrob|daj|ustaw|zmień|zmien|otwórz|otworz|zamknij|puść|pusc|graj|zagraj|odtwórz|odtworz|zadzwoń|zadzwon|wyślij|wyslij|napisz|przeczytaj|sprawdź|sprawdz|dodaj|usuń|usun|zapisz|wróć|wroc|idź|idz|stop|start|wycisz|przełącz|przelacz|jaka|jaki|jakie|jakim|ile|kiedy|czy|gdzie|co|kto|dlaczego|jak|proszę|prosze|hej|ok|okej|dzięki|dzieki|dziękuję|dziekuje|tak|nie|halo|siema|cześć|czesc|znajdź|znajdz|szukaj|wyszukaj|poszukaj|dzień|dzien|dobry|dobranoc|witaj|witam|elo)$/.test(w[0])){
+      if(w.length<=5&&/[a-ząćęłńóśźż]{3}/.test(t)&&!/^(włącz|wlacz|wyłącz|wylacz|pokaż|pokaz|powiedz|zrób|zrob|daj|ustaw|zmień|zmien|otwórz|otworz|zamknij|puść|pusc|graj|zagraj|odtwórz|odtworz|zadzwoń|zadzwon|wyślij|wyslij|napisz|przeczytaj|sprawdź|sprawdz|dodaj|usuń|usun|zapisz|wróć|wroc|idź|idz|stop|start|wycisz|przełącz|przelacz|jaka|jaki|jakie|jakim|ile|kiedy|czy|gdzie|co|kto|dlaczego|jak|proszę|prosze|hej|ok|okej|dzięki|dzieki|dziękuję|dziekuje|tak|nie|halo|siema|cześć|czesc|znajdź|znajdz|szukaj|wyszukaj|poszukaj|dzień|dzien|dobry|dobranoc|witaj|witam|elo|jedź|jedz|prowadź|prowadz|nawiguj|zawieź|zawiez|zabierz|chcę|chce)$/.test(w[0])){   // (wersja 365: także czasowniki jazdy – „jedź z góry” to nie nazwa miejsca)
         let l=null;try{l=await geocode(raw)}catch(e){l=null}
         // wynik musi pasować do wypowiedzi: każde słowo (od 3 liter) zaczyna jakieś słowo nazwy – „dzień dobry” nie trafi w ulicę „Dobra”
         const fold=x=>String(x||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/ł/g,'l');
