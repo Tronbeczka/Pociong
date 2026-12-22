@@ -1735,6 +1735,15 @@ body.night #dlg p .vht{color:#aab4c3}
   #intro .iloc{margin-top:6px;padding:6px 10px;font-size:.84rem;line-height:1.3}
 }
 /* ===== END Wersja 355 ===== */
+/* ===== Wersja 369: planowanie w poziomie – dwie kolumny po wyznaczeniu trasy ===== */
+#rtL,#rtR{display:contents}
+@media (orientation:landscape) and (max-height:540px){
+  :is(body,body.night) #pick .box:has(#rinfo:not(:empty)){max-width:min(calc(100% - 2*max(env(safe-area-inset-left,0px),env(safe-area-inset-right,0px))),940px)}   /* poza wcięciem ekranu (wersja 239) */
+  #rt:has(#rinfo:not(:empty)){display:flex;gap:22px;align-items:flex-start}
+  #rt:has(#rinfo:not(:empty))>#rtL,#rt:has(#rinfo:not(:empty))>#rtR{display:block;flex:1 1 0;min-width:0}
+  #rt:has(#rinfo:not(:empty))>#rtR>#rinfo{margin-top:0}
+}
+/* ===== END Wersja 369 ===== */
 /* ===== Wersja 296: historia, statystyki, podsumowanie jazdy – arkusz od dołu ===== */
 #histbox#histbox{position:fixed;left:0;right:0;top:auto;bottom:0;margin:0;z-index:3250;max-height:min(80vh,calc(100% - env(safe-area-inset-top,0px) - 96px));
   border-radius:28px 28px 0 0;padding:4px 18px calc(env(safe-area-inset-bottom,0px) + 14px);box-shadow:0 -2px 8px rgba(16,24,40,.12),0 -18px 44px rgba(16,24,40,.30);
@@ -1934,7 +1943,7 @@ body.night #dlg p .vht{color:#aab4c3}
     <button id="pickset" aria-label="Ustawienia" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button><button id="pickx" aria-label="Zamknij" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="lbl">Samochód na mapie</div>
   <div id="pickcars"></div>
-  <div id="rt">
+  <div id="rt"><div id="rtL">
     <div class="pkRoute">
       <div class="fld a"><span></span><input id="from" placeholder="Start: Twoja lokalizacja (GPS)" autocomplete="off"><button id="fromGps" class="sec" aria-label="Użyj GPS jako start" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button></div>
       <div class="fld v"><span></span><input id="via" placeholder="Przystanek po drodze (opcjonalnie)" autocomplete="off"></div>
@@ -1960,12 +1969,12 @@ body.night #dlg p .vht{color:#aab4c3}
     <button id="cmpdep" class="sec" type="button">Porównaj godziny wyjazdu (teraz, +20, +40, +60, +90, +120 min)</button>
     <div id="depcmp"></div>
     </details>
-    <div id="rinfo"></div><div id="altlist"></div><div id="fuelInfo"></div><div id="rxinfo"></div><div id="relev"></div><div id="evinfo"></div><div id="wxinfo"></div>
-    <button id="dlmap" class="sec" style="display:none;margin-top:6px" data-ic="down">Pobierz mapę trasy (offline)</button><small id="dlst"></small>
+    </div><div id="rtR"><div id="rinfo"></div><div id="altlist"></div><div id="fuelInfo"></div><div id="rxinfo"></div><div id="relev"></div><div id="evinfo"></div><div id="wxinfo"></div>
+    <button id="dlmap" class="sec" style="display:none;margin-top:6px" data-ic="down">Pobierz mapę trasy (offline)</button><small id="dlst"></small></div>
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 368</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 369</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -1983,7 +1992,7 @@ const $=id=>document.getElementById(id);
 function vpW(){const d=document.documentElement;return (d&&d.clientWidth)||window.innerWidth||0}
 function vpH(){const d=document.documentElement;return (d&&d.clientHeight)||window.innerHeight||0}
 // Wersja 246: w planowaniu trasy najpierw cel i podsumowanie trasy – „Samochód na mapie” (wygląd auta) na końcu, nad przyciskiem „Jedź”
-{const pc=$('pickcars'),lb=pc&&pc.previousElementSibling,rt=$('rt');if(pc&&lb&&lb.classList.contains('lbl')&&rt){rt.append(lb,pc);lb.classList.add('carLbl')}}
+{const pc=$('pickcars'),lb=pc&&pc.previousElementSibling,rt=$('rt');if(pc&&lb&&lb.classList.contains('lbl')&&rt){($('rtR')||rt).append(lb,pc);lb.classList.add('carLbl')}}
 // zapytanie z limitem czasu: zawieszone połączenie (słaby zasięg) kończy się błędem zamiast blokować np. przeliczanie trasy, kafelki czy odświeżanie pogody „w nieskończoność”
 function fetchT(url,opt,ms){const ac=new AbortController();setTimeout(()=>ac.abort(),ms||20000);return fetch(url,Object.assign({},opt,{signal:ac.signal}))}
 // ---- dziennik błędów aplikacji: ostatnie błędy na tym urządzeniu (Ustawienia → Diagnostyka → „Błędy aplikacji”), żeby dało się je skopiować i zgłosić ----
