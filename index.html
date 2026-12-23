@@ -2052,7 +2052,7 @@ body.night #dlg p .vht{color:#aab4c3}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 408</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 409</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -4064,7 +4064,9 @@ try{places=Object.assign(places,JSON.parse(localStorage.getItem('places')||'{}')
 const savePlaces=()=>{try{localStorage.setItem('places',JSON.stringify(places))}catch(e){}};
 $('avMw').checked=!!opts.mw;$('avToll').checked=!!opts.toll;$('avFer').checked=!!opts.fer;
 $('avX').checked=opts.x===true;
-['avMw','avToll','avFer','avX'].forEach(id=>$(id).onchange=()=>{opts.mw=$('avMw').checked;opts.toll=$('avToll').checked;opts.fer=$('avFer').checked;opts.x=$('avX').checked;try{localStorage.setItem('opts',JSON.stringify(opts))}catch(e){}});
+['avMw','avToll','avFer','avX'].forEach(id=>$(id).onchange=()=>{opts.mw=$('avMw').checked;opts.toll=$('avToll').checked;opts.fer=$('avFer').checked;opts.x=$('avX').checked;try{localStorage.setItem('opts',JSON.stringify(opts))}catch(e){}
+  try{if(window.viaReplan)window.viaReplan()}catch(e){}});   // Wersja 409: trasa w planerze od razu z nowymi opcjami
+$('dep').addEventListener('change',()=>{try{if(window.viaReplan)window.viaReplan()}catch(e){}});   // Wersja 409: i z nową godziną wyjazdu
 // Wersja 238: powód braku danych o ruchu po polsku (dotąd surowy tekst: „Failed to fetch”, „TomTom HTTP 429”)
 function ttErrTxt(m){
   m=String(m||'');const h=/HTTP\s?(\d{3})/.exec(m),c=h?+h[1]:0;
