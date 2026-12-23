@@ -77,7 +77,7 @@ async def main():
         # widok całej trasy
         sp,q=await say(pg,'pokaż całą trasę',2500)
         o=await pg.evaluate("()=>({ov:!!ovw,fc:!!freeCam})")
-        t('„pokaż całą trasę”: widok całej trasy',sp==['Pokazuję całą trasę'] and o['ov'] and o['fc'],(sp,o))
+        t('„pokaż całą trasę”: widok całej trasy',sp[:1]==['Pokazuję całą trasę'] and o['ov'] and o['fc'],(sp,o))   # w czasie oczekiwania może się odezwać inny komunikat (np. ograniczenie prędkości)
         sp,q=await say(pg,'wróć do jazdy',2500)
         o=await pg.evaluate("()=>({ov:!!ovw,fc:!!freeCam})")
         t('„wróć do jazdy”: widok za autem',not o['ov'] and not o['fc'],o)

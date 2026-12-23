@@ -25,7 +25,7 @@ async def main():
           F.to.pt={lat:51.12,lon:17.05,label:'Dom, Wrocław'};renderChips();
           return {c:[...$('chips').querySelectorAll('button span')].map(x=>x.textContent),s:[...$('savebar').querySelectorAll('button span')].map(x=>x.textContent)}}""")
         t('ostatnie cele bez powtórki domu: „Dom”, „Praca”, „Rynek”',r['c']==['Dom','Praca','Rynek'],r)
-        t('cel = dom: bez „Zapisz jako Dom”, jest „Zapisz jako Praca”',r['s']==['Zapisz jako Praca'],r)
+        t('cel = dom: bez „Zapisz jako Dom”, jest „Zapisz jako Praca”',[x for x in r['s'] if x!='Zapisz w ulubionych']==['Zapisz jako Praca'],r)   # (wersja 416: obok także „Zapisz w ulubionych”)
         err=[l for l in logs if 'pageerror' in l]
         t('bez błędów strony',not err,err[:3])
         await b.close()

@@ -932,3 +932,30 @@ Każda wersja: `jz/patchNNN.py` (`python3 patchNNN.py poprzednia.html wynik.html
   każde przeliczenie tej samej trasy (ten sam cel raz na 30 min); podgląd zatwierdzony „jedziemy” też się liczy
 - Regresja 415: 1749/1750 w 192 testach; niezaliczony 1: t_v411 – granica minuty (godzina przyjazdu odświeżona chwilę przed zmianą minuty),
   test przyjmuje teraz ±1 min, po poprawce 4/4. Dostępność dzień i noc bez uwag, długi test jazdy bez błędów, test „małpy” na 413 bez błędów
+
+## Wersje 416–423 – „Zapisz w ulubionych”, „Pokaż trasę na mapie”, poprawki planera
+
+- 416 `jz/patch416.py`, `pwt/t_v416.py`: planer – przy wybranym celu „Zapisz w ulubionych” (znika, gdy cel już jest w ulubionych); zapis
+  domu, pracy i ulubionego potwierdza okienko, opis trasy zostaje; `pwt/t_v327.py` pomija nowy przycisk przy liczeniu „Zapisz jako …”
+- 417 `jz/patch417.py`, `pwt/t_v417.py`: „Dom” / „Praca” bez adresu – podpowiedź w okienku zamiast w opisie trasy
+- 418 `jz/patch418.py`, `pwt/t_v418.py`: „Co nowego” (416)
+- 419 `jz/patch419.py`, `pwt/t_v419.py`: zapasowa wysokość „vh” obok „dvh” (wyszukiwarka, okienka) dla starszych przeglądarek
+- 420 `jz/patch420.py`, `pwt/t_v420.py`: podgląd trasy w planerze (cel wybrany, bez „Jedź”) nie mówi wskazówek nawigacji; ostrzeżenia
+  o pociągach, przejazdach i na drodze działają jak zawsze
+- 421 `jz/patch421.py`, `pwt/t_v421.py`: zamknięcie planera zaraz po wyborze celu, zanim trasa się policzy, porzuca liczoną trasę (dotąd
+  pojawiała się po chwili w stanie podglądu); usunięcie trasy („Zakończ”, zamknięcie podglądu) przerywa trwające wyznaczanie – spóźniony wynik
+  nie przywraca trasy. Znalezione nowym testem „małpy” planera `pwt/x420plan.py` (losowe akcje w planerze, po każdym kroku sprawdzane
+  niezmienniki: podgląd tylko przy otwartym planerze, bez trasy – bez kart tras, pola zgodne, brak błędów JS)
+- `pwt/cmtcheck.py` (nowe narzędzie): czy komentarz „//” wstawiony w środek linii nie zakomentował dalszego kodu (dwa takie przypadki złapane
+  przed testami w 417 i 420)
+- 422 `jz/patch422.py`, `pwt/t_v422.py`: „Pokaż trasę na mapie” w planerze przy wyznaczonej trasie (przed „Jedź”) – cała trasa i trasy do
+  wyboru na mapie (dotknięcie innej trasy ją wybiera), na dole „Wróć do planera” i „Jedź”; „Wstecz” wraca do planera, „jedziemy” rusza;
+  `pwt/x420plan.py` – także te akcje i niezmiennik paska
+- 423 `jz/patch423.py`, `pwt/t_v423.py`: trasa na mapie z planera – prędkościomierz i znak ograniczenia schowane; przyciski po lewej, na
+  wysokości prędkościomierza (w poziomie dotykały mikrofonu), na wąskim ekranie „Wróć” (sięgały przycisku 3D); trasa nad nimi (pion) albo
+  obok (poziom); dolny pasek od razu z czasem trasy (bez odczytu GPS zostawał „Dotknij, aby wyznaczyć trasę”), po usunięciu trasy – bez jej
+  opisu; tabliczki drogi schowane, karta pociągu nad przyciskami; `pwt/x423look.py`, `pwt/x423rect.py` – zrzuty i kolizje przycisków
+- `pwt/t_v310.py`: „pokaż całą trasę” – liczy się pierwsza odpowiedź (w czasie oczekiwania potrafił odezwać się komunikat o ograniczeniu
+  prędkości – test raz nie przeszedł z tego powodu, powtórzony przechodzi)
+- Regresja na 423: 1802/1803 (jedyny błąd – t_v310, opisany wyżej; po poprawce testu 28/28), dostępność (axe, dzień i noc) bez naruszeń,
+  test długiej jazdy bez błędów
