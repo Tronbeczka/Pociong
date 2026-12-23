@@ -2052,7 +2052,7 @@ body.night #dlg p .vht{color:#aab4c3}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 411</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 412</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -6991,7 +6991,7 @@ function renderAlts(){
     const tags=(multi?'<em class="tg'+(r===fastR?' fast':'')+'">'+(r===fastR?'Najszybsza':d<=0?'Podobny czas':'+'+d+' min')+'</em>':'')+(shortest===r&&r!==fastR?'<em class="tg">Najkrótsza</em>':'')+(fewest===r?'<em class="tg few">Mniej przejazdów</em>':'');
     b.innerHTML=(multi?'<span class="lt">'+(i+1)+'</span>':'<span class="lt one">'+icoSvg('route')+'</span>')+
       '<span class="rcm"><span class="rct"><b>'+fmtMin(mn)+'</b>'+tags+'</span>'+
-      '<span class="rcs">'+km+(ev?'<span class="rcw">'+icoSvg('warn')+'zgłoszenia kierowców: '+ev+'</span>':'')+'</span>'+
+      '<span class="rcs"><span>'+km+'</span>'+(ev?'<span class="rcw">'+icoSvg('warn')+'zgłoszenia kierowców: '+ev+'</span>':'')+'</span>'+
       '<span class="rcx'+(xs&&nb?' nb':'')+'">'+icoSvg('train')+'<span>'+(xs==null?'Sprawdzam przejazdy kolejowe…':xs.length+' '+xPl(xs.length)+(nb?' · bez zapór: '+nb:''))+'</span></span>'+rcStrip(r)+'</span>'+
       (multi?'<i class="rck">'+icoSvg('check')+'</i>':'');
     if(multi)b.onclick=()=>applyAlt(i);box.appendChild(b);
