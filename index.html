@@ -1850,6 +1850,9 @@ body.planmap #curRoad,body.planmap #oppBox{display:none!important}   /* tabliczk
 #pick #rxDet .rxr .rt small{color:var(--u-ink2);font-size:.82rem}
 #pick #rxDet .rxr .rd{flex:none;font-variant-numeric:tabular-nums;color:var(--u-ink2);font-size:.9rem;font-weight:600}
 /* ===== END Wersja 428 ===== */
+/* ===== Wersja 431 ===== */
+#pick #more.on summary small{color:#1558b0;font-weight:600}body.night #pick #more.on summary small{color:var(--u-acc)}   /* ciemniejszy niebieski za dnia – kontrast drobnego napisu */
+/* ===== END Wersja 431 ===== */
 /* ===== Wersja 390 ===== */
 #achOpen{max-width:620px;margin-left:auto;margin-right:auto}
 @media (min-width:700px){#srchBox{right:auto;width:min(640px,100%);border-radius:0 0 28px 0}}
@@ -2090,7 +2093,7 @@ body.planmap #curRoad,body.planmap #oppBox{display:none!important}   /* tabliczk
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 430</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 431</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -4109,9 +4112,18 @@ try{places=Object.assign(places,JSON.parse(localStorage.getItem('places')||'{}')
 const savePlaces=()=>{try{localStorage.setItem('places',JSON.stringify(places))}catch(e){}};
 $('avMw').checked=!!opts.mw;$('avToll').checked=!!opts.toll;$('avFer').checked=!!opts.fer;
 $('avX').checked=opts.x===true;
-['avMw','avToll','avFer','avX'].forEach(id=>$(id).onchange=()=>{opts.mw=$('avMw').checked;opts.toll=$('avToll').checked;opts.fer=$('avFer').checked;opts.x=$('avX').checked;try{localStorage.setItem('opts',JSON.stringify(opts))}catch(e){}
+['avMw','avToll','avFer','avX'].forEach(id=>$(id).onchange=()=>{opts.mw=$('avMw').checked;opts.toll=$('avToll').checked;opts.fer=$('avFer').checked;opts.x=$('avX').checked;try{localStorage.setItem('opts',JSON.stringify(opts))}catch(e){}try{moreSum()}catch(e){}
   try{if(window.viaReplan)window.viaReplan()}catch(e){}});   // Wersja 409: trasa w planerze od razu z nowymi opcjami
-$('dep').addEventListener('change',()=>{try{if(window.viaReplan)window.viaReplan()}catch(e){}});   // Wersja 409: i z nową godziną wyjazdu
+function moreSum(){   /* Wersja 431: „Więcej opcji” – włączone opcje widać bez rozwijania (godzina wyjazdu, unikanie dróg); bez opcji – opis */
+  const sm=document.querySelector('#more summary small');if(!sm)return;const L=[];
+  {const dv=$('dep').value,d=dv?new Date(dv):null;
+   if(d&&isFinite(d.getTime())&&d.getTime()>Date.now()+300000){const day=x=>x.toDateString(),tm=new Date(Date.now()+864e5);   // jak planer: wyjazd co najmniej 5 min od teraz
+     L.push('wyjazd '+(day(d)===day(new Date())?'':day(d)===day(tm)?'jutro ':d.toLocaleDateString('pl-PL',{day:'numeric',month:'numeric'})+' ')+d.toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'}))}}
+  if(opts.mw)L.push('bez autostrad');if(opts.toll)L.push('bez dróg płatnych');if(opts.fer)L.push('bez promów');if(opts.x===true)L.push('mniej przejazdów');
+  const t=L.length?L.join(' · '):'godzina wyjazdu, unikanie dróg, paliwo';if(sm.textContent!==t)sm.textContent=t;$('more').classList.toggle('on',L.length>0)}
+$('dep').addEventListener('change',()=>{try{if(window.viaReplan)window.viaReplan()}catch(e){}});
+$('dep').addEventListener('input',()=>{try{moreSum()}catch(e){}});$('dep').addEventListener('change',()=>{try{moreSum()}catch(e){}});   // Wersja 431
+try{moreSum()}catch(e){}   // Wersja 409: i z nową godziną wyjazdu
 // Wersja 238: powód braku danych o ruchu po polsku (dotąd surowy tekst: „Failed to fetch”, „TomTom HTTP 429”)
 function ttErrTxt(m){
   m=String(m||'');const h=/HTTP\s?(\d{3})/.exec(m),c=h?+h[1]:0;
@@ -5555,7 +5567,7 @@ let plannerShown=false;const t0load=Date.now();
   try{const ro=new ResizeObserver(es=>{for(const x of es)fit(x.target)});for(const id in P){const e=$(id);if(e)ro.observe(e)}}catch(e){}
   try{document.fonts&&document.fonts.ready.then(()=>window.phFit())}catch(e){}
 })();
-function showPlanner(){if(window.planMap){window.planMap=false;$('pkMapBar').style.display='none';document.body.classList.remove('planmap')}$('evToast').style.display='none';plannerShown=true;$('pick').style.display='flex';$('planfab').style.display='none'}
+function showPlanner(){try{moreSum()}catch(e){}   /* Wersja 431: godzina wyjazdu, która w międzyczasie minęła, znika z opisu */if(window.planMap){window.planMap=false;$('pkMapBar').style.display='none';document.body.classList.remove('planmap')}$('evToast').style.display='none';plannerShown=true;$('pick').style.display='flex';$('planfab').style.display='none'}
 $('pickx').onclick=()=>{$('pick').style.display='none';$('sug').innerHTML='';
   if(window.planPend&&!window.preview){try{if(voiceGo.stop)voiceGo.stop()}catch(e){}clearRoute();try{$('then').style.display='none';setDist('')}catch(e){}}};   // Wersja 407: podgląd bez „Jedź” – porzucony
 $('planfab').onclick=showPlanner;
@@ -5715,7 +5727,7 @@ $('cmpdep').onclick=async()=>{
       bt.lastChild.textContent=fmtMin(x.dur/60)+(x.o?(d===0?' (tak samo)':d<0?' ('+d+' min)':' (+'+d+' min)'):'');
       bt.onclick=()=>{
         if(x.o){const z=new Date(x.t.getTime()-x.t.getTimezoneOffset()*60000).toISOString().slice(0,16);$('dep').value=z}else $('dep').value='';
-        planRoute()};
+        try{moreSum()}catch(e){}planRoute()};   // Wersja 431
       box.appendChild(bt)});
   }catch(e){box.textContent='Nie udało się porównać: '+netErr(e)}
   finally{btn.disabled=false}
@@ -7427,7 +7439,7 @@ function voiceHelp(){
     let raw=String(txt).trim(),t;show('„'+raw+'”');   // Wersja 323: na ekranie pisownia z rozpoznawania mowy
     raw=raw.replace(/[.,!?;:…"„”«»“()\[\]]+/g,' ').replace(/\s+/g,' ').trim();t=raw.toLowerCase();   // Wersja 354: bez znaków przestankowych (ta sama zamiana w obu – pozycje się zgadzają)
     {const a=t.match(/\s+(?:bez|omijając|omijajac|unikając|unikajac)\s+(autostrad\S*|dróg płatnych|drog platnych|płatnych|platnych|opłat|oplat|bramek)$/);   // Wersja 333: „jedź do Krakowa bez autostrad”
-     if(a&&/\s(do|na)\s/.test(t.slice(0,a.index))){const k=/autostrad/.test(a[1])?'mw':'toll',el=$(k==='mw'?'avMw':'avToll');opts[k]=true;if(el)el.checked=true;try{localStorage.setItem('opts',JSON.stringify(opts))}catch(e){}
+     if(a&&/\s(do|na)\s/.test(t.slice(0,a.index))){const k=/autostrad/.test(a[1])?'mw':'toll',el=$(k==='mw'?'avMw':'avToll');opts[k]=true;if(el)el.checked=true;try{localStorage.setItem('opts',JSON.stringify(opts))}catch(e){}try{moreSum()}catch(e){}
        t=t.slice(0,a.index);raw=raw.slice(0,a.index);reply('Unikam '+(k==='mw'?'autostrad':'dróg płatnych')+'.')}}
     let m;
     {const tb=$('evB'),tv=tb&&tb.children.length&&getComputedStyle($('evToast')).display!=='none'?[...tb.children]:null;   // Wersja 356: odpowiedź na pytanie w okienku
@@ -8993,7 +9005,7 @@ window.addEventListener('online',()=>{if(route){route.fsRetry=0;route.lastRr=0;r
 async function optVoice(k,on){   // Wersja 333: unikanie autostrad / dróg płatnych głosem; w czasie jazdy – nowa trasa od razu
   const el=$(k==='mw'?'avMw':'avToll'),nm=k==='mw'?'autostrad':'dróg płatnych';
   const lead=on?'Unikam '+nm+'.':k==='mw'?'Autostrady dozwolone.':'Drogi płatne dozwolone.';
-  const same=!!opts[k]===on;opts[k]=on;if(el)el.checked=on;try{localStorage.setItem('opts',JSON.stringify(opts))}catch(e){}
+  const same=!!opts[k]===on;opts[k]=on;if(el)el.checked=on;try{localStorage.setItem('opts',JSON.stringify(opts))}catch(e){}try{moreSum()}catch(e){}   // Wersja 431
   if(!route||!endPt||window.preview||window.browse||demo||sim)return lead+(same?'':' Dotyczy następnych tras.');
   if(same)return lead;
   const p=(typeof gpsOk!=='undefined'&&gpsOk)||last;if(!p||rerouting)return lead+' Nowa trasa – przy najbliższym przeliczeniu.';
