@@ -1865,6 +1865,12 @@ body.night #srchFavs>div>span.plhome::before,body.night #srchFavs>div>span.plwor
 /* ===== Wersja 440 ===== */
 .srOnly{position:absolute!important;width:1px!important;height:1px!important;margin:-1px!important;padding:0!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important;border:0!important}
 /* ===== END Wersja 440 ===== */
+/* ===== Wersja 441 ===== */
+#histbox .it.go{position:relative;padding-right:30px;cursor:pointer;border-radius:10px}
+#histbox .it.go::after{content:"";position:absolute;right:6px;top:50%;width:18px;height:18px;margin-top:-9px;background:var(--u-ink2);-webkit-mask:var(--ic-chev) center/contain no-repeat;mask:var(--ic-chev) center/contain no-repeat}
+#histbox .it.go:active{background:var(--u-surf2)}
+#histbox .it.go:focus-visible{outline:2px solid var(--u-acc);outline-offset:-2px}
+/* ===== END Wersja 441 ===== */
 /* ===== Wersja 390 ===== */
 #achOpen{max-width:620px;margin-left:auto;margin-right:auto}
 @media (min-width:700px){#srchBox{right:auto;width:min(640px,100%);border-radius:0 0 28px 0}}
@@ -2105,7 +2111,7 @@ body.night #srchFavs>div>span.plhome::before,body.night #srchFavs>div>span.plwor
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 440</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 441</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -4980,7 +4986,7 @@ function finishTrip(){
   if(dur>180){
     showReport(trip,dur);
     try{const X=LSget('xwait',{});for(const id in trip.xwm){const o=trip.xwm[id],q=X[id]||(X[id]={n:0,s:0,lat:o.lat,lon:o.lon});if(o.s>=5){q.n++;q.s+=o.s}}LSput('xwait',X)}catch(e){}
-    const h=LSget('hist',[]);h.unshift({t:trip.t0,to:trip.to,km:+trip.km.toFixed(1),min:Math.round(dur/60),est:Math.round(trip.est/60),x:trip.xs?trip.xs.size:0,xw:Math.round(trip.xw||0)});/* Wersja 437: przejazdy kolejowe i czekanie */LSput('hist',h.slice(0,40));
+    const h=LSget('hist',[]);h.unshift({t:trip.t0,to:trip.to,km:+trip.km.toFixed(1),min:Math.round(dur/60),est:Math.round(trip.est/60),x:trip.xs?trip.xs.size:0,xw:Math.round(trip.xw||0),lat:trip.b?+(+trip.b.lat).toFixed(5):undefined,lon:trip.b?+(+trip.b.lon).toFixed(5):undefined});/* Wersja 437: przejazdy kolejowe i czekanie; 441: położenie celu */LSput('hist',h.slice(0,40));
     const ty=LSget('typ',{}),k=tkeyOf(trip.a,trip.b),o=ty[k];
     if(o&&o.n>=1){const d=Math.round((o.avg-dur)/60);if(Math.abs(d)>=2)out=' · '+Math.abs(d)+' min '+(d>0?'szybciej':'wolniej')+' niż zwykle'}
     ty[k]=o?{n:o.n+1,avg:(o.avg*o.n+dur)/(o.n+1)}:{n:1,avg:dur};LSput('typ',ty);
@@ -4996,6 +5002,10 @@ $('hist').onclick=()=>{
     d.innerHTML='<b></b><br><small></small>';d.firstChild.textContent=x.to;
     d.querySelector('small').textContent=new Date(x.t).toLocaleString('pl-PL',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+' · '+pl1(x.km)+' km · '+fmtMin(x.min)+(x.est!=null?' (plan '+fmtMin(x.est)+')':'')+
       (x.x>0?' · przejazdy kolejowe: '+x.x+(x.xw>=60?', czekanie '+fmtMin(x.xw/60):''):'');   // Wersja 437
+    if(isFinite(x.lat)&&isFinite(x.lon)&&x.lat!=null&&x.lon!=null){   // Wersja 441: cel podróży – podgląd miejsca z „Prowadź”
+      d.classList.add('go');d.setAttribute('role','button');d.tabIndex=0;
+      d.onclick=()=>{b.style.display='none';placePick({title:x.to,sub:'',label:x.to,lat:+x.lat,lon:+x.lon})};
+      d.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();d.onclick()}}}
     b.appendChild(d)});
   const c=document.createElement('button');c.textContent='Zamknij';c.onclick=()=>b.style.display='none';b.appendChild(c);
   b.style.display='block';$('menu').classList.remove('open');
