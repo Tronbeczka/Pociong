@@ -2094,7 +2094,7 @@ body.planmap #srchfab{display:none!important}   /* Wersja 433: wyszukiwarka – 
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 433</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 434</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -2107,6 +2107,13 @@ body.planmap #srchfab{display:none!important}   /* Wersja 433: wyszukiwarka – 
 <script async src="https://cdn.jsdelivr.net/npm/fflate@0.8.2/umd/index.js"></script>
 <script>
 const $=id=>document.getElementById(id);
+(()=>{   /* Wersja 434: zaokrąglony prostokąt na płótnie (roundRect) dla przeglądarek bez niego (Safari przed 16, starsze Chrome) */
+  const rr=function(x,y,w,h,r){let q=Array.isArray(r)?r[0]:r;q=typeof q==='object'&&q?q.x:q;if(w<0){x+=w;w=-w}if(h<0){y+=h;h=-h}
+    q=Math.max(0,Math.min(+q||0,w/2,h/2));
+    this.moveTo(x+q,y);this.lineTo(x+w-q,y);this.arcTo(x+w,y,x+w,y+q,q);this.lineTo(x+w,y+h-q);this.arcTo(x+w,y+h,x+w-q,y+h,q);
+    this.lineTo(x+q,y+h);this.arcTo(x,y+h,x,y+h-q,q);this.lineTo(x,y+q);this.arcTo(x,y,x+q,y,q);this.closePath()};
+  for(const n of ['CanvasRenderingContext2D','Path2D','OffscreenCanvasRenderingContext2D'])try{const C=window[n];if(C&&C.prototype&&typeof C.prototype.roundRect!=='function')C.prototype.roundRect=rr}catch(e){}
+})();
 // Wersja 244: szerokość i wysokość obszaru strony (px CSS), w którym leżą mapa i przyciski – z układu strony, a nie z obszaru widocznego (innerWidth/innerHeight).
 // Różnią się, gdy strona jest powiększona albo pomniejszona (np. Chrome po obróceniu telefonu): wtedy innerWidth/innerHeight dawały złe wymiary płótna nakładki i rzutu mapy.
 function vpW(){const d=document.documentElement;return (d&&d.clientWidth)||window.innerWidth||0}
