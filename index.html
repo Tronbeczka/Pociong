@@ -1831,6 +1831,25 @@ body.planmap #curRoad,body.planmap #oppBox{display:none!important}   /* tabliczk
 /* ===== Wersja 427 ===== */
 #srchFavs>div>button.fe .ic{width:18px;height:18px;vertical-align:middle}
 /* ===== END Wersja 427 ===== */
+/* ===== Wersja 428 ===== */
+#pick #rxDet{margin:10px 0 0;border-radius:16px;background:var(--u-surf2);box-shadow:inset 0 0 0 1px var(--u-hair)}
+#pick #rxDet summary{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 14px;cursor:pointer;list-style:none;font-size:.95rem;font-weight:600;color:var(--u-ink)}
+#pick #rxDet summary::-webkit-details-marker{display:none}
+#pick #rxDet summary::before{content:"";flex:none;width:20px;height:20px;background:var(--u-ink2);-webkit-mask:var(--ic-train) center/contain no-repeat;mask:var(--ic-train) center/contain no-repeat}
+#pick #rxDet summary::after{content:"";flex:none;margin-left:auto;width:20px;height:20px;background:var(--u-ink2);-webkit-mask:var(--ic-chevd) center/contain no-repeat;mask:var(--ic-chevd) center/contain no-repeat;transition:transform .2s}
+#pick #rxDet[open] summary::after{transform:rotate(180deg)}
+#pick #rxDet summary small{font-weight:400;color:var(--u-ink2);font-size:.84rem}
+#pick #rxDet .rxL{padding:0 6px 6px}
+#pick #rxDet .rxr{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;margin:0;padding:6px 8px;border-radius:12px;background:transparent;color:var(--u-ink);text-align:left;box-shadow:none;font:inherit;font-weight:400}
+#pick #rxDet .rxr:active{background:var(--u-surf)}
+#pick #rxDet .rxr .ri{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#d32f2f;color:#fff}   /* kolory jak na pasku trasy w karcie: */
+#pick #rxDet .rxr.nb .ri{background:#e8710a}   /* czerwony – przejazd, pomarańczowy – bez zapór i świateł */
+#pick #rxDet .rxr .ri .ic{width:18px;height:18px;margin:0}
+#pick #rxDet .rxr .rt{flex:1;min-width:0;display:flex;flex-direction:column}
+#pick #rxDet .rxr .rt b{font-weight:600;font-size:.95rem}
+#pick #rxDet .rxr .rt small{color:var(--u-ink2);font-size:.82rem}
+#pick #rxDet .rxr .rd{flex:none;font-variant-numeric:tabular-nums;color:var(--u-ink2);font-size:.9rem;font-weight:600}
+/* ===== END Wersja 428 ===== */
 /* ===== Wersja 390 ===== */
 #achOpen{max-width:620px;margin-left:auto;margin-right:auto}
 @media (min-width:700px){#srchBox{right:auto;width:min(640px,100%);border-radius:0 0 28px 0}}
@@ -2066,12 +2085,12 @@ body.planmap #curRoad,body.planmap #oppBox{display:none!important}   /* tabliczk
     <button id="cmpdep" class="sec" type="button">Porównaj godziny wyjazdu (teraz, +20, +40, +60, +90, +120 min)</button>
     <div id="depcmp"></div>
     </details>
-    </div><div id="rtR"><div id="rinfo"></div><div id="altlist"></div><button id="pkMap" class="sec" type="button" data-ic="map" style="display:none">Pokaż trasę na mapie</button><div id="fuelInfo"></div><div id="rxinfo"></div><div id="relev"></div><div id="evinfo"></div><div id="wxinfo"></div>
+    </div><div id="rtR"><div id="rinfo"></div><div id="altlist"></div><button id="pkMap" class="sec" type="button" data-ic="map" style="display:none">Pokaż trasę na mapie</button><div id="fuelInfo"></div><div id="rxinfo"></div><div id="rxList"></div><div id="relev"></div><div id="evinfo"></div><div id="wxinfo"></div>
     <button id="dlmap" class="sec" style="display:none;margin-top:6px" data-ic="down">Pobierz mapę trasy (offline)</button><small id="dlst"></small></div>
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 427</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 428</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -3889,7 +3908,7 @@ $('dlmap').onclick=async()=>{   // Wersja 215: to samo co „Pobierz trasę offl
   $('dlmap').disabled=false;
 };
 function clearRoute(){window.planPend=false;try{planRoute.seq=(planRoute.seq||0)+1;planRoute.cur=Promise.resolve(false)}catch(e){}   /* Wersja 421: trwające wyznaczanie – porzucone */pkGoal=null;dropResume();planRoute.alts=null;planRoute.choice=null;nav=null;rerouting=false;route=null;viaPt=null;viaList=[];poi=[];wxTxt='';routeSeg=null;endPt=null;rCase.setLatLngs([]);rLine.setLatLngs([]);document.body.classList.remove('navr');if(ovw&&!window.preview)recenter();else ovwOff();
-  try{['altlist','rxinfo','evinfo','wxinfo','dlst','relev'].forEach(id=>{const e=$(id);if(e)e.innerHTML=''});$('rinfo').textContent='';$('dlmap').style.display='none';pkMapClose(false);pkMapUpd();fuelPlan()}catch(e){}barTrip()}   /* Wersja 423: dolny pasek bez opisu usuniętej trasy */   // Wersja 414: bez trasy – bez jej opisu w planerze   // bez trasy nie ma przeglądu trasy: kamera wraca do auta
+  try{['altlist','rxinfo','rxList','evinfo','wxinfo','dlst','relev'].forEach(id=>{const e=$(id);if(e)e.innerHTML=''});$('rxList').dataset.open='';$('rinfo').textContent='';$('dlmap').style.display='none';pkMapClose(false);pkMapUpd();fuelPlan()}catch(e){}barTrip()}   /* Wersja 423: dolny pasek bez opisu usuniętej trasy */   // Wersja 414: bez trasy – bez jej opisu w planerze   // bez trasy nie ma przeglądu trasy: kamera wraca do auta
 function routeCross(c){
   let r=route.memo.get(c.id);
   if(!r){r=projRoute(route,c.lat,c.lon,0,route.pts.length-2);route.memo.set(c.id,r)}
@@ -4840,8 +4859,27 @@ async function xStaticRoute(P){   // P: [[lat,lon],…]; wynik: {elements, full}
   }
   return {elements,full};
 }
+function rxListUpd(){   /* Wersja 428: lista przejazdów kolejowych na wybranej trasie (planer) – kolejno od startu: rodzaj zabezpieczenia, liczba torów,
+     odległość od startu; dotknięcie – tablica przejazdu (najbliższe pociągi) */
+  const box=$('rxList');if(!box)return;const R=route,xs=R&&R.xs,L=[];
+  if(R&&Array.isArray(xs)&&R.len>0&&R.pts&&R.pts.length>1)for(const c of xs){let m=null;try{m=routeCross(c)}catch(e){}if(m&&m.off<80)L.push({c,al:m.along})}   // rzut na trasę zapamiętany (jak w „Przed nami”)
+  if(!L.length){box.innerHTML='';box.dataset.k='';return}
+  L.sort((a,b)=>a.al-b.al);
+  const k=(R.sid||'')+'|'+L.map(x=>x.c.id).join(',');if(box.dataset.k===k&&box.firstChild)return;
+  const was=box.querySelector('details'),open=!!(was&&was.open)||box.dataset.open==='1';box.dataset.k=k;box.innerHTML='';
+  const D=document.createElement('details');D.id='rxDet';D.open=open;
+  const S=document.createElement('summary'),s1=document.createElement('span'),s2=document.createElement('small');s1.textContent='Lista przejazdów';s2.textContent='kolejno od startu';S.append(s1,s2);D.append(S);
+  const W=document.createElement('div');W.className='rxL';
+  for(const {c,al} of L){
+    const ty=c.nb?'Bez zapór i świateł':c.br&&c.br!=='no'?'Z zaporami':c.li==='yes'?'Ze światłami':'Rodzaj nieznany',d=fmtD(al),tr=c.tr>1?plN(c.tr,'tor','tory','torów'):'';
+    const b=document.createElement('button');b.type='button';b.className='rxr'+(c.nb?' nb':'');
+    b.innerHTML='<span class="ri">'+icoSvg('cross')+'</span><span class="rt"><b></b><small></small></span><span class="rd"></span>';
+    b.querySelector('b').textContent=ty;b.querySelector('small').textContent=['Przejazd kolejowy',tr].filter(Boolean).join(' · ');b.querySelector('.rd').textContent=d;
+    b.setAttribute('aria-label',ty+', '+d+' od startu'+(tr?', '+tr:'')+' – najbliższe pociągi');
+    b.onclick=()=>{try{showBoard(c)}catch(e){}};W.append(b)}
+  D.append(W);box.append(D)}
 async function loadRouteCrossings(R,when){
-  const box=$('rxinfo');box.textContent='';
+  const box=$('rxinfo');box.textContent='';try{const q=$('rxList'),d=q.querySelector('details');if(d)q.dataset.open=d.open?'1':'';q.innerHTML='';q.dataset.k=''}catch(e){}   // Wersja 428: lista poprzedniej trasy znika od razu (rozwinięcie zostaje dla następnej)
   try{
     const st=await xStaticRoute(R.pts).catch(()=>null);if(route!==R)return;
     let els=st?st.elements:[];
@@ -4863,7 +4901,7 @@ async function loadRouteCrossings(R,when){
       for(let h=1;h<=6;h++){const d=new Date(Date.now()+h*3600000),k=hourKey(d),c=xs.filter(x=>((cstat[x.id]||{})[k]||0)>=2).length;if(c<bc){bc=c;best=h}}
       if(best)t+=' · mniej zamknięć będzie ok. '+new Date(Date.now()+best*3600000).getHours()+':00';
     }
-    box.textContent=t;
+    box.textContent=t;try{rxListUpd()}catch(e){}   // Wersja 428
     const fc=()=>routeForecast(R,xs,when).then(q=>{if(q&&route===R)box.textContent=t+' · '+q}).catch(()=>{});
     fc();if(!gtfs)setTimeout(fc,9000);   // rozkład jazdy może jeszcze się wczytywać
   }catch(e){}
