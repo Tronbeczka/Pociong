@@ -2143,7 +2143,7 @@ body.night #pick #rxinfo .fcGo{color:#9cc6ff}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 461</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 462</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -4943,8 +4943,10 @@ function xSumSay(){   /* Wersja 445: raz na początku jazdy z trasą – ile prz
   const n=L.length,nb=L.filter(x=>x.c.nb).length,first=kmSay(L[0].d,100);
   const t=n===1?'Na trasie jest jeden przejazd kolejowy'+(nb?', bez zapór':'')+' – za '+first+'.'
     :'Na trasie '+plF(n,'jest','są','jest')+' '+plN(n,'przejazd kolejowy','przejazdy kolejowe','przejazdów kolejowych')+(nb?', w tym '+nb+' bez zapór':'')+'. Pierwszy za '+first+'.';
-  chatUntil=Date.now()+7000;   // ostrzeżenie (pociąg, przejazd, manewr) przerywa zapowiedź od razu
-  speak(vbose==='short'?plN(n,'przejazd kolejowy','przejazdy kolejowe','przejazdów kolejowych')+' na trasie.':t,catVol('Train'))}
+  let w='';if(vbose!=='short')for(let i=0;i<Math.min(14,n);i++){let f=null;try{f=slXInfo(L[i].c,L[i].d+al)}catch(e){}   /* Wersja 462: możliwe czekanie wg rozkładu */
+    if(f&&f.ft){w=n===1?' Według rozkładu możliwe czekanie.':i===0?' Według rozkładu możliwe czekanie już na pierwszym.':' Według rozkładu możliwe czekanie na przejeździe za '+kmSay(L[i].d,100)+'.';break}}
+  chatUntil=Date.now()+(w?10000:7000);   // ostrzeżenie (pociąg, przejazd, manewr) przerywa zapowiedź od razu
+  speak(vbose==='short'?plN(n,'przejazd kolejowy','przejazdy kolejowe','przejazdów kolejowych')+' na trasie.':t+w,catVol('Train'))}
 function xEtaS(R,al){   /* Wersja 453: przybliżona chwila (s) przejazdu przez miejsce „al” trasy – od wybranej godziny wyjazdu albo od teraz (od auta); już minięte – null */
   const w=planRoute.dt instanceof Date?planRoute.dt.getTime()/1000:null;if(w==null&&al<(R.along||0))return null;
   return (w!=null?w:nowT())+Math.max(0,routeT(R,al)-(w!=null?0:routeT(R,R.along||0)))}
