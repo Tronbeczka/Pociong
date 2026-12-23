@@ -1,11 +1,11 @@
 # przegląd wyglądu: wiele ekranów naraz (jazda, planer, wyszukiwarka, ustawienia i ich kategorie, historia, pomoc głosowa, tablica przejazdu,
 # zgłoszenia, „Przed nami”, HUD) – zrzuty do /tmp/shots/sweep/{tag}_{w}_{d|n}_{nr}_{nazwa}.png i arkusze zbiorcze (po 8) do oglądania.
-# Użycie: python3 x459sweep.py APP TAG [w...]   (domyślnie 390 i 320)
+# Użycie: python3 x459sweep.py APP TAG [w...|WxH...]   (domyślnie 390 i 320; WxH – np. 844x390 – poziomo)
 import asyncio,sys,json,os
 sys.path.insert(0,'/tmp/pwt')
 from h import *
 from PIL import Image,ImageDraw
-APP=sys.argv[1];TAG=sys.argv[2] if len(sys.argv)>2 else 'sw';WS=[int(x) for x in sys.argv[3:]] or [390,320]
+APP=sys.argv[1];TAG=sys.argv[2] if len(sys.argv)>2 else 'sw';WS=[(int(x.split('x')[0]),int(x.split('x')[1])) if 'x' in x else (int(x),760) for x in sys.argv[3:]] or [(390,760),(320,760)]
 OUT='/tmp/shots/sweep';os.makedirs(OUT,exist_ok=True)
 STUB="""()=>{xStaticRoute=async P=>{const at=f=>P[Math.min(P.length-1,Math.floor(P.length*f))],a=at(.7),b=at(.2),c=at(.45);
   return {elements:[{type:'node',id:9101,lat:a[0],lon:a[1],tags:{railway:'level_crossing','crossing:barrier':'no','crossing:light':'no'}},
@@ -24,9 +24,9 @@ def sheet(files,name):
 async def main():
     async with async_playwright() as p:
         for night in (False,True):
-            for w in WS:
-                b,pg,logs=await launch(p,w=w,h=760,dpr=1,lat=51.1079,lon=17.0385,app=APP,night=night,ls={'wxMap':'false','xhint':'true','xoff84':'1','hint104':'1','hintSL':'1'})
-                k=f'{TAG}_{w}_{"n" if night else "d"}';n=[0];files=[]
+            for w,hh in WS:
+                b,pg,logs=await launch(p,w=w,h=hh,dpr=1,lat=51.1079,lon=17.0385,app=APP,night=night,ls={'wxMap':'false','xhint':'true','xoff84':'1','hint104':'1','hintSL':'1'})
+                k=f'{TAG}_{w}x{hh}_{"n" if night else "d"}';n=[0];files=[]
                 async def shot(nm,wait=500):
                     await pg.wait_for_timeout(wait);n[0]+=1;f=f'{OUT}/{k}_{n[0]:02d}_{nm}.png';await pg.screenshot(path=f);files.append(f)
                 async def ev(js,wait=0):

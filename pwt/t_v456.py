@@ -46,7 +46,11 @@ async def main():
         await pg.screenshot(path='/tmp/pwt/out/v456_board.png')
         await pg.wait_for_timeout(10800)
         bd2=await pg.evaluate(BOARD)
-        t('po odświeżeniu tablicy (10 s) – zdanie i wyróżnienie zostają',bd2['line']==bd['line'] and bd2['hit'] and len(bd2['me'])==1,bd2)
+        def tm(l):
+            m=re.fullmatch(r'Będziesz tu ok\. (\d\d):(\d\d) \(według trasy\) – możliwy pociąg ok\. (\d\d):(\d\d)',l or '')
+            return [int(m.group(1))*60+int(m.group(2)),int(m.group(3))*60+int(m.group(4))] if m else None
+        a1,a2=tm(bd['line']),tm(bd2['line'])   # zegar mógł przeskoczyć minutę w ciągu tych 10 s
+        t('po odświeżeniu tablicy (10 s) – zdanie i wyróżnienie zostają',bool(a1 and a2) and all(abs(x-y)%1440<=1 for x,y in zip(a1,a2)) and bd2['hit'] and len(bd2['me'])==1,(bd['line'],bd2))
         await pg.click('#xBoardX');await pg.wait_for_timeout(300)
         r1=await pg.evaluate(ROW,1)
         await pg.click('#rxList .rxr >> nth=1');await pg.wait_for_timeout(500)

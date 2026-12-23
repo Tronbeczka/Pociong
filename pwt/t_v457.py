@@ -47,8 +47,8 @@ async def main():
         for _ in range(4):await pg.wait_for_timeout(700);await fix(pg,51.1079,17.0385,30,0)
         ok=await until(pg,"()=>!!route&&!!nav&&!window.planPend&&$('pick').style.display==='none'",15000)
         await pg.evaluate("()=>stepListOpen()");await pg.wait_for_timeout(400)
-        sl=await pg.evaluate("""()=>{const r=[...$('stepList').querySelectorAll('.slL .x')];return r.map(x=>{const s=x.querySelectorAll('.slT small');return {k:s[0]?s[0].textContent:'',w:x.querySelector('.slW')?x.querySelector('.slW').textContent:''}})}""")
-        await pg.evaluate("()=>{$('stepList').querySelector('.slL .x').click()}");await pg.wait_for_timeout(500)
+        sl=await pg.evaluate("""()=>{const r=[...$('stepList').querySelectorAll('.slL > .x')];return r.map(x=>{const s=x.querySelectorAll('.slT small');return {k:s[0]?s[0].textContent:'',w:x.querySelector('.slW')?x.querySelector('.slW').textContent:''}})}""")
+        await pg.evaluate("()=>{$('stepList').querySelector('.slL > .x').click()}");await pg.wait_for_timeout(500)
         bd=await pg.evaluate(BOARD)
         m=re.fullmatch(r'Będziesz tu ok\. (\d\d:\d\d) \(według trasy\) – możliwe czekanie, pociąg ok\. (\d\d:\d\d)',bd['line'] or '')
         e1=re.search(r'ok\. (\d\d:\d\d)$',sl[0]['k']) if sl else None;w1=re.search(r'pociąg ok\. (\d\d:\d\d)$',sl[0]['w']) if sl else None

@@ -1074,3 +1074,30 @@ Nie testowano na prawdziwym telefonie.
 
 Regresja na wersji 459: 2101/2101 (236 testów), axe (x281axe, x433axe – dzień i noc): bez naruszeń; przejazd całej trasy (x266soak): 0 błędów
 (1 złapany: brak połączenia z serwerem adresów w środowisku testowym). Nie testowano na prawdziwym telefonie.
+
+## Wersje 460–464 – godzina wyjazdu omijająca pociągi, zapowiedź możliwego czekania, przejazdy zamykane o tej porze
+
+- 460 `jz/patch460.py`, `pwt/t_v460.py`: ustawienia – „Tryb HUD”, „Zapamiętaj miejsce parkowania”, „Pokaż zaparkowane auto” bez pojedynczych
+  ikon (pozostałe wiersze tych list ich nie mają – lista była nierówna)
+- 461 `jz/patch461.py`, `pwt/t_v461.py`: planer – przy „wyjazd za ok. 8 min omija je wg rozkładu” (8 min i więcej; bliższy wyjazd planer liczy jako
+  „teraz”) przycisk „Ustaw wyjazd na HH:MM”: ustawia
+  godzinę wyjazdu, trasa i prognoza liczą się od nowa
+- 462 `jz/patch462.py`, `pwt/t_v462.py`: zapowiedź na początku jazdy – „Według rozkładu możliwe czekanie na przejeździe za …” (przy pierwszym –
+  „…już na pierwszym.”, przy jedynym – „Według rozkładu możliwe czekanie.”), jak „możliwe czekanie” na liście „Przed nami”
+- 463 `jz/patch463.py`, `pwt/t_v463.py`: „Lista przejazdów” – przy przejeździe, który według statystyk z telefonu bywa zamknięty o tej porze,
+  dopisek „bywa zamknięty o tej porze” (także dla czytnika); w zdaniu nad listą poprawna odmiana („1 z nich bywa zamknięty”, „2 z nich bywają
+  zamknięte”)
+- 464 `jz/patch464.py`, `pwt/t_v464.py`: „Co nowego” (461–463)
+
+## Wersje 465–467 – „Przed nami” z przejazdami zamykanymi o tej porze, „kiedy najlepiej wyjechać”
+
+- 465 `jz/patch465.py`, `pwt/t_v465.py`: „Przed nami” – przy przejeździe, który według statystyk z telefonu bywa zamknięty o tej porze, dopisek
+  „bywa zamknięty o tej porze” (po rodzaju zabezpieczenia i godzinie), jak na liście przejazdów w planerze
+- 466 `jz/patch466.py`, `pwt/t_v466.py`: głos – „kiedy najlepiej wyjechać”, „o której wyjechać”, „kiedy ruszamy”: według prognozy trasy
+  w planerze – możliwy pociąg przy N przejazdach i o ile przesunąć wyjazd, albo brak pociągów pasażerskich; bez celu, w jeździe, bez przejazdów,
+  bez rozkładu i przy wyjeździe za więcej niż 2 h – osobne odpowiedzi; przykład w pomocy głosowej
+- 467 `jz/patch467.py`, `pwt/t_v467.py`: „Co nowego” (465, 466)
+
+Regresja na wersji 467 (wersje 460–467 razem): 2153/2155 (243 testy) – t_v456 (porównanie godzin bez tolerancji minuty – poprawione w teście)
+i t_v243 (czas wczytywania kafelków; po powtórzeniu 31/31 ×2); axe (x281axe, x433axe – dzień i noc): bez naruszeń; przejazd całej trasy
+(x266soak): 0 błędów. Nie testowano na prawdziwym telefonie.
