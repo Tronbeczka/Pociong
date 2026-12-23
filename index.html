@@ -1826,7 +1826,8 @@ body.night #pkMapGo{background:#3b82f6;color:#fff}
 body.planmap #speed,body.planmap #lim,body.planmap #limn{display:none!important}
 #pkMapBar{left:calc(14px + env(safe-area-inset-left,0px));transform:none}   /* po lewej, w miejscu prędkościomierza (wysokość jak on – restack) – z dala od przycisków po prawej */
 #pkMapBar.short button{padding-left:18px;padding-right:18px}#pkMapBar.short .pkL{display:none}   /* wąski ekran: „Wróć” zamiast „Wróć do planera” (obok przycisku 3D) */
-body.planmap #curRoad,body.planmap #oppBox{display:none!important}   /* tabliczki bieżącej drogi i odcinkowego pomiaru prędkości – przy jeździe; w podglądzie stałyby na przyciskach */
+body.planmap #curRoad,body.planmap #oppBox{display:none!important}
+body.planmap #srchfab{display:none!important}   /* Wersja 433: wyszukiwarka – w planerze */   /* tabliczki bieżącej drogi i odcinkowego pomiaru prędkości – przy jeździe; w podglądzie stałyby na przyciskach */
 /* ===== END Wersja 423 ===== */
 /* ===== Wersja 427 ===== */
 #srchFavs>div>button.fe .ic{width:18px;height:18px;vertical-align:middle}
@@ -2093,7 +2094,7 @@ body.planmap #curRoad,body.planmap #oppBox{display:none!important}   /* tabliczk
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 432</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 433</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -6790,6 +6791,8 @@ function viaToFields(){
 }
 // Wersja 393: nowa trasa głosem – od auta (GPS), bez przystanków z planera
 function tripFresh(){
+  if(window.planMap){try{pkMapClose(false);showPlanner()}catch(e){}}   /* Wersja 433: nowy cel głosem na mapie z planera – planer z nową trasą i odliczaniem do ruszenia (dotąd zostawał pasek
+     „Wróć do planera / Jedź” przy trasie, która już prowadziła) */
   F.from.el.value='';F.from.pt=null;
   ['via','via2','via3'].forEach(k=>{F[k].el.value='';F[k].pt=null});
   $('via2w').style.display='none';$('via3w').style.display='none';$('addvia').style.display='';
