@@ -959,3 +959,49 @@ Każda wersja: `jz/patchNNN.py` (`python3 patchNNN.py poprzednia.html wynik.html
   prędkości – test raz nie przeszedł z tego powodu, powtórzony przechodzi)
 - Regresja na 423: 1802/1803 (jedyny błąd – t_v310, opisany wyżej; po poprawce testu 28/28), dostępność (axe, dzień i noc) bez naruszeń,
   test długiej jazdy bez błędów
+
+## Wersje 424–438 – obrót przy widoku trasy, polecenia głosowe planera, własne nazwy ulubionych, lista przejazdów w planerze, starsze iPhone'y
+
+- 424 `jz/patch424.py`, `pwt/t_v424.py`: obrót telefonu przy widoku całej trasy (trasa na mapie z planera, podgląd z wybranego startu,
+  przegląd trasy w jeździe) – widok dopasowany od nowa (dotąd po obrocie część trasy wypadała poza ekran), po ręcznym przybliżeniu bez zmian;
+  na mapie z planera dotknięcie dolnego paska pokazuje całą trasę z trasami do wyboru (dotąd przełączało na auto i po 16 s wracało do auta)
+- 425 `jz/patch425.py`, `pwt/t_v425.py`: głos – „pokaż trasę na mapie” (dotąd szukało miejsca „mapie” i wyznaczało do niego trasę),
+  w planerze z trasą „pokaż (całą) trasę” / „mapa” – trasa na mapie, „wróć (do planera)”, „otwórz planer”, „zaplanuj trasę”, „nowa trasa”,
+  „zmień cel”; samo „wróć” jak „wstecz” (dotąd proponowało jazdę do Wrocławia); „wstecz” mówi, co się stało („Wracam do jazdy.”)
+- 426 `jz/patch426.py`, `pwt/t_v426.py`: „Co nowego” (422, 425)
+- 427 `jz/patch427.py`, `pwt/t_v427.py`: własne nazwy ulubionych miejsc (ołówek na liście ulubionych) – na liście, w podpowiedziach i w głosie
+- 428 `jz/patch428.py`, `pwt/t_v428.py`: planer – „Lista przejazdów” na wybranej trasie: kolejno od startu, rodzaj zabezpieczenia
+  (kolory jak na pasku trasy w karcie: czerwony – przejazd, pomarańczowy – bez zapór i świateł), tory, odległość; dotknięcie – tablica
+  przejazdu z pociągami
+- 429 `jz/patch429.py`, `pwt/t_v429.py`: widok całej trasy – przejazdy na trasie rysowane także po oddaleniu mapy
+- 430 `jz/patch430.py`, `pwt/t_v430.py`: „Co nowego” (427–429)
+- 431 `jz/patch431.py`, `pwt/t_v431.py`: „Więcej opcji” w planerze pokazuje włączone opcje bez rozwijania (godzina wyjazdu, unikanie dróg);
+  za dnia ciemniejszy niebieski (kontrast drobnego napisu – wykrył `pwt/x433axe.py`)
+- 432 `jz/patch432.py`, `pwt/t_v432.py`: głos – „nie unikaj autostrad” / „nie omijaj dróg płatnych” zezwalają (dotąd włączały unikanie);
+  „omijaj przejazdy kolejowe”, „mniej przejazdów” – opcja „Mniej przejazdów kolejowych”, „przejazdy dozwolone” – wyłączona; bez wyrażeń
+  „lookbehind” (pierwsza wersja ich używała – w Safari przed 16.4 cały skrypt by się nie wczytał; zamienione przed testami)
+- 433 `jz/patch433.py`, `pwt/t_v433.py`: trasa na mapie z planera – bez przycisku wyszukiwarki (podgląd miejsca nakładał się na podgląd trasy);
+  nowy cel głosem – planer z nową trasą i odliczaniem
+- `pwt/x433axe.py` (nowe narzędzie): dostępność nowych ekranów (ulubione z ołówkiem, zmiana nazwy, planer z listą przejazdów, trasa na mapie);
+  `/tmp/vtest/chain.js` – warunki gałęzi poleceń ze stanem aplikacji (błąd w warunku nie liczy się już jako dopasowanie)
+- 434 `jz/patch434.py`, `pwt/t_v434.py`: przeglądarki bez `roundRect` (Safari przed 16 – iOS 15, np. iPhone 6s/7): zastępcza funkcja – dotąd
+  nie rysowały się etykiety tras do wyboru, etykiety pogody i pociągi w wybranym wyglądzie; test usuwa `roundRect` przed wczytaniem strony
+- 435 `jz/patch435.py`, `pwt/t_v435.py`: podgląd trasy w planerze i nieudane wyznaczenie nowej (głos, „Jedź”, cel bez drogi dojazdu) –
+  poprzednia trasa zostaje podglądem (dotąd stawała się trasą prowadzenia; po zamknięciu planera aplikacja prowadziła do niewybranego celu)
+- 436 `jz/patch436.py`, `pwt/t_v436.py`: wyszukiwarka – „Dom” i „Praca” na górze listy miejsc (zaparkowane auto nad nimi)
+- 437 `jz/patch437.py`, `pwt/t_v437.py`: historia przejazdów – liczba minionych przejazdów kolejowych i czas czekania (nowe wpisy)
+- 438 `jz/patch438.py`, `pwt/t_v438.py`: „Co nowego” (431, 432, 436, 437)
+- `/tmp/compat.py` → `pwt/compat.py` (nowe narzędzie w `chk.sh`): czy nowa wersja nie dodaje konstrukcji, przy których starsze Safari nie wczyta
+  skryptu (lookbehind, flaga /v, bloki „static {”)
+- `pwt/x420plan.py`: także nowe polecenia głosowe, obrót ekranu, lista przejazdów (przejazdy na każdej trasie), niezmienniki klasy „planmap”
+  i listy przejazdów bez trasy; `pwt/x427look.py`, `pwt/x428look.py`, `pwt/x436look.py` – zrzuty nowych ekranów
+- `pwt/t_v426.py`, `pwt/t_v430.py`, `pwt/t_v438.py`, `pwt/t_v442.py`: testy „Co nowego” bez sprawdzania liczby i treści widocznych wpisów
+  (nowsze wpisy wypychają starsze z listy siedmiu – w regresji na 438 dwa testy nie przeszły z tego powodu); zostaje porównanie listy
+  z danymi `NEWS` i obecność wpisów danej wersji; `pwt/t_v391.py`: kolejność przycisków „Historia i dane” bez wymogu „na samym końcu”
+  (po nich doszedł „Wyczyść historię przejazdów”)
+- `pwt/t_v378.py`: przyciski ✕ ulubionych wybierane bez ołówka (od 427 w wierszu są dwa przyciski – w regresji na 438 test nie przeszedł
+  z tego powodu)
+- `pwt/t_v271.py`: bez jednorazowej podpowiedzi o znaku przejazdu (w regresji na 438 zasłoniła sprawdzany komunikat „Brak zapisanego
+  parkowania” – powtórzony test przechodził)
+- Regresja na 438: 1923/1929 – sześć błędów w samych testach (t_v426, t_v430, t_v378, t_v271, opisane wyżej); po poprawkach testów 24/24;
+  dostępność (axe, dzień i noc, także nowe ekrany) bez naruszeń, test długiej jazdy bez błędów

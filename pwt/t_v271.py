@@ -14,7 +14,7 @@ async def main():
     miss=[i['src'] for s in sk for i in s['icons'] if not os.path.exists(os.path.join(ICD,os.path.basename(i['src']))) or Image.open(os.path.join(ICD,os.path.basename(i['src']))).size!=(192,192)]
     t('manifest: skróty Do domu, Do pracy, Szukaj, Auto (./?go=…), ikony 192×192 „any” i „maskable”',[s['short_name'] for s in sk]==['Do domu','Do pracy','Szukaj','Auto'] and [s['url'] for s in sk]==['./?go=dom','./?go=praca','./?go=szukaj','./?go=auto'] and not miss and j.get('share_target',{}).get('action')=='./',miss)
     async with async_playwright() as p:
-        b,pg,logs=await launch(p,w=390,h=844,dpr=2,lat=51.1079,lon=17.0385,app=APP,ls={'wxMap':'false'})
+        b,pg,logs=await launch(p,w=390,h=844,dpr=2,lat=51.1079,lon=17.0385,app=APP,ls={'wxMap':'false','xhint':'true'})   # bez jednorazowej podpowiedzi o znaku przejazdu (zasłaniała sprawdzany komunikat)
         t('wersja',await pg.evaluate("()=>document.getElementById('ver').textContent")==VER)
         async def go(g,w=2200):
             await pg.goto(ORIGIN+'?go='+g,wait_until='load');await ready(pg);await pg.wait_for_timeout(w)

@@ -1,7 +1,8 @@
 # Test „małpy” planera (wersja 420): losowe akcje w planerze – pisanie w polach, wybór podpowiedzi, Enter, ✕ i „Dodaj przystanek”,
 # zamiana startu i celu, Dom/Praca/ostatnie, „Unikaj …”, godzina wyjazdu, „Jedź”, zamknięcie, „Wstecz”, polecenia głosowe, jazda –
 # po każdym kroku sprawdza niezmienniki: brak błędów JS; podgląd (planPend) tylko przy otwartym planerze; bez trasy – bez kart tras;
-# zmienne pól zgodne (pole z punktem ma tekst). Użycie: python3 x420plan.py APP [ziarno] [kroki]
+# zmienne pól zgodne (pole z punktem ma tekst); od wersji 435 także nowe polecenia głosowe, obrót ekranu, lista przejazdów, klasa „planmap”.
+# Użycie: python3 x420plan.py APP [ziarno] [kroki]
 import asyncio,sys,random,time,json
 sys.path.insert(0,'/tmp/pwt')
 from h import *
@@ -9,14 +10,19 @@ APP=sys.argv[1];SEED=int(sys.argv[2]) if len(sys.argv)>2 else 1;N=int(sys.argv[3
 FAV=[{'title':'Działka','lat':51.05,'lon':16.95,'label':'Działka'}]
 PL={'home':{'label':'Kasztanowa 5, Wrocław','lat':51.12,'lon':17.0},'work':None,'recent':[{'label':'Rynek 1, Wrocław','lat':51.11,'lon':17.032}]}
 GEO="""()=>{geocode=async q=>{await new Promise(r=>setTimeout(r,80+Math.random()*400));if(/xx/.test(q))return [];
-  const h=[...q].reduce((a,c)=>a+c.charCodeAt(0),0);return [0,1,2].map(i=>({title:q+' '+(i+1),sub:'Wrocław',label:q+' '+(i+1)+', Wrocław',lat:51.02+((h*7+i*13)%100)/1000,lon:16.8+((h*11+i*17)%300)/1000}))}}"""
+  const h=[...q].reduce((a,c)=>a+c.charCodeAt(0),0);return [0,1,2].map(i=>({title:q+' '+(i+1),sub:'Wrocław',label:q+' '+(i+1)+', Wrocław',lat:51.02+((h*7+i*13)%100)/1000,lon:16.8+((h*11+i*17)%300)/1000}))};
+  try{xStaticRoute=async P=>{await new Promise(r=>setTimeout(r,Math.random()*600));const at=f=>P[Math.min(P.length-1,Math.floor(P.length*f))];   // przejazdy na każdej trasie (lista przejazdów, wersja 428)
+    return {elements:[.25,.6].map((f,i)=>{const a=at(f);return {type:'node',id:9200+i+Math.round(a[0]*1e4)%1000*10,lat:a[0],lon:a[1],tags:{railway:'level_crossing','crossing:barrier':i?'no':'full'}}}),full:true}}}catch(e){}}"""
 INV="""()=>{const v=[];const pk=getComputedStyle($('pick')).display!=='none';
   if(window.planPend&&!pk&&!window.planMap)v.push('podgląd przy schowanym planerze');if(window.planMap&&(pk||getComputedStyle($('pkMapBar')).display==='none'))v.push('trasa na mapie bez paska albo z planerem');
   if(!route&&document.querySelector('#altlist .alt'))v.push('karty tras bez trasy');
+  if(!!window.planMap!==document.body.classList.contains('planmap'))v.push('klasa planmap niezgodna z trasą na mapie');
+  {const x=$('rxList');if(x&&!route&&x.children.length)v.push('lista przejazdów bez trasy')}
   for(const k of ['from','via','via2','via3','to'])if(F[k].pt&&!F[k].el.value.trim())v.push('pole '+k+' z punktem, bez tekstu');
   return v}"""
 TXT=['Rynek','Sky','Legnicka','dom','dzia','Oława','xx','ab','Krakowska 12']
-VOICE=['jedziemy','jedź do domu','zamknij','pomiń przystanek','dodaj przystanek na stacji','inna trasa','zatrzymaj nawigację','jedź do działki','jedź do Krakowa przez Oławę','start']
+VOICE=['jedziemy','jedź do domu','zamknij','pomiń przystanek','dodaj przystanek na stacji','inna trasa','zatrzymaj nawigację','jedź do działki','jedź do Krakowa przez Oławę','start',
+  'pokaż trasę na mapie','wróć','mapa','otwórz planer','omijaj przejazdy kolejowe','nie omijaj przejazdów','pokaż całą trasę','wstecz','wróć do planera']   # 425, 432
 async def main():
     rnd=random.Random(SEED)
     async with async_playwright() as p:
@@ -64,6 +70,10 @@ async def main():
                     act='mapa: Jedź / Wróć';await pg.evaluate("(i)=>{if(getComputedStyle($('pkMapBar')).display!=='none')$(i?'pkMapGo':'pkMapBack').click()}",rnd.randint(0,1))
                 elif k<.93:
                     v=rnd.choice(VOICE);act=f'głos „{v}”';await pg.evaluate("(x)=>window.voiceCmd(x)",v)
+                elif k<.94:
+                    vp=pg.viewport_size;w,h=(844,390) if vp['width']<vp['height'] else (390,844);act=f'obrót {w}×{h}';await pg.set_viewport_size({'width':w,'height':h})
+                elif k<.955:
+                    act='lista przejazdów';await pg.evaluate("(i)=>{const d=$('rxDet');if(!d||getComputedStyle($('pick')).display==='none')return;d.open=true;const L=d.querySelectorAll('.rxr');if(L.length&&i)L[i%L.length].click()}",rnd.randint(0,3))
                 else:
                     act='GPS';ok=await pg.evaluate("()=>!!route&&!!route.len")
                     if ok:

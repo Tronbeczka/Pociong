@@ -8,7 +8,7 @@ PL={'home':{'label':'Kasztanowa 5, Wrocław','lat':51.12,'lon':17.0},'work':None
     'recent':[{'label':'Rynek 1, Wrocław','lat':51.11,'lon':17.032},{'label':'Sky Tower, Wrocław','lat':51.0945,'lon':17.019},{'label':'Hala Stulecia','lat':51.107,'lon':17.077}]}
 FAV=[{'title':'Działka','lat':51.05,'lon':16.95,'label':'Działka'}]
 ST="""()=>({v:['mpHome','mpWork','mpRec'].map(i=>$(i).querySelector('.val').textContent),vis:['mpHome','mpWork','mpRec'].map(i=>$(i).getBoundingClientRect().height>0),
-  last:[...document.querySelector('#settings .sc[data-g="data"]').children].slice(-3).map(x=>x.id),
+  last:[...document.querySelector('#settings .sc[data-g="data"]').children].map(x=>x.id).filter(i=>/^mp/.test(i)).slice(0,3),   /* od 439 po nich także „Wyczyść historię przejazdów” */
   dlg:$('dlg').classList.contains('open')?[$('dlgT').textContent,$('dlgP').textContent,$('dlgOk').textContent]:null,
   toast:getComputedStyle($('evToast')).display!=='none'?[$('evT1').textContent,$('evT2').textContent]:null,
   ls:JSON.parse(localStorage.getItem('places')||'{}'),favs:JSON.parse(localStorage.getItem('favs')||'[]').length})"""
