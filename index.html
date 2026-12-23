@@ -2112,7 +2112,7 @@ body.night #srchFavs>div>span.plhome::before,body.night #srchFavs>div>span.plwor
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 450</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 451</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -16292,7 +16292,8 @@ function ortoLeaf(){   // tryb kafelków (Leaflet): zdjęcia nad mapą OSM (poza
     const ls={};let n=0;
     try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!k||NOX.test(k))continue;const v=localStorage.getItem(k);if(v!=null&&v.length<400000){ls[k]=v;n++}}}catch(e){}
     const name='przejazdy-kopia-'+new Date().toISOString().slice(0,10)+'.json';
-    try{const u=URL.createObjectURL(new Blob([JSON.stringify({app:'przejazd-alert',v:APPV,t:new Date().toISOString(),ls})],{type:'application/json'})),a=document.createElement('a');
+    let ix=null;try{ix={tracks:tracks.slice(0,12),vis:[...vis]}}catch(e){ix=null}   // Wersja 451: przejazdy (ślady GPS) i przejechane ulice
+    try{const u=URL.createObjectURL(new Blob([JSON.stringify({app:'przejazd-alert',v:APPV,t:new Date().toISOString(),ls,idb:ix})],{type:'application/json'})),a=document.createElement('a');
       a.href=u;a.download=name;a.style.display='none';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(u);a.remove()},4000)}
     catch(e){note('Nie udało się zapisać kopii',String(e&&e.message||e));return}
     note('Zapisano kopię danych','Plik „'+name+'”. Na innym telefonie: Ustawienia → Historia i dane → „Wczytaj kopię danych”.')};
@@ -16300,11 +16301,16 @@ function ortoLeaf(){   // tryb kafelków (Leaflet): zdjęcia nad mapą OSM (poza
   inp.onchange=async()=>{
     const f=inp.files&&inp.files[0];if(!f)return;
     let o=null;try{o=JSON.parse(await f.text())}catch(e){o=null}
-    if(!o||o.app!=='przejazd-alert'||!o.ls||typeof o.ls!=='object'){note('To nie jest kopia danych tej aplikacji','Wybierz plik zapisany przyciskiem „Zapisz kopię danych”.');return}
-    const ks=Object.keys(o.ls).filter(k=>typeof o.ls[k]==='string'&&!NOX.test(k));if(!ks.length){note('Kopia danych jest pusta');return}
+    const LS=o&&o.app==='przejazd-alert'&&o.ls&&typeof o.ls==='object'?o.ls:o&&o.app==='przejazd'&&o.data&&typeof o.data==='object'?o.data:null;   // 451: także „Eksport ustawień”
+    if(!LS){note('To nie jest kopia danych tej aplikacji','Wybierz plik zapisany przyciskiem „Zapisz kopię danych”.');return}
+    const ks=Object.keys(LS).filter(k=>typeof LS[k]==='string'&&!NOX.test(k));if(!ks.length){note('Kopia danych jest pusta');return}
     const w=o.t?new Date(o.t):null,wt=w&&isFinite(w.getTime())?w.toLocaleString('pl-PL',{day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'}):'nieznanej daty';
     if(!await dlg({ic:'down',warn:true,title:'Wczytać kopię danych?',text:'Kopia z '+wt+'. Ulubione miejsca, dom i praca, historia przejazdów i ustawienia z kopii zastąpią obecne. Aplikacja uruchomi się ponownie.',ok:'Wczytaj',no:'Anuluj'}))return;
-    try{for(const k of ks)localStorage.setItem(k,o.ls[k])}catch(e){note('Nie udało się wczytać całej kopii','Za mało miejsca w pamięci przeglądarki.');return}
+    try{for(const k of ks)localStorage.setItem(k,LS[k])}catch(e){note('Nie udało się wczytać całej kopii','Za mało miejsca w pamięci przeglądarki.');return}
+    try{const I=o.idb;if(I&&typeof I==='object'){   // Wersja 451: przejazdy i ulice z kopii dołączone do tych z telefonu
+      if(Array.isArray(I.tracks)&&I.tracks.length){const cur=(await idbGet('tracks').catch(()=>null))||[],ids=new Set(cur.map(t=>t&&t.t0));
+        await idbSet('tracks',cur.concat(I.tracks.filter(t=>t&&Array.isArray(t.pts)&&!ids.has(t.t0))).sort((a,b)=>b.t0-a.t0).slice(0,12))}
+      if(Array.isArray(I.vis)&&I.vis.length){const cv=(await idbGet('vis').catch(()=>null))||[];await idbSet('vis',[...new Set(cv.concat(I.vis.filter(k=>typeof k==='string')))])}}}catch(e){}
     try{dropResume()}catch(e){}location.reload()};
 }
 // ---- Wersja 422: trasa na mapie z planera (podgląd przed „Jedź”): cała trasa i trasy do wyboru, „Wróć do planera”, „Jedź” ----
