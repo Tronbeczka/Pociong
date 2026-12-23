@@ -1881,6 +1881,14 @@ body.night #srchFavs>div>span.plhome::before,body.night #srchFavs>div>span.plwor
 #pick #rxDet .rxr .rt small.tw{color:#9a5b00;font-weight:600}
 body.night #pick #rxDet .rxr .rt small.tw{color:#ffb74d}
 /* ===== END Wersja 454 ===== */
+/* ===== Wersja 456 ===== */
+#xBoard .xs.xme{color:var(--u-ink)}
+#xBoard .xs.xme.hit{padding:9px 11px;border-radius:12px;background:#fff3d4;color:#6b4300;font-weight:600}
+#xBoard .xs.xme.hit .ic{color:#c77d00}
+body.night #xBoard .xs.xme.hit{background:#3b2d10;color:#ffd98a}
+body.night #xBoard .xs.xme.hit .ic{color:#f5a524}
+#xBoard .xr.me{box-shadow:inset 4px 0 0 #fbbc04;padding-left:12px}
+/* ===== END Wersja 456 ===== */
 /* ===== Wersja 390 ===== */
 #achOpen{max-width:620px;margin-left:auto;margin-right:auto}
 @media (min-width:700px){#srchBox{right:auto;width:min(640px,100%);border-radius:0 0 28px 0}}
@@ -2122,7 +2130,7 @@ body.night #pick #rxDet .rxr .rt small.tw{color:#ffb74d}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 455</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 456</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -4959,7 +4967,7 @@ function rxListUpd(){   /* Wersja 428: lista przejazdów kolejowych na wybranej 
     const xt=b.querySelector('.xt');   // Wersja 453: pod odległością – godzina przejazdu
     b.querySelector('b').textContent=ty;b.querySelector('small').textContent=['Przejazd kolejowy',tr].filter(Boolean).join(' · ');b.querySelector('.rd b').textContent=d;xt.textContent=xEtaTxt(R,al);xt.dataset.al=String(Math.round(al));
     b.dataset.l1=ty+', '+d+' od startu';b.dataset.l2=(tr?', '+tr:'')+' – najbliższe pociągi';b._c=c;rxLbl(b);
-    b.onclick=()=>{try{showBoard(c)}catch(e){}};W.append(b)}
+    b.onclick=()=>{try{showBoard(c,{R,al})}catch(e){}};W.append(b)}   // Wersja 456: tablica wie, kiedy tu będziemy
   D.append(W);box.append(D);rxTrainShow(R,R.fcHit)}
 async function loadRouteCrossings(R,when){
   const box=$('rxinfo');box.textContent='';try{const q=$('rxList'),d=q.querySelector('details');if(d)q.dataset.open=d.open?'1':'';q.innerHTML='';q.dataset.k=''}catch(e){}   // Wersja 428: lista poprzedniej trasy znika od razu (rozwinięcie zostaje dla następnej)
@@ -6485,22 +6493,29 @@ function xDepartures(c){
   }
   out.sort((a,b)=>a.t-b.t);return out.slice(0,8);
 }
-function showBoard(c){
+function showBoard(c,o){   // Wersja 456: o – {R, al}: przejazd z listy w planerze (trasa i miejsce na niej)
   if(!xTapped){xTapped=true;try{localStorage.setItem('xtap','1')}catch(e){}}
   const B=$('xBoard'),L=xDepartures(c);
   const hh=t=>new Date(t*1000).toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'});
   const kind=c.rem?'dodany przez innego kierowcę':c.user?'dodany przez Ciebie':c.der?'wykryty na mapie (tor przecina drogę), rodzaj nieznany':c.inf&&!c.br&&!c.li&&!c.nb?'rodzaj nieznany (brak opisu w OpenStreetMap)':c.nb?'bez zapór':(c.br&&c.br!=='no'?'z zaporami':(c.li==='yes'?'ze światłami':'rodzaj nieznany')),tracks=c.tr>1?', torów: '+c.tr:'';
   const shown=new Set();
+  if(o)B._me=Object.assign({id:String(c.id)},o);   /* Wersja 456: kiedy tu będziemy (wg trasy z planera) i „możliwy pociąg” – ten sam co na liście przejazdów;
+     zostaje przy odświeżaniu tablicy, dopóki trasa ta sama */
+  let me=null,fd=null;{const m=B._me&&B._me.id===String(c.id)&&B._me.R===route?B._me:null;
+   if(m){me=xEtaS(m.R,m.al);if(me!=null&&m.R.fcHit)for(const [k,v] of m.R.fcHit)if(String(k.id)===String(c.id)){fd=v;break}}}
+  const hit=x=>!!fd&&x.name===fd.name&&Math.abs(x.t-fd.t)<120;
   let h='<h3><i class="xh">'+icoSvg('cross')+'</i><span>Przejazd kolejowy</span></h3><div class="xs">'+kind+tracks+(L===null?'':' · najbliższe pociągi (wg rozkładu i opóźnień na żywo)')+'</div>';   // Wersja 332: bez rozkładu – bez obietnicy pociągów
   {const X=LSget('xwait',{})[c.id],hk=hourKey(),cs=(LSget('cstat',{})[c.id]||{})[hk]||0,own=[];
    if(X&&X.n>0)own.push('Zwykle czekasz tu ok. '+(X.s/X.n>=90?Math.round(X.s/X.n/60)+' min':Math.round(X.s/X.n)+' s')+' ('+X.n+' '+(X.n===1?'raz':'razy')+')');
    if(cs>=1)own.push('o tej porze rogatki bywały zamknięte ('+cs+'×)');
    if(own.length)h+='<div class="xs xi">'+icoSvg('chart')+'<span>'+own.join(' · ')+'</span></div>'}
+  if(me!=null){const d=new Date(me*1000),n=new Date(),dd=Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-new Date(n.getFullYear(),n.getMonth(),n.getDate()))/864e5);
+    h+='<div class="xs xi xme'+(fd?' hit':'')+'">'+icoSvg('clock')+'<span>Będziesz tu '+(dd===1?'jutro ':dd>1?d.toLocaleDateString('pl-PL',{day:'numeric',month:'long'})+' ':'')+'ok. '+hh(me)+' (według trasy)'+(fd?' – możliwy pociąg ok. '+hh(fd.t):'')+'</span></div>'}
   {const ls=liveStatus();if(ls)h+='<div class="xs xw">'+icoSvg('warn')+'<span>'+ls+'</span></div>';
    const nowS=nowT(),ap=(L||[]).filter(x=>x.t<nowS+1200&&x.t>=nowS-5);
    if(ap.length){h+='<div class="xs xnow">'+icoSvg('siren')+'<b>Nadjeżdża teraz</b></div>';
      ap.slice(0,3).forEach(x=>{shown.add(x);const m=Math.max(0,Math.round((x.t-nowS)/60)),nm=String(x.name).split(' → ');
-       h+='<div class="xr hot"><span class="xt" style="min-width:76px;font-size:.95rem">'+(m<1?'za chwilę':'za '+m+' min')+'</span><span class="xn">'+nm[0]+(nm[1]?' → '+nm[1]:'')+'<small>'+hh(x.t)+(x.along!=null?' · '+fmtKm(x.along)+' od przejazdu':'')+(x.sp!=null&&x.sp>3?' · '+Math.round(x.sp)+' km/h':'')+(x.late>=2?' · +'+x.late+' min':'')+(x.live?'':' · wg rozkładu')+'</small></span></div>'})}
+       h+='<div class="xr hot'+(hit(x)?' me':'')+'"><span class="xt" style="min-width:76px;font-size:.95rem">'+(m<1?'za chwilę':'za '+m+' min')+'</span><span class="xn">'+nm[0]+(nm[1]?' → '+nm[1]:'')+'<small>'+hh(x.t)+(x.along!=null?' · '+fmtKm(x.along)+' od przejazdu':'')+(x.sp!=null&&x.sp>3?' · '+Math.round(x.sp)+' km/h':'')+(x.late>=2?' · +'+x.late+' min':'')+(x.live?'':' · wg rozkładu')+'</small></span></div>'})}
    else if(gtfs)h+='<div class="xs">Według rozkładu i opóźnień żaden pociąg pasażerski nie dojedzie do tego przejazdu w ciągu 20 minut.</div>'}
   if(L===null)h+='<div class="xs">'+(ttBusy?'Rozkład jazdy jeszcze się wczytuje – poczekaj chwilę.':'Rozkład jazdy jest niedostępny – '+(OWNER?'wczytaj go w ustawieniach albo poczekaj na kolejną próbę pobrania.':'aplikacja ponawia próby, gdy telefon ma internet. Na przejeździe patrz na sygnalizację i rogatki.'))+'</div>';   // Wersja 307, 328: wczytywanie albo brak rozkładu
   else if(!L.length)h+='<div class="xs">W ciągu 3 godzin nie ma kursów pasażerskich przez ten przejazd.</div>';
@@ -6508,12 +6523,12 @@ function showBoard(c){
     if(shown.has(x))return;   // ten pociąg jest już wyżej, w sekcji „Nadjeżdża teraz”
     const m=Math.round((x.t-nowT())/60),when=m<=0?'teraz':m<60?'za '+m+' min':'za '+Math.floor(m/60)+' h '+(m%60)+' min';
     const nm=x.name.split(' → ');
-    h+='<div class="xr"><span class="xt">'+hh(x.t)+'</span><span class="xn">'+nm[0]+(nm[1]?'<small>→ '+nm[1]+'</small>':'')+'</span><span class="xe">'+when+(x.late>=2?'<div class="late">+'+x.late+' min</div>':'')+'</span></div>';
+    h+='<div class="xr'+(hit(x)?' me':'')+'"><span class="xt">'+hh(x.t)+'</span><span class="xn">'+nm[0]+(nm[1]?'<small>→ '+nm[1]+'</small>':'')+'</span><span class="xe">'+when+(x.late>=2?'<div class="late">+'+x.late+' min</div>':'')+'</span></div>';
   });
   if(L!==null)h+='<div class="xs xfn">Aplikacja zna tylko pociągi pasażerskie z rozkładu. Pociągów towarowych i specjalnych nie widać – przy przejeździe zawsze proszę patrzeć na sygnały i rogatki.</div>';
   B.innerHTML=h+'<button type="button" id="xFail">'+icoSvg('warn')+'<span>Zgłoś awarię przejazdu</span></button><div class="xact"><button type="button" id="xWatch"></button><button type="button" id="xHide"></button></div><button type="button" id="xBoardX">Zamknij</button>';B.style.display='block';
   B.dataset.c=String(c.id);
-  $('xBoardX').onclick=()=>{B.style.display='none';B.dataset.c=''};
+  $('xBoardX').onclick=()=>{B.style.display='none';B.dataset.c='';B._me=null};
   $('xFail').onclick=()=>showFail(c);
   xBoardExtras(c);
 }
