@@ -2052,7 +2052,7 @@ body.night #dlg p .vht{color:#aab4c3}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 416</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 417</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -4091,7 +4091,7 @@ function pickDest(pt){F.to.el.value=pt.label;F.to.pt={lat:pt.lat,lon:pt.lon,labe
 function renderChips(){
   const c=$('chips'),sb=$('savebar');c.innerHTML='';sb.innerHTML='';
   const add=(ic,txt,pt,title)=>{const b=document.createElement('button');b.type='button';b.className='sec'+(pt?'':' unset');b.innerHTML=icoSvg(ic);const t=document.createElement('span');t.textContent=txt;b.appendChild(t);if(title)b.title=title;
-    b.onclick=()=>{if(!pt){$('rinfo').textContent='Wybierz cel, a potem dotknij „Zapisz jako…”';return}pickDest(pt);
+    b.onclick=()=>{if(!pt){try{note('Adres '+(ic==='home'?'domu':'pracy')+' nie jest zapisany','Wybierz cel i dotknij „Zapisz jako '+txt+'”.')}catch(e){}return}pickDest(pt);
       if($('pick').style.display!=='none'&&(!route||window.planPend)){planRoute();window.planPend=true}};c.appendChild(b)};   // Wersja 407: od razu trasa
   add('home','Dom',places.home);add('work','Praca',places.work);
   const same=(a,b)=>!!a&&!!b&&Math.abs(a.lat-b.lat)<.0007&&Math.abs(a.lon-b.lon)<.0011;   // Wersja 327: ok. 70 m
