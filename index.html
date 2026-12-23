@@ -2143,7 +2143,7 @@ body.night #pick #rxinfo .fcGo{color:#9cc6ff}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 463</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 464</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -15907,6 +15907,9 @@ setInterval(()=>verCheck(false),3*3600e3);
 setInterval(verAsk,60e3);   // po zakończeniu nawigacji
 // ---- Wersja 280: „Co nowego” ----
 const NEWS=[   // [wersja, nowość] – na liście najnowsze pierwsze, najwyżej 7
+ [463,'Lista przejazdów w planerze pokazuje, które przejazdy bywają zamknięte o tej porze (według Twoich wcześniejszych przejazdów)'],
+ [462,'Na początku jazdy aplikacja powie też, przy którym przejeździe według rozkładu możliwe jest czekanie na pociąg'],
+ [461,'Gdy wyjazd kilka minut później omija pociągi przy przejazdach, w planerze ustawisz tę godzinę wyjazdu jednym dotknięciem'],
  [458,'„Pokaż trasę na mapie” w planerze: u góry liczba przejazdów na tej trasie i możliwe pociągi (dotąd „0 przejazdów kolejowych” w pobliżu)'],
  [457,'Tablica przejazdu – otwarta z listy w planerze, z „Przed nami” albo z mapy – pokazuje, o której tam będziesz, i wyróżnia pociąg, który może być wtedy przy przejeździe'],
  [455,'Głosem: „ile do przejazdu”, „kiedy będę na przejeździe” albo „czy będę czekać na przejeździe” – odległość, godzina i możliwy pociąg według rozkładu'],
