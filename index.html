@@ -2094,7 +2094,7 @@ body.planmap #srchfab{display:none!important}   /* Wersja 433: wyszukiwarka – 
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 434</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 435</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -4251,7 +4251,9 @@ $('osrm').onchange=()=>{try{localStorage.setItem('osrm',$('osrm').value.trim())}
 window.planPend=false;   // Wersja 407: trasa wyznaczona w planerze po wyborze celu, jeszcze bez „Jedź” (zamknięcie planera ją porzuca)
 const planKeep=()=>{const pp=window.planPend,r=planRoute();window.planPend=pp;return r};
 // Wersja 410: liczy się ostatnie wyznaczenie trasy – starsze, gdy skończą się później, oddają wynik ostatniego (bez zmian na ekranie)
-function planRoute(){window.planPend=false;const seq=planRoute.seq=(planRoute.seq||0)+1;const p=planRouteRun(seq);planRoute.cur=p;return p}
+function planRoute(){const pp=window.planPend,r0=route;window.planPend=false;const seq=planRoute.seq=(planRoute.seq||0)+1;const p=planRouteRun(seq);planRoute.cur=p;
+  if(pp)p.then(ok=>{if(ok===false&&seq===planRoute.seq&&route&&route===r0&&!window.planPend){window.planPend=true;try{pkMapUpd()}catch(e){}}}).catch(()=>{});   /* Wersja 435: błąd – poprzedni podgląd zostaje podglądem */
+  return p}
 async function planRouteRun(seq){
   const info=t=>{$('rinfo').textContent=t},old=()=>seq!==planRoute.seq;
   try{
