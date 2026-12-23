@@ -2102,7 +2102,7 @@ body.night #srchFavs>div>span.plhome::before,body.night #srchFavs>div>span.plwor
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 436</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 437</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -4977,7 +4977,7 @@ function finishTrip(){
   if(dur>180){
     showReport(trip,dur);
     try{const X=LSget('xwait',{});for(const id in trip.xwm){const o=trip.xwm[id],q=X[id]||(X[id]={n:0,s:0,lat:o.lat,lon:o.lon});if(o.s>=5){q.n++;q.s+=o.s}}LSput('xwait',X)}catch(e){}
-    const h=LSget('hist',[]);h.unshift({t:trip.t0,to:trip.to,km:+trip.km.toFixed(1),min:Math.round(dur/60),est:Math.round(trip.est/60)});LSput('hist',h.slice(0,40));
+    const h=LSget('hist',[]);h.unshift({t:trip.t0,to:trip.to,km:+trip.km.toFixed(1),min:Math.round(dur/60),est:Math.round(trip.est/60),x:trip.xs?trip.xs.size:0,xw:Math.round(trip.xw||0)});/* Wersja 437: przejazdy kolejowe i czekanie */LSput('hist',h.slice(0,40));
     const ty=LSget('typ',{}),k=tkeyOf(trip.a,trip.b),o=ty[k];
     if(o&&o.n>=1){const d=Math.round((o.avg-dur)/60);if(Math.abs(d)>=2)out=' · '+Math.abs(d)+' min '+(d>0?'szybciej':'wolniej')+' niż zwykle'}
     ty[k]=o?{n:o.n+1,avg:(o.avg*o.n+dur)/(o.n+1)}:{n:1,avg:dur};LSput('typ',ty);
@@ -4991,7 +4991,8 @@ $('hist').onclick=()=>{
   if(!h.length)b.innerHTML+='<p>Brak zapisanych przejazdów. Pojawią się po dojechaniu do celu.</p>';
   h.forEach(x=>{const d=document.createElement('div');d.className='it';
     d.innerHTML='<b></b><br><small></small>';d.firstChild.textContent=x.to;
-    d.querySelector('small').textContent=new Date(x.t).toLocaleString('pl-PL',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+' · '+pl1(x.km)+' km · '+fmtMin(x.min)+(x.est!=null?' (plan '+fmtMin(x.est)+')':'');
+    d.querySelector('small').textContent=new Date(x.t).toLocaleString('pl-PL',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+' · '+pl1(x.km)+' km · '+fmtMin(x.min)+(x.est!=null?' (plan '+fmtMin(x.est)+')':'')+
+      (x.x>0?' · przejazdy kolejowe: '+x.x+(x.xw>=60?', czekanie '+fmtMin(x.xw/60):''):'');   // Wersja 437
     b.appendChild(d)});
   const c=document.createElement('button');c.textContent='Zamknij';c.onclick=()=>b.style.display='none';b.appendChild(c);
   b.style.display='block';$('menu').classList.remove('open');
