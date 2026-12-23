@@ -2,7 +2,7 @@
 import asyncio,sys,json
 sys.path.insert(0,'/tmp/pwt')
 from h import *
-APP=sys.argv[1]
+APP=sys.argv[1];TAG=sys.argv[2] if len(sys.argv)>2 else 'v407'
 async def main():
     async with async_playwright() as p:
         for night,(w,h) in ((False,(390,844)),(True,(390,844)),(False,(844,390))):
@@ -14,7 +14,7 @@ async def main():
                 await pg.wait_for_timeout(250)
             await pg.wait_for_timeout(1500)
             await pg.evaluate("()=>{try{$('altlist').scrollIntoView({block:'center'})}catch(e){}}");await pg.wait_for_timeout(300)
-            await pg.screenshot(path=f'/tmp/shots/v407_{"n" if night else "d"}_{w}.png')
+            await pg.screenshot(path=f'/tmp/shots/{TAG}_{"n" if night else "d"}_{w}.png')
             print(w,night,logs[:2])
             await b.close()
 asyncio.run(main())

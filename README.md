@@ -915,3 +915,20 @@ Każda wersja: `jz/patchNNN.py` (`python3 patchNNN.py poprzednia.html wynik.html
 - Regresja 408: 1718/1718 w 185 testach, dostępność dzień i noc bez uwag, długi test jazdy bez błędów; test „małpy” na 408: 2 ziarna
   × 400 kroków bez błędów; `pwt/t_v404.py` poprawiony przed regresją (odliczanie przed ruszeniem widać tylko przy otwartym planerze,
   „następny skręt” po odczycie GPS)
+
+## Wersje 409–415 – opcje trasy w planerze, kilka wyznaczeń trasy naraz, karty tras, planer bez starej trasy, nawyki
+
+- 409 `jz/patch409.py`, `pwt/t_v409.py`: zmiana „Unikaj …” albo godziny wyjazdu przy trasie widocznej w planerze – trasa od razu od nowa
+  (podgląd zostaje podglądem); bez trasy – sama zmiana opcji
+- 410 `jz/patch410.py`, `pwt/t_v410.py`: kilka wyznaczeń trasy naraz – liczy się ostatnie; starsze, które skończą się później, oddają wynik
+  ostatniego i nie nadpisują trasy, godziny wyjazdu ani komunikatów
+- 411 `jz/patch411.py`, `pwt/t_v411.py`: karty tras – nazwa drogi wstawiana jako tekst (znaki „<”, „&” z danych mapy nie psują karty);
+  godzina przyjazdu odświeżana co 30 s przy otwartym planerze i wyjeździe „teraz”
+- 412 `jz/patch412.py`, `pwt/t_v412.py`: karty tras – „… km · przyjazd …” w jednym elemencie (równe odstępy)
+- 413 `jz/patch413.py`, `pwt/t_v413.py`: „Co nowego” (409)
+- 414 `jz/patch414.py`, `pwt/t_v414.py`: po usunięciu trasy planer bez starych kart tras, opisu, przejazdów, zgłoszeń, pogody i „Pobierz mapę
+  trasy” (dotąd nieaktualna trasa, której karty nic nie robiły); zamiana startu i celu przy podglądzie z GPS porzuca podgląd
+- 415 `jz/patch415.py`, `pwt/t_v415.py`: nawyki („Jedziesz do …?”) liczą tylko rzeczywiste wyjazdy – nie podgląd trasy bez „Jedź” ani
+  każde przeliczenie tej samej trasy (ten sam cel raz na 30 min); podgląd zatwierdzony „jedziemy” też się liczy
+- Regresja 415: 1749/1750 w 192 testach; niezaliczony 1: t_v411 – granica minuty (godzina przyjazdu odświeżona chwilę przed zmianą minuty),
+  test przyjmuje teraz ±1 min, po poprawce 4/4. Dostępność dzień i noc bez uwag, długi test jazdy bez błędów, test „małpy” na 413 bez błędów
