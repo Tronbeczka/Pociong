@@ -2052,7 +2052,7 @@ body.night #dlg p .vht{color:#aab4c3}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 409</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 410</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -4182,13 +4182,15 @@ $('osrm').onchange=()=>{try{localStorage.setItem('osrm',$('osrm').value.trim())}
 
 window.planPend=false;   // Wersja 407: trasa wyznaczona w planerze po wyborze celu, jeszcze bez „Jedź” (zamknięcie planera ją porzuca)
 const planKeep=()=>{const pp=window.planPend,r=planRoute();window.planPend=pp;return r};
-async function planRoute(){
-  window.planPend=false;
-  const info=t=>{$('rinfo').textContent=t};
+// Wersja 410: liczy się ostatnie wyznaczenie trasy – starsze, gdy skończą się później, oddają wynik ostatniego (bez zmian na ekranie)
+function planRoute(){window.planPend=false;const seq=planRoute.seq=(planRoute.seq||0)+1;const p=planRouteRun(seq);planRoute.cur=p;return p}
+async function planRouteRun(seq){
+  const info=t=>{$('rinfo').textContent=t},old=()=>seq!==planRoute.seq;
   try{
     for(const k of ['to','from','via','via2','via3']){const f=F[k],q=f.el.value.trim();   // Wersja 395: wpisany adres bez wybranej podpowiedzi – pierwszy wynik wyszukiwania
       if(!q||f.pt||q.length<3)continue;
       info('Szukam: '+q.slice(0,40)+'…');let l=null,er=null;try{l=sugMerge(locSug(q),await geocode(q))}catch(e){er=e;l=locSug(q)}
+      if(old())return planRoute.cur;
       if(!l.length){if(er)throw er;throw new Error('nie znaleziono „'+q.slice(0,40)+'” – popraw '+({to:'cel',from:'start'}[k]||'przystanek'))}
       f.el.value=l[0].label;f.pt={lat:l[0].lat,lon:l[0].lon,label:l[0].label};$('sug').innerHTML='';clearTimeout(sugTimer);sugTok++}
     if(!F.to.pt)throw new Error('wybierz cel z podpowiedzi');
@@ -4196,19 +4198,22 @@ async function planRoute(){
     if(!F.from.pt)info('Ustalanie pozycji…');
     for(const k of ['via','via2','via3'])if(F[k].el.value.trim()&&!F[k].pt)throw new Error('wybierz przystanek z podpowiedzi albo wyczyść pole');
     const a=F.from.pt||await gpsNow(), b=F.to.pt;
+    if(old())return planRoute.cur;
     {const rest=['via','via2','via3'].filter(k=>F[k].pt).map(k=>({lat:F[k].pt.lat,lon:F[k].pt.lon,label:F[k].pt.label})),ord=[];let cur=a;   // kolejność: zawsze najbliższy kolejny przystanek
      while(rest.length){let bi=0;rest.forEach((q,i)=>{if(dist(cur.lat,cur.lon,q.lat,q.lon)<dist(cur.lat,cur.lon,rest[bi].lat,rest[bi].lon))bi=i});cur=rest.splice(bi,1)[0];ord.push(cur)}
      viaList=ord;viaPt=ord[0]||null}
     depTime=null;{const dv=$('dep').value;if(dv){const d=new Date(dv);if(d.getTime()>Date.now()+300000)depTime=d}}
     info('Wyznaczanie najszybszej trasy…');
-    let r;try{r=await fetchRoute(a,b,null,true)}finally{const dt=depTime;depTime=null;planRoute.dt=dt}
+    const dtL=depTime;let r;try{r=await fetchRoute(a,b,null,true)}finally{depTime=null;if(!old())planRoute.dt=dtL}
+    if(old())return planRoute.cur;
     let pickNote='',chosen=false;
     const sig=[a.lat.toFixed(2),a.lon.toFixed(2),b.lat.toFixed(3),b.lon.toFixed(3),viaList.length].join('|');
     if(r.alts&&r.alts.length>1&&planRoute.choice&&planRoute.choice.sig===sig&&Date.now()-planRoute.choice.t<900000){   // wybrana wcześniej trasa alternatywna zostaje
       const m=r.alts.filter(x=>Math.abs(x.distance-planRoute.choice.dist)<80).sort((u,v)=>Math.abs(u.duration-planRoute.choice.dur)-Math.abs(v.duration-planRoute.choice.dur))[0];
       if(m){m.alts=r.alts;r=m;chosen=true}
     }
-    if(!chosen&&opts.x===true&&r.alts&&r.alts.length>1){info('Porównuję trasy pod kątem przejazdów kolejowych…');try{const q=await pickFewerCrossings(r);r=q.r;pickNote=q.note}catch(e){}}
+    if(!chosen&&opts.x===true&&r.alts&&r.alts.length>1){info('Porównuję trasy pod kątem przejazdów kolejowych…');try{const q=await pickFewerCrossings(r);r=q.r;pickNote=q.note}catch(e){}
+      if(old())return planRoute.cur}
     if(!(r.distance>30)||!r.geometry||r.geometry.coordinates.length<2)throw new Error('start i cel są w tym samym miejscu – wybierz inny start (pole A) lub cel');
     pkGoal=null;endPt=b;setRoute(r.geometry.coordinates,r.duration,r.steps,r.jam,r.delay,r.inc);   // Wersja 258: nowa trasa – bez prowadzenia do parkingu z poprzedniej
     places.recent=[{label:F.to.el.value,lat:b.lat,lon:b.lon}].concat(places.recent.filter(x=>x.label!==F.to.el.value)).slice(0,6);savePlaces();
@@ -4220,7 +4225,7 @@ async function planRoute(){
     renderAlts();evScanRoutes();
     try{const al=$('altlist');if(al&&al.firstChild)al.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}   // wyniki nad przyciskiem „Jedź”, a nie pod nim
     return true;
-  }catch(e){info('Błąd: '+netErr(e));return false}
+  }catch(e){if(old())return planRoute.cur;info('Błąd: '+netErr(e));return false}
 }
 // podgląd trasy z wybranego startu (bez GPS i bez samochodu): trasa i czas przejazdu
 window.preview=false;
