@@ -1898,6 +1898,10 @@ body.night #xBoard .xs.xme.hit .ic{color:#f5a524}
 .achItem .tx b .ast .ic{width:12px;height:12px;margin:0;vertical-align:0}
 .achItem .tx b .ast.ok{background:#1e8e3e;color:#fff}
 /* ===== END Wersja 458 ===== */
+/* ===== Wersja 461 ===== */
+#pick #rxinfo .fcGo{display:inline-flex;align-items:center;width:auto;margin:6px 0 0;padding:7px 14px;border-radius:999px;font-size:.85rem;font-weight:600;background:var(--u-accSoft);color:#1558b0;box-shadow:none}
+body.night #pick #rxinfo .fcGo{color:#9cc6ff}
+/* ===== END Wersja 461 ===== */
 /* ===== Wersja 390 ===== */
 #achOpen{max-width:620px;margin-left:auto;margin-right:auto}
 @media (min-width:700px){#srchBox{right:auto;width:min(640px,100%);border-radius:0 0 28px 0}}
@@ -2139,7 +2143,7 @@ body.night #xBoard .xs.xme.hit .ic{color:#f5a524}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 460</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 461</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -4979,6 +4983,12 @@ function rxListUpd(){   /* Wersja 428: lista przejazdów kolejowych na wybranej 
     b.dataset.l1=ty+', '+d+' od startu';b.dataset.l2=(tr?', '+tr:'')+' – najbliższe pociągi';b._c=c;rxLbl(b);
     b.onclick=()=>{try{showBoard(c,{R,al})}catch(e){}};W.append(b)}   // Wersja 456: tablica wie, kiedy tu będziemy
   D.append(W);box.append(D);rxTrainShow(R,R.fcHit)}
+function fcGoBtn(box,sh){   /* Wersja 461: „Ustaw wyjazd na 15:23” – wyjazd później omija pociągi przy przejazdach (wg rozkładu); trasa i prognoza od nowa */
+  const at=new Date(Math.round((Date.now()+sh*1000)/60000)*60000),hm=at.toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'});
+  const b=document.createElement('button');b.type='button';b.className='sec fcGo';b.textContent='Ustaw wyjazd na '+hm;
+  b.onclick=()=>{try{const e=$('dep'),p=n=>String(n).padStart(2,'0');e.value=at.getFullYear()+'-'+p(at.getMonth()+1)+'-'+p(at.getDate())+'T'+p(at.getHours())+':'+p(at.getMinutes());
+    e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))}catch(e){}};
+  box.append(document.createElement('br'),b)}   // przycisk w osobnym wierszu pod zdaniem
 async function loadRouteCrossings(R,when){
   const box=$('rxinfo');box.textContent='';try{const q=$('rxList'),d=q.querySelector('details');if(d)q.dataset.open=d.open?'1':'';q.innerHTML='';q.dataset.k=''}catch(e){}   // Wersja 428: lista poprzedniej trasy znika od razu (rozwinięcie zostaje dla następnej)
   try{
@@ -5004,7 +5014,7 @@ async function loadRouteCrossings(R,when){
       if(best)t+=' · mniej zamknięć będzie ok. '+new Date(Date.now()+best*3600000).getHours()+':00';
     }
     box.textContent=t;try{rxListUpd()}catch(e){}   // Wersja 428
-    const fc=()=>routeForecast(R,xs,when).then(q=>{if(route!==R)return;box.textContent=q?t+' · '+q:t;if(!q)R.fcHit=null;rxTrainShow(R,R.fcHit);pmBanSet()}).catch(()=>{});R.fcRun=fc;   // Wersja 454: także lista przejazdów; od nowa co 30 s
+    const fc=()=>routeForecast(R,xs,when).then(q=>{if(route!==R)return;box.textContent=q?t+' · '+q:t;if(!q)R.fcHit=null;rxTrainShow(R,R.fcHit);pmBanSet();if(q&&!when&&R.fcShift>=480)fcGoBtn(box,R.fcShift)}).catch(()=>{});   /* przycisk od 8 min – wyjazd bliżej niż za 5 min planer i tak liczy jako „teraz” */R.fcRun=fc;   // Wersja 454: także lista przejazdów; od nowa co 30 s
     fc();if(!gtfs)setTimeout(fc,9000);   // rozkład jazdy może jeszcze się wczytywać
   }catch(e){}
 }
@@ -15527,11 +15537,11 @@ async function routeForecast(R,xs,when){
   const t0=when?0:routeT(R,R.along||0);   // prognoza „od teraz” liczy czas od miejsca, w którym jest auto
   const eta=(r,sh)=>dep+sh+Math.max(0,routeT(R,r.al)-t0);
   const hit=sh=>{const out=[];for(const r of dl){const d=r.L.find(q=>Math.abs(q.t-eta(r,sh))<75);if(d)out.push({r,d})}return out};
-  const h0=hit(0);R.fcHit=new Map(h0.map(o=>[o.r.x,o.d]));   // Wersja 454: dla listy przejazdów
+  const h0=hit(0);R.fcHit=new Map(h0.map(o=>[o.r.x,o.d]));R.fcShift=null;   // Wersja 454: dla listy przejazdów; 461: przesunięcie wyjazdu
   if(!h0.length)return 'prognoza wg rozkładu: brak pociągów w Twoim czasie przejazdu (orientacyjnie)';
   const f=h0[0],tm=new Date(f.d.t*1000).toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'});
   let t='🚆 możliwy pociąg przy '+h0.length+' '+(h0.length===1?'przejeździe':'przejazdach')+' (pierwszy za '+fmtKm(f.r.al)+', ok. '+tm+')';
-  if(!when)for(const sh of [180,300,480,600,900,1200,1800])if(!hit(sh).length){t+=' · wyjazd za ok. '+Math.round(sh/60)+' min omija je wg rozkładu';break}
+  if(!when)for(const sh of [180,300,480,600,900,1200,1800])if(!hit(sh).length){t+=' · wyjazd za ok. '+Math.round(sh/60)+' min omija je wg rozkładu';R.fcShift=sh;break}
   return t;
 }
 
