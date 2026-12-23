@@ -2052,7 +2052,7 @@ body.night #dlg p .vht{color:#aab4c3}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 420</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 421</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -3863,7 +3863,7 @@ $('dlmap').onclick=async()=>{   // Wersja 215: to samo co „Pobierz trasę offl
   try{await routeOffline(route,st)}catch(e){st('Nie udało się pobrać: '+netErr(e))}
   $('dlmap').disabled=false;
 };
-function clearRoute(){window.planPend=false;pkGoal=null;dropResume();planRoute.alts=null;planRoute.choice=null;nav=null;rerouting=false;route=null;viaPt=null;viaList=[];poi=[];wxTxt='';routeSeg=null;endPt=null;rCase.setLatLngs([]);rLine.setLatLngs([]);document.body.classList.remove('navr');if(ovw&&!window.preview)recenter();else ovwOff();
+function clearRoute(){window.planPend=false;try{planRoute.seq=(planRoute.seq||0)+1;planRoute.cur=Promise.resolve(false)}catch(e){}   /* Wersja 421: trwające wyznaczanie – porzucone */pkGoal=null;dropResume();planRoute.alts=null;planRoute.choice=null;nav=null;rerouting=false;route=null;viaPt=null;viaList=[];poi=[];wxTxt='';routeSeg=null;endPt=null;rCase.setLatLngs([]);rLine.setLatLngs([]);document.body.classList.remove('navr');if(ovw&&!window.preview)recenter();else ovwOff();
   try{['altlist','rxinfo','evinfo','wxinfo','dlst','relev'].forEach(id=>{const e=$(id);if(e)e.innerHTML=''});$('rinfo').textContent='';$('dlmap').style.display='none';fuelPlan()}catch(e){}}   // Wersja 414: bez trasy – bez jej opisu w planerze   // bez trasy nie ma przeglądu trasy: kamera wraca do auta
 function routeCross(c){
   let r=route.memo.get(c.id);
@@ -5485,7 +5485,7 @@ let plannerShown=false;const t0load=Date.now();
 })();
 function showPlanner(){$('evToast').style.display='none';plannerShown=true;$('pick').style.display='flex';$('planfab').style.display='none'}
 $('pickx').onclick=()=>{$('pick').style.display='none';$('sug').innerHTML='';
-  if(window.planPend&&route&&!window.preview){try{if(voiceGo.stop)voiceGo.stop()}catch(e){}clearRoute();try{$('then').style.display='none';setDist('')}catch(e){}}};   // Wersja 407: podgląd bez „Jedź” – porzucony
+  if(window.planPend&&!window.preview){try{if(voiceGo.stop)voiceGo.stop()}catch(e){}clearRoute();try{$('then').style.display='none';setDist('')}catch(e){}}};   // Wersja 407: podgląd bez „Jedź” – porzucony
 $('planfab').onclick=showPlanner;
 setInterval(()=>{
   const busy=!!route||demo||!!sim;
