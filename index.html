@@ -2143,7 +2143,7 @@ body.night #pick #rxinfo .fcGo{color:#9cc6ff}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 462</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 463</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -4976,13 +4976,15 @@ function rxListUpd(){   /* Wersja 428: lista przejazdów kolejowych na wybranej 
   const D=document.createElement('details');D.id='rxDet';D.open=open;
   const S=document.createElement('summary'),s1=document.createElement('span'),s2=document.createElement('small');s1.textContent='Lista przejazdów';s2.textContent='kolejno od startu';S.append(s1,s2);D.append(S);
   const W=document.createElement('div');W.className='rxL';
+  const hk=hourKey(planRoute.dt instanceof Date?planRoute.dt:new Date());   // Wersja 463: pora jak w zdaniu nad listą („bywa zamkniętych o tej porze”)
   for(const {c,al} of L){
     const ty=c.nb?'Bez zapór i świateł':c.br&&c.br!=='no'?'Z zaporami':c.li==='yes'?'Ze światłami':'Rodzaj nieznany',d=fmtD(al),tr=c.tr>1?plN(c.tr,'tor','tory','torów'):'';
     const b=document.createElement('button');b.type='button';b.className='rxr'+(c.nb?' nb':'');
     b.innerHTML='<span class="ri">'+icoSvg('cross')+'</span><span class="rt"><b></b><small></small></span><span class="rd"><b></b><small class="xt"></small></span>';
     const xt=b.querySelector('.xt');   // Wersja 453: pod odległością – godzina przejazdu
-    b.querySelector('b').textContent=ty;b.querySelector('small').textContent=['Przejazd kolejowy',tr].filter(Boolean).join(' · ');b.querySelector('.rd b').textContent=d;xt.textContent=xEtaTxt(R,al);xt.dataset.al=String(Math.round(al));
-    b.dataset.l1=ty+', '+d+' od startu';b.dataset.l2=(tr?', '+tr:'')+' – najbliższe pociągi';b._c=c;rxLbl(b);
+    const of=((cstat[c.id]||{})[hk]||0)>=2;   // 463
+    b.querySelector('b').textContent=ty;b.querySelector('small').textContent=['Przejazd kolejowy',tr,of?'bywa zamknięty o tej porze':''].filter(Boolean).join(' · ');b.querySelector('.rd b').textContent=d;xt.textContent=xEtaTxt(R,al);xt.dataset.al=String(Math.round(al));
+    b.dataset.l1=ty+', '+d+' od startu';b.dataset.l2=(tr?', '+tr:'')+(of?', bywa zamknięty o tej porze':'')+' – najbliższe pociągi';b._c=c;rxLbl(b);
     b.onclick=()=>{try{showBoard(c,{R,al})}catch(e){}};W.append(b)}   // Wersja 456: tablica wie, kiedy tu będziemy
   D.append(W);box.append(D);rxTrainShow(R,R.fcHit)}
 function fcGoBtn(box,sh){   /* Wersja 461: „Ustaw wyjazd na 15:23” – wyjazd później omija pociągi przy przejazdach (wg rozkładu); trasa i prognoza od nowa */
@@ -5009,7 +5011,7 @@ async function loadRouteCrossings(R,when){
     const nb=xs.filter(x=>x.nb).length,hk=hourKey(when||new Date());
     const often=xs.filter(x=>((cstat[x.id]||{})[hk]||0)>=2).length;
     let t='Przejazdy kolejowe na trasie: '+xs.length+(nb?' (bez zapór: '+nb+')':'');
-    if(often)t+=' · '+often+' z nich bywa zamkniętych o tej porze';
+    if(often)t+=' · '+often+' z nich '+plF(often,'bywa zamknięty','bywają zamknięte','bywa zamkniętych')+' o tej porze';   // 463: „1 z nich bywa zamknięty”, „2 z nich bywają zamknięte”
     if(often&&!when){   // najlepsza pora wyjazdu w ciągu najbliższych 6 godzin
       let best=0,bc=often;
       for(let h=1;h<=6;h++){const d=new Date(Date.now()+h*3600000),k=hourKey(d),c=xs.filter(x=>((cstat[x.id]||{})[k]||0)>=2).length;if(c<bc){bc=c;best=h}}
