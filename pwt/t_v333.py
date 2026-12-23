@@ -38,7 +38,7 @@ async def main():
         t('„jedź autostradą”: „Autostrady dozwolone. Nowa trasa jest gotowa.”',sp==['Autostrady dozwolone. Nowa trasa jest gotowa.'] and json.loads(r['oa']).get('mw') is False and r['ch'] and not o['mw'],(sp,r,o))
         await pg.evaluate("()=>{fetchRoute=window.__fr}")
         sp=await ask(pg,'jedź do domu bez autostrad',3);o=await pg.evaluate(OP)
-        t('„jedź do domu bez autostrad”: „Unikam autostrad.”, potem trasa do domu',sp==['Unikam autostrad.','Prowadzę do domu','Trasa do domu gotowa'] and o['mw'],(sp,o))
+        t('„jedź do domu bez autostrad”: „Unikam autostrad.”, potem trasa do domu',sp[:3]==['Unikam autostrad.','Prowadzę do domu','Trasa do domu gotowa'] and o['mw'],(sp,o))   # potem może już paść pierwsza wskazówka
         err=[l for l in logs if 'pageerror' in l]
         t('bez błędów strony',not err,err[:3])
         await b.close()

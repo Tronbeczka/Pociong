@@ -1005,3 +1005,36 @@ Każda wersja: `jz/patchNNN.py` (`python3 patchNNN.py poprzednia.html wynik.html
   parkowania” – powtórzony test przechodził)
 - Regresja na 438: 1923/1929 – sześć błędów w samych testach (t_v426, t_v430, t_v378, t_v271, opisane wyżej); po poprawkach testów 24/24;
   dostępność (axe, dzień i noc, także nowe ekrany) bez naruszeń, test długiej jazdy bez błędów
+
+## Wersje 439–448 – historia przejazdów (czyszczenie, ponowna jazda), czytnik ekranu, kopia danych w pliku, zapowiedź przejazdów
+
+- 439 `jz/patch439.py`, `pwt/t_v439.py`: Ustawienia → „Historia i dane” – „Wyczyść historię przejazdów” (liczba podróży, potwierdzenie)
+- 440 `jz/patch440.py`, `pwt/t_v440.py`: czytnik ekranu – okienka z komunikatami w niewidocznym obszarze „status” (ogłaszane same, także ten
+  sam komunikat drugi raz), opis trasy w planerze jako „status”
+- 441 `jz/patch441.py`, `pwt/t_v441.py`: historia przejazdów – dotknięcie podróży (albo Enter) pokazuje jej cel z „Prowadź” (podróże zapisane
+  od tej wersji mają położenie celu)
+- 442 `jz/patch442.py`, `pwt/t_v442.py`: „Co nowego” (439, 441)
+- 443 `jz/patch443.py`, `pwt/t_v443.py`: kopia danych w pliku – „Zapisz kopię danych (plik)” i „Wczytaj kopię danych” (ulubione, dom i praca,
+  ostatnie cele, historia, osiągnięcia, ustawienia; bez kodu trybu właściciela, dziennika błędów i stanu bieżącej jazdy); wczytanie
+  z pytaniem i datą kopii, potem ponowne uruchomienie; obcy plik – podpowiedź; w szukaniu w ustawieniach także „eksport”, „kopia zapasowa”,
+  „przenieś dane”
+- 444 `jz/patch444.py`, `pwt/t_v444.py`: „Co nowego” (443)
+- `pwt/x441srch.py` (nowe narzędzie): test „małpy” wyszukiwarki – pisanie, podpowiedzi, ulubione (ołówek, ✕, „Cofnij”), ostatnie cele,
+  Dom/Praca, zamykanie; niezmienniki: lista ulubionych zgodna z zapisanymi, okno nazwy tylko przy wyszukiwarce
+- 445 `jz/patch445.py`, `pwt/t_v445.py`: na początku jazdy z trasą (po „Jedź”) raz zapowiedź przejazdów na trasie („Na trasie są 3 przejazdy
+  kolejowe, w tym 1 bez zapór. Pierwszy za 1,6 kilometra.”; krótkie komunikaty – „3 przejazdy kolejowe na trasie.”); bez niej w podglądzie,
+  po zmianie trasy w czasie jazdy, gdy trasa nie zaczyna się przy aucie, gdy pierwszy przejazd jest bliżej niż 600 m, bez przejazdów
+  i przy wyłączonych komunikatach o pociągach;
+  każde ostrzeżenie przerywa zapowiedź od razu
+- 446 `jz/patch446.py`, `pwt/t_v446.py`: etykiety tras do wyboru na mapie – obok czasu liczba przejazdów z ikoną pociągu (gdy znana dla
+  wszystkich tras; inaczej sam czas)
+- 447 `jz/patch447.py`, `pwt/t_v447.py`: „Co nowego” (445, 446)
+- 448 `jz/patch448.py`, `pwt/t_v448.py`: widok całej trasy – przejazdy na trasie jako kropki (pełny znak z podpisem tylko do 300 m od auta;
+  od 429 najbliższy przejazd do 1,8 km dostawał znak z podpisem nachodzący na etykiety tras); etykiety tras do wyboru omijają kropki,
+  auto i szpilkę celu, a gdy nie ma miejsca – leżą nad kropką (dotąd kropka zasłaniała napis); `pwt/x447look.py`, `pwt/x448dbg.py`
+- `pwt/t_v443.py`: szukanie w ustawieniach na liście działów (poprawka testu); `pwt/t_v445.py`: odczyty GPS w czasie jazdy w teście
+  (zapowiedź czeka na świeży odczyt)
+- `pwt/t_v333.py`: „jedź do domu bez autostrad” – liczą się trzy pierwsze odpowiedzi (zaraz po nich może paść pierwsza wskazówka nawigacji;
+  w regresji na 448 test raz nie przeszedł z tego powodu, powtórzony trzy razy przechodzi)
+- Regresja na 448: 2002/2003 (jedyny błąd – t_v333, opisany wyżej); dostępność (axe, dzień i noc, także nowe ekrany) bez naruszeń,
+  test długiej jazdy bez błędów; testy „małpy”: planer (z nowymi akcjami), ogólny, wyszukiwarka – bez błędów

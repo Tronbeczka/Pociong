@@ -28,6 +28,10 @@ async def main():
         if await pg.evaluate("()=>!!$('srchFavs').querySelector('button.fe')"):
             await pg.evaluate("()=>$('srchFavs').querySelector('button.fe').click()");await pg.wait_for_timeout(400);await scan(pg,'zmiana nazwy',acc);await pg.evaluate("()=>$('dlgNo').click()")
         await pg.evaluate("()=>$('srchX').click()");await pg.wait_for_timeout(300)
+        if await pg.evaluate("()=>!!$('mpHist')"):   # od 439/441: historia z przejazdami do ponownej jazdy, „Historia i dane” z kopią danych
+            await pg.evaluate("()=>{const t=Date.now();localStorage.setItem('hist',JSON.stringify([{t,to:'Kąty Wrocławskie',km:25.9,min:23,est:21,x:3,xw:240,lat:51.03,lon:16.77},{t:t-864e5,to:'Rynek',km:2,min:8,est:7}]));$('hist').click()}")
+            await pg.wait_for_timeout(400);await scan(pg,'historia przejazdów',acc);await pg.evaluate("()=>{$('histbox').style.display='none'}")
+            await pg.evaluate("()=>{openSettings();setCat('data')}");await pg.wait_for_timeout(500);await scan(pg,'historia i dane',acc);await pg.evaluate("()=>closeSettings()")
         await pg.evaluate("()=>{showPlanner();showSug([{title:'Kąty Wrocławskie',sub:'Rynek',label:'Kąty Wrocławskie, Rynek',lat:51.03,lon:16.77}],'to');$('sug').firstChild.click()}")
         for _ in range(60):
             if await pg.evaluate("()=>!!route&&!rerouting&&!!document.querySelector('#altlist .alt')"):break
