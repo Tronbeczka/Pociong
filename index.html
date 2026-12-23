@@ -2052,7 +2052,7 @@ body.night #dlg p .vht{color:#aab4c3}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 419</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 420</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -2559,7 +2559,7 @@ function annOnce(kind,lat,lon,stage){
   annLog.push({k:kind,lat,lon,st:stage,t:now});return true;
 }
 var lastSafeSay=0,chatUntil=0;
-function say(key,text,vib,short){if(window.preview)return;const now=Date.now();if(spoken[key]&&now-spoken[key]<20000)return;spoken[key]=now;
+function say(key,text,vib,short){if(window.preview)return;if(window.planPend&&/^(n\d|lane|rerout|faster|detour|nodetour)/.test(key))return;/* Wersja 420: podgląd trasy w planerze – bez wskazówek (bez zapamiętania jako powiedzianych) */const now=Date.now();if(spoken[key]&&now-spoken[key]<20000)return;spoken[key]=now;
   const cat=/^[tmxep]\d/.test(key)?'Train':/^(n\d|lane|rerout|faster|detour|nodetour)/.test(key)?'Nav':'Road';
   if(vcOff[cat])return;
   if(vmode==='hazard'&&cat!=='Train'&&!HAZ_KEYS.test(key))return;   // tryb „tylko pociągi i zagrożenia”
