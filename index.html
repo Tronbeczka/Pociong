@@ -1973,6 +1973,7 @@ body.night #srchFavs>div>span.plhome::before,body.night #srchFavs>div>span.plwor
   <label style="font-size:.9rem"><input type="checkbox" id="vcTrain" checked> Głos: pociągi</label>
   <label style="font-size:.9rem"><input type="checkbox" id="vcNav" checked> Głos: skręty i pasy</label>
   <label style="font-size:.9rem"><input type="checkbox" id="vcRoad" checked> Głos: znaki, korki, limity</label>
+  <label style="font-size:.9rem"><input type="checkbox" id="xSumOn" checked> Na początku jazdy: ile przejazdów na trasie</label>
   <label style="font-size:.9rem"><input type="checkbox" id="eco"> Tryb oszczędny baterii</label>
   <label style="font-size:.9rem"><input type="checkbox" id="cvOn" checked> Ostrzegaj o ostrych zakrętach</label>
   <label style="font-size:.9rem"><input type="checkbox" id="mopOn" checked> MOP-y i bramki na trasie</label>
@@ -2111,7 +2112,7 @@ body.night #srchFavs>div>span.plhome::before,body.night #srchFavs>div>span.plwor
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 449</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 450</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -4905,7 +4906,7 @@ function xSumSay(){   /* Wersja 445: raz na początku jazdy z trasą – ile prz
   R.xsSaid=true;if(Date.now()-R.t0s>120000||(R.along||0)>500)return;   // tylko na początku jazdy
   if(dist(last.lat,last.lon,R.pts[0][0],R.pts[0][1])>400)return;   // trasa nie zaczyna się przy aucie (np. podgląd z wybranego startu) – zaraz będzie nowa
   const al=R.along||0,L=[];for(const c of R.xs){let m=null;try{m=routeCross(c)}catch(e){}if(m&&m.off<40&&m.along>al+30)L.push({c,d:m.along-al})}
-  if(!L.length||vcOff.Train||vbose==='beep'||bannerLv!=='ok')return;
+  if(!L.length||vcOff.Train||vbose==='beep'||bannerLv!=='ok'||!featOn('xSumOn'))return;   // 450: przełącznik w ustawieniach
   L.sort((a,b)=>a.d-b.d);if(L[0].d<600)return;   // pierwszy tuż przed nami – zaraz będzie zwykłe ostrzeżenie
   const n=L.length,nb=L.filter(x=>x.c.nb).length,first=kmSay(L[0].d,100);
   const t=n===1?'Na trasie jest jeden przejazd kolejowy'+(nb?', bez zapór':'')+' – za '+first+'.'
@@ -5827,7 +5828,7 @@ var setCat;   // przełącza kategorię ustawień ('' = lista)
   mv('look',['night','mapmode','ortoCb','ortoHrSt','zoomSel','theme','uiSize','autonight','dimOn','dmCb','laneCb','crOn','leCb','sigDens','terrSel','det3Sel']);
   G('snd').prepend($('voice').closest('label'));
   mv('drive',['start']);
-  mv('snd',['sndmode','vsel','vtest','atest','vhelp','vmode','vbose','sndsel','volTrain','volNav','volRoad','vcTrain','vcNav','vcRoad','sigsnd','alarmOn']);
+  mv('snd',['sndmode','vsel','vtest','atest','vhelp','vmode','vbose','sndsel','volTrain','volNav','volRoad','vcTrain','vcNav','vcRoad','xSumOn','sigsnd','alarmOn']);   // 450: xSumOn
   document.querySelectorAll('#cfg small').forEach(x=>{if(/^Samochód \(widok/.test(x.textContent))x.remove()});
   mv('car',['cars','carCols']);
   mv('drive',['hudBtn','eco','cvOn','mopOn','pkOn']);   // Wersja 260: ostrzeżenia i podpowiedzi z wersji 255–259
@@ -5895,7 +5896,7 @@ var setCat;   // przełącza kategorię ustawień ('' = lista)
     const norm=t=>String(t||'').toLowerCase().replace(/ł/g,'l').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
     const txt=el=>{const c=el.cloneNode(true);c.querySelectorAll('select,option,small,svg,input,.val,.lkR').forEach(x=>x.remove());return c.textContent.replace(/\s+/g,' ').trim()};
     const shown=(el,sec)=>{for(let x=el;x&&x!==sec;x=x.parentElement)if(getComputedStyle(x).display==='none')return false;return true};
-    const SYN={ekspor:'kopi',import:'kopi',backup:'kopi',zapas:'kopi',przenie:'kopi',ciemn:'noc',kamer:'fotoradar',cisz:'wycisz',glosno:'glosnosc',jasnos:'przyciemnij',lotnic:'zdjecia lotnicze',satel:'zdjecia lotnicze',
+    const SYN={zapowied:'poczatku',ekspor:'kopi',import:'kopi',backup:'kopi',zapas:'kopi',przenie:'kopi',ciemn:'noc',kamer:'fotoradar',cisz:'wycisz',glosno:'glosnosc',jasnos:'przyciemnij',lotnic:'zdjecia lotnicze',satel:'zdjecia lotnicze',
       mikrof:'polecenia glosowe',rozpozn:'polecenia glosowe',asyst:'polecenia glosowe',mowa:'glos',mowy:'glos',lektor:'glos'};   // Wersja 322: „mikrofon”, „rozpoznawanie mowy”
     let IX=null,IXt=0;
     const okCat=c=>{if(!c||(c[5]==='own'&&!OWNER))return false;const row=S.querySelector('.setRow[data-cat="'+c[0]+'"]');return !(row&&getComputedStyle(row).display==='none')};   // dział niedostępny (np. bez wspólnej bazy)
@@ -6871,7 +6872,7 @@ const camCells=new Map(),camQ=[];let camBusy=0,camRouteAt=-1e9;
 const CAM_DLAT=.1,CAM_DLON=.15;
 // Wersja 260: przełączniki funkcji z wersji 250–259 (domyślnie włączone)
 [['cvOn',()=>{if(!$('cvOn').checked){cvLast=null;const s=$('sig');if(s&&/zakręt/.test($('sigt').textContent))s.classList.remove('on')}}],
- ['mopOn',()=>{}],['pkOn',()=>{}],['crOn',()=>{try{crVis()}catch(e){}}]].forEach(([id,f])=>{const e=$(id);if(!e)return;e.checked=LSget(id,true);e.onchange=()=>{LSput(id,e.checked);f()}});
+ ['mopOn',()=>{}],['pkOn',()=>{}],['crOn',()=>{try{crVis()}catch(e){}}],['xSumOn',()=>{}]].forEach(([id,f])=>{const e=$(id);if(!e)return;e.checked=LSget(id,true);e.onchange=()=>{LSput(id,e.checked);f()}});
 function featOn(id){const e=$(id);return !e||e.checked}
 $('camShow').checked=LSget('camShow',true);$('camShow').onchange=()=>{LSput('camShow',$('camShow').checked);camRebuild()};
 function camParse(j){
