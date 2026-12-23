@@ -1862,6 +1862,9 @@ body.night #srchFavs>div>span.plhome::before,body.night #srchFavs>div>span.plwor
 #srchFavs>div>span.plhome b,#srchFavs>div>span.plwork b{font-weight:600}
 #srchFavs>div>span.plhome small,#srchFavs>div>span.plwork small{font-weight:400;color:var(--u-ink2);font-size:.86rem;margin-top:1px}
 /* ===== END Wersja 436 ===== */
+/* ===== Wersja 440 ===== */
+.srOnly{position:absolute!important;width:1px!important;height:1px!important;margin:-1px!important;padding:0!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important;border:0!important}
+/* ===== END Wersja 440 ===== */
 /* ===== Wersja 390 ===== */
 #achOpen{max-width:620px;margin-left:auto;margin-right:auto}
 @media (min-width:700px){#srchBox{right:auto;width:min(640px,100%);border-radius:0 0 28px 0}}
@@ -2053,7 +2056,7 @@ body.night #srchFavs>div>span.plhome::before,body.night #srchFavs>div>span.plwor
 <div id="repSheet"><button id="repX" type="button" aria-label="Zamknij"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3>Zgłoś zdarzenie</h3><p id="repSub">Zgłoszenie dotyczy Twojej obecnej pozycji.</p><div id="repGrid"></div><button id="repSos" type="button"></button><button id="repBug" type="button">Problem w aplikacji (trasa, znaki, komunikaty)</button><button id="repCancel" type="button">Anuluj</button></div>
 <div id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgT"><div class="dlgc"><i id="dlgI" aria-hidden="true"></i><b id="dlgT"></b><p id="dlgP"></p><input id="dlgIn" type="text" autocomplete="off" maxlength="60"><div class="dlgb"><button type="button" id="dlgNo"></button><button type="button" id="dlgOk"></button></div></div></div>
 <div id="qs" role="dialog" aria-label="Szybkie ustawienia"><button type="button" data-q="voice"></button><button type="button" data-q="night"></button><button type="button" data-q="dm"></button><button type="button" data-q="set"></button></div>
-<div id="evToast"><div class="evh"><i id="evIc" aria-hidden="true"></i><div class="evx"><b id="evT1"></b><span id="evT2"></span></div></div><div class="evb" id="evB"></div><em id="evTm" aria-hidden="true"></em></div>
+<div id="srLive" class="srOnly" role="status" aria-live="polite"></div><div id="evToast"><div class="evh"><i id="evIc" aria-hidden="true"></i><div class="evx"><b id="evT1"></b><span id="evT2"></span></div></div><div class="evb" id="evB"></div><em id="evTm" aria-hidden="true"></em></div>
 <button id="srchfab" aria-label="Szukaj miejsca" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button>
 <div id="stepList" role="dialog" aria-label="Przed nami"></div>
 <div id="srchBox"><div id="srchRow"><input id="srchIn" enterkeyhint="search" placeholder="Miejscowość lub ulica…" autocomplete="off"><button id="srchX" type="button" aria-label="Zamknij"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="srchAlong"></div><div id="srchSug"></div><div id="srchFavs"></div><div id="srchRec"></div></div>
@@ -2097,12 +2100,12 @@ body.night #srchFavs>div>span.plhome::before,body.night #srchFavs>div>span.plwor
     <button id="cmpdep" class="sec" type="button">Porównaj godziny wyjazdu (teraz, +20, +40, +60, +90, +120 min)</button>
     <div id="depcmp"></div>
     </details>
-    </div><div id="rtR"><div id="rinfo"></div><div id="altlist"></div><button id="pkMap" class="sec" type="button" data-ic="map" style="display:none">Pokaż trasę na mapie</button><div id="fuelInfo"></div><div id="rxinfo"></div><div id="rxList"></div><div id="relev"></div><div id="evinfo"></div><div id="wxinfo"></div>
+    </div><div id="rtR"><div id="rinfo" role="status" aria-live="polite"></div><div id="altlist"></div><button id="pkMap" class="sec" type="button" data-ic="map" style="display:none">Pokaż trasę na mapie</button><div id="fuelInfo"></div><div id="rxinfo"></div><div id="rxList"></div><div id="relev"></div><div id="evinfo"></div><div id="wxinfo"></div>
     <button id="dlmap" class="sec" style="display:none;margin-top:6px" data-ic="down">Pobierz mapę trasy (offline)</button><small id="dlst"></small></div>
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 439</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 440</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -6187,6 +6190,8 @@ function dlg(o){
   });
   document.addEventListener('pointerdown',e=>{if(q.classList.contains('open')&&!q.contains(e.target)&&!$('speed').contains(e.target))close()},true);
 }
+function srSay(t){   /* Wersja 440: komunikat dla czytnika ekranu (obszar „status”; ten sam tekst drugi raz też jest ogłaszany) */
+  const e=$('srLive');if(!e)return;e.textContent='';clearTimeout(srSay.t);srSay.t=setTimeout(()=>{e.textContent=String(t||'')},60)}
 function evToast(t1,t2,btns,ms){
   const k=evKind(t1),c=EVC[k.kd]||EVC.info,el=$('evToast'),tm=$('evTm');
   el.style.setProperty('--evc',k.col||c[0]);el.style.setProperty('--evi',k.col?'#fff':c[1]);el.dataset.k=k.kd;
@@ -6194,6 +6199,7 @@ function evToast(t1,t2,btns,ms){
   $('evT1').textContent=k.txt;$('evT2').textContent=t2||'';const b=$('evB');b.innerHTML='';
   (btns||[]).forEach(([lab,fn])=>{const x=document.createElement('button');x.type='button';x.textContent=lab;x.onclick=()=>{$('evToast').style.display='none';fn()};b.appendChild(x)});
   el.style.display='block';try{evPlace()}catch(e){}clearTimeout(evToast.t);evToast.t=setTimeout(()=>{$('evToast').style.display='none'},ms||6000);
+  try{srSay([k.txt,t2].filter(Boolean).join('. '))}catch(e){}   // Wersja 440
   tm.style.animation='none';void tm.offsetWidth;tm.style.animation='';tm.style.setProperty('--evms',(ms||6000)+'ms');   // pasek pokazuje, ile czasu zostało
 }
 // czy na ekranie jest coś ważniejszego od podpowiedzi (alarm, karta czekania, tablica, plan trasy, ustawienia, ostrzeżenie)
