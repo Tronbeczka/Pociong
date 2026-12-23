@@ -2068,7 +2068,7 @@ body.planmap #curRoad,body.planmap #oppBox{display:none!important}   /* tabliczk
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 423</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 424</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -4576,10 +4576,18 @@ function navRepeat(){   // na żądanie – także przy wyciszonym głosie i w t
 $('banner').addEventListener('click',()=>{if(route&&nav&&!window.preview&&!window.browse&&bannerLv==='ok')stepListOpen()});   // przy ostrzeżeniu baner zostaje widoczny
 function routeOverview(){   // przegląd całej pozostałej trasy w czasie jazdy (przycisk na pasku albo dotknięcie paska); drugie dotknięcie wraca do jazdy
   if(!vec||!route||!route.pts||route.pts.length<3||window.browse||window.preview||demo)return;
+  if(window.planMap){fitFly(false);return}   /* Wersja 424: trasa na mapie z planera – cała trasa z trasami do wyboru, bez powrotu do auta */
   if(ovw&&freeCam){recenter();return}
   if(panGlide&&panGlide.keep)return;
   if(!fitFly(true)&&ovw)ovAuto();
 }
+(()=>{   /* Wersja 424: obrót telefonu (zmiana wielkości okna) przy widoku całej trasy – dopasowanie od nowa; po ręcznym przesunięciu
+     lub przybliżeniu mapy (przypięcie zdjęte) – bez zmian */
+  let tm=0,w0=innerWidth,h0=innerHeight;
+  addEventListener('resize',()=>{clearTimeout(tm);tm=setTimeout(()=>{const w=innerWidth,h=innerHeight;if(Math.abs(w-w0)<20&&Math.abs(h-h0)<20)return;w0=w;h0=h;
+    try{if(!route||!vec||window.browse||demo||!freeCam||!(ovw||(panGlide&&panGlide.keep)))return;
+      const full=!!(window.planMap||window.preview||$('pick').style.display!=='none');if(!fitFly(!full)&&!full&&ovw)ovAuto()}catch(e){}},350)});   // przegląd w jeździe: powrót do auta po 16 s jak zwykle
+})();
 $('ovBtn').onclick=routeOverview;$('bmid').onclick=()=>{if(!route&&!window.preview&&!window.browse&&!demo){showPlanner();return}routeOverview()};   // Wersja 249: bez trasy – planowanie trasy (dotąd dotknięcie nic nie robiło)
 function enterPreview(r){
   dropResume();   // sam podgląd z wybranego startu to nie jazda
