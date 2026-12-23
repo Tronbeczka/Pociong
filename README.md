@@ -1101,3 +1101,17 @@ Regresja na wersji 459: 2101/2101 (236 testów), axe (x281axe, x433axe – dzie�
 Regresja na wersji 467 (wersje 460–467 razem): 2153/2155 (243 testy) – t_v456 (porównanie godzin bez tolerancji minuty – poprawione w teście)
 i t_v243 (czas wczytywania kafelków; po powtórzeniu 31/31 ×2); axe (x281axe, x433axe – dzień i noc): bez naruszeń; przejazd całej trasy
 (x266soak): 0 błędów. Nie testowano na prawdziwym telefonie.
+
+## Wersje 468–470 – czytelniejsze statystyki przejazdów i karta awarii
+
+- 468 `jz/patch468.py`, `pwt/t_v468.py`: Statystyki przejazdów kolejowych – rodzaj przejazdu („Najgorszy: przejazd z zaporami”) zamiast
+  współrzędnych, na końcu odległość od auta; dotknięcie (i Enter) pokazuje przejazd w aplikacji (mapa i tablica; w czasie jazdy – tablica) zamiast
+  OpenStreetMap w przeglądarce; „Obserwowane i ukryte przejazdy” – „pokaż” / „usuń” dostępne z klawiatury (role=button)
+- 469 `jz/patch469.py`, `pwt/t_v469.py`: karta „Awaria przejazdu” jak „Gdzie jestem” – współrzędne w ramce z podpisem, rodzaj i odległość,
+  przyciski z ikonami
+- 470 `jz/patch470.py`, `pwt/t_v470.py`: „Co nowego” (468)
+- narzędzia: `pwt/x468long.py` (kilka jazd z rzędu – pamięć JS i DOM, błędy złapane); `pwt/x459sweep.py` także poziomo (np. 844x390)
+
+Regresja na wersji 470: 2175/2175 (247 testów); axe (x281axe, x433axe, x470axe – dzień i noc): bez naruszeń poza starszym kolorem odnośników
+„pokaż” / „usuń” na liście obserwowanych w nocy (do poprawki w następnej wersji); przejazd całej trasy (x266soak): 0 błędów; kilka jazd z rzędu
+(x468long): pamięć stała, bez błędów. Nie testowano na prawdziwym telefonie.
