@@ -1828,6 +1828,9 @@ body.planmap #speed,body.planmap #lim,body.planmap #limn{display:none!important}
 #pkMapBar.short button{padding-left:18px;padding-right:18px}#pkMapBar.short .pkL{display:none}   /* wąski ekran: „Wróć” zamiast „Wróć do planera” (obok przycisku 3D) */
 body.planmap #curRoad,body.planmap #oppBox{display:none!important}   /* tabliczki bieżącej drogi i odcinkowego pomiaru prędkości – przy jeździe; w podglądzie stałyby na przyciskach */
 /* ===== END Wersja 423 ===== */
+/* ===== Wersja 427 ===== */
+#srchFavs>div>button.fe .ic{width:18px;height:18px;vertical-align:middle}
+/* ===== END Wersja 427 ===== */
 /* ===== Wersja 390 ===== */
 #achOpen{max-width:620px;margin-left:auto;margin-right:auto}
 @media (min-width:700px){#srchBox{right:auto;width:min(640px,100%);border-radius:0 0 28px 0}}
@@ -2068,7 +2071,7 @@ body.planmap #curRoad,body.planmap #oppBox{display:none!important}   /* tabliczk
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 426</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 427</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -2114,6 +2117,7 @@ const ICO={
  check:'M5 12.5l4.6 4.6L19 7.5',
  okc:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM8 12.4l2.8 2.8 5.3-5.6',
  x:'M6 6l12 12M18 6L6 18',
+ edit:'M4 20l1.2-4.2L15.6 5.4a2.1 2.1 0 0 1 3 3L8.2 18.8zM13.6 7.4l3 3',
  plus:'M12 5v14M5 12h14',
  chev:'M9 6l6 6-6 6',
  chevd:'M6 9l6 6 6-6',
@@ -6486,6 +6490,15 @@ window.mapTap=(x,y)=>{
 // ================= Ulubione miejsca =================
 let favs=LSget('favs',[]);
 favs=(Array.isArray(favs)?favs:[]).filter(f=>window.okPt(f)).map(f=>Object.assign({},f,{lat:+f.lat,lon:+f.lon,title:typeof f.title==='string'&&f.title.trim()?f.title:String(f.label||'Miejsce')}));   // Wersja 396: uszkodzone dane – pomijane
+function favEditBtn(f){   /* Wersja 427: własna nazwa ulubionego miejsca – na liście, w podpowiedziach i w poleceniach głosowych */
+  const e=document.createElement('button');e.type='button';e.className='fe';e.innerHTML=icoSvg('edit');e.setAttribute('aria-label','Zmień nazwę: '+f.title);
+  e.onclick=async ev=>{ev.stopPropagation();
+    const v=await dlg({ic:'star',title:'Nazwa miejsca',text:f.label&&f.label!==f.title?f.label:'',input:f.title,ph:'np. Siłownia, Mama, Działka',ok:'Zapisz'});
+    if(v==null||!favs.includes(f))return;const nv=String(v).replace(/\s+/g,' ').trim().slice(0,40);if(!nv||nv===f.title)return;
+    f.title=nv;LSput('favs',favs);renderFavs();
+    try{const nb=[...$('srchFavs').querySelectorAll('button.fe')][favs.indexOf(f)];if(nb)nb.focus({preventScroll:true})}catch(er){}   // fokus wraca na ołówek tego miejsca
+    try{note('Zmieniono nazwę miejsca',nv)}catch(er){}};
+  return e}
 function renderFavs(){
   const b=$('srchFavs');b.innerHTML='';if(!favs.length)return;
   const h=document.createElement('b');h.className='h';h.innerHTML=icoSvg('star')+'Ulubione miejsca';b.appendChild(h);
@@ -6494,7 +6507,7 @@ function renderFavs(){
     sp.onclick=()=>{$('srchBox').style.display='none';placePick(f)};
     x.onclick=e=>{e.stopPropagation();const it=favs[i];favs.splice(i,1);LSput('favs',favs);renderFavs();   // Wersja 378: z możliwością cofnięcia
       try{evToast('📍 Usunięto z ulubionych',it.title,[['Cofnij',()=>{if(!favs.includes(it)){favs.splice(Math.min(i,favs.length),0,it);LSput('favs',favs)}renderFavs()}]],7000)}catch(er){}};
-    d.appendChild(sp);d.appendChild(x);b.appendChild(d)});
+    d.appendChild(sp);d.appendChild(favEditBtn(f));d.appendChild(x);b.appendChild(d)});   // Wersja 427: ołówek – własna nazwa
 }
 $('srchfab').addEventListener('click',()=>renderFavs());
 // ---- Wersja 385: ostatnie cele w wyszukiwarce (pod ulubionymi, bez tych, które już są w ulubionych) ----
