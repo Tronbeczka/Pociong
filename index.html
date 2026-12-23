@@ -1889,6 +1889,15 @@ body.night #xBoard .xs.xme.hit{background:#3b2d10;color:#ffd98a}
 body.night #xBoard .xs.xme.hit .ic{color:#f5a524}
 #xBoard .xr.me{box-shadow:inset 4px 0 0 #fbbc04;padding-left:12px}
 /* ===== END Wersja 456 ===== */
+/* ===== Wersja 458 ===== */
+#pick #pkMap .ic{width:19px;height:19px;margin-right:8px;vertical-align:-.28em}
+#settings #cars .lk .ic{margin-right:3px}
+#carCols button.clk{display:grid;place-items:center;color:#1a2330}
+#carCols button.clk .ic{width:14px;height:14px;margin:0}
+.achItem .tx b .ast{display:inline-grid;place-items:center;width:18px;height:18px;margin-right:6px;vertical-align:-3px;border-radius:50%;background:var(--line);color:var(--mut)}
+.achItem .tx b .ast .ic{width:12px;height:12px;margin:0;vertical-align:0}
+.achItem .tx b .ast.ok{background:#1e8e3e;color:#fff}
+/* ===== END Wersja 458 ===== */
 /* ===== Wersja 390 ===== */
 #achOpen{max-width:620px;margin-left:auto;margin-right:auto}
 @media (min-width:700px){#srchBox{right:auto;width:min(640px,100%);border-radius:0 0 28px 0}}
@@ -2130,7 +2139,7 @@ body.night #xBoard .xs.xme.hit .ic{color:#f5a524}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 457</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 458</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -2479,9 +2488,9 @@ function thenSet(t){   // Wersja 256: „Potem:” z małą ikoną następnego m
   e.append(L,' ',I,t.vb);   // ikona z odstępem z CSS – tekst („Potem: Skręć w lewo · …”) bez podwójnej spacji
   if(t.sh.length||t.lb){e.append(' · ');t.sh.forEach((r,j)=>{if(j)e.append(' ');const q=document.createElement('span');q.className='rsh '+refCls(r);q.textContent=r;e.append(q)});if(t.lb)e.append((t.sh.length?' ':'')+t.lb)}
 }
-function setBanner(level,big,sub,navSub){bannerLv=level;if(level!=='ok')stepListClose();try{syncBanner()}catch(e){}sub=nbsp(sub);const b=$('banner');b.className=level==='ok'?'':level;$('carIcon').classList.toggle('bad',level==='bad');$('bar').className=level==='ok'?'':level;$('bar').dataset.ban=big;if(!(level==='ok'&&nav))bigSet(big);barTrip();
+function setBanner(level,big,sub,navSub){if(!window._pmSet)window._banLast=[level,big,sub,navSub];   /* Wersja 458: ostatni zwykły stan paska (do przywrócenia po „trasie na mapie”) */bannerLv=level;if(level!=='ok')stepListClose();try{syncBanner()}catch(e){}sub=nbsp(sub);const b=$('banner');b.className=level==='ok'?'':level;$('carIcon').classList.toggle('bad',level==='bad');$('bar').className=level==='ok'?'':level;$('bar').dataset.ban=big;if(!(level==='ok'&&nav&&!window._pmSet))bigSet(big);barTrip();
   $('sub').textContent=sub;$('sub').classList.remove('soon');
-  if(level==='ok'&&nav){$('bicon').innerHTML=nav.icon;if(nav.vb!=null)bigNav(nav);else bigSet(nav.txt,true);if(nav.thenR&&nav.thenR.txt===nav.then)thenSet(nav.thenR);else $('sub').textContent=nav.then||(navSub!=null?nbsp(navSub):sub);$('dist').textContent=nav.dist}   // Wersja 240: navSub – pełne zdanie o przejazdach pod wskazówką (bez tytułu stanu sam dopisek był niezrozumiały)
+  if(level==='ok'&&nav&&!window._pmSet){$('bicon').innerHTML=nav.icon;if(nav.vb!=null)bigNav(nav);else bigSet(nav.txt,true);if(nav.thenR&&nav.thenR.txt===nav.then)thenSet(nav.thenR);else $('sub').textContent=nav.then||(navSub!=null?nbsp(navSub):sub);$('dist').textContent=nav.dist}   // Wersja 240: navSub – pełne zdanie o przejazdach pod wskazówką (bez tytułu stanu sam dopisek był niezrozumiały)
   else $('bicon').innerHTML=ICON_X}
 var nav=null,navSaid={},rerouting=false,routeSeq=0;   // routeSeq: numer kolejnej trasy – klucz komunikatu „za … metrów” zawiera go, więc po nowej trasie (zjazd z trasy, szybsza trasa) wskazówka nie jest wyciszona przez wskazówkę o tym samym numerze kroku z poprzedniej trasy (blokada 20 s)
 // Wersja 178: dolny pasek pokazuje czas potrzebny na pokonanie trasy (duży napis), pod nim drogę do celu i godzinę przyjazdu. Dotąd duży napis powtarzał stan
@@ -2865,6 +2874,7 @@ function evaluate(p){
   aheadList=ahead.slice(0,6);
   {const n2=ahead[1];$('then').style.display=n2?'flex':'none';if(n2)$('then').textContent='Potem '+fmtD(n2.d)}
   if(!ahead.length){window._nearX=null;xNearId=null;setDist('');$('then').style.display='none';
+    if(window.planMap&&pmBanSet(true))return;   // Wersja 458: trasa na mapie z planera – przejazdy na tej trasie zamiast stanu okolicy auta
     if(arrivedAt&&!route&&Date.now()-arrivedAt<12000)setBanner('ok','Dojechaliśmy',arrivedSub);
     else if(!xReady(p)){if(route&&nav)setBanner('ok','Trasa','');   // na trasie baner pokazuje wskazówki zakrętów, a o brakującym pobraniu informuje pasek informacji
       else if(xErr&&Date.now()-xErr<180000)setBanner('warn','Brak danych o przejazdach','Nie udało się ich pobrać – ponawiam');else setBanner('ok','Sprawdzam przejazdy…','Pobieram dane o przejazdach kolejowych')}   // nie wiemy jeszcze, czy w okolicy są przejazdy – nie mówimy „droga wolna”
@@ -4994,7 +5004,7 @@ async function loadRouteCrossings(R,when){
       if(best)t+=' · mniej zamknięć będzie ok. '+new Date(Date.now()+best*3600000).getHours()+':00';
     }
     box.textContent=t;try{rxListUpd()}catch(e){}   // Wersja 428
-    const fc=()=>routeForecast(R,xs,when).then(q=>{if(route!==R)return;box.textContent=q?t+' · '+q:t;if(!q)R.fcHit=null;rxTrainShow(R,R.fcHit)}).catch(()=>{});R.fcRun=fc;   // Wersja 454: także lista przejazdów; od nowa co 30 s
+    const fc=()=>routeForecast(R,xs,when).then(q=>{if(route!==R)return;box.textContent=q?t+' · '+q:t;if(!q)R.fcHit=null;rxTrainShow(R,R.fcHit);pmBanSet()}).catch(()=>{});R.fcRun=fc;   // Wersja 454: także lista przejazdów; od nowa co 30 s
     fc();if(!gtfs)setTimeout(fc,9000);   // rozkład jazdy może jeszcze się wczytywać
   }catch(e){}
 }
@@ -13810,7 +13820,7 @@ let achTab=LSget('achTab','cars');
 const ACH_TABS=[['cars','Samochody'],['extras','Dodatki'],['trains','Pociągi'],['stats','Statystyki'],['group','Grupa']];
 function achItem(im,name,desc,val,max,u,on,btn,done){
   const it=document.createElement('div');it.className='achItem'+(done?'':' lock');
-  it.innerHTML='<div class="im">'+im+'</div><div class="tx"><b>'+(done?'✅ ':'🔒 ')+name+'</b><small>'+desc+'</small><div class="achBar"><i style="width:'+Math.round(100*Math.min(1,val/max))+'%"></i></div><div class="st">'+(done?'zdobyte':lkTxt(val,max,u))+'</div></div>';
+  it.innerHTML='<div class="im">'+im+'</div><div class="tx"><b><i class="ast'+(done?' ok':'')+'" aria-hidden="true">'+icoSvg(done?'check':'lock')+'</i>'+name+'</b><small>'+desc+'</small><div class="achBar"><i style="width:'+Math.round(100*Math.min(1,val/max))+'%"></i></div><div class="st">'+(done?'zdobyte':lkTxt(val,max,u))+'</div></div>';
   if(btn){const b=document.createElement('button');b.className='sec';b.textContent=on?'Wybrane':'Wybierz';b.onclick=btn;it.appendChild(b)}
   return it;
 }
@@ -14115,9 +14125,10 @@ function buildCars(){
 }
 function buildColRow(){
   const row=$('carCols');row.innerHTML='';
-  for(const k in CCOLS){const d=document.createElement('button');d.type='button';d.setAttribute('aria-label',k);
+  const CNL={default:'Kolor fabryczny modelu',blue:'Niebieski',red:'Czerwony',green:'Zielony',yellow:'Żółty',orange:'Pomarańczowy',black:'Czarny',white:'Biały',purple:'Fioletowy'};   // Wersja 458: nazwy dla czytnika ekranu
+  for(const k in CCOLS){const d=document.createElement('button');d.type='button';d.setAttribute('aria-label',(CNL[k]||COLN[k]||k)+(LOCKS.col[k]&&!lkOk(LOCKS.col[k])?' – zablokowany':''));d.setAttribute('aria-pressed',String(k===colOf(carKind)));
     d.style.cssText='width:30px;height:30px;border-radius:50%;padding:0;border:3px solid '+(k===colOf(carKind)?'#1a73e8':'#8886')+';background:'+(CCOLS[k]?CCOLS[k][0]:'conic-gradient(#d62828,#f2c200,#2f6f4f,#2b6cb0,#d62828)');
-    const L=LOCKS.col[k],lk=L&&!lkOk(L);if(lk){d.style.opacity='.4';d.textContent='🔒';d.style.fontSize='11px';d.title=L.d}
+    const L=LOCKS.col[k],lk=L&&!lkOk(L);if(lk){d.style.opacity='.45';d.classList.add('clk');d.innerHTML=icoSvg('lock');d.title=L.d}   // Wersja 458: kłódka – ikona, nie emoji
     d.onclick=()=>{if(lk){evToast('🔒 Lakier: '+COLN[k],L.d+' ('+lkProg(L)+')');return}setColOf(carKind,k);buildCars();showCar()};row.appendChild(d)}
 }
 buildCars();
@@ -16386,9 +16397,18 @@ function ortoLeaf(){   // tryb kafelków (Leaflet): zdjęcia nad mapą OSM (poza
 }
 // ---- Wersja 422: trasa na mapie z planera (podgląd przed „Jedź”): cała trasa i trasy do wyboru, „Wróć do planera”, „Jedź” ----
 window.planMap=false;
-function pkMapUpd(){if(window.planMap)barTrip();   /* Wersja 423: inna trasa wybrana na mapie – jej czas na dolnym pasku */const b=$('pkMap');if(b)b.style.display=route&&window.planPend&&!window.preview&&!window.planMap?'':'none'}
-function pkMapClose(back){if(!window.planMap)return;window.planMap=false;$('pkMapBar').style.display='none';document.body.classList.remove('planmap');if(back){showPlanner();try{pkMapUpd()}catch(e){}}}
-$('pkMap').onclick=()=>{if(!route||!window.planPend)return;window.planMap=true;$('pick').style.display='none';$('pkMapBar').style.display='flex';document.body.classList.add('planmap');barTrip();try{window.fitUI()}catch(e){}try{fitFly(false)}catch(e){}};   /* Wersja 423: dolny pasek – czas, droga i przyjazd tej trasy (bez odczytu GPS zostawał „Dotknij, aby wyznaczyć trasę”) */
+function pkMapUpd(){if(window.planMap){barTrip();pmBanSet()}   /* Wersja 423: inna trasa wybrana na mapie – jej czas na dolnym pasku */const b=$('pkMap');if(b)b.style.display=route&&window.planPend&&!window.preview&&!window.planMap?'':'none'}
+function pmBan(){   /* Wersja 458: trasa na mapie z planera – opis przejazdów tej trasy na górny pasek: [tytuł, dopisek] */
+  const R=route;if(!R||!Array.isArray(R.xs))return null;
+  const n=R.xs.length,nb=R.xs.filter(c=>c.nb).length,k=R.fcHit?R.fcHit.size:0;
+  return [n?n+' '+(n===1?'przejazd':plF(n,'przejazd','przejazdy','przejazdów'))+' na trasie':'Brak przejazdów na trasie',
+    [nb?'bez zapór: '+nb:'',k?'możliwy pociąg przy '+k+' '+(k===1?'przejeździe':'przejazdach'):''].filter(Boolean).join(' · ')||'wg danych, które mamy']}
+function pmBanSet(force){   // force – z evaluate (przed autem nie ma przejazdu); bez – tylko gdy pasek w zwykłym stanie
+  try{if(!window.planMap||(!force&&(bannerLv!=='ok'||(aheadList&&aheadList.length))))return false;const s=pmBan();if(!s)return false;
+    window._pmSet=true;try{setBanner('ok',s[0],s[1])}finally{window._pmSet=false}window._pmBan=true;return true}catch(e){return false}}
+function pkMapClose(back){if(!window.planMap)return;window.planMap=false;
+  if(window._pmBan){window._pmBan=false;const L=window._banLast;if(L&&L[0]==='ok'&&bannerLv==='ok')try{setBanner(...L)}catch(e){}}   /* Wersja 458: pasek – jak przed „trasą na mapie” */$('pkMapBar').style.display='none';document.body.classList.remove('planmap');if(back){showPlanner();try{pkMapUpd()}catch(e){}}}
+$('pkMap').onclick=()=>{if(!route||!window.planPend)return;window.planMap=true;$('pick').style.display='none';$('pkMapBar').style.display='flex';document.body.classList.add('planmap');barTrip();pmBanSet();try{window.fitUI()}catch(e){}try{fitFly(false)}catch(e){}};   /* Wersja 423: dolny pasek – czas, droga i przyjazd tej trasy (bez odczytu GPS zostawał „Dotknij, aby wyznaczyć trasę”) */
 $('pkMapBack').onclick=()=>pkMapClose(true);
 $('pkMapGo').onclick=()=>{pkMapClose(false);$('start').click();try{recenter()}catch(e){}};
 // ---- Wersja 348: przycisk „Wstecz” (Android, gest cofania) zamyka otwarte okno, zamiast zamykać aplikację ----
