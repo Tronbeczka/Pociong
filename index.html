@@ -2143,7 +2143,7 @@ body.night #pick #rxinfo .fcGo{color:#9cc6ff}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 468</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 469</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -6568,9 +6568,10 @@ function showBoard(c,o){   // Wersja 456: o – {R, al}: przejazd z listy w plan
 }
 function showFail(c){
   const B=$('xBoard');B.dataset.c='';const ll=c.lat.toFixed(5)+', '+c.lon.toFixed(5);
-  B.innerHTML='<h3><i class="xh bad">'+icoSvg('warn')+'</i><span>Awaria przejazdu</span></h3><div class="xs">Gdy rogatki nie działają, świecą się błędne sygnały albo ktoś utknął na torach – <b>zadzwoń pod 112</b> i podaj numer z tabliczki przy przejeździe (jest na słupku lub skrzynce) oraz współrzędne:</div><div class="xr"><span class="xn"><b>'+ll+'</b></span></div>'
+  B.innerHTML='<h3><i class="xh bad">'+icoSvg('warn')+'</i><span>Awaria przejazdu</span></h3><div class="xs">Gdy rogatki nie działają, świecą się błędne sygnały albo ktoś utknął na torach – <b>zadzwoń pod 112</b> i podaj numer z tabliczki przy przejeździe (jest na słupku lub skrzynce) oraz współrzędne:</div><div class="whr"><div><small>Współrzędne przejazdu</small><b class="ll">'+ll+'</b></div>'
+   +((k=>k?'<div><small>Rodzaj</small><b>'+k+(last?' · '+fmtKm(dist(last.lat,last.lon,c.lat,c.lon))+' stąd':'')+'</b></div>':last?'<div><small>Odległość</small><b>'+fmtKm(dist(last.lat,last.lon,c.lat,c.lon))+' stąd</b></div>':'')(c.nb?'bez zapór i świateł':c.br&&c.br!=='no'?'z zaporami':c.li==='yes'?'ze światłami':''))+'</div>'   /* Wersja 469: jak „Gdzie jestem” */
    +'<a id="xTel" href="tel:112" style="display:block;text-align:center;margin-top:10px;padding:14px;border-radius:14px;background:#d32f2f;color:#fff;font-weight:800;text-decoration:none;font-size:1.05rem">'+icoSvg('phone')+' Zadzwoń 112</a>'
-   +'<button type="button" id="xShr">Udostępnij współrzędne</button><button type="button" id="xRep">Powiadom kierowców w aplikacji</button><button type="button" id="xBoardX">Zamknij</button>';
+   +'<button type="button" id="xShr">'+icoSvg('share')+'<span>Udostępnij współrzędne</span></button><button type="button" id="xRep">'+icoSvg('megaphone')+'<span>Powiadom kierowców w aplikacji</span></button><button type="button" id="xBoardX">Zamknij</button>';
   $('xBoardX').onclick=()=>{B.style.display='none'};
   $('xShr').onclick=async()=>{
     const txt='Awaria przejazdu kolejowego. Współrzędne: '+ll+'. Mapa: https://www.google.com/maps?q='+ll.replace(', ',',');
