@@ -2143,7 +2143,7 @@ body.night #pick #rxinfo .fcGo{color:#9cc6ff}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 467</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 468</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -5853,11 +5853,15 @@ $('xstat').onclick=()=>{
     const p=document.createElement('p');p.textContent='Czekanie na przejazdach: '+tot.n+' '+(tot.n===1?'raz':'razy')+', razem '+pl1(tot.s/60)+' min.';b.appendChild(p);
     const dn=['nd','pn','wt','śr','czw','pt','sob'];
     arr.slice(0,8).forEach((o,i)=>{
-      const d=document.createElement('div');d.className='it';d.innerHTML='<b></b><br><small></small> <a target="_blank" rel="noopener">na mapie</a>';
-      d.firstChild.textContent=(i===0?'Najgorszy: ':'')+'przejazd '+o.lat.toFixed(4)+', '+o.lon.toFixed(4);
+      const d=document.createElement('div');d.className='it go';d.setAttribute('role','button');d.tabIndex=0;d.innerHTML='<b></b><br><small></small>';   /* Wersja 468 */
+      const c=xAll.get(+o.id)||xAll.get(o.id)||null,kd=c?(c.nb?'przejazd bez zapór i świateł':c.br&&c.br!=='no'?'przejazd z zaporami':c.li==='yes'?'przejazd ze światłami':'przejazd kolejowy'):'przejazd kolejowy';
+      d.firstChild.textContent=i===0?'Najgorszy: '+kd:kd.charAt(0).toUpperCase()+kd.slice(1);
       let when='';const h=C[o.id];if(h){const k=Object.keys(h).sort((u,v)=>h[v]-h[u])[0];if(k!=null){const kk=+k;when=' · najczęściej zamknięty: '+dn[Math.floor(kk/24)%7]+' ok. '+(kk%24)+':00'}}
-      d.querySelector('small').textContent=plN(o.n,'postój','postoje','postojów')+' · śr. '+Math.round(o.s/o.n)+' s · razem '+pl1(o.s/60)+' min'+when;
-      d.querySelector('a').href='https://www.openstreetmap.org/?mlat='+o.lat+'&mlon='+o.lon+'#map=18/'+o.lat+'/'+o.lon;
+      d.querySelector('small').textContent=plN(o.n,'postój','postoje','postojów')+' · śr. '+Math.round(o.s/o.n)+' s · razem '+pl1(o.s/60)+' min'+when+(last&&isFinite(o.lat)&&isFinite(o.lon)?' · '+fmtKm(dist(last.lat,last.lon,o.lat,o.lon))+' od Ciebie':'');
+      d.onclick=()=>{b.style.display='none';const x=c||Object.assign(xPseudo(o),{id:o.id});   // jak „pokaż” na liście obserwowanych
+        if(route&&!window.preview){showBoard(x);return}   // w czasie jazdy – sama tablica
+        enterBrowse({title:'Przejazd kolejowy',sub:'',label:'Przejazd kolejowy',lat:+o.lat,lon:+o.lon});setTimeout(()=>{try{showBoard(xAll.get(+o.id)||xAll.get(o.id)||x)}catch(e){}},900)};
+      d.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();d.onclick()}};
       b.appendChild(d)});
   }
   const c=document.createElement('button');c.textContent='Zamknij';c.onclick=()=>b.style.display='none';b.appendChild(c);b.style.display='block';
@@ -15336,6 +15340,7 @@ function showWatchList(){
       const nm=w.nm||'Przejazd kolejowy';enterBrowse({title:nm,sub:'',label:nm,lat:w.lat,lon:w.lon});setTimeout(()=>showBoard(xFind(w)||c),900);
     };
     del.onclick=()=>{xWatchL.splice(i,1);LSput('xwatch',xWatchL);showWatchList()};
+    for(const a of [go,del]){a.setAttribute('role','button');a.tabIndex=0;a.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();a.onclick()}}}   // Wersja 468: z klawiatury i dla czytnika
     d.appendChild(t);d.appendChild(document.createElement('br'));d.appendChild(s);d.appendChild(document.createElement('br'));d.appendChild(go);d.appendChild(del);b.appendChild(d);
   });
   const hn=xHidL.length,un=xUsrL.length;
