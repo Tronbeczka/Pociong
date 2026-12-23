@@ -2090,7 +2090,7 @@ body.planmap #curRoad,body.planmap #oppBox{display:none!important}   /* tabliczk
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 428</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 429</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -13010,6 +13010,10 @@ function drawZebras(){
 }
 
 const xU=k=>Math.max(15,Math.min(30,17*k));
+function xRouteIds(){   /* Wersja 429: przejazdy na trasie w widoku całej trasy (trasa na mapie z planera, podgląd z wybranego startu, przegląd trasy) –
+     rysowane także po oddaleniu mapy; zbiór liczony raz na trasę */
+  const R=route;if(!R||!R.xs||!R.xs.length||!(window.planMap||window.preview||(ovw&&freeCam)))return null;
+  if(!R._xi||R._xiA!==R.xs||R._xiN!==R.xs.length){R._xi=new Set(R.xs.map(c=>c.id));R._xiA=R.xs;R._xiN=R.xs.length}return R._xi}
 function drawXDot(o,big){   // Wersja 178: przejazd jako mała kropka (mapa oddalona albo znak nakładałby się na bliższy)
   const r=big?5:3.2;mx.beginPath();mx.arc(o.p.x,o.p.y,r,0,6.2832);
   mx.globalAlpha=big?.95:.75;mx.fillStyle=o.c.nb?'#f9a825':'#d32f2f';mx.fill();
@@ -13121,10 +13125,12 @@ function drawMarkers(){
     }
   }
   const list=[],camP=(vf&&vf.cam)||last,carP=(vf&&vf.car)||last;
+  const rxI=xRouteIds();   // Wersja 429: przejazdy na trasie w widoku całej trasy
   if(camP)for(const c of xAll.values()){
-    if(Math.abs(c.lat-camP.lat)>.14||Math.abs(c.lon-camP.lon)>.22)continue;
+    const onR=!!rxI&&rxI.has(c.id);
+    if(!onR&&(Math.abs(c.lat-camP.lat)>.14||Math.abs(c.lon-camP.lon)>.22))continue;
     const dc=carP?dist(carP.lat,carP.lon,c.lat,c.lon):1e9;
-    if(!xZoomOk()&&dc>300)continue;   // z daleka (mapa oddalona) przejazdów nie rysujemy – pojawiają się po przybliżeniu; najbliższe zawsze widać
+    if(!xZoomOk()&&dc>300&&!onR)continue;   // z daleka (mapa oddalona) przejazdów nie rysujemy – pojawiają się po przybliżeniu; najbliższe zawsze widać
     const p=P(c.lat,c.lon);if(p)list.push({p,t:0,c,d:dc})}
   if(xZoomOk())trains.forEach(t=>{const p=P(t.lat,t.lon);if(p)list.push({p,t:1,rt:t.rt,near:t.id===nearTrainId,name:t.id,hd:t.heading})});
   if(endPt){const p=P(endPt.lat,endPt.lon);if(p)list.push({p,t:2})}
