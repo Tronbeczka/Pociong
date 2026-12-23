@@ -2052,7 +2052,7 @@ body.night #dlg p .vht{color:#aab4c3}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 415</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 416</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -4097,7 +4097,9 @@ function renderChips(){
   const same=(a,b)=>!!a&&!!b&&Math.abs(a.lat-b.lat)<.0007&&Math.abs(a.lon-b.lon)<.0011;   // Wersja 327: ok. 70 m
   places.recent.filter(r=>!same(r,places.home)&&!same(r,places.work)).slice(0,3).forEach(r=>add('hist',r.label.split(',')[0].slice(0,18),r,r.label));
   if(F.to.pt){[['home','Zapisz jako Dom'],['work','Zapisz jako Praca']].filter(([k])=>!same(F.to.pt,places[k])).forEach(([k,t])=>{const b=document.createElement('button');b.type='button';b.className='sec';b.innerHTML=icoSvg('star');const sp=document.createElement('span');sp.textContent=t;b.appendChild(sp);
-    b.onclick=()=>{places[k]={label:F.to.el.value,lat:F.to.pt.lat,lon:F.to.pt.lon};savePlaces();renderChips();$('rinfo').textContent='Zapisano'};sb.appendChild(b)})}
+    b.onclick=()=>{places[k]={label:F.to.el.value,lat:F.to.pt.lat,lon:F.to.pt.lon};savePlaces();renderChips();try{note('Zapisano jako '+(k==='home'?'Dom':'Praca'),F.to.el.value)}catch(e){}};sb.appendChild(b)})   // Wersja 416: okienko zamiast napisu w opisie trasy
+    try{if(!favs.some(f=>same(f,F.to.pt))){const b=document.createElement('button');b.type='button';b.className='sec';b.innerHTML=icoSvg('star');const sp=document.createElement('span');sp.textContent='Zapisz w ulubionych';b.appendChild(sp);   // Wersja 416
+      b.onclick=()=>{const lab=F.to.el.value||F.to.pt.label||'Miejsce',ti=lab.split(',')[0].trim()||lab;favs.unshift({title:ti,sub:'',label:lab,lat:F.to.pt.lat,lon:F.to.pt.lon});favs=favs.slice(0,20);LSput('favs',favs);renderChips();try{note('★ Zapisano w ulubionych',ti)}catch(e){}};sb.appendChild(b)}}catch(e){}}
 }
 renderChips();
 let sugTok=0,sugTimer=null;
