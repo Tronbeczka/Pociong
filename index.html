@@ -1940,7 +1940,7 @@ body.night #srchFavs>div>span.plhome::before,body.night #srchFavs>div>span.plwor
 <button id="gpxRoute" class="sec" type="button">Eksportuj bieżącą trasę (GPX)</button>
 <button id="mpHome" class="sec" type="button">Adres domu<span class="val"></span></button>
 <button id="mpWork" class="sec" type="button">Adres pracy<span class="val"></span></button>
-<button id="mpRec" class="sec" type="button">Wyczyść ostatnie cele<span class="val"></span></button></div></section>
+<button id="mpRec" class="sec" type="button">Wyczyść ostatnie cele<span class="val"></span></button><button id="mpHist" class="sec" type="button">Wyczyść historię przejazdów<span class="val"></span></button></div></section>
 <section data-own><h3><i>🔧</i>Źródła danych i klucze</h3><div class="sc" data-g="adv"></div></section>
 <section data-own><h3><i>🛠️</i>Diagnostyka i kopia</h3><div class="sc" data-g="diag"></div></section>
 <section data-own><h3><i>🔐</i>Tryb właściciela</h3><div class="sc" data-g="own"><div class="sInfo">Tryb właściciela jest włączony na tym urządzeniu. Odblokowuje klucze i serwery, własne nagrania, log jazdy, diagnostykę, kopię ustawień oraz podglądy motywów. Zwykły użytkownik tych opcji nie widzi.</div><button id="ownLock" class="sec" type="button">Zablokuj tryb właściciela</button></div></section>
@@ -2102,7 +2102,7 @@ body.night #srchFavs>div>span.plhome::before,body.night #srchFavs>div>span.plwor
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 438</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 439</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -16193,12 +16193,13 @@ function ortoLeaf(){   // tryb kafelków (Leaflet): zdjęcia nad mapą OSM (poza
 // ---- Wersja 391: moje miejsca w ustawieniach (Historia i dane) – usunięcie adresu domu / pracy, wyczyszczenie ostatnich celów ----
 {
   const sc=document.querySelector('#settings .sc[data-g="data"]');
-  if(sc)['mpHome','mpWork','mpRec'].forEach(id=>sc.appendChild($(id)));   // na końcu działu
+  if(sc)['mpHome','mpWork','mpRec','mpHist'].forEach(id=>sc.appendChild($(id)));   // na końcu działu (439: historia przejazdów)
   const short=l=>String(l||'').split(',')[0].trim().slice(0,28);
   const upd=()=>{
     $('mpHome').querySelector('.val').textContent=places.home?short(places.home.label):'nie zapisano';
     $('mpWork').querySelector('.val').textContent=places.work?short(places.work.label):'nie zapisano';
     const n=(places.recent||[]).length;$('mpRec').querySelector('.val').textContent=n?String(n):'brak';
+    {const h=LSget('hist',[]),k=Array.isArray(h)?h.length:0;$('mpHist').querySelector('.val').textContent=k?String(k):'brak'}   // Wersja 439
   };
   upd();window.mpUpd=upd;
   new MutationObserver(upd).observe($('settings'),{attributes:true,attributeFilter:['class','data-cat']});
@@ -16213,6 +16214,11 @@ function ortoLeaf(){   // tryb kafelków (Leaflet): zdjęcia nad mapą OSM (poza
     const n=(places.recent||[]).length;if(!n){note('Nie ma ostatnich celów');return}
     if(!await dlg({ic:'x',warn:true,title:'Wyczyścić ostatnie cele?',text:'Z wyszukiwarki i planera '+plF(n,'zniknie','znikną','zniknie')+' '+plN(n,'ostatni cel','ostatnie cele','ostatnich celów')+'. Ulubione miejsca, dom i praca zostaną.',ok:'Wyczyść',no:'Anuluj'}))return;
     places.recent=[];savePlaces();try{renderChips()}catch(e){}try{renderRec()}catch(e){}upd();note('Wyczyszczono ostatnie cele');
+  };
+  $('mpHist').onclick=async()=>{   // Wersja 439: historia przejazdów
+    const h=LSget('hist',[]),n=Array.isArray(h)?h.length:0;if(!n){note('Historia przejazdów jest pusta');return}
+    if(!await dlg({ic:'x',warn:true,title:'Wyczyścić historię przejazdów?',text:plF(n,'Zniknie','Znikną','Zniknie')+' '+plN(n,'zapisana podróż','zapisane podróże','zapisanych podróży')+' (cele, godziny, czasy jazdy). Ulubione miejsca i ostatnie cele zostaną.',ok:'Wyczyść',no:'Anuluj'}))return;
+    LSput('hist',[]);try{const b=$('histbox');if(b&&b.style.display==='block')b.style.display='none'}catch(e){}upd();note('Wyczyszczono historię przejazdów');
   };
 }
 // ---- Wersja 422: trasa na mapie z planera (podgląd przed „Jedź”): cała trasa i trasy do wyboru, „Wróć do planera”, „Jedź” ----
