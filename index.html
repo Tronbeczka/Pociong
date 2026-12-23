@@ -2111,7 +2111,7 @@ body.night #srchFavs>div>span.plhome::before,body.night #srchFavs>div>span.plwor
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 445</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 446</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -7194,11 +7194,13 @@ function altLabels(){   // rysowane po linii wybranej trasy, więc jej etykieta 
 }
 function altLabelsDraw(L){
   const W=vpW(),H=vpH(),x0=58,x1=W-62,y0=Math.max(uiTopLim||0,100)+10,y1=H-104,fastD=Math.min(...L.map(x=>x.duration)),placed=[];
+  const known=L.every(r=>Array.isArray(r.xsN));   // Wersja 446: liczba przejazdów – tylko gdy znana dla wszystkich tras (porównanie)
   const order=L.map((r,i)=>i).sort((a,b)=>(L[b]===planRoute.r)-(L[a]===planRoute.r));   // wybrana trasa dostaje miejsce pierwsza
   mx.save();mx.font='700 14px '+FONT_UI;
   for(const i of order){
     const r=L[i],sel=r===planRoute.r,co=r.geometry&&r.geometry.coordinates,n=co?co.length:0;if(n<2)continue;
-    const dd=Math.round((r.duration-fastD)/60),t=(i+1)+' · '+fmtMin(r.duration/60)+(!sel&&dd>0?' (+'+dd+')':''),w=Math.ceil(mx.measureText(t).width)+16,h=24;
+    const dd=Math.round((r.duration-fastD)/60),t=(i+1)+' · '+fmtMin(r.duration/60)+(!sel&&dd>0?' (+'+dd+')':''),tw=Math.ceil(mx.measureText(t).width),xn=known?r.xsN.length:null,
+      cw=xn!=null?6+13+3+Math.ceil(mx.measureText(String(xn)).width):0,w=tw+16+cw,h=24;
     const free=b=>!placed.some(o=>b.x<o.x+o.w+6&&b.x+b.w+6>o.x&&b.y<o.y+o.h+4&&b.y+b.h+4>o.y);
     let at=null,fb=null;
     for(const f of ALT_FR){
@@ -7209,8 +7211,11 @@ function altLabelsDraw(L){
     }
     if(!at&&fb&&free(fb))at=fb;
     if(!at)continue;
-    at.i=i;at.sel=sel;placed.push(at);
-    mx.save();mx.translate(at.x+w/2,at.y+h/2);mx.beginPath();mx.roundRect(-w/2,-h/2,w,h,h/2);mx.fillStyle=sel?'#1a73e8':'#5f6b7d';mx.fill();mx.lineWidth=2;mx.strokeStyle='#fff';mx.stroke();mx.fillStyle='#fff';mx.textAlign='center';mx.textBaseline='middle';mx.fillText(t,0,1);mx.restore();
+    at.i=i;at.sel=sel;at.xn=xn;placed.push(at);
+    mx.save();mx.translate(at.x+w/2,at.y+h/2);mx.beginPath();mx.roundRect(-w/2,-h/2,w,h,h/2);mx.fillStyle=sel?'#1a73e8':'#5f6b7d';mx.fill();mx.lineWidth=2;mx.strokeStyle='#fff';mx.stroke();mx.fillStyle='#fff';mx.textBaseline='middle';
+    if(xn==null){mx.textAlign='center';mx.fillText(t,0,1)}
+    else{const lx=-w/2+8,ix=lx+tw+6+6.5;mx.textAlign='left';mx.fillText(t,lx,1);icoDraw(mx,'train',ix,0,13,'#fff',2.4);mx.fillText(String(xn),ix+6.5+3,1)}   // Wersja 446: ikona pociągu i liczba przejazdów
+    mx.restore();
   }
   mx.restore();window.__altLb=placed;   // podgląd dla testów
 }
