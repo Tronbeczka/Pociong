@@ -1813,6 +1813,15 @@ body.night #dlg p .vht{color:#aab4c3}
 #srchSug>div.lk-home::before{background:var(--u-surf2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a94a6' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 11.2 12 4.5l8 6.7M6.5 9.4v10.1h11V9.4'/%3E%3Cpath d='M10 19.5v-5h4v5'/%3E%3C/svg%3E") center/18px 18px no-repeat}
 #srchSug>div.lk-work::before{background:var(--u-surf2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a94a6' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3.5' y='7.5' width='17' height='12' rx='2.5'/%3E%3Cpath d='M9 7.5v-2h6v2M3.5 12.5h17'/%3E%3C/svg%3E") center/18px 18px no-repeat}
 /* ===== END Wersja 387 ===== */
+/* ===== Wersja 422 ===== */
+#pick #pkMap{margin-top:8px}
+#pkMapBar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 96px);z-index:950;display:none;gap:10px;animation:cardIn .3s ease}
+#pkMapBar button{padding:13px 22px;border-radius:26px;font-weight:600;font-size:1rem;line-height:1.2;white-space:nowrap}
+#pkMapBar .ic{width:1.2em;height:1.2em;margin-right:8px;vertical-align:-.26em}
+#pkMapBack{background:var(--u-surf);color:var(--u-ink);box-shadow:0 0 0 1px var(--u-hair),var(--u-sh2)}
+#pkMapGo{background:var(--u-acc);color:#fff;box-shadow:0 8px 22px rgba(26,104,214,.4)}
+body.night #pkMapGo{background:#3b82f6;color:#fff}
+/* ===== END Wersja 422 ===== */
 /* ===== Wersja 390 ===== */
 #achOpen{max-width:620px;margin-left:auto;margin-right:auto}
 @media (min-width:700px){#srchBox{right:auto;width:min(640px,100%);border-radius:0 0 28px 0}}
@@ -2014,6 +2023,7 @@ body.night #dlg p .vht{color:#aab4c3}
 <button id="brwGo" type="button" data-ic="nav">Prowadź tutaj</button>
 <button id="brwFav" type="button" data-ic="star">Zapisz to miejsce</button>
 <button id="brwBack" type="button" data-ic="gps">Wróć do mojej pozycji (GPS)</button>
+<div id="pkMapBar"><button id="pkMapBack" type="button">Wróć do planera</button><button id="pkMapGo" type="button" data-ic="nav">Jedź</button></div>
 <button id="planfab" aria-label="Wyznacz trasę" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="18" r="2.4"/><circle cx="18" cy="6" r="2.4"/><path d="M8.4 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.6"/></svg></button>
 <button id="recenter" aria-label="Wyśrodkuj na samochodzie"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg></button>
 <div id="pick" style="display:none"><div class="box"><div class="grab"></div>
@@ -2047,12 +2057,12 @@ body.night #dlg p .vht{color:#aab4c3}
     <button id="cmpdep" class="sec" type="button">Porównaj godziny wyjazdu (teraz, +20, +40, +60, +90, +120 min)</button>
     <div id="depcmp"></div>
     </details>
-    </div><div id="rtR"><div id="rinfo"></div><div id="altlist"></div><div id="fuelInfo"></div><div id="rxinfo"></div><div id="relev"></div><div id="evinfo"></div><div id="wxinfo"></div>
+    </div><div id="rtR"><div id="rinfo"></div><div id="altlist"></div><button id="pkMap" class="sec" type="button" data-ic="map" style="display:none">Pokaż trasę na mapie</button><div id="fuelInfo"></div><div id="rxinfo"></div><div id="relev"></div><div id="evinfo"></div><div id="wxinfo"></div>
     <button id="dlmap" class="sec" style="display:none;margin-top:6px" data-ic="down">Pobierz mapę trasy (offline)</button><small id="dlst"></small></div>
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 421</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 422</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -3864,7 +3874,7 @@ $('dlmap').onclick=async()=>{   // Wersja 215: to samo co „Pobierz trasę offl
   $('dlmap').disabled=false;
 };
 function clearRoute(){window.planPend=false;try{planRoute.seq=(planRoute.seq||0)+1;planRoute.cur=Promise.resolve(false)}catch(e){}   /* Wersja 421: trwające wyznaczanie – porzucone */pkGoal=null;dropResume();planRoute.alts=null;planRoute.choice=null;nav=null;rerouting=false;route=null;viaPt=null;viaList=[];poi=[];wxTxt='';routeSeg=null;endPt=null;rCase.setLatLngs([]);rLine.setLatLngs([]);document.body.classList.remove('navr');if(ovw&&!window.preview)recenter();else ovwOff();
-  try{['altlist','rxinfo','evinfo','wxinfo','dlst','relev'].forEach(id=>{const e=$(id);if(e)e.innerHTML=''});$('rinfo').textContent='';$('dlmap').style.display='none';fuelPlan()}catch(e){}}   // Wersja 414: bez trasy – bez jej opisu w planerze   // bez trasy nie ma przeglądu trasy: kamera wraca do auta
+  try{['altlist','rxinfo','evinfo','wxinfo','dlst','relev'].forEach(id=>{const e=$(id);if(e)e.innerHTML=''});$('rinfo').textContent='';$('dlmap').style.display='none';pkMapClose(false);pkMapUpd();fuelPlan()}catch(e){}}   // Wersja 414: bez trasy – bez jej opisu w planerze   // bez trasy nie ma przeglądu trasy: kamera wraca do auta
 function routeCross(c){
   let r=route.memo.get(c.id);
   if(!r){r=projRoute(route,c.lat,c.lon,0,route.pts.length-2);route.memo.set(c.id,r)}
@@ -4255,7 +4265,7 @@ function fitGeom(ov){
   if(ov){const car=vecCam0(performance.now());if(car)add(car.lat,car.lon);for(let i=Math.max(0,Math.min(R.pts.length-2,R.idx|0))+1;i<R.pts.length;i++)add(R.pts[i][0],R.pts[i][1])}
   else for(const q of R.pts)add(q[0],q[1]);
   const L=planRoute.alts;
-  if(!ov&&L&&L.length>1&&(window.preview||$('pick').style.display!=='none'))for(const r of L){   // trasy alternatywne też mają się zmieścić w całości
+  if(!ov&&L&&L.length>1&&(window.preview||window.planMap||$('pick').style.display!=='none'))for(const r of L){   // trasy alternatywne też mają się zmieścić w całości
     const co=r.geometry&&r.geometry.coordinates;if(!co||co.length<2)continue;
     const st=Math.max(1,co.length/600|0);for(let i=0;i<co.length;i+=st)add(co[i][1],co[i][0]);add(co[co.length-1][1],co[co.length-1][0]);
   }
@@ -5483,7 +5493,7 @@ let plannerShown=false;const t0load=Date.now();
   try{const ro=new ResizeObserver(es=>{for(const x of es)fit(x.target)});for(const id in P){const e=$(id);if(e)ro.observe(e)}}catch(e){}
   try{document.fonts&&document.fonts.ready.then(()=>window.phFit())}catch(e){}
 })();
-function showPlanner(){$('evToast').style.display='none';plannerShown=true;$('pick').style.display='flex';$('planfab').style.display='none'}
+function showPlanner(){if(window.planMap){window.planMap=false;$('pkMapBar').style.display='none'}$('evToast').style.display='none';plannerShown=true;$('pick').style.display='flex';$('planfab').style.display='none'}
 $('pickx').onclick=()=>{$('pick').style.display='none';$('sug').innerHTML='';
   if(window.planPend&&!window.preview){try{if(voiceGo.stop)voiceGo.stop()}catch(e){}clearRoute();try{$('then').style.display='none';setDist('')}catch(e){}}};   // Wersja 407: podgląd bez „Jedź” – porzucony
 $('planfab').onclick=showPlanner;
@@ -6981,7 +6991,7 @@ function viaRoad(r){
 function altArr(dur){return new Date((planRoute.dt instanceof Date?planRoute.dt.getTime():Date.now())+dur*1000).toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'})}
 setInterval(()=>{try{if($('pick').style.display==='none'||planRoute.dt instanceof Date)return;
   document.querySelectorAll('#altlist .arr[data-dur]').forEach(e=>{const t='przyjazd '+altArr(+e.dataset.dur);if(e.textContent!==t)e.textContent=t})}catch(e){}},30000);
-function renderAlts(){
+function renderAlts(){try{pkMapUpd()}catch(e){}
   const box=$('altlist');if(!box)return;box.innerHTML='';
   const L=planRoute.alts,sel=planRoute.r,multi=!!(L&&L.length>1),list=multi?L:(sel?[sel]:[]);
   const fast=multi?Math.min(...L.map(x=>x.duration)):0,fastR=multi?L.find(x=>x.duration===fast):null;   // Wersja 327: „Najszybsza” – tylko jedna
@@ -7029,7 +7039,7 @@ function altPts(r,sc){
 }
 function drawAlts(){
   const L=planRoute.alts;if(!L||L.length<2||!vf)return;
-  if(!(window.preview||$('pick').style.display!=='none'))return;
+  if(!(window.preview||window.planMap||$('pick').style.display!=='none'))return;
   const aw=(ortoShow&&!(window.preview||(tiltE()<8&&scaleCur<.45)))?Math.max(3,.72*3.25*vf.s*.68):Math.max(4.2,routeLw(vf.s,rw('tr',vf.s))*.68);   // wybrana trasa jest zawsze wyraźnie szersza od alternatyw (Wersja 222: na zdjęciach – od linii na pasie)
   L.forEach((r,i)=>{
     if(r===planRoute.r)return;
@@ -7044,7 +7054,7 @@ function drawAlts(){
 // (dawniej etykieta stała w stałym miejscu trasy – na brzegu ekranu bywała ucięta albo schowana pod przyciskami)
 const ALT_FR=[.5,.42,.58,.34,.66,.26,.74,.18,.82,.1,.9];
 function altLabels(){   // rysowane po linii wybranej trasy, więc jej etykieta leży na wierzchu
-  const L=planRoute.alts;if(!L||L.length<2||!vf||!(window.preview||$('pick').style.display!=='none'))return;
+  const L=planRoute.alts;if(!L||L.length<2||!vf||!(window.preview||window.planMap||$('pick').style.display!=='none'))return;
   try{altLabelsDraw(L)}catch(e){errNote('etykiety tras',e)}
 }
 function altLabelsDraw(L){
@@ -7070,7 +7080,7 @@ function altLabelsDraw(L){
   mx.restore();window.__altLb=placed;   // podgląd dla testów
 }
 function altTap(x,y){
-  const L=planRoute.alts;if(!L||L.length<2||!window.preview)return false;
+  const L=planRoute.alts;if(!L||L.length<2||!(window.preview||window.planMap))return false;
   let best=-1,bd=22;
   L.forEach((r,i)=>{if(r===planRoute.r)return;const co=altPts(r,vf?vf.s:1);let pq=null;
     for(let k=0;k<co.length;k++){const q=proj(co[k][1],co[k][0]);if(!q){pq=null;continue}
@@ -7433,6 +7443,7 @@ function voiceHelp(){
     }else if(/(jak szybko jad|z jaką prędkością|z jaka predkoscia|jaka (jest )?(moja |nasza )?prędkość|jaka (jest )?(moja |nasza )?predkosc|^prędkość$|^predkosc$)/.test(t)){reply(speedVoice())   // Wersja 337
     }else if(/^(start|startuj|wystartuj|jedź|jedz|jedziemy|ruszamy|ruszaj|rusz|rozpocznij|zacznij)(\s+(nawigację|nawigacje|prowadzenie|trasę|trase|jazdę|jazde))?$/.test(t)){   // Wersja 404: rusz z wyznaczoną trasą
       const P=$('pick'),vis=!!P&&getComputedStyle(P).display!=='none';
+      if(route&&window.planMap){$('pkMapGo').click();reply('Ruszamy.');return}   // Wersja 422
       if(route&&window.preview&&!window.browse){reply('To podgląd trasy z wybranego startu. Żeby jechać, ustaw start: Twoja lokalizacja.');return}
       if(route&&vis&&!window.browse){if(voiceGo.stop)voiceGo.stop();P.style.display='none';exitPreview(true);startGps(false);reply('Ruszamy.');return}
       reply(route&&!window.browse?'Prowadzę.':'Dokąd jedziemy? Powiedz na przykład „jedź do domu” albo nazwę miejsca.')
@@ -16055,6 +16066,13 @@ function ortoLeaf(){   // tryb kafelków (Leaflet): zdjęcia nad mapą OSM (poza
     places.recent=[];savePlaces();try{renderChips()}catch(e){}try{renderRec()}catch(e){}upd();note('Wyczyszczono ostatnie cele');
   };
 }
+// ---- Wersja 422: trasa na mapie z planera (podgląd przed „Jedź”): cała trasa i trasy do wyboru, „Wróć do planera”, „Jedź” ----
+window.planMap=false;
+function pkMapUpd(){const b=$('pkMap');if(b)b.style.display=route&&window.planPend&&!window.preview&&!window.planMap?'':'none'}
+function pkMapClose(back){if(!window.planMap)return;window.planMap=false;$('pkMapBar').style.display='none';if(back){showPlanner();try{pkMapUpd()}catch(e){}}}
+$('pkMap').onclick=()=>{if(!route||!window.planPend)return;window.planMap=true;$('pick').style.display='none';$('pkMapBar').style.display='flex';try{fitFly(false)}catch(e){}};
+$('pkMapBack').onclick=()=>pkMapClose(true);
+$('pkMapGo').onclick=()=>{pkMapClose(false);$('start').click();try{recenter()}catch(e){}};
 // ---- Wersja 348: przycisk „Wstecz” (Android, gest cofania) zamyka otwarte okno, zamiast zamykać aplikację ----
 {
   const sh=id=>{const e=$(id);return !!e&&getComputedStyle(e).display!=='none'},op=id=>{const e=$(id);return !!e&&e.classList.contains('open')};
@@ -16062,6 +16080,7 @@ function ortoLeaf(){   // tryb kafelków (Leaflet): zdjęcia nad mapą OSM (poza
     [()=>sh('hud'),()=>$('hudX').click()],
     [()=>sh('alarm'),()=>{},1],   // Wersja 353: w czasie alarmu „Wstecz” nic nie robi (alarm zamyka „Widzę”); 1 – nie dla „zamknij” głosem
     [()=>op('dlg'),()=>{const n=$('dlgNo');(n.style.display==='none'?$('dlgOk'):n).click()}],
+    [()=>!!window.planMap,()=>pkMapClose(true)],   // Wersja 422: trasa na mapie – z powrotem do planera
     [()=>op('achv'),()=>$('achBack').click()],
     [()=>op('settings'),()=>$('setBack').click()],   // z kategorii – do listy, z listy – zamyka
     [()=>sh('stepList'),()=>stepListClose()],
