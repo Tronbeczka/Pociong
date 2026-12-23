@@ -2122,7 +2122,7 @@ body.night #pick #rxDet .rxr .rt small.tw{color:#ffb74d}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 454</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 455</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -4447,11 +4447,11 @@ function slXInfo(c,xal){   // {eta:'ok. 14:32', w:'możliwe czekanie – pociąg
   const R=route;if(!R)return {eta:'',w:''};
   const dt=Math.max(0,routeT(R,xal)-routeT(R,R.along||0)),eta=nowT()+dt;
   const hh=t=>new Date(t*1000).toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'});   // ta sama skala czasu co tablica przejazdu
-  let w='';const L=slDeps(c);
+  let w='',ft=null;const L=slDeps(c);
   if(L&&L.length){   // rogatki: zamknięte ok. minuty przed pociągiem i chwilę po nim; im dalej, tym mniej pewna nasza godzina
     const u=Math.min(240,dt*.06),f=L.find(x=>x.t>=eta-60-u&&x.t<=eta+90+u);
-    if(f)w='możliwe czekanie – pociąg ok. '+hh(f.t)}
-  return {eta:'ok. '+hh(eta),w};
+    if(f){w='możliwe czekanie – pociąg ok. '+hh(f.t);ft=f.t}}
+  return {eta:'ok. '+hh(eta),w,et:eta,ft,tt:L!==null};   // Wersja 455: także same chwile (s) – dla odpowiedzi głosem
 }
 // ---- Wersja 267: fotoradary, odcinkowe pomiary i bramki na trasie przed autem ----
 function slRA(R,o,k){   // rzut na trasę zapamiętany dla tej trasy: {al, off}; k – rodzaj (fotoradar i bramka mogą mieć ten sam numer w OSM)
@@ -7505,7 +7505,7 @@ try{
 }
 
 // ---- Wersja 295: przykłady poleceń głosowych ----
-const VHELP=[['Jedź do domu','Jedź do pracy','Jak dojechać do Sky Tower?','Kraków','Jedź do ostatniego celu','Pokaż ulubione','Dodaj do ulubionych','Otwórz planer'],['Jedziemy','Co przed nami?','Powtórz','Ile do celu?','Czy są korki?','Pokaż całą trasę','Czy jest szybsza trasa?','Czy będzie padać?'],['Gdzie jestem?','Kiedy najbliższy pociąg?','Najbliższy przejazd','Jakie przejazdy na trasie?'],['Najbliższy szpital','Gdzie jest apteka?','Wezwij pomoc'],
+const VHELP=[['Jedź do domu','Jedź do pracy','Jak dojechać do Sky Tower?','Kraków','Jedź do ostatniego celu','Pokaż ulubione','Dodaj do ulubionych','Otwórz planer'],['Jedziemy','Co przed nami?','Powtórz','Ile do celu?','Czy są korki?','Pokaż całą trasę','Czy jest szybsza trasa?','Czy będzie padać?'],['Gdzie jestem?','Kiedy najbliższy pociąg?','Najbliższy przejazd','Jakie przejazdy na trasie?','Ile do przejazdu?','Czy będę czekać na przejeździe?'],['Najbliższy szpital','Gdzie jest apteka?','Wezwij pomoc'],
   ['Zgłoś korek','Zgłoś wypadek','Zgłoś awarię przejazdu'],['Stacja paliw po drodze','Jedź do najbliższej stacji','Ładowarka','Najbliższy MOP','Jestem zmęczony','Ile paliwa zostało?','Znajdź nocleg'],['Dodaj przystanek Sobótka','Jedź do Opola przez Brzeg','Przystanek na stacji','Pomiń przystanek'],['Jakie ograniczenie?','Jak szybko jadę?','Czy są fotoradary?'],['Unikaj autostrad','Bez dróg płatnych','Omijaj przejazdy kolejowe'],['Gdzie zaparkować?','Zapamiętaj parking','Gdzie jest moje auto?'],['Głośniej','Ciszej','Wycisz','Wycisz nawigację','Włącz głos','Test ostrzeżenia'],['Tryb nocny','Tryb HUD','Widok 2D','Przybliż','Pokaż trasę na mapie','Zamknij','Zakończ trasę','Anuluj']];
 const VHT=['Dokąd jechać','W czasie jazdy','Gdzie jestem i przejazdy','W nagłej sytuacji','Zgłoszenia dla innych kierowców','Po drodze','Przystanki',
   'Ograniczenia prędkości','Unikanie dróg','Parkowanie','Dźwięk','Mapa i trasa'];   // Wersja 336: nazwy grup przykładów (kolejność jak w VHELP)
@@ -7542,6 +7542,19 @@ function voiceHelp(){
     const ty=c=>c.nb?'bez zapór i świateł':c.br&&c.br!=='no'?'z zaporami':c.li==='yes'?'ze światłami':'',one=x=>'za '+kmSay(x.d,50)+(ty(x.c)?', '+ty(x.c):'');
     if(n===1)return 'Na trasie został 1 przejazd kolejowy – '+one(L[0])+'.';
     return 'Na trasie '+plF(n,'','zostały','zostało')+' '+plN(n,'','przejazdy kolejowe','przejazdów kolejowych')+'. Najbliższe: '+L.slice(0,3).map(one).join('; ')+'.'}
+  function xWaitV(full){   /* Wersja 455: najbliższy przejazd na trasie przed nami – za ile i o której tam będziemy; według rozkładu (jak na liście „Przed nami”)
+     możliwe czekanie na pociąg; full – pytanie „czy będę czekać”: zawsze odpowiedź o pociągu */
+    const hh=x=>new Date(x*1000).toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'});
+    if(!route||!route.xs){const c=nearestX(3000);if(!c)return 'Nie widzę przejazdów kolejowych w pobliżu';
+      return 'Najbliższy przejazd kolejowy za '+kmSay(c.d)+(c.nb?', bez zapór':'')+(full?'. Bez wyznaczonej trasy nie wiem, kiedy tam będziesz – patrz na sygnalizację i rogatki.':'')}
+    const al=route.along||0;let c=null,ca=0;
+    for(const x of route.xs){let rc=null;try{rc=routeCross(x)}catch(e){}if(rc&&rc.off<20&&rc.along>al-15&&(!c||rc.along<ca)){c=x;ca=rc.along}}
+    if(!c)return 'Na trasie nie zostały już przejazdy kolejowe';
+    const f=slXInfo(c,ca);
+    let s='Najbliższy przejazd kolejowy za '+kmSay(Math.max(0,ca-al),50)+(f.et?', około '+hh(f.et):'')+(c.nb?', bez zapór':'')+'.';
+    if(f.ft)s+=' Według rozkładu możliwe czekanie – pociąg około '+hh(f.ft)+'.';
+    else if(full)s+=f.tt?' Według rozkładu w tym czasie nie ma tam pociągu pasażerskiego – towarowych nie widać, więc patrz na sygnalizację.':' Rozkład jazdy '+(ttBusy?'jeszcze się wczytuje':'jest niedostępny')+' – patrz na sygnalizację i rogatki.';
+    return s}
   function routeV(){   /* Wersja 425: „pokaż (całą) trasę (na mapie)” – w planerze z wyznaczoną trasą (przed „Jedź”): trasa na mapie; przy planerze otwartym
      w czasie jazdy: planer schowany i przegląd trasy (dotąd rysował się pod planerem) */
     if(!route)return 'Nie ma wyznaczonej trasy';   // Wersja 319: także przed ruszeniem
@@ -7693,6 +7706,10 @@ function voiceHelp(){
     }else if(/zgłoś|zgłosz|zglos/.test(t)&&/(ślisk|slisk|mgł|mgl|gołoled)/.test(t)){reportEvent('hazard');reply('Zgłaszam trudne warunki na drodze')
     }else if(/zgłoś|zgłosz|zglos/.test(t)){$('repfab').click();reply('Co zgłosić? Wybierz na ekranie albo powiedz na przykład „zgłoś korek”.')   // Wersja 317: rodzaj nierozpoznany – panel zgłoszeń
     }else if(/^(?:jakie|które|ktore)\s+(?:są\s+|sa\s+)?przejazd\S*(?:\s+kolejow\S*)?(?:\s+(?:na\s+trasie|przed\s+nami))?$|^lista\s+przejazd\S*(?:\s+kolejow\S*)?$|^przejazdy(?:\s+kolejowe)?\s+(?:na\s+trasie|przed\s+nami)$/.test(t)){reply(xListV())   // Wersja 449
+    }else if((/^(?:ile|jak daleko|jak długo|jak dlugo|daleko)(?:\s|$)/.test(t)&&/przejazd/.test(t)&&!/przejazd(?:ów|ow|y)(?:\s|$)/.test(t))||(/^(?:kiedy|o której|o ktorej)\s+(?:będę|bede|będziemy|bedziemy|dojadę|dojade|dojedziemy|dotrę|dotre|dotrzemy|jestem|będzie|bedzie|miniemy|minę|mine|przejadę|przejade|przejedziemy)(?:\s|$)/.test(t)&&/(?:przejazd|przejeźd|przejezd)/.test(t))){
+      reply(xWaitV(false))   // Wersja 455: „ile do przejazdu”, „kiedy będę na przejeździe”
+    }else if(/(?:^|\s)czy\s/.test(t)&&/(?:przejazd|przejeźd|przejezd|rogat|szlaban|pociąg|pociag)/.test(t)&&/(?:czeka|zdąż|zdąz|zdaz|zamkn|opuszcz|postoj|stać|stanę|stane)/.test(t)&&!/na\s+(?:pociąg|pociag)/.test(t)){
+      reply(xWaitV(true))   // Wersja 455: „czy będę czekać na przejeździe”, „czy zdążę przed pociągiem”
     }else if(/ile.*przejazd/.test(t)){
       const n=route&&route.xs?route.xs.filter(c=>{const rc=routeCross(c);return rc&&rc.off<20&&rc.along>route.along-15}).length:null;
       reply(n==null?'Nie ma wyznaczonej trasy':n===0?'Na trasie nie zostały już przejazdy kolejowe':'Na trasie '+(n===1?'został 1 przejazd kolejowy':plF(n,'','zostały','zostało')+' '+plN(n,'','przejazdy kolejowe','przejazdów kolejowych')))
