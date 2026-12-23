@@ -710,8 +710,8 @@ body.night #xBoard .xr.hot{background:#4a1f1d;color:#ffd7d3}
 #settings select,#srchIn{text-overflow:ellipsis}
 #srchIn{min-width:0}
 #wait{left:70px;right:70px;padding:14px 12px;max-width:560px;margin:0 auto}
-#evToast{top:calc(env(safe-area-inset-top,0px) + 150px);max-height:calc(100dvh - env(safe-area-inset-top,0px) - 170px);overflow:auto}
-@media (orientation:landscape) and (max-height:540px){#evToast{top:calc(env(safe-area-inset-top,0px) + 70px);left:max(14px,env(safe-area-inset-left,0px));right:80px;max-width:520px;max-height:calc(100dvh - 90px)}}
+#evToast{top:calc(env(safe-area-inset-top,0px) + 150px);max-height:calc(100vh - env(safe-area-inset-top,0px) - 170px);max-height:calc(100dvh - env(safe-area-inset-top,0px) - 170px);overflow:auto}
+@media (orientation:landscape) and (max-height:540px){#evToast{top:calc(env(safe-area-inset-top,0px) + 70px);left:max(14px,env(safe-area-inset-left,0px));right:80px;max-width:520px;max-height:calc(100vh - 90px);max-height:calc(100dvh - 90px)}}
 @media (orientation:landscape) and (max-height:540px){
   #banner,#strip{width:min(58%,560px)}
   #banner{border-radius:0 0 20px 20px}
@@ -1785,7 +1785,7 @@ body.night #dlg p .vht{color:#aab4c3}
 #sug>div:focus-visible,#srchSug>div:focus-visible,#srchFavs span:focus-visible,#srchAlong .ls .t:focus-visible{outline-offset:-3px}
 /* ===== END Wersja 380 ===== */
 /* ===== Wersja 385 ===== */
-#srchBox{box-sizing:border-box;max-height:100dvh;overflow-y:auto;overscroll-behavior:contain}
+#srchBox{box-sizing:border-box;max-height:100vh;max-height:100dvh;overflow-y:auto;overscroll-behavior:contain}
 #srchSug:not(:empty)~#srchFavs,#srchSug:not(:empty)~#srchRec{display:none}
 #srchFavs b.h,#srchRec b.h{display:block;font-size:.8rem;font-weight:600;opacity:1;color:var(--u-ink2);margin:14px 0 2px}
 #srchFavs b.h .ic,#srchRec b.h .ic{width:14px;height:14px;margin-right:6px;vertical-align:-2px}
@@ -2052,7 +2052,7 @@ body.night #dlg p .vht{color:#aab4c3}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 418</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 419</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
