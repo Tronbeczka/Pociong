@@ -2111,7 +2111,7 @@ body.night #srchFavs>div>span.plhome::before,body.night #srchFavs>div>span.plwor
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 444</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 445</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -2986,7 +2986,8 @@ function gpsErrText(e){
   if(e&&e.code===3)return 'Telefon jeszcze nie ustalił pozycji – w budynku albo w tunelu trwa to dłużej.';
   return 'Telefon nie może ustalić pozycji. Sprawdź, czy lokalizacja jest włączona'+(ios?' (Ustawienia → Prywatność i ochrona → Usługi lokalizacji)':'')+' i czy jesteś pod gołym niebem.';
 }
-async function startGps(quiet){if(window.planPend&&trip&&trip.b)try{recHabitOnce(trip.b,trip.to)}catch(e){}window.planPend=false;   // Wersja 407: ruszenie – to już nie podgląd
+async function startGps(quiet){if(window.planPend&&trip&&trip.b)try{recHabitOnce(trip.b,trip.to)}catch(e){}window.planPend=false;
+  try{if(route&&!route.t0s){route.t0s=Date.now();setTimeout(()=>{try{xSumSay()}catch(e){}},2500)}}catch(e){}   /* Wersja 445: początek jazdy z trasą – zapowiedź przejazdów */   // Wersja 407: ruszenie – to już nie podgląd
   if(demo)stopDemo();
   if(!gtfs&&!gKey&&!ttBusy)loadTimetable(false);
   if(!navigator.geolocation){setBanner('warn','Brak GPS','Przeglądarka nie obsługuje geolokalizacji');return}
@@ -4898,6 +4899,19 @@ async function xStaticRoute(P){   // P: [[lat,lon],…]; wynik: {elements, full}
   }
   return {elements,full};
 }
+function xSumSay(){   /* Wersja 445: raz na początku jazdy z trasą – ile przejazdów kolejowych na trasie (ile bez zapór) i za ile pierwszy */
+  const R=route;if(!R||!Array.isArray(R.xs)||R.xsSaid||!R.t0s||window.planPend||window.preview||window.browse||demo||sim)return;
+  if(!last||Date.now()-(last.t||0)>15000){if((R.xsTry=(R.xsTry||0)+1)<4)setTimeout(()=>{try{if(route===R)xSumSay()}catch(e){}},3000);return}   // czekamy na odczyt GPS
+  R.xsSaid=true;if(Date.now()-R.t0s>120000||(R.along||0)>500)return;   // tylko na początku jazdy
+  if(dist(last.lat,last.lon,R.pts[0][0],R.pts[0][1])>400)return;   // trasa nie zaczyna się przy aucie (np. podgląd z wybranego startu) – zaraz będzie nowa
+  const al=R.along||0,L=[];for(const c of R.xs){let m=null;try{m=routeCross(c)}catch(e){}if(m&&m.off<40&&m.along>al+30)L.push({c,d:m.along-al})}
+  if(!L.length||vcOff.Train||vbose==='beep'||bannerLv!=='ok')return;
+  L.sort((a,b)=>a.d-b.d);if(L[0].d<600)return;   // pierwszy tuż przed nami – zaraz będzie zwykłe ostrzeżenie
+  const n=L.length,nb=L.filter(x=>x.c.nb).length,first=kmSay(L[0].d,100);
+  const t=n===1?'Na trasie jest jeden przejazd kolejowy'+(nb?', bez zapór':'')+' – za '+first+'.'
+    :'Na trasie '+plF(n,'jest','są','jest')+' '+plN(n,'przejazd kolejowy','przejazdy kolejowe','przejazdów kolejowych')+(nb?', w tym '+nb+' bez zapór':'')+'. Pierwszy za '+first+'.';
+  chatUntil=Date.now()+7000;   // ostrzeżenie (pociąg, przejazd, manewr) przerywa zapowiedź od razu
+  speak(vbose==='short'?plN(n,'przejazd kolejowy','przejazdy kolejowe','przejazdów kolejowych')+' na trasie.':t,catVol('Train'))}
 function rxListUpd(){   /* Wersja 428: lista przejazdów kolejowych na wybranej trasie (planer) – kolejno od startu: rodzaj zabezpieczenia, liczba torów,
      odległość od startu; dotknięcie – tablica przejazdu (najbliższe pociągi) */
   const box=$('rxList');if(!box)return;const R=route,xs=R&&R.xs,L=[];
@@ -4931,6 +4945,7 @@ async function loadRouteCrossings(R,when){
     if(route!==R)return;
     const sn=new Set(),xs=els.filter(e=>!sn.has(e.id)&&sn.add(e.id)).map(xParse).filter(c=>!xHid(c));xAdd(xs);xUserOnRoute(R,xs);
     R.xs=xs;try{if(planRoute.r&&!planRoute.alts)renderAlts()}catch(e){}
+    try{if(R.t0s&&!R.xsSaid)setTimeout(()=>{try{if(route===R)xSumSay()}catch(e){}},1500)}catch(e){}   // Wersja 445: przejazdy wczytane już po ruszeniu
     const nb=xs.filter(x=>x.nb).length,hk=hourKey(when||new Date());
     const often=xs.filter(x=>((cstat[x.id]||{})[hk]||0)>=2).length;
     let t='Przejazdy kolejowe na trasie: '+xs.length+(nb?' (bez zapór: '+nb+')':'');
