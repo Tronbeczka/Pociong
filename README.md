@@ -1050,3 +1050,27 @@ Każda wersja: `jz/patchNNN.py` (`python3 patchNNN.py poprzednia.html wynik.html
 
 Regresja na wersji 452: 2031/2031 (229 testów), axe (x281axe, x433axe – dzień i noc): bez naruszeń; przejazd całej trasy (x266soak): 0 błędów.
 Nie testowano na prawdziwym telefonie.
+## Wersje 453–459 – godziny i możliwe pociągi na liście przejazdów, pytania głosowe o najbliższy przejazd
+
+- 453 `jz/patch453.py`, `pwt/t_v453.py`: planer – „Lista przejazdów”: przy każdym przejeździe przybliżona godzina przejazdu (od wybranej
+  godziny wyjazdu albo od teraz), odświeżana co 30 s i po otwarciu planera; przejazd już minięty – bez godziny; opis wiersza dla czytnika
+  z godziną (`t_v428` dopasowany do nowego układu wiersza)
+- 454 `jz/patch454.py`, `pwt/t_v454.py`: „Lista przejazdów” – „możliwy pociąg ok. HH:MM” przy przejazdach z prognozy trasy (te same co
+  w zdaniu „możliwy pociąg przy N przejazdach”); prognoza i lista od nowa co 30 s; prognoza pomija przejazdy już minięte
+- 455 `jz/patch455.py`, `pwt/t_v455.py`: głos – „ile do przejazdu”, „jak daleko do przejazdu”, „kiedy / o której będę na przejeździe”
+  (odległość, godzina, możliwe czekanie) i „czy będę czekać na przejeździe”, „czy zdążę przed pociągiem”, „czy przejazd będzie
+  zamknięty” (zawsze odpowiedź o pociągu); dotąd „ile do przejazdu” podawało liczbę przejazdów, a „jak daleko do przejazdu” – odległość do celu
+- 456 `jz/patch456.py`, `pwt/t_v456.py`: tablica przejazdu otwarta z listy w planerze – „Będziesz tu ok. HH:MM (według trasy)”,
+  przy możliwym pociągu ten sam pociąg w zdaniu i wyróżniony na liście; zostaje po odświeżeniu tablicy
+- 457 `jz/patch457.py`, `pwt/t_v457.py`: tablica przejazdu w czasie jazdy – z „Przed nami” i z mapy (przejazd na trasie przed autem): „Będziesz tu
+  ok. HH:MM (według trasy)”, przy możliwym czekaniu ten sam pociąg co na liście „Przed nami”, wyróżniony; dotknięcie na mapie w planerze –
+  jak z „Listy przejazdów”; poprawki: tablica pociągu otwarta po tablicy przejazdu nie wraca po 10 s do tablicy przejazdu; w widoku całej
+  trasy i na „trasie na mapie” kropki przejazdów na trasie da się dotknąć (dotąd nic się nie działo), a nienarysowanych wtedy pociągów – nie
+- 458 `jz/patch458.py`, `pwt/t_v458.py`: dopracowanie wyglądu po przeglądzie ekranów (`pwt/x459sweep.py`, `pwt/x_icgap.py`): „Pokaż trasę
+  na mapie” – u góry „3 przejazdy na trasie”, „bez zapór: 1 · możliwy pociąg przy 1 przejeździe” (zamiast „0 przejazdów kolejowych – w pobliżu”
+  albo pierwszej wskazówki), po powrocie – zwykły pasek; odstęp ikony w przycisku „Pokaż trasę na mapie”; Samochód – kłódka modelu z odstępem,
+  lakiery zablokowane z ikoną kłódki zamiast emoji, polskie nazwy lakierów dla czytnika ekranu i aria-pressed; Osiągnięcia – ikony zamiast ✅ / 🔒
+- 459 `jz/patch459.py`, `pwt/t_v459.py`: „Co nowego” (453–458)
+
+Regresja na wersji 459: 2101/2101 (236 testów), axe (x281axe, x433axe – dzień i noc): bez naruszeń; przejazd całej trasy (x266soak): 0 błędów
+(1 złapany: brak połączenia z serwerem adresów w środowisku testowym). Nie testowano na prawdziwym telefonie.

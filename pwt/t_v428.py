@@ -10,7 +10,7 @@ STUB="""()=>{window.__xsDelay=0;window.__xsNone=false;xStaticRoute=async P=>{awa
   return {elements:[{type:'node',id:9101,lat:a[0],lon:a[1],tags:{railway:'level_crossing','crossing:barrier':'no','crossing:light':'no'}},
     {type:'node',id:9102,lat:b[0],lon:b[1],tags:{railway:'level_crossing','crossing:barrier':'full',tracks:'2'}},
     {type:'node',id:9103,lat:c[0],lon:c[1],tags:{railway:'level_crossing','crossing:light':'yes'}}],full:true}}}"""
-ROWS="()=>[...$('rxList').querySelectorAll('.rxr')].map(b=>[b.querySelector('b').textContent,b.querySelector('small').textContent,b.querySelector('.rd').textContent,b.className,b.getAttribute('aria-label'),b.offsetHeight>0])"
+ROWS="()=>[...$('rxList').querySelectorAll('.rxr')].map(b=>[b.querySelector('b').textContent,b.querySelector('small').textContent,(b.querySelector('.rd b')||b.querySelector('.rd')).textContent,b.className,b.getAttribute('aria-label'),b.offsetHeight>0])"
 def km(t):
     m=re.match(r'([\d,]+) (km|m)$',t);v=float(m.group(1).replace(',','.'));return v*1000 if m.group(2)=='km' else v
 async def until(pg,cond,ms=30000):
@@ -32,7 +32,7 @@ async def main():
         exp=[['Z zaporami','Przejazd kolejowy · 2 tory','rxr'],['Ze światłami','Przejazd kolejowy','rxr'],['Bez zapór i świateł','Przejazd kolejowy','rxr nb']]
         t('lista przejazdów: kolejno od startu, rodzaj, tory; bez zapór – wyróżniony; zwinięta',ok and [[x[0],x[1],x[3]] for x in r]==exp and not op,(ok,r,op))
         d=[km(x[2]) for x in r] if len(r)==3 else []
-        t('odległości od startu rosną; opis dla czytnika',len(d)==3 and d[0]<d[1]<d[2] and r[0][4]==f'Z zaporami, {r[0][2]} od startu, 2 tory – najbliższe pociągi',(d,r[:1]))
+        t('odległości od startu rosną; opis dla czytnika',len(d)==3 and d[0]<d[1]<d[2] and re.fullmatch(r'Z zaporami, '+re.escape(r[0][2])+r' od startu(, ok\. \d\d:\d\d)?, 2 tory – najbliższe pociągi',r[0][4]),(d,r[:1]))
         await pg.click('#rxDet summary');await pg.wait_for_timeout(300)
         r=await pg.evaluate(ROWS)
         t('rozwinięcie – wiersze widoczne',len(r)==3 and all(x[5] for x in r),r)

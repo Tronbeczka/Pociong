@@ -22,7 +22,8 @@ INV="""()=>{const v=[];const pk=getComputedStyle($('pick')).display!=='none';
   return v}"""
 TXT=['Rynek','Sky','Legnicka','dom','dzia','Oława','xx','ab','Krakowska 12']
 VOICE=['jedziemy','jedź do domu','zamknij','pomiń przystanek','dodaj przystanek na stacji','inna trasa','zatrzymaj nawigację','jedź do działki','jedź do Krakowa przez Oławę','start',
-  'pokaż trasę na mapie','wróć','mapa','otwórz planer','omijaj przejazdy kolejowe','nie omijaj przejazdów','pokaż całą trasę','wstecz','wróć do planera']   # 425, 432
+  'pokaż trasę na mapie','wróć','mapa','otwórz planer','omijaj przejazdy kolejowe','nie omijaj przejazdów','pokaż całą trasę','wstecz','wróć do planera',
+  'jakie przejazdy na trasie','ile do przejazdu','czy będę czekać na przejeździe','kiedy będę na przejeździe']   # 425, 432, 449, 455
 async def main():
     rnd=random.Random(SEED)
     async with async_playwright() as p:
