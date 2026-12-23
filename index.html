@@ -1876,6 +1876,11 @@ body.night #srchFavs>div>span.plhome::before,body.night #srchFavs>div>span.plwor
 #pick #rxDet .rxr .rd b{font-weight:600}
 #pick #rxDet .rxr .rd small{font-weight:500;font-size:.78rem;color:var(--u-ink2)}
 /* ===== END Wersja 453 ===== */
+/* ===== Wersja 454 ===== */
+#pick #rxDet .rxr.xtr .ri{box-shadow:0 0 0 3px #fbbc04}
+#pick #rxDet .rxr .rt small.tw{color:#9a5b00;font-weight:600}
+body.night #pick #rxDet .rxr .rt small.tw{color:#ffb74d}
+/* ===== END Wersja 454 ===== */
 /* ===== Wersja 390 ===== */
 #achOpen{max-width:620px;margin-left:auto;margin-right:auto}
 @media (min-width:700px){#srchBox{right:auto;width:min(640px,100%);border-radius:0 0 28px 0}}
@@ -2117,7 +2122,7 @@ body.night #srchFavs>div>span.plhome::before,body.night #srchFavs>div>span.plwor
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 453</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 454</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -4922,10 +4927,20 @@ function xEtaS(R,al){   /* Wersja 453: przybliżona chwila (s) przejazdu przez m
   const w=planRoute.dt instanceof Date?planRoute.dt.getTime()/1000:null;if(w==null&&al<(R.along||0))return null;
   return (w!=null?w:nowT())+Math.max(0,routeT(R,al)-(w!=null?0:routeT(R,R.along||0)))}
 function xEtaTxt(R,al){const s=xEtaS(R,al);return s==null?'':new Date(s*1000).toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'})}
-function rxLbl(b){const t=(b.querySelector('.xt')||{}).textContent||'';b.setAttribute('aria-label',(b.dataset.l1||'')+(t?', ok. '+t:'')+(b.dataset.l2||''))}   // Wersja 453: opis wiersza dla czytnika
+function rxLbl(b){const t=(b.querySelector('.xt')||{}).textContent||'',w=b.querySelector('.tw');b.setAttribute('aria-label',(b.dataset.l1||'')+(t?', ok. '+t:'')+(b.dataset.l2||'')+(w?'; '+w.textContent:''))}   // Wersja 453: opis wiersza dla czytnika; 454: możliwy pociąg
+function rxTrainShow(R,H){   /* Wersja 454: lista przejazdów – „możliwy pociąg ok. 10:14” przy przejeździe, przy którym wg prognozy trasy pociąg może być mniej więcej wtedy co auto */
+  const box=$('rxList');if(!box||route!==R)return;
+  box.querySelectorAll('.rxr').forEach(b=>{
+    const xt=b.querySelector('.xt'),d=H&&b._c&&xt&&xt.textContent?H.get(b._c):null;let w=b.querySelector('.tw');
+    if(d){const tx='możliwy pociąg ok. '+new Date(d.t*1000).toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'});
+      if(!w){w=document.createElement('small');w.className='tw';b.querySelector('.rt').append(w)}
+      if(w.textContent!==tx)w.textContent=tx;b.classList.add('xtr')}
+    else if(w){w.remove();b.classList.remove('xtr')}
+    rxLbl(b)})}
 function rxRefresh(){   // Wersja 453: godziny przejazdów na liście (wyjazd „teraz”) – co 30 s i po otwarciu planera
   if(!route||planRoute.dt instanceof Date)return;
-  document.querySelectorAll('#rxList .xt[data-al]').forEach(e=>{const t=xEtaTxt(route,+e.dataset.al);if(e.textContent===t)return;e.textContent=t;const b=e.closest('.rxr');if(b)rxLbl(b)})}
+  document.querySelectorAll('#rxList .xt[data-al]').forEach(e=>{const t=xEtaTxt(route,+e.dataset.al);if(e.textContent===t)return;e.textContent=t;const b=e.closest('.rxr');if(b)rxLbl(b)});
+  if(typeof route.fcRun==='function')route.fcRun()}   // Wersja 454: prognoza pociągów (zdanie nad listą i „możliwy pociąg” na liście) od nowa
 function rxListUpd(){   /* Wersja 428: lista przejazdów kolejowych na wybranej trasie (planer) – kolejno od startu: rodzaj zabezpieczenia, liczba torów,
      odległość od startu; dotknięcie – tablica przejazdu (najbliższe pociągi) */
   const box=$('rxList');if(!box)return;const R=route,xs=R&&R.xs,L=[];
@@ -4943,9 +4958,9 @@ function rxListUpd(){   /* Wersja 428: lista przejazdów kolejowych na wybranej 
     b.innerHTML='<span class="ri">'+icoSvg('cross')+'</span><span class="rt"><b></b><small></small></span><span class="rd"><b></b><small class="xt"></small></span>';
     const xt=b.querySelector('.xt');   // Wersja 453: pod odległością – godzina przejazdu
     b.querySelector('b').textContent=ty;b.querySelector('small').textContent=['Przejazd kolejowy',tr].filter(Boolean).join(' · ');b.querySelector('.rd b').textContent=d;xt.textContent=xEtaTxt(R,al);xt.dataset.al=String(Math.round(al));
-    b.dataset.l1=ty+', '+d+' od startu';b.dataset.l2=(tr?', '+tr:'')+' – najbliższe pociągi';rxLbl(b);
+    b.dataset.l1=ty+', '+d+' od startu';b.dataset.l2=(tr?', '+tr:'')+' – najbliższe pociągi';b._c=c;rxLbl(b);
     b.onclick=()=>{try{showBoard(c)}catch(e){}};W.append(b)}
-  D.append(W);box.append(D)}
+  D.append(W);box.append(D);rxTrainShow(R,R.fcHit)}
 async function loadRouteCrossings(R,when){
   const box=$('rxinfo');box.textContent='';try{const q=$('rxList'),d=q.querySelector('details');if(d)q.dataset.open=d.open?'1':'';q.innerHTML='';q.dataset.k=''}catch(e){}   // Wersja 428: lista poprzedniej trasy znika od razu (rozwinięcie zostaje dla następnej)
   try{
@@ -4971,7 +4986,7 @@ async function loadRouteCrossings(R,when){
       if(best)t+=' · mniej zamknięć będzie ok. '+new Date(Date.now()+best*3600000).getHours()+':00';
     }
     box.textContent=t;try{rxListUpd()}catch(e){}   // Wersja 428
-    const fc=()=>routeForecast(R,xs,when).then(q=>{if(q&&route===R)box.textContent=t+' · '+q}).catch(()=>{});
+    const fc=()=>routeForecast(R,xs,when).then(q=>{if(route!==R)return;box.textContent=q?t+' · '+q:t;if(!q)R.fcHit=null;rxTrainShow(R,R.fcHit)}).catch(()=>{});R.fcRun=fc;   // Wersja 454: także lista przejazdów; od nowa co 30 s
     fc();if(!gtfs)setTimeout(fc,9000);   // rozkład jazdy może jeszcze się wczytywać
   }catch(e){}
 }
@@ -15450,19 +15465,19 @@ async function routeForecast(R,xs,when){
   const now=nowT(),dep=when?when.getTime()/1000:now;
   if(dep>now+2*3600)return '';
   const rows=[];
-  for(const x of xs){const rc=projRoute(R,x.lat,x.lon,0,R.pts.length-2);if(rc.off<35&&rc.along>30)rows.push({x,al:rc.along})}
+  for(const x of xs){const rc=projRoute(R,x.lat,x.lon,0,R.pts.length-2);if(rc.off<35&&rc.along>30&&(when||rc.along>=(R.along||0)))rows.push({x,al:rc.along})}   // Wersja 454: bez przejazdów już minionych
   rows.sort((a,b)=>a.al-b.al);
   const dl=[];
   for(const r of rows.slice(0,14)){
     await new Promise(ok=>setTimeout(ok,0));if(route!==R)return '';   // po jednym przejeździe, żeby nie blokować mapy
     const L=xDepartures(r.x);if(L===null)return '';
-    dl.push({al:r.al,L});
+    dl.push({al:r.al,L,x:r.x});
   }
   if(!dl.length)return '';
   const t0=when?0:routeT(R,R.along||0);   // prognoza „od teraz” liczy czas od miejsca, w którym jest auto
   const eta=(r,sh)=>dep+sh+Math.max(0,routeT(R,r.al)-t0);
   const hit=sh=>{const out=[];for(const r of dl){const d=r.L.find(q=>Math.abs(q.t-eta(r,sh))<75);if(d)out.push({r,d})}return out};
-  const h0=hit(0);
+  const h0=hit(0);R.fcHit=new Map(h0.map(o=>[o.r.x,o.d]));   // Wersja 454: dla listy przejazdów
   if(!h0.length)return 'prognoza wg rozkładu: brak pociągów w Twoim czasie przejazdu (orientacyjnie)';
   const f=h0[0],tm=new Date(f.d.t*1000).toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'});
   let t='🚆 możliwy pociąg przy '+h0.length+' '+(h0.length===1?'przejeździe':'przejazdach')+' (pierwszy za '+fmtKm(f.r.al)+', ok. '+tm+')';
