@@ -1854,6 +1854,14 @@ body.planmap #srchfab{display:none!important}   /* Wersja 433: wyszukiwarka – 
 /* ===== Wersja 431 ===== */
 #pick #more.on summary small{color:#1558b0;font-weight:600}body.night #pick #more.on summary small{color:var(--u-acc)}   /* ciemniejszy niebieski za dnia – kontrast drobnego napisu */
 /* ===== END Wersja 431 ===== */
+/* ===== Wersja 436 ===== */
+#srchFavs>div>span.plhome::before{background:var(--u-surf2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231a73e8' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 11.2 12 4.5l8 6.7M6.5 9.4v10.1h11V9.4'/%3E%3Cpath d='M10 19.5v-5h4v5'/%3E%3C/svg%3E") center/18px 18px no-repeat}
+#srchFavs>div>span.plwork::before{background:var(--u-surf2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231a73e8' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3.5' y='7.5' width='17' height='12' rx='2.5'/%3E%3Cpath d='M9 7.5v-2h6v2M3.5 12.5h17'/%3E%3C/svg%3E") center/18px 18px no-repeat}
+body.night #srchFavs>div>span.plhome::before,body.night #srchFavs>div>span.plwork::before{filter:brightness(1.45)}
+#srchFavs>div>span.plhome b,#srchFavs>div>span.plwork b,#srchFavs>div>span.plhome small,#srchFavs>div>span.plwork small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#srchFavs>div>span.plhome b,#srchFavs>div>span.plwork b{font-weight:600}
+#srchFavs>div>span.plhome small,#srchFavs>div>span.plwork small{font-weight:400;color:var(--u-ink2);font-size:.86rem;margin-top:1px}
+/* ===== END Wersja 436 ===== */
 /* ===== Wersja 390 ===== */
 #achOpen{max-width:620px;margin-left:auto;margin-right:auto}
 @media (min-width:700px){#srchBox{right:auto;width:min(640px,100%);border-radius:0 0 28px 0}}
@@ -2094,7 +2102,7 @@ body.planmap #srchfab{display:none!important}   /* Wersja 433: wyszukiwarka – 
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 435</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 436</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -7227,11 +7235,19 @@ $('brwGo').onclick=()=>{
   startGps(true);showPlanner();try{renderChips()}catch(e){}
   planRoute();
 };
+function favPl(){   // Wersja 436: „Dom” i „Praca” na górze listy miejsc w wyszukiwarce (gdy zapisane), z adresem
+  const b=$('srchFavs');if(!b)return;
+  for(const [k,nm] of [['work','Praca'],['home','Dom']]){const P=places[k];if(!P||!window.okPt(P))continue;
+    const d=document.createElement('div'),sp=document.createElement('span');sp.className='pl'+k;sp.innerHTML='<b></b><small></small>';
+    sp.querySelector('b').textContent=nm;sp.querySelector('small').textContent=P.label||'';
+    sp.onclick=()=>{$('srchBox').style.display='none';placePick({title:nm,sub:P.label||'',label:P.label||nm,lat:+P.lat,lon:+P.lon})};
+    d.appendChild(sp);b.insertBefore(d,b.firstChild)}
+}
 // wpis „Zaparkowane auto” na liście ulubionych
 {
   const o=renderFavs;
   renderFavs=function(){
-    o();const P=LSget('park',null);if(!P)return;
+    o();try{favPl()}catch(e){}const P=LSget('park',null);if(!P)return;   // Wersja 436: dom i praca (zaparkowane auto – nad nimi)
     const b=$('srchFavs'),d=document.createElement('div'),sp=document.createElement('span');
     sp.className='pkCar';sp.textContent='Zaparkowane auto · '+new Date(P.t).toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'});   // Wersja 385: ikona „P” zamiast znaku 🅿️
     sp.onclick=()=>{$('srchBox').style.display='none';enterBrowse({title:'Zaparkowane auto',sub:'',label:'Zaparkowane auto',lat:P.lat,lon:P.lon})};
