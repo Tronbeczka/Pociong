@@ -1038,3 +1038,15 @@ Każda wersja: `jz/patchNNN.py` (`python3 patchNNN.py poprzednia.html wynik.html
   w regresji na 448 test raz nie przeszedł z tego powodu, powtórzony trzy razy przechodzi)
 - Regresja na 448: 2002/2003 (jedyny błąd – t_v333, opisany wyżej); dostępność (axe, dzień i noc, także nowe ekrany) bez naruszeń,
   test długiej jazdy bez błędów; testy „małpy”: planer (z nowymi akcjami), ogólny, wyszukiwarka – bez błędów
+
+## Wersje 449–452 – „jakie przejazdy na trasie”, przełącznik zapowiedzi, pełniejsza kopia danych
+
+- 449 `jz/patch449.py`, `pwt/t_v449.py`: głos – „jakie przejazdy na trasie”, „lista przejazdów”, „przejazdy przed nami”: ile przejazdów
+  zostało i trzy najbliższe (odległość, rodzaj zabezpieczenia); „ile przejazdów” – jak dotąd sama liczba; przykład w pomocy głosowej
+- 450 `jz/patch450.py`, `pwt/t_v450.py`: „Głos i dźwięk” – przełącznik „Na początku jazdy: ile przejazdów na trasie” (domyślnie włączony)
+- 451 `jz/patch451.py`, `pwt/t_v451.py`: kopia danych – także zapisane przejazdy (ślady GPS) i przejechane ulice (przy wczytaniu dołączane
+  do tych z telefonu); wczytuje też kopię z „Eksport ustawień” (diagnostyka)
+- 452 `jz/patch452.py`, `pwt/t_v452.py`: „Co nowego” (449–451)
+
+Regresja na wersji 452: 2031/2031 (229 testów), axe (x281axe, x433axe – dzień i noc): bez naruszeń; przejazd całej trasy (x266soak): 0 błędów.
+Nie testowano na prawdziwym telefonie.

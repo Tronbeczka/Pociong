@@ -54,5 +54,8 @@ async def main():
                 if key in seen:continue
                 seen.add(key);print('  przy',w,':',x)
         print('BŁĘDÓW:',sum(len(l) for _,l in where),'różnych:',len(seen))
+        el=await pg.evaluate("()=>{try{return errLog.map(x=>x.s+' | '+x.m+' | '+x.w+' ×'+x.n)}catch(e){return ['(brak errLog)']}}")   # błędy złapane w aplikacji (errNote) – nie trafiają do konsoli
+        print('ZŁAPANYCH (errNote):',len(el))
+        for x in el:print('   ',x[:260])
         await b.close()
 asyncio.run(main())

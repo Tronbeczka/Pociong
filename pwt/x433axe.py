@@ -1,4 +1,5 @@
-# przegląd dostępności (axe-core 4) ekranów z wersji 422–433: lista ulubionych z ołówkiem i okno zmiany nazwy, planer z listą przejazdów
+# przegląd dostępności (axe-core 4) ekranów z wersji 422–456: lista ulubionych z ołówkiem i okno zmiany nazwy, planer z listą przejazdów (godziny, możliwy pociąg)
+# i tablicą przejazdu z listy
 # i aktywnymi opcjami („Więcej opcji”), trasa na mapie z planera; dzień i noc. Użycie: python3 x433axe.py APP [night]
 import asyncio,sys,json,collections
 sys.path.insert(0,'/tmp/pwt')
@@ -17,7 +18,9 @@ FAV=[{'title':'Siłownia','sub':'','label':'Kasztanowa 5, Wrocław','lat':51.12,
 STUB="""()=>{xStaticRoute=async P=>{const at=f=>P[Math.min(P.length-1,Math.floor(P.length*f))],a=at(.7),b=at(.2),c=at(.45);
   return {elements:[{type:'node',id:9101,lat:a[0],lon:a[1],tags:{railway:'level_crossing','crossing:barrier':'no','crossing:light':'no'}},
     {type:'node',id:9102,lat:b[0],lon:b[1],tags:{railway:'level_crossing','crossing:barrier':'full',tracks:'2'}},
-    {type:'node',id:9103,lat:c[0],lon:c[1],tags:{railway:'level_crossing','crossing:light':'yes'}}],full:true}}}"""
+    {type:'node',id:9103,lat:c[0],lon:c[1],tags:{railway:'level_crossing','crossing:light':'yes'}}],full:true}};
+  gtfs=[];xDepartures=c=>{const R=route;if(!R||!R.pts)return [];const m=projRoute(R,c.lat,c.lon,0,R.pts.length-2),eta=nowT()+Math.max(0,routeT(R,m.along)-routeT(R,R.along||0));   // od 454: „możliwy pociąg”
+    return [{t:eta+(c.id===9103?25:700),late:c.id===9103?4:0,name:'IC 6101 → Kraków Główny',live:true,along:null,sp:null},{t:eta+1900,late:0,name:'KD 66100 → Legnica',live:false,along:null,sp:null}]}}"""
 async def main():
     acc=collections.defaultdict(lambda:{'n':0,'where':set(),'ex':[]})
     async with async_playwright() as p:
@@ -38,6 +41,9 @@ async def main():
             await pg.wait_for_timeout(250)
         await pg.wait_for_timeout(1500)
         await pg.evaluate("()=>{const d=$('rxDet');if(d)d.open=true;const m=$('more');if(m)m.open=false}");await pg.wait_for_timeout(300);await scan(pg,'planer: przejazdy i opcje',acc)
+        if await pg.evaluate("()=>!!$('rxDet')&&$('rxList').querySelectorAll('.rxr').length>1"):   # od 456: tablica przejazdu z listy – „Będziesz tu ok. …”
+            await pg.evaluate("()=>{$('rxList').querySelectorAll('.rxr')[1].click()}");await pg.wait_for_timeout(600);await scan(pg,'tablica przejazdu z listy',acc)
+            await pg.evaluate("()=>{const x=$('xBoardX');if(x)x.click()}");await pg.wait_for_timeout(300)
         if await pg.evaluate("()=>!!$('pkMap')&&getComputedStyle($('pkMap')).display!=='none'"):
             await pg.evaluate("()=>$('pkMap').click()");await pg.wait_for_timeout(1500);await scan(pg,'trasa na mapie',acc)
         else:print('(trasa na mapie: przycisk niewidoczny)')
