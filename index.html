@@ -2143,7 +2143,7 @@ body.night #pick #rxinfo .fcGo{color:#9cc6ff}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 464</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 465</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -4521,7 +4521,7 @@ function slArrUpd(a,xal){   // Wersja 290: przyjazd do celu / przystanku – tak
   const al=route.along||0,mins=Math.max(1,Math.round(Math.max(0,routeT(route,xal)-routeT(route,al))/60));
   a.S.textContent='przyjazd ok. '+new Date(Date.now()+mins*60000).toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'});
 }
-function slXUpd(x,xal){const f=slXInfo(x.c,xal);x.S.textContent=x.kt+(f.eta?' · '+f.eta:'');x.W.textContent=f.w;x.W.style.display=f.w?'':'none'}
+function slXUpd(x,xal){const f=slXInfo(x.c,xal);x.S.textContent=x.kt+(f.eta?' · '+f.eta:'')+(x.of?' · bywa zamknięty o tej porze':'');x.W.textContent=f.w;x.W.style.display=f.w?'':'none'}
 function stepListOpen(){
   const e=$('stepList');if(!e||!route||!nav||window.preview||window.browse)return;
   e.textContent='';
@@ -4560,7 +4560,7 @@ function stepListOpen(){
       const c=it.c;I.className='slI x';I.innerHTML=icoSvg('train');
       const b=document.createElement('b');b.textContent='Przejazd kolejowy';T.append(b);
       const sm=document.createElement('small');sm.textContent=c.nb?'bez zapór i świateł':c.br&&c.br!=='no'?'z zaporami':c.li==='yes'?'ze światłami':'rodzaj nieznany';T.append(sm);   // jak na tablicy przejazdu
-      const W=document.createElement('small');W.className='slW';T.append(W);xr={c,S:sm,W,kt:sm.textContent};slXUpd(xr,it.al);   // Wersja 266: godzina i możliwy pociąg
+      const W=document.createElement('small');W.className='slW';T.append(W);xr={c,S:sm,W,kt:sm.textContent,of:((cstat[c.id]||{})[hourKey()]||0)>=2};slXUpd(xr,it.al);   // Wersja 266: godzina i możliwy pociąg; 465: bywa zamknięty o tej porze
       r.className='x';r.onclick=()=>{stepListClose();try{showBoard(c,{R:route,al:it.al,sl:1})}catch(e){}};   // Wersja 457: tablica wie, kiedy tu będziemy   // dotknięcie – tablica przejazdu (najbliższe pociągi)
       r.setAttribute('role','button');r.tabIndex=0;r.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();r.onclick()}};   // Wersja 281
     }
