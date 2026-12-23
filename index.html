@@ -1822,6 +1822,12 @@ body.night #dlg p .vht{color:#aab4c3}
 #pkMapGo{background:var(--u-acc);color:#fff;box-shadow:0 8px 22px rgba(26,104,214,.4)}
 body.night #pkMapGo{background:#3b82f6;color:#fff}
 /* ===== END Wersja 422 ===== */
+/* ===== Wersja 423 ===== */
+body.planmap #speed,body.planmap #lim,body.planmap #limn{display:none!important}
+#pkMapBar{left:calc(14px + env(safe-area-inset-left,0px));transform:none}   /* po lewej, w miejscu prędkościomierza (wysokość jak on – restack) – z dala od przycisków po prawej */
+#pkMapBar.short button{padding-left:18px;padding-right:18px}#pkMapBar.short .pkL{display:none}   /* wąski ekran: „Wróć” zamiast „Wróć do planera” (obok przycisku 3D) */
+body.planmap #curRoad,body.planmap #oppBox{display:none!important}   /* tabliczki bieżącej drogi i odcinkowego pomiaru prędkości – przy jeździe; w podglądzie stałyby na przyciskach */
+/* ===== END Wersja 423 ===== */
 /* ===== Wersja 390 ===== */
 #achOpen{max-width:620px;margin-left:auto;margin-right:auto}
 @media (min-width:700px){#srchBox{right:auto;width:min(640px,100%);border-radius:0 0 28px 0}}
@@ -2023,7 +2029,7 @@ body.night #pkMapGo{background:#3b82f6;color:#fff}
 <button id="brwGo" type="button" data-ic="nav">Prowadź tutaj</button>
 <button id="brwFav" type="button" data-ic="star">Zapisz to miejsce</button>
 <button id="brwBack" type="button" data-ic="gps">Wróć do mojej pozycji (GPS)</button>
-<div id="pkMapBar"><button id="pkMapBack" type="button">Wróć do planera</button><button id="pkMapGo" type="button" data-ic="nav">Jedź</button></div>
+<div id="pkMapBar"><button id="pkMapBack" type="button" aria-label="Wróć do planera">Wróć<span class="pkL"> do planera</span></button><button id="pkMapGo" type="button" data-ic="nav">Jedź</button></div>
 <button id="planfab" aria-label="Wyznacz trasę" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="18" r="2.4"/><circle cx="18" cy="6" r="2.4"/><path d="M8.4 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.6"/></svg></button>
 <button id="recenter" aria-label="Wyśrodkuj na samochodzie"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg></button>
 <div id="pick" style="display:none"><div class="box"><div class="grab"></div>
@@ -2062,7 +2068,7 @@ body.night #pkMapGo{background:#3b82f6;color:#fff}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 422</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 423</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -2227,6 +2233,11 @@ function icoDraw(g,k,x,y,sz,col,lw){   // ikona na canvasie: środek (x,y), rozm
     if(land)rf.style.bottom='';else put(rf,'bottom',base);
     const rw=rf.offsetWidth||(land?42:54);
     put(tc,'left',land?limL+lw+10:12+sw+10,z);put(tc,'right',(land?10:12)+rw+8,z);put(tc,'bottom',base,z);
+    {const pm=g('pkMapBar');if(pm&&pm.style.display==='flex'){   /* Wersja 423: trasa na mapie z planera – przyciski na wysokości prędkościomierza (w poziomie dotykały przycisku mikrofonu);
+        na wąskim ekranie krótszy napis, gdy sięgałyby przycisku 3D; karta pociągu nad nimi */
+      put(pm,'bottom',base);pm.classList.remove('short');const pr=pm.getBoundingClientRect(),rr=rf.getBoundingClientRect();
+      if(!land&&rr.width>0&&pr.right>rr.left-10)pm.classList.add('short');
+      if(shown(tc))put(tc,'bottom',base+pr.height+10,z)}}
     // mały podgląd skrzyżowania: obok lewej kolumny przycisków, pod paskiem górnym
     const jp=g('jp'),ns=g('nextStrip'),tb=g('top').getBoundingClientRect().bottom,nb=ns&&ns.style.display==='flex'?ns.getBoundingClientRect().bottom:0;
     // Wersja 250: okienko znaku przy drodze (STOP, przejście dla pieszych, fotoradar…) pod górnym paskiem – baner bywa dwuwierszowy, a pod nim są pasy ruchu
@@ -3874,7 +3885,7 @@ $('dlmap').onclick=async()=>{   // Wersja 215: to samo co „Pobierz trasę offl
   $('dlmap').disabled=false;
 };
 function clearRoute(){window.planPend=false;try{planRoute.seq=(planRoute.seq||0)+1;planRoute.cur=Promise.resolve(false)}catch(e){}   /* Wersja 421: trwające wyznaczanie – porzucone */pkGoal=null;dropResume();planRoute.alts=null;planRoute.choice=null;nav=null;rerouting=false;route=null;viaPt=null;viaList=[];poi=[];wxTxt='';routeSeg=null;endPt=null;rCase.setLatLngs([]);rLine.setLatLngs([]);document.body.classList.remove('navr');if(ovw&&!window.preview)recenter();else ovwOff();
-  try{['altlist','rxinfo','evinfo','wxinfo','dlst','relev'].forEach(id=>{const e=$(id);if(e)e.innerHTML=''});$('rinfo').textContent='';$('dlmap').style.display='none';pkMapClose(false);pkMapUpd();fuelPlan()}catch(e){}}   // Wersja 414: bez trasy – bez jej opisu w planerze   // bez trasy nie ma przeglądu trasy: kamera wraca do auta
+  try{['altlist','rxinfo','evinfo','wxinfo','dlst','relev'].forEach(id=>{const e=$(id);if(e)e.innerHTML=''});$('rinfo').textContent='';$('dlmap').style.display='none';pkMapClose(false);pkMapUpd();fuelPlan()}catch(e){}barTrip()}   /* Wersja 423: dolny pasek bez opisu usuniętej trasy */   // Wersja 414: bez trasy – bez jej opisu w planerze   // bez trasy nie ma przeglądu trasy: kamera wraca do auta
 function routeCross(c){
   let r=route.memo.get(c.id);
   if(!r){r=projRoute(route,c.lat,c.lon,0,route.pts.length-2);route.memo.set(c.id,r)}
@@ -4277,11 +4288,12 @@ function fitGeom(ov){
   const pk=shown('pick'),br=shown('bar');
   let bot=(br&&br.top>H*.5?br.top:H-110)-34;   // dół: miejsce na znacznik startu nad paskiem i podpisem mapy
   if(pk&&pk.top>H*.2)bot=Math.min(bot,pk.top-14);   // panel planera zasłania dół ekranu
+  {const mb=shown('pkMapBar');if(mb&&mb.top>H*.4)bot=Math.min(bot,mb.top-24)}   /* Wersja 423: trasa na mapie z planera – nad przyciskami */
   let top=Math.max(uiTopLim||0,100)+18+34,left=76,right=W-84;   // góra: miejsce na szpilkę celu (rysowana nad punktem); po bokach – kolumny przycisków (ok. 62 px) i połowa szerokości auta, szpilki albo znaku przejazdu (Wersja 173: dotąd 54 i 60 – auto na brzegu trasy chowało się pod przyciskami)
   // Wersja 350: w poziomie baner, paski i pasek dolny leżą po lewej – gdy pole pod nimi jest niskie, trasa mieści się w pasie na prawo od nich
   // (od góry do dołu ekranu), jeśli tam wypada większa; dotąd przy 844×390 cel i koniec trasy chowały się pod paskiem dolnym
   if(!pk&&matchMedia('(orientation:landscape) and (max-height:540px)').matches){
-    let xr=0;for(const id of ['top','nextStrip','bar','stepList']){const q=shown(id);if(q&&q.right<W*.8)xr=Math.max(xr,q.right)}
+    let xr=0;for(const id of ['top','nextStrip','bar','stepList','pkMapBar']){const q=shown(id);if(q&&q.right<W*.8)xr=Math.max(xr,q.right)}
     const sat=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sat'))||0;
     const L2=xr+12+16,T2=sat+16+34,R2=W-84,B2=H-24,fs=(w,h)=>Math.min(w/bw,h/bh);
     const f1=bot-top>=60?fs(Math.max(140,right-left),bot-top):0;   // pole pod paskami liczone w rzeczywistej wysokości (dotąd najmniej 140 px – trasa wchodziła pod pasek)
@@ -5493,7 +5505,7 @@ let plannerShown=false;const t0load=Date.now();
   try{const ro=new ResizeObserver(es=>{for(const x of es)fit(x.target)});for(const id in P){const e=$(id);if(e)ro.observe(e)}}catch(e){}
   try{document.fonts&&document.fonts.ready.then(()=>window.phFit())}catch(e){}
 })();
-function showPlanner(){if(window.planMap){window.planMap=false;$('pkMapBar').style.display='none'}$('evToast').style.display='none';plannerShown=true;$('pick').style.display='flex';$('planfab').style.display='none'}
+function showPlanner(){if(window.planMap){window.planMap=false;$('pkMapBar').style.display='none';document.body.classList.remove('planmap')}$('evToast').style.display='none';plannerShown=true;$('pick').style.display='flex';$('planfab').style.display='none'}
 $('pickx').onclick=()=>{$('pick').style.display='none';$('sug').innerHTML='';
   if(window.planPend&&!window.preview){try{if(voiceGo.stop)voiceGo.stop()}catch(e){}clearRoute();try{$('then').style.display='none';setDist('')}catch(e){}}};   // Wersja 407: podgląd bez „Jedź” – porzucony
 $('planfab').onclick=showPlanner;
@@ -16068,9 +16080,9 @@ function ortoLeaf(){   // tryb kafelków (Leaflet): zdjęcia nad mapą OSM (poza
 }
 // ---- Wersja 422: trasa na mapie z planera (podgląd przed „Jedź”): cała trasa i trasy do wyboru, „Wróć do planera”, „Jedź” ----
 window.planMap=false;
-function pkMapUpd(){const b=$('pkMap');if(b)b.style.display=route&&window.planPend&&!window.preview&&!window.planMap?'':'none'}
-function pkMapClose(back){if(!window.planMap)return;window.planMap=false;$('pkMapBar').style.display='none';if(back){showPlanner();try{pkMapUpd()}catch(e){}}}
-$('pkMap').onclick=()=>{if(!route||!window.planPend)return;window.planMap=true;$('pick').style.display='none';$('pkMapBar').style.display='flex';try{fitFly(false)}catch(e){}};
+function pkMapUpd(){if(window.planMap)barTrip();   /* Wersja 423: inna trasa wybrana na mapie – jej czas na dolnym pasku */const b=$('pkMap');if(b)b.style.display=route&&window.planPend&&!window.preview&&!window.planMap?'':'none'}
+function pkMapClose(back){if(!window.planMap)return;window.planMap=false;$('pkMapBar').style.display='none';document.body.classList.remove('planmap');if(back){showPlanner();try{pkMapUpd()}catch(e){}}}
+$('pkMap').onclick=()=>{if(!route||!window.planPend)return;window.planMap=true;$('pick').style.display='none';$('pkMapBar').style.display='flex';document.body.classList.add('planmap');barTrip();try{window.fitUI()}catch(e){}try{fitFly(false)}catch(e){}};   /* Wersja 423: dolny pasek – czas, droga i przyjazd tej trasy (bez odczytu GPS zostawał „Dotknij, aby wyznaczyć trasę”) */
 $('pkMapBack').onclick=()=>pkMapClose(true);
 $('pkMapGo').onclick=()=>{pkMapClose(false);$('start').click();try{recenter()}catch(e){}};
 // ---- Wersja 348: przycisk „Wstecz” (Android, gest cofania) zamyka otwarte okno, zamiast zamykać aplikację ----
