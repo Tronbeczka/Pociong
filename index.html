@@ -2068,7 +2068,7 @@ body.planmap #curRoad,body.planmap #oppBox{display:none!important}   /* tabliczk
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 424</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 425</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -7340,8 +7340,8 @@ try{
 }
 
 // ---- Wersja 295: przykłady poleceń głosowych ----
-const VHELP=[['Jedź do domu','Jedź do pracy','Jak dojechać do Sky Tower?','Kraków','Jedź do ostatniego celu','Pokaż ulubione','Dodaj do ulubionych'],['Jedziemy','Co przed nami?','Powtórz','Ile do celu?','Czy są korki?','Pokaż całą trasę','Czy jest szybsza trasa?','Czy będzie padać?'],['Gdzie jestem?','Kiedy najbliższy pociąg?','Najbliższy przejazd'],['Najbliższy szpital','Gdzie jest apteka?','Wezwij pomoc'],
-  ['Zgłoś korek','Zgłoś wypadek','Zgłoś awarię przejazdu'],['Stacja paliw po drodze','Jedź do najbliższej stacji','Ładowarka','Najbliższy MOP','Jestem zmęczony','Ile paliwa zostało?','Znajdź nocleg'],['Dodaj przystanek Sobótka','Jedź do Opola przez Brzeg','Przystanek na stacji','Pomiń przystanek'],['Jakie ograniczenie?','Jak szybko jadę?','Czy są fotoradary?'],['Unikaj autostrad','Bez dróg płatnych'],['Gdzie zaparkować?','Zapamiętaj parking','Gdzie jest moje auto?'],['Głośniej','Ciszej','Wycisz','Wycisz nawigację','Włącz głos','Test ostrzeżenia'],['Tryb nocny','Tryb HUD','Widok 2D','Przybliż','Zamknij','Zakończ trasę','Anuluj']];
+const VHELP=[['Jedź do domu','Jedź do pracy','Jak dojechać do Sky Tower?','Kraków','Jedź do ostatniego celu','Pokaż ulubione','Dodaj do ulubionych','Otwórz planer'],['Jedziemy','Co przed nami?','Powtórz','Ile do celu?','Czy są korki?','Pokaż całą trasę','Czy jest szybsza trasa?','Czy będzie padać?'],['Gdzie jestem?','Kiedy najbliższy pociąg?','Najbliższy przejazd'],['Najbliższy szpital','Gdzie jest apteka?','Wezwij pomoc'],
+  ['Zgłoś korek','Zgłoś wypadek','Zgłoś awarię przejazdu'],['Stacja paliw po drodze','Jedź do najbliższej stacji','Ładowarka','Najbliższy MOP','Jestem zmęczony','Ile paliwa zostało?','Znajdź nocleg'],['Dodaj przystanek Sobótka','Jedź do Opola przez Brzeg','Przystanek na stacji','Pomiń przystanek'],['Jakie ograniczenie?','Jak szybko jadę?','Czy są fotoradary?'],['Unikaj autostrad','Bez dróg płatnych'],['Gdzie zaparkować?','Zapamiętaj parking','Gdzie jest moje auto?'],['Głośniej','Ciszej','Wycisz','Wycisz nawigację','Włącz głos','Test ostrzeżenia'],['Tryb nocny','Tryb HUD','Widok 2D','Przybliż','Pokaż trasę na mapie','Zamknij','Zakończ trasę','Anuluj']];
 const VHT=['Dokąd jechać','W czasie jazdy','Gdzie jestem i przejazdy','W nagłej sytuacji','Zgłoszenia dla innych kierowców','Po drodze','Przystanki',
   'Ograniczenia prędkości','Unikanie dróg','Parkowanie','Dźwięk','Mapa i trasa'];   // Wersja 336: nazwy grup przykładów (kolejność jak w VHELP)
 function voiceHelp(){
@@ -7362,6 +7362,15 @@ function voiceHelp(){
   const MIC_ERR={'no-speech':'Nie słychać polecenia. Dotknij mikrofonu i powiedz je jeszcze raz.','audio-capture':'Mikrofon jest niedostępny – może używa go inna aplikacja.',
     'not-allowed':'Brak zgody na mikrofon. Zezwól na mikrofon w ustawieniach przeglądarki.','service-not-allowed':'Brak zgody na mikrofon. Zezwól na mikrofon w ustawieniach przeglądarki.',
     network:'Rozpoznawanie mowy wymaga internetu.','language-not-supported':'Ta przeglądarka nie rozpoznaje mowy po polsku.'};
+  function backV(){const r=window.backClose&&window.backClose();return typeof r==='string'?r:r?'Zamknięte':'Nie ma otwartego okna'}   // Wersja 425: „wstecz”, „wróć”
+  function routeV(){   /* Wersja 425: „pokaż (całą) trasę (na mapie)” – w planerze z wyznaczoną trasą (przed „Jedź”): trasa na mapie; przy planerze otwartym
+     w czasie jazdy: planer schowany i przegląd trasy (dotąd rysował się pod planerem) */
+    if(!route)return 'Nie ma wyznaczonej trasy';   // Wersja 319: także przed ruszeniem
+    if(window.planMap||window.preview){try{fitFly(false)}catch(e){}return 'Pokazuję całą trasę'}   // podgląd trasy z wybranego startu
+    const pk=$('pick'),open=!!pk&&pk.style.display!=='none';
+    if(open&&window.planPend){try{$('pkMap').click()}catch(e){}return window.planMap?'Pokazuję trasę na mapie':'Nie mogę teraz pokazać trasy na mapie.'}
+    if(open)try{$('pickx').click()}catch(e){}
+    if(!(ovw&&freeCam))routeOverview();return ovw||(panGlide&&panGlide.fly)?'Pokazuję całą trasę':'Nie mogę teraz pokazać całej trasy.'}
   window.voiceCmd=t=>cmd(t);   // Wersja 269: dostęp dla testów
   async function cmd(txt){
     let raw=String(txt).trim(),t;show('„'+raw+'”');   // Wersja 323: na ekranie pisownia z rozpoznawania mowy
@@ -7377,7 +7386,12 @@ function voiceHelp(){
        if(!b&&/^(nie|nie nie|nie dziękuję|nie dziekuje|nie trzeba|nie ma|już nie ma|juz nie ma|nie ma już|nie ma juz|zniknął|zniknal|zniknęło|zniknelo|zniknęła|zniknela)$/.test(t)){
          if(no)b=no;else{$('evToast').style.display='none';reply('Dobrze.');return}}
        if(b){const l=lab(b);b.click();reply(/^(nadal jest|już nie ma)$/.test(l)?'Dziękuję.':'Dobrze.');return}}}
-    if((m=t.match(/^(?:(?:jedź|jedz|prowadź|prowadz|nawiguj|zawieź|zawiez|zaprowadź|zaprowadz|zabierz)\s+(?:mnie\s+)?|jak\s+(?:dojechać|dojechac|dojadę|dojade|dotrzeć|dotrzec)\s+|(?:chcę|chce)\s+(?:jechać|jechac|pojechać|pojechac|dojechać|dojechac|wrócić|wrocic)\s+|(?:wyznacz|pokaż|pokaz)\s+(?:mi\s+)?(?:trasę|trase|drogę|droge)\s+|(?:trasa|droga|nawigacja)\s+|(?:wracam|wracamy)\s+)(?:do\s+)?(domu|dom|pracy|praca)$/))){   // Wersja 319: także „jak dojechać do domu”, „chcę wrócić do domu”, „wracamy do domu”
+    if(/^(?:(?:pokaż|pokaz|wyświetl|wyswietl|zobacz|zobaczmy)\s+(?:mi\s+)?(?:(?:całą|cala|calą)\s+)?)?(?:trasę|trase|trasa|drogę|droge|droga)\s+na\s+(?:mapie|mapę|mape)$/.test(t)||((window.planMap||(route&&window.planPend&&!window.preview&&$('pick').style.display!=='none'))&&/^(?:(?:pokaż|pokaz|wyświetl|wyswietl)\s+(?:mi\s+)?)?(?:na\s+mapie|mapę|mape|mapa)$/.test(t))){   // Wersja 425: trasa na mapie (dotąd „mapie” jako cel podróży)
+      reply(routeV())
+    }else if(/^(?:(?:otwórz|otworz|pokaż|pokaz)\s+)?(?:planer|planowanie)(?:\s+trasy)?$|^(?:zaplanuj|zaplanujmy|wyznacz|wyznaczmy)\s+(?:(?:nową|nowa)\s+)?(?:trasę|trase|drogę|droge)$|^(?:nowa|nową)\s+(?:trasa|trasę|trase)$|^(?:zmień|zmien)\s+cel$|^(?:wróć|wroc|wracaj|wracamy|powrót|powrot)\s+do\s+(?:planera|planowania)$/.test(t)){   // Wersja 425: planer
+      if(window.planMap){pkMapClose(true);reply('Wracam do planera.')}else{if(window.browse||window.preview){reply('Najpierw zamknij podgląd.');return}showPlanner();reply('Dokąd jedziemy?')}
+    }else if(/^(?:wróć|wroc|powrót|powrot)$/.test(t)){reply(backV())   // Wersja 425: samo „wróć” – jak „wstecz” (dotąd szukało miejsca i proponowało jazdę do Wrocławia)
+    }else if((m=t.match(/^(?:(?:jedź|jedz|prowadź|prowadz|nawiguj|zawieź|zawiez|zaprowadź|zaprowadz|zabierz)\s+(?:mnie\s+)?|jak\s+(?:dojechać|dojechac|dojadę|dojade|dotrzeć|dotrzec)\s+|(?:chcę|chce)\s+(?:jechać|jechac|pojechać|pojechac|dojechać|dojechac|wrócić|wrocic)\s+|(?:wyznacz|pokaż|pokaz)\s+(?:mi\s+)?(?:trasę|trase|drogę|droge)\s+|(?:trasa|droga|nawigacja)\s+|(?:wracam|wracamy)\s+)(?:do\s+)?(domu|dom|pracy|praca)$/))){   // Wersja 319: także „jak dojechać do domu”, „chcę wrócić do domu”, „wracamy do domu”
       const home=/^dom/.test(m[1]),pl=home?places.home:places.work,nm=home?'domu':'pracy';
       if(!pl){reply('Adres '+nm+' nie jest zapisany. Zapisz go w planerze trasy.');return}
       reply('Prowadzę do '+nm);tripFresh();pickDest({label:pl.label,lat:pl.lat,lon:pl.lon});
@@ -7424,7 +7438,7 @@ function voiceHelp(){
       if(/(wyłącz|wylacz|zamknij|zakończ|zakoncz|schowaj|koniec)/.test(t)){if(on){$('hudX').click();reply('Wyłączono tryb HUD')}else reply('Tryb HUD jest wyłączony')}
       else{if(!on)$('hudBtn').onclick();reply('Tryb HUD. Połóż telefon pod przednią szybą.')}
     }else if(/^(zamknij|zamknij (to|okno|okienko|listę|liste|panel|kartę|karte|tablicę|tablice|wyszukiwanie|wyszukiwarkę|wyszukiwarke|ustawienia|zgłoszenia|zgloszenia)|schowaj( to| listę| liste)?|wstecz|cofnij)$/.test(t)){   // Wersja 353
-      reply(window.backClose&&window.backClose()?'Zamknięte':'Nie ma otwartego okna')
+      reply(backV())
     }else if(/((test|przykład\S*|przyklad\S*|sprawdź|sprawdz|pokaż|pokaz)\s+(\S+\s+)?(ostrzeżeni\S*|ostrzezeni\S*|alarm\S*))/.test(t)){alarmDemo()   // Wersja 375
     }else if(/(gdzie jestem|gdzie ja jestem|gdzie jesteśmy|gdzie jestesmy|moja lokalizacja|moja pozycja|gdzie się znajduję|gdzie sie znajduje|jaka to (ulica|droga)|co to za (ulica|droga)|jak się nazywa ta (ulica|droga)|jak sie nazywa ta (ulica|droga)|na jakiej (jestem |jesteśmy |jestesmy |jedziemy )?(drodze|ulicy))/.test(t)){   // Wersja 289
       const q=showWhere();if(!q){reply('Nie mam jeszcze pozycji GPS');return}
@@ -7551,9 +7565,7 @@ function voiceHelp(){
     else if(/(przybliż|przybliz)/.test(t)){$('zin').click()}
     else if(/(oddal)/.test(t)){$('zout').click()}
     else if(/(pokaż (całą |cala |calą )?trasę|pokaz (cala |całą |calą )?trase|cała trasa|cala trasa|całą trasę|przegląd trasy|przeglad trasy|widok trasy|podgląd trasy|podglad trasy)/.test(t)){   // Wersja 310
-      if(!route){reply('Nie ma wyznaczonej trasy');return}   // Wersja 319: także przed ruszeniem (dotąd „Nie ma wyznaczonej trasy”, gdy trasa już była)
-      if(window.preview){try{fitFly(false)}catch(e){}reply('Pokazuję całą trasę');return}   // podgląd trasy z wybranego startu
-      if(!(ovw&&freeCam))routeOverview();reply(ovw||(panGlide&&panGlide.fly)?'Pokazuję całą trasę':'Nie mogę teraz pokazać całej trasy.')}
+      reply(routeV())}   // Wersja 425: wspólne z „pokaż trasę na mapie”
     else if(/(wyśrodkuj|wysrodkuj|samochód|samochod|wróć do jazdy|wroc do jazdy|widok jazdy|^(wy)?centruj( mapę| mape)?$|wróć do nawigacji|wroc do nawigacji|^(pokaż|pokaz) (mnie|moje auto|moją pozycję|moja pozycje)$)/.test(t)){if($('recenter'))$('recenter').click()}
     else if(/(pomoc|co mogę powiedzieć|co moge powiedziec|jakie (są |sa )?polecenia|lista poleceń|lista polecen|co potrafisz|co umiesz)/.test(t)){voiceHelp();reply('Na przykład: jedź do domu, co przed nami, gdzie jestem albo zgłoś korek. Pełna lista jest na ekranie.')}   // Wersja 295
     else if((m=t.match(/^(?:gdzie (?:jest |są |sa |znajdę |znajde )?)?(?:najbliższ\S*|najblizsz\S*|jakaś|jakas|jakiś|jakis|jakieś|jakies)\s+(.{3,40})$/))||(m=t.match(/^(?:znajdź|znajdz|szukaj|wyszukaj|poszukaj)\s+(?:mi\s+)?(?:(?:najbliższ\S*|najblizsz\S*|jakąś|jakas|jakaś|jakiś|jakis|jakieś|jakies)\s+)?(.{3,40})$/))||(m=t.match(/^(restauracja|restauracje|pizzeria|kawiarnia|hotel|hotele|bankomat|sklep|market|piekarnia|jedzenie|kawa|nocleg|mcdonald\S*|kfc)$/))){   // Wersja 342
@@ -16100,7 +16112,7 @@ $('pkMapGo').onclick=()=>{pkMapClose(false);$('start').click();try{recenter()}ca
     [()=>sh('hud'),()=>$('hudX').click()],
     [()=>sh('alarm'),()=>{},1],   // Wersja 353: w czasie alarmu „Wstecz” nic nie robi (alarm zamyka „Widzę”); 1 – nie dla „zamknij” głosem
     [()=>op('dlg'),()=>{const n=$('dlgNo');(n.style.display==='none'?$('dlgOk'):n).click()}],
-    [()=>!!window.planMap,()=>pkMapClose(true)],   // Wersja 422: trasa na mapie – z powrotem do planera
+    [()=>!!window.planMap,()=>pkMapClose(true),0,'Wracam do planera.'],   // Wersja 422: trasa na mapie – z powrotem do planera; 425: odpowiedź głosowa
     [()=>op('achv'),()=>$('achBack').click()],
     [()=>op('settings'),()=>$('setBack').click()],   // z kategorii – do listy, z listy – zamyka
     [()=>sh('stepList'),()=>stepListClose()],
@@ -16113,7 +16125,7 @@ $('pkMapGo').onclick=()=>{pkMapClose(false);$('start').click();try{recenter()}ca
     [()=>op('menu'),()=>$('menu').classList.remove('open')],
     [()=>!!window.browse&&sh('brwBack'),()=>$('brwBack').click()],
     [()=>!!window.preview&&!window.browse,()=>$('closeNav').click()],
-    [()=>freeCam&&!window.preview&&!window.browse&&!demo&&!!vec&&!!last,()=>recenter()],   // Wersja 372: przesunięta mapa, cała trasa, podgląd manewru – z powrotem do jazdy   // podgląd trasy z wybranego startu – z powrotem do planowania
+    [()=>freeCam&&!window.preview&&!window.browse&&!demo&&!!vec&&!!last,()=>recenter(),0,'Wracam do jazdy.'],   // Wersja 372: przesunięta mapa, cała trasa, podgląd manewru – z powrotem do jazdy   // podgląd trasy z wybranego startu – z powrotem do planowania
   ];
   const top=()=>P.find(p=>{try{return p[0]()}catch(e){return false}});
   // wpis w historii dodajemy dopiero po pierwszym dotknięciu – Chrome pomija przy cofaniu wpisy dodane bez udziału użytkownika
@@ -16136,7 +16148,7 @@ $('pkMapGo').onclick=()=>{pkMapClose(false);$('start').click();try{recenter()}ca
     try{sync()}catch(er){}setTimeout(sync,60);   // Wersja 402: od razu (i jeszcze raz po chwili, gdy okno zamyka się z animacją)
   });
   setInterval(sync,350);window.backSync=sync;
-  window.backClose=()=>{const p=P.find(q=>{if(q[2])return false;try{return q[0]()}catch(e){return false}});if(!p)return false;try{p[1]()}catch(e){}setTimeout(sync,60);return true};   // Wersja 353: „zamknij” głosem
+  window.backClose=()=>{const p=P.find(q=>{if(q[2])return false;try{return q[0]()}catch(e){return false}});if(!p)return false;try{p[1]()}catch(e){}setTimeout(sync,60);return p[3]||true};   /* Wersja 425: odpowiedź głosowa dla wpisu (np. „Wracam do jazdy.”) */   // Wersja 353: „zamknij” głosem
 }
 </script>
 </body>
