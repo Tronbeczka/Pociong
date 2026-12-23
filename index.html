@@ -2052,7 +2052,7 @@ body.night #dlg p .vht{color:#aab4c3}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 414</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 415</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -2914,7 +2914,7 @@ function gpsErrText(e){
   if(e&&e.code===3)return 'Telefon jeszcze nie ustalił pozycji – w budynku albo w tunelu trwa to dłużej.';
   return 'Telefon nie może ustalić pozycji. Sprawdź, czy lokalizacja jest włączona'+(ios?' (Ustawienia → Prywatność i ochrona → Usługi lokalizacji)':'')+' i czy jesteś pod gołym niebem.';
 }
-async function startGps(quiet){window.planPend=false;   // Wersja 407: ruszenie – to już nie podgląd
+async function startGps(quiet){if(window.planPend&&trip&&trip.b)try{recHabitOnce(trip.b,trip.to)}catch(e){}window.planPend=false;   // Wersja 407: ruszenie – to już nie podgląd
   if(demo)stopDemo();
   if(!gtfs&&!gKey&&!ttBusy)loadTimetable(false);
   if(!navigator.geolocation){setBanner('warn','Brak GPS','Przeglądarka nie obsługuje geolokalizacji');return}
@@ -4863,7 +4863,10 @@ function typicalTxt(a,b,dur){
   const diff=Math.round((dur-t.avg)/60);
   return ' · zwykle '+fmtMin(t.avg/60)+(Math.abs(diff)>=2?(diff<0?' (dziś szybciej)':' (dziś wolniej)'):'');
 }
-function startTrip(a,b,r){trip={xw:0,xn:0,xwm:{},xwait:false,t0:Date.now(),a:{lat:a.lat,lon:a.lon},b:{lat:b.lat,lon:b.lon},to:F.to.el.value||'cel',km:r.distance/1000,est:r.duration,dist:0,stop:0,max:0,l:0,xs:new Set()};recHabit(b,trip.to)}
+function startTrip(a,b,r){trip={xw:0,xn:0,xwm:{},xwait:false,t0:Date.now(),a:{lat:a.lat,lon:a.lon},b:{lat:b.lat,lon:b.lon},to:F.to.el.value||'cel',km:r.distance/1000,est:r.duration,dist:0,stop:0,max:0,l:0,xs:new Set()};if(!window.planPend)recHabitOnce(b,trip.to)}
+// Wersja 415: nawyk – raz na wyjazd do celu (to samo miejsce najwyżej raz na 30 min), bez podglądu trasy, z którego nie ruszono
+let habLast=null;
+function recHabitOnce(b,label){if(habLast&&Math.abs(habLast.lat-b.lat)<.002&&Math.abs(habLast.lon-b.lon)<.003&&Date.now()-habLast.t<1800000)return;habLast={lat:b.lat,lon:b.lon,t:Date.now()};recHabit(b,label)}
 function finishTrip(){
   if(!trip||sim||demo){trip=null;return ''}
   const dur=(Date.now()-trip.t0)/1000;let out='';
