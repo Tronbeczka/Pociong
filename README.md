@@ -1138,3 +1138,14 @@ Regresja na wersji 470: 2175/2175 (247 testów); axe (x281axe, x433axe, x470axe 
 Regresja na wersji 476 (wersje 471–476 razem): 2212/2212 (253 testy); axe (x281axe, x433axe, x470axe, x476axe – dzień i noc): nowe ekrany bez
 naruszeń, w „Więcej opcji” dwa starsze (pole „Godzina wyjazdu” tylko z podpowiedzią, lista „Silnik spalinowy / elektryczne” bez nazwy) – do
 poprawki w następnej wersji; przejazd całej trasy (x266soak): 0 błędów. Nie testowano na prawdziwym telefonie.
+
+## Wersje 477–479 – nazwy pól dla czytnika, „chcę być na 8:00”
+
+- 477 `jz/patch477.py`, `pwt/t_v477.py`: „Więcej opcji” – nazwy dla czytnika ekranu: „Godzina wyjazdu”, „Rodzaj napędu” (dotąd bez nazwy), pola baku /
+  baterii, spalania / zużycia i stanu (nazwy zostają po wpisaniu liczby, zmieniają się z rodzajem napędu); axe w „Więcej opcji” bez naruszeń
+- 478 `jz/patch478.py`, `pwt/t_v478.py`: głos – „chcę być na 8:00”, „muszę dojechać na 7:30”, „przyjazd na 9:15” (także z dwukropkiem zamienionym
+  na spację przez rozpoznawanie mowy): ustawia „Przyjazd na godzinę” i mówi, o której wyjechać; miniona godzina – jutro; niemożliwa – prośba
+  o powtórzenie; bez celu i w jeździe – osobne odpowiedzi; przykład w pomocy głosowej
+- 479 `jz/patch479.py`, `pwt/t_v479.py`: „Co nowego” (478)
+
+Regresja na 479: 2231/2231 (bez błędów); axe 4×(dzień/noc) bez naruszeń; soak: 0 błędów.
