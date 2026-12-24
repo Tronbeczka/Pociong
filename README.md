@@ -1149,3 +1149,31 @@ poprawki w następnej wersji; przejazd całej trasy (x266soak): 0 błędów. Nie
 - 479 `jz/patch479.py`, `pwt/t_v479.py`: „Co nowego” (478)
 
 Regresja na 479: 2231/2231 (bez błędów); axe 4×(dzień/noc) bez naruszeń; soak: 0 błędów.
+
+## Wersje 480–487 – dokładniejsza prognoza pociągów, pora wyjazdu omijająca pociąg, „czy zdążymy”, ostrzeżenie o spóźnieniu
+
+- 480 `jz/patch480.py`, `pwt/t_v480.py`: prognoza pociągów na trasie i „Przed nami” / pytania głosem – wszystkie pociągi z 3 godzin
+  (dotąd 8 najbliższych: na ruchliwej linii pociąg przy dalekim przejeździe był „niewidoczny” i wychodziło „brak pociągów”);
+  `xDepartures(c, n)` – tablica przejazdu nadal 8; przejazd, do którego dojedziemy po końcu rozkładu (3 h) – poza prognozą, zdanie mówi
+  „… przy N najbliższych przejazdach”, głos – „Prognoza obejmuje N najbliższych przejazdów”; „wyjazd za ok. X min omija je” tylko gdy
+  wszystkie przejazdy są w zasięgu rozkładu (dotąd fałszywe „omija je” przy pociągu na skraju rozkładu)
+- 481 `jz/patch481.py`, `pwt/t_v481.py`: zaplanowany wyjazd – „wyjazd o 7:35 (3 min później / wcześniej) omija je wg rozkładu”
+  i przycisk „Ustaw wyjazd na 7:35” (najbliższa pora: ±3, ±5, ±8, ±10, ±15, +20, +30 min; nie bliżej niż za 6 min); przy „Przyjazd
+  na godzinę” – tylko wcześniej (później to spóźnienie), bez przycisku; głosem „kiedy najlepiej wyjechać” – „Wyjazd o 7:35 je omija.”
+- 482 `jz/patch482.py`, `pwt/t_v482.py`: głos w czasie jazdy „chcę być na 8:00” – „Zdążymy – na miejscu będziemy około 7:52,
+  8 minut przed czasem.”, „Będzie na styk…”, „Nie zdążymy – …, 6 minut po czasie.”, „Jest już po 8:00. Na miejscu będziemy około …”
+  (godziny i minuty przy dużej różnicy; przyjazd jak w „ile do celu”); planer się nie otwiera; `t_v478` – nowe oczekiwanie
+- 483 `jz/patch483.py`, `pwt/t_v483.py`: „Co nowego” (480–482)
+- 484 `jz/patch484.py`, `pwt/t_v484.py`: „Enter” w polu celu (szukanie trwa) i zaraz ✕ albo „Wstecz” – wynik nie wybiera już celu
+  i nie wyznacza trasy przy schowanym planerze (dotąd zostawał podgląd trasy bez planera i bez przycisku planowania – znalezione przez
+  `x420plan.py`, ziarno 94); spóźnione podpowiedzi też się nie pokazują
+- 485 `jz/patch485.py`, `pwt/t_v485.py`: przyjazd na godzinę w czasie jazdy – „Uwaga: dojedziemy około 8:06 – 6 minut po czasie.”
+  (i krótko na ekranie) od 3 min spóźnienia, potem co kolejne 10 min, po powrocie na czas od nowa; spóźnienie znane już przy starcie
+  albo podane w odpowiedzi na „chcę być na …” – bez ostrzeżenia; godzina z „Przyjazd na godzinę” albo z polecenia w jeździe; inny cel
+  (dalej niż 1,5 km) i koniec jazdy – bez ostrzeżeń
+- 486 `jz/patch486.py`, `pwt/t_v486.py`: głos – „czy zdążymy na 8:00”, „czy zdążę na 7 30”, „czy będziemy na miejscu przed 9”,
+  „czy dojedziemy do 9:15” (dotąd „Nie rozumiem”) – jak „chcę być na …”; pytania o pociąg na przejeździe bez zmian; przykład w pomocy
+- 487 `jz/patch487.py`, `pwt/t_v487.py`: „Co nowego” (485–486)
+- `pwt/x487look.py`: zrzuty zdania z podpowiedzią pory wyjazdu i przyciskiem (320/390 px, dzień/noc, przyjazd na godzinę)
+
+Regresja na 487: 2310/2310 (bez błędów); axe 4×(dzień/noc) bez naruszeń (jedno przejściowe – pomiar w trakcie pojawiania się okna „Co nowego”; narzędzia axe czekają teraz na koniec animacji); soak: 0 błędów; małpki x420plan (ziarna 52, 94) i x379monkey (28) – po poprawce 484 bez naruszeń.

@@ -48,7 +48,7 @@ async def main():
         await fix(pg,51.1079,17.0385,30,0);await pg.evaluate("()=>{try{voiceGo.stop()}catch(e){}$('go').click()}")
         await until(pg,"()=>!!route&&!window.planPend",10000)
         sp=await say(pg,'chcę być na 8:00',1500)
-        t('w czasie jazdy – „Jesteśmy już w drodze.”',sp==['Jesteśmy już w drodze.'],sp)
+        t('w czasie jazdy – czy zdążymy (od wersji 482; dotąd „Jesteśmy już w drodze.”), planer zamknięty',len(sp)==1 and bool(re.match(r'^(Zdążymy – |Nie zdążymy – |Będzie na styk – |Jest już po )',sp[0])) and not await pg.evaluate("()=>!!window.planPend||$('arrBy').value!==''"),sp)
         t('pomoc głosowa – „Chcę być na 8:00”',await pg.evaluate("()=>VHELP.flat().includes('Chcę być na 8:00')"))
         err=[l for l in logs if 'pageerror' in l]
         t('bez błędów strony',not err,err[:3])

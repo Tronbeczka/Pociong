@@ -8,6 +8,8 @@ RUN="""async()=>{const r=await axe.run(document,{resultTypes:['violations'],rule
 APP=sys.argv[1];NIGHT='night' in sys.argv[2:]
 async def scan(pg,name,acc):
     if not await pg.evaluate("()=>!!window.axe"):await pg.add_script_tag(content=AXE)
+    try:await pg.wait_for_function("()=>document.getAnimations().every(a=>a.playState!=='running'||((a.effect&&a.effect.getTiming&&a.effect.getTiming().iterations)===Infinity))",timeout=3000)   # (wersja 487) bez pomiaru w trakcie animacji (np. pojawianie się okna)
+    except Exception:pass
     v=await pg.evaluate(RUN)
     for x in v:
         k=(x['id'],x['imp'],x['help']);acc[k]['n']+=x['n'];acc[k]['where'].add(name);acc[k]['ex']+=x['ex']
