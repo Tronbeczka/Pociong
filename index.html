@@ -2163,7 +2163,7 @@ body.night #bsub .eg.late{color:#f28b82}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 516</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 517</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -2523,7 +2523,11 @@ function barTrip(){try{barTrip0()}catch{}}
 function goalT(){   /* Wersja 511: godzina celu w czasie jazdy (ms) – z ostrzegania (ten sam cel) albo z „Przyjazd na godzinę”; null – brak */
   if(!route||window.planPend||window.planMap||window.preview||!endPt)return null;
   const g=window.arrGoal;if(g&&dist(endPt.lat,endPt.lon,g.lat,g.lon)<=1500)return g.t;
-  const v=($('arrBy')||{}).value,d=v?new Date(v):null;return d&&isFinite(d.getTime())&&d.getTime()>Date.now()?d.getTime():null}
+  return arrByT()}
+function arrByT(){   /* Wersja 517: „Przyjazd na godzinę” w czasie jazdy – tylko gdy pasuje do tej jazdy (najwyżej 3 h po przewidywanym przyjeździe); null – brak */
+  const v=($('arrBy')||{}).value,d=v?new Date(v):null;if(!d||!isFinite(d.getTime())||d.getTime()<=Date.now())return null;
+  try{if(route&&route.len>0&&d.getTime()-(Date.now()+routeRem(route)*1000)>3*3600e3)return null}catch(e){}
+  return d.getTime()}
 function goalSpan(gt,ea,txt){const e=document.createElement('span');e.className='eg '+(Math.round((gt-ea.getTime())/60000)>=-1?'ok':'late');e.textContent=txt;return e}   // 505/511: zielona – zdążymy (także na styk), czerwona – spóźnienie
 function viaAhead(R,al){   // Wersja 262: miejsce najbliższego przystanku na trasie (m od startu) – z listy przystanków (rzut na trasę), a bez niej z kroku „przystanek”
   const v=viaList&&viaList[0];
@@ -4784,8 +4788,8 @@ function arrChk(){try{
   if(!route||!endPt||!(route.len>0)||window.planPend||window.preview||window.planMap||rerouting)return;
   let g=window.arrGoal;
   if(g&&dist(endPt.lat,endPt.lon,g.lat,g.lon)>1500)g=window.arrGoal=null;   // inny cel (parking obok celu – ten sam)
-  if(!g){const v=($('arrBy')||{}).value,d=v?new Date(v):null;if(!d||!isFinite(d.getTime())||d.getTime()<=Date.now())return;
-    g=window.arrGoal={t:d.getTime(),lat:endPt.lat,lon:endPt.lon,w:null}}
+  if(!g){const at=arrByT();if(at==null)return;   // 517: tylko godzina pasująca do tej jazdy
+    g=window.arrGoal={t:at,lat:endPt.lat,lon:endPt.lon,w:null}}
   const eta=Math.round((Date.now()+routeRem(route)*1000)/60000)*60000,late=Math.round((eta-g.t)/60000);   // 494: godzina i spóźnienie z tej samej minuty
   if(g.w==null){g.w=late>=3?late:0;try{saveResume()}catch(e){}return}   // pierwsze sprawdzenie: spóźnienie znane już przy starcie nie jest ostrzeżeniem; 508: godzina do wznowienia trasy
   if(late<=0){g.w=0;return}   // znów na czas – następne spóźnienie znów ostrzeżemy
@@ -7691,7 +7695,7 @@ function voiceHelp(){
     if(route&&!window.planPend&&!window.planMap&&!window.preview){
       if(!endPt||!(route.len>0))return 'Jesteśmy już w drodze.';
       let g=window.arrGoal;if(g&&dist(endPt.lat,endPt.lon,g.lat,g.lon)>1500)g=null;
-      const gt=g?g.t:arr?arr.getTime():null;if(gt==null)return none;
+      const gt=g?g.t:arrByT();if(gt==null)return none;   // 517
       const eta=new Date(Math.round((Date.now()+routeRem(route)*1000)/60000)*60000),d=Math.round((gt-eta.getTime())/60000),at=new Date(gt);
       if(d>1)return 'Zdążymy na '+hm(at)+' – na miejscu będziemy około '+hm(eta)+', '+fm(d)+' przed czasem.';
       if(d>=-1)return 'Będzie na styk – na miejscu będziemy około '+hm(eta)+'.';
@@ -15689,7 +15693,7 @@ function saveResume(){
   if(!route||!endPt||demo||sim||window.preview||window.browse)return;
   let goal=null;try{const g=window.arrGoal;   /* Wersja 508: godzina celu – z ostrzeganiem albo z „Przyjazd na godzinę” */
     if(g&&g.t>Date.now()&&dist(endPt.lat,endPt.lon,g.lat,g.lon)<=1500)goal={t:g.t,lat:g.lat,lon:g.lon};
-    else{const v=($('arrBy')||{}).value,d=v?new Date(v):null;if(d&&isFinite(d.getTime())&&d.getTime()>Date.now())goal={t:d.getTime(),lat:endPt.lat,lon:endPt.lon}}}catch(e){}
+    else{const at=arrByT();if(at!=null)goal={t:at,lat:endPt.lat,lon:endPt.lon}}}catch(e){}   // 517
   LSput('resume',{t:Date.now(),to:{lat:endPt.lat,lon:endPt.lon,label:(F.to&&F.to.el&&F.to.el.value)||'cel'},via:(viaList||[]).slice(0,3).map(v=>({lat:v.lat,lon:v.lon})),goal});
 }
 function dropResume(){try{localStorage.removeItem('resume')}catch(e){}}
