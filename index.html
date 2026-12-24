@@ -1907,6 +1907,11 @@ body.night #pick #rxinfo .fcGo{color:#9cc6ff}
 @media (max-width:340px){#repGrid button{flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;padding:10px 6px}}
 #histbox a.wl{cursor:pointer;margin-right:14px;color:var(--u-acc);font-weight:700}
 /* ===== END Wersja 472 ===== */
+/* ===== Wersja 504 ===== */
+:is(body,body.night) #pick #more .fld button.tx{flex:none;width:40px;height:40px;min-width:40px;padding:0;margin:0 0 0 6px;display:grid;place-items:center;border-radius:50%;background:transparent;color:var(--u-ink2);box-shadow:none}
+:is(body,body.night) #pick #more .fld button.tx:active{background:var(--u-hair)}
+#pick #more .fld .tx svg,#pick #more .fld .tx .ic{width:18px;height:18px}
+/* ===== END Wersja 504 ===== */
 /* ===== Wersja 390 ===== */
 #achOpen{max-width:620px;margin-left:auto;margin-right:auto}
 @media (min-width:700px){#srchBox{right:auto;width:min(640px,100%);border-radius:0 0 28px 0}}
@@ -2130,10 +2135,10 @@ body.night #pick #rxinfo .fcGo{color:#9cc6ff}
     <div id="habit"></div><div id="chips"></div><div id="savebar"></div>
     <details id="more"><summary><span>Więcej opcji</span><small>godzina wyjazdu, unikanie dróg, paliwo</small></summary>
     <div class="lbl">Godzina wyjazdu</div>
-    <div class="fld"><span data-ic="clock"></span><input id="dep" type="datetime-local" title="Wyjazd o (puste = teraz)" aria-label="Godzina wyjazdu (puste – teraz)"></div>
+    <div class="fld"><span data-ic="clock"></span><input id="dep" type="datetime-local" title="Wyjazd o (puste = teraz)" aria-label="Godzina wyjazdu (puste – teraz)"><button id="depX" class="sec tx" type="button" aria-label="Usuń godzinę wyjazdu" data-ic="x" style="display:none"></button></div>
     <small>Wyjazd o wybranej godzinie (puste = teraz): prognoza korków i najlepsza pora wyjazdu.</small>
     <div class="lbl">Przyjazd na godzinę</div>
-    <div class="fld"><span data-ic="flag"></span><input id="arrBy" type="datetime-local" title="Przyjazd o – godzina wyjazdu policzy się sama" aria-label="Przyjazd na godzinę"></div>
+    <div class="fld"><span data-ic="flag"></span><input id="arrBy" type="datetime-local" title="Przyjazd o – godzina wyjazdu policzy się sama" aria-label="Przyjazd na godzinę"><button id="arrX" class="sec tx" type="button" aria-label="Usuń godzinę przyjazdu" data-ic="x" style="display:none"></button></div>
     <small>Chcesz być na miejscu o konkretnej godzinie? Godzina wyjazdu policzy się sama (czas jazdy i 5 min zapasu).</small>
     <div class="lbl">Unikaj</div>
     <div class="opts"><label><input type="checkbox" id="avMw"> Bez autostrad</label><label><input type="checkbox" id="avToll"> Bez dróg płatnych</label><label><input type="checkbox" id="avFer"> Bez promów</label><label><input type="checkbox" id="avX"> Mniej przejazdów kolejowych</label></div>
@@ -2151,7 +2156,7 @@ body.night #pick #rxinfo .fcGo{color:#9cc6ff}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 503</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 504</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -4188,6 +4193,7 @@ $('avX').checked=opts.x===true;
 ['avMw','avToll','avFer','avX'].forEach(id=>$(id).onchange=()=>{opts.mw=$('avMw').checked;opts.toll=$('avToll').checked;opts.fer=$('avFer').checked;opts.x=$('avX').checked;try{localStorage.setItem('opts',JSON.stringify(opts))}catch(e){}try{moreSum()}catch(e){}
   try{if(window.viaReplan)window.viaReplan()}catch(e){}});   // Wersja 409: trasa w planerze od razu z nowymi opcjami
 function moreSum(){   /* Wersja 431: „Więcej opcji” – włączone opcje widać bez rozwijania (godzina wyjazdu, unikanie dróg); bez opcji – opis */
+  try{$('depX').style.display=$('dep').value?'':'none';$('arrX').style.display=$('arrBy').value?'':'none'}catch(e){}   // Wersja 504: ✕ tylko przy wpisanej godzinie
   const sm=document.querySelector('#more summary small');if(!sm)return;const L=[];
   {const dv=$('dep').value,d=dv?new Date(dv):null;
    if(d&&isFinite(d.getTime())&&d.getTime()>Date.now()+300000){const day=x=>x.toDateString(),tm=new Date(Date.now()+864e5);   // jak planer: wyjazd co najmniej 5 min od teraz
@@ -4201,6 +4207,8 @@ $('dep').addEventListener('change',()=>{try{if($('dep').value&&$('arrBy').value)
 $('arrBy').addEventListener('change',()=>{try{if($('arrBy').value&&$('dep').value)$('dep').value=''}catch(e){}try{moreSum()}catch(e){}try{if(window.viaReplan)window.viaReplan()}catch(e){}});
 $('arrBy').addEventListener('input',()=>{try{moreSum()}catch(e){}});
 $('dep').addEventListener('input',()=>{try{moreSum()}catch(e){}});$('dep').addEventListener('change',()=>{try{moreSum()}catch(e){}});   // Wersja 431
+[['depX','dep'],['arrX','arrBy']].forEach(([b,f])=>{$(b).onclick=()=>{const e=$(f);e.value='';e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}));   /* Wersja 504: ✕ – bez godziny, trasa od nowa */
+  try{$('more').querySelector('summary').focus({preventScroll:true})}catch(x){}}});   // przycisk znika – fokus na „Więcej opcji” (nie na polu: w niektórych telefonach otwierałoby wybór daty)
 try{moreSum()}catch(e){}   // Wersja 409: i z nową godziną wyjazdu
 // Wersja 238: powód braku danych o ruchu po polsku (dotąd surowy tekst: „Failed to fetch”, „TomTom HTTP 429”)
 function ttErrTxt(m){
