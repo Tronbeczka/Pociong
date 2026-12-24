@@ -2151,7 +2151,7 @@ body.night #pick #rxinfo .fcGo{color:#9cc6ff}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 492</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 493</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -5010,6 +5010,8 @@ function rxTrainShow(R,H){   /* Wersja 454: lista przejazdów – „możliwy po
     else if(w){w.remove();b.classList.remove('xtr')}
     rxLbl(b)})}
 function rxRefresh(){   // Wersja 453: godziny przejazdów na liście (wyjazd „teraz”) – co 30 s i po otwarciu planera
+  if(route&&window.planPend&&planRoute.dt instanceof Date&&planRoute.dt.getTime()<Date.now()-60000){   /* Wersja 493: godzina wyjazdu z planu minęła – trasa i prognoza od teraz (raz) */
+    if(!rxRefresh.rp){rxRefresh.rp=1;Promise.resolve().then(()=>planKeep()).catch(()=>{}).then(()=>{rxRefresh.rp=0})}return}
   if(!route||planRoute.dt instanceof Date)return;
   document.querySelectorAll('#rxList .xt[data-al]').forEach(e=>{const t=xEtaTxt(route,+e.dataset.al);if(e.textContent===t)return;e.textContent=t;const b=e.closest('.rxr');if(b)rxLbl(b)});
   if(typeof route.fcRun==='function')route.fcRun()}   // Wersja 454: prognoza pociągów (zdanie nad listą i „możliwy pociąg” na liście) od nowa
@@ -7254,7 +7256,7 @@ function viaRoad(r){
 }
 // Wersja 411: godzina przyjazdu na kartach tras (od wybranej godziny wyjazdu albo od teraz) – odświeżana co 30 s przy otwartym planerze
 function altArr(dur){return new Date((planRoute.dt instanceof Date?planRoute.dt.getTime():Date.now())+dur*1000).toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'})}
-setInterval(()=>{try{if($('pick').style.display==='none'||planRoute.dt instanceof Date)return;
+setInterval(()=>{try{if($('pick').style.display==='none')return;if(planRoute.dt instanceof Date){rxRefresh();return}   /* 493: zaplanowany wyjazd – tylko czy jego godzina nie minęła */
   document.querySelectorAll('#altlist .arr[data-dur]').forEach(e=>{const t='przyjazd '+altArr(+e.dataset.dur);if(e.textContent!==t)e.textContent=t});rxRefresh()}catch(e){}},30000);   // Wersja 453: godziny przejazdów
 function renderAlts(){try{pkMapUpd()}catch(e){}
   const box=$('altlist');if(!box)return;box.innerHTML='';
