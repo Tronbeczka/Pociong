@@ -2167,7 +2167,7 @@ body.night #bsub .eg.late{color:#f28b82}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 536</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 537</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -4856,6 +4856,8 @@ $('closeNav').onclick=()=>{
 // ================= Rozszerzenia: objazd, statystyki, historia, udostępnianie, oszczędzanie baterii, log jazdy =================
 const LSget=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v}catch(e){return d}};
 const LSput=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const parkGet=()=>{const P=LSget('park',null);return P&&window.okPt&&window.okPt(P)?P:null};   /* 537: miejsce parkowania – tylko poprawne */
+const histGet=()=>{const a=LSget('hist',[]);return Array.isArray(a)?a.filter(x=>x&&typeof x==='object'&&!Array.isArray(x)):[]};   /* Wersja 537: historia bez błędnych wpisów */
 
 // ================= v123: tryb właściciela – opcje tylko dla właściciela aplikacji (kod → PBKDF2, w pliku jest tylko skrót) =================
 const OWN_SALT='664e74bc456ddabba2f300d50389b4eb',OWN_ITER=250000,OWN_HASH='4bd7dbd571c39812495ab06d54819b7a033ce62b3e666d21f8c5d0c1575e154b',OWN_TTL=30*864e5;
@@ -5153,7 +5155,7 @@ function finishTrip(){
     const gt=(()=>{try{return goalT()}catch(e){return null}})(),gl=gt!=null?Math.round((Date.now()-gt)/60000):null;   // Wersja 515: godzina celu – spóźnienie (min; ujemne – przed czasem)
     showReport(trip,dur);
     try{const X=LSget('xwait',{});for(const id in trip.xwm){const o=trip.xwm[id],q=X[id]||(X[id]={n:0,s:0,lat:o.lat,lon:o.lon});if(o.s>=5){q.n++;q.s+=o.s}}LSput('xwait',X)}catch(e){}
-    const h=LSget('hist',[]);h.unshift({t:trip.t0,to:trip.to,km:+trip.km.toFixed(1),min:Math.round(dur/60),est:Math.round(trip.est/60),x:trip.xs?trip.xs.size:0,xw:Math.round(trip.xw||0),lat:trip.b?+(+trip.b.lat).toFixed(5):undefined,lon:trip.b?+(+trip.b.lon).toFixed(5):undefined});/* Wersja 437: przejazdy kolejowe i czekanie; 441: położenie celu */if(gt!=null){h[0].g=gt;h[0].gl=gl}/* 515 */LSput('hist',h.slice(0,40));
+    const h=histGet();h.unshift({t:trip.t0,to:trip.to,km:+trip.km.toFixed(1),min:Math.round(dur/60),est:Math.round(trip.est/60),x:trip.xs?trip.xs.size:0,xw:Math.round(trip.xw||0),lat:trip.b?+(+trip.b.lat).toFixed(5):undefined,lon:trip.b?+(+trip.b.lon).toFixed(5):undefined});/* Wersja 437: przejazdy kolejowe i czekanie; 441: położenie celu */if(gt!=null){h[0].g=gt;h[0].gl=gl}/* 515 */LSput('hist',h.slice(0,40));
     const ty=LSget('typ',{}),k=tkeyOf(trip.a,trip.b),o=ty[k];
     if(o&&o.n>=1){const d=Math.round((o.avg-dur)/60);if(Math.abs(d)>=2)out=' · '+Math.abs(d)+' min '+(d>0?'szybciej':'wolniej')+' niż zwykle'}
     ty[k]=o?{n:o.n+1,avg:(o.avg*o.n+dur)/(o.n+1)}:{n:1,avg:dur};LSput('typ',ty);
@@ -5163,7 +5165,7 @@ function finishTrip(){
 }
 $('hist').onclick=()=>{
   closeSettings();   // Wersja 237: panel leżał pod ustawieniami – nic nie było widać
-  const h=LSget('hist',[]),b=$('histbox');
+  const h=histGet(),b=$('histbox');   /* 537 */
   b.innerHTML='<h3>Historia przejazdów</h3>';
   if(!h.length)b.innerHTML+='<p>Brak zapisanych przejazdów. Pojawią się po dojechaniu do celu.</p>';
   h.forEach(x=>{const d=document.createElement('div');d.className='it';
@@ -7451,7 +7453,7 @@ function saveParking(){
 }
 $('parkSave').onclick=saveParking;
 $('parkShow').onclick=()=>{
-  const P=LSget('park',null);if(!P){note('Nie zapisano jeszcze miejsca parkowania','Po zaparkowaniu dotknij „Zapamiętaj miejsce parkowania” albo powiedz „zapamiętaj parking”.');return}
+  const P=parkGet();if(!P){note('Nie zapisano jeszcze miejsca parkowania','Po zaparkowaniu dotknij „Zapamiętaj miejsce parkowania” albo powiedz „zapamiętaj parking”.');return}
   closeSettings();enterBrowse({title:'Zaparkowane auto',sub:'',label:'Zaparkowane auto',lat:P.lat,lon:P.lon});
 };
 $('brwGo').onclick=()=>{
@@ -7475,7 +7477,7 @@ function favPl(){   // Wersja 436: „Dom” i „Praca” na górze listy miejs
 {
   const o=renderFavs;
   renderFavs=function(){
-    o();try{favPl()}catch(e){}const P=LSget('park',null);if(!P)return;   // Wersja 436: dom i praca (zaparkowane auto – nad nimi)
+    o();try{favPl()}catch(e){}const P=parkGet();if(!P)return;   // Wersja 436: dom i praca (zaparkowane auto – nad nimi)
     const b=$('srchFavs'),d=document.createElement('div'),sp=document.createElement('span');
     sp.className='pkCar';sp.textContent='Zaparkowane auto · '+new Date(P.t).toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'});   // Wersja 385: ikona „P” zamiast znaku 🅿️
     sp.onclick=()=>{$('srchBox').style.display='none';enterBrowse({title:'Zaparkowane auto',sub:'',label:'Zaparkowane auto',lat:P.lat,lon:P.lon})};
@@ -7858,7 +7860,7 @@ function voiceHelp(){
       reply('Prowadzę do '+nm);tripFresh();pickDest({label:pl.label,lat:pl.lat,lon:pl.lon});
       let ok=false;try{ok=await planRoute()}catch(e){}reply(ok?'Trasa do '+nm+' gotowa':'Nie udało się wyznaczyć trasy.');if(ok)voiceGo();   // Wersja 325: rusza sama po 8 s   // Wersja 312: także gdy planer zwróci błąd (dotąd cisza)
     }else if(/^(?:(?:jedź|jedz|prowadź|prowadz|nawiguj|zawieź|zawiez|zaprowadź|zaprowadz|zabierz)\s+(?:mnie\s+)?|jak\s+(?:dojechać|dojechac|dojadę|dojade|dotrzeć|dotrzec)\s+|(?:chcę|chce)\s+(?:jechać|jechac|pojechać|pojechac|dojechać|dojechac|wrócić|wrocic)\s+|(?:wyznacz|pokaż|pokaz)\s+(?:mi\s+)?(?:trasę|trase|drogę|droge)\s+|(?:trasa|droga|nawigacja)\s+|(?:wracam|wracamy)\s+)do\s+(?:mojego\s+|zaparkowanego\s+)?(?:auta|samochodu)$|gdzie\s+(?:jest\s+|stoi\s+)?(?:moje\s+|mój\s+|moj\s+)?(?:auto|samochód|samochod)\b|gdzie\s+zaparkował|gdzie\s+zaparkowal|znajdź\s+(?:moje\s+|mój\s+)?(?:auto|samochód)|znajdz\s+(?:moje\s+|moj\s+)?(?:auto|samochod)|zaparkowan\S*\s+(?:auto|samochód|samochod)\b|^(?:moje|mój|moj)\s+(?:auto|samochód|samochod)$/.test(t)){   // Wersja 310: zaparkowane auto („prowadź do auta” szukało dotąd miejsca o nazwie „auta”)
-      const P=LSget('park',null),p=last;if(!P){reply('Brak zapisanego miejsca parkowania. Po zaparkowaniu powiedz „zapamiętaj parking”.')}
+      const P=parkGet(),p=last;if(!P){reply('Brak zapisanego miejsca parkowania. Po zaparkowaniu powiedz „zapamiętaj parking”.')}
       else if(route&&!window.preview){reply(p?'Zaparkowane auto jest '+sayDist(dist(p.lat,p.lon,P.lat,P.lon))+' stąd.':'Zaparkowane auto pokażę po zakończeniu trasy.')}   // w czasie jazdy tylko odległość: podgląd miejsca kończy trasę
       else{reply('Pokazuję zaparkowane auto');enterBrowse({title:'Zaparkowane auto',sub:'',label:'Zaparkowane auto',lat:P.lat,lon:P.lon})}
     }else if((m=t.match(/^(?:(?:jedź|jedz|prowadź|prowadz|nawiguj|zawieź|zawiez|zaprowadź|zaprowadz|zabierz)\s+(?:mnie\s+)?|jak\s+(?:dojechać|dojechac|dojadę|dojade|dotrzeć|dotrzec)\s+|(?:chcę|chce)\s+(?:jechać|jechac|pojechać|pojechac|dojechać|dojechac|wrócić|wrocic)\s+|(?:wyznacz|pokaż|pokaz)\s+(?:mi\s+)?(?:trasę|trase|drogę|droge)\s+|(?:trasa|droga|nawigacja)\s+|(?:wracam|wracamy)\s+)(?:do|na)\s+(?:(?:najbliższ|najblizsz|jakiejś|jakiejs|jakiegoś|jakiegos|jakiś|jakis)\S*\s+)?(stacj\S*(?:\s+(?:paliw|benzynow\S*|ładowania|ladowania))?|cpn|ładowark\S*|ladowark\S*|parking\S*|mop\S*)$/))){   // Wersja 310: „jedź do najbliższej stacji paliw” – od razu (dotąd adres „najbliższej stacji paliw” w wyszukiwarce)
@@ -7951,7 +7953,7 @@ function voiceHelp(){
       {const et=$('evToast');if(et)et.style.display='none'}
       reply('Wznawiam trasę do: '+String(R.to.label||'celu').split(',')[0]);try{await resumeTrip(R)}catch(e){}
     }else if(/^(?:(?:pokaż|pokaz|otwórz|otworz)\s+)?(?:historię|historie|historia)(?:\s+(?:przejazdów|przejazdow|jazd|tras|podróży|podrozy))?$/.test(t)){   /* 528: historia przejazdów */
-      const n=(LSget('hist',[])||[]).length;$('hist').click();reply(n?'Historia przejazdów':'Historia przejazdów jest pusta – pojawi się po dojechaniu do celu.')
+      const n=histGet().length;$('hist').click();reply(n?'Historia przejazdów':'Historia przejazdów jest pusta – pojawi się po dojechaniu do celu.')
     }else if(/^ile (?:dziś|dzis|dzisiaj)(?: już| juz)? (?:przejecha\S*|zrobili\S*|zrobi\S*)$|^ile (?:już |juz )?przejecha\S*(?: dziś| dzis| dzisiaj| w tym tygodniu| razem| łącznie| lacznie| w sumie)?$|^ile (?:kilometrów|kilometrow|km) (?:dziś|dzis|dzisiaj|w tym tygodniu|razem|łącznie|lacznie|w sumie|przejecha\S*)$|^(?:moje |moja )?(?:statystyki|przebieg)(?: jazdy| jazd| dzisiaj| dziś| dzis)?$/.test(t)){reply(kmV())   /* Wersja 530 */
     }else if(/^(?:(?:pokaż|pokaz|otwórz|otworz|moje)\s+)?(?:osiągnięcia|osiagniecia|nagrody|odznaki)$/.test(t)){$('achOpen').click();reply('Osiągnięcia')   /* 530 */
     }else if(/^((otwórz|otworz|pokaż|pokaz)\s+)?ustawienia$/.test(t)){openSettings();reply('Ustawienia')   // Wersja 404
@@ -15755,7 +15757,7 @@ function shareParse(ti,tx,ur){   // {pt, label, q}: punkt (jeśli są współrz�
     }
     if(g==='szukaj'){$('srchfab').onclick();return}
     if(g==='auto'){
-      const P=LSget('park',null);
+      const P=parkGet();
       if(!P){evToast('🅿️ Brak zapisanego parkowania','Po dojechaniu do celu aplikacja pyta, czy zapisać miejsce parkowania. Można też powiedzieć „zapamiętaj parking”.',null,10000);return}
       enterBrowse({title:'Zaparkowane auto',sub:'',label:'Zaparkowane auto',lat:P.lat,lon:P.lon});
     }
@@ -15925,7 +15927,7 @@ function chRender(){
     h+='<div class="chIt'+(ok?' ok':'')+'"><i aria-hidden="true"></i><span><b>'+q.t+'</b><em style="--p:'+pr.toFixed(3)+'"></em></span><small>'+(ok?'zaliczone':(Number.isInteger(q.v)&&q.v<10?Math.floor(v):pl1(v))+' / '+q.v+(q.u||''))+'</small></div>'}
   h+='<details class="chWk"><summary>Podsumowanie tygodnia</summary><div>Ostatnie 7 dni: <b>'+a.km.toFixed(1).replace('.',',')+' km</b> w '+a.days+' '+(a.days===1?'dzień':'dni')
    +'<br>Mijane przejazdy kolejowe: <b>'+a.x+'</b> · czekanie przed przejazdem: <b>'+a.xw+'</b> · zobaczone pociągi: <b>'+a.tr+'</b>'
-   +(()=>{try{const H=LSget('hist',[]).filter(x=>x&&x.g!=null&&isFinite(x.gl)&&Date.now()-x.t<7*864e5),ok=H.filter(x=>x.gl<=1).length;   /* Wersja 519: przyjazdy z godziną celu */
+   +(()=>{try{const H=histGet().filter(x=>x&&x.g!=null&&isFinite(x.gl)&&Date.now()-x.t<7*864e5),ok=H.filter(x=>x.gl<=1).length;   /* Wersja 519: przyjazdy z godziną celu */
      return H.length?'<br>Przyjazdy na godzinę: <b>'+ok+' z '+H.length+'</b> na czas':''}catch(e){return ''}})()
    +'<br><small>'+(b.km<0.1?'Tydzień wcześniej nie było jazdy z aplikacją.':'W porównaniu z poprzednim tygodniem: '+(dk>=0?'+':'')+dk.toFixed(1).replace('.',',')+' km.')+'</small></div></details>';
   el.innerHTML=h;
@@ -16675,7 +16677,7 @@ function ortoLeaf(){   // tryb kafelków (Leaflet): zdjęcia nad mapą OSM (poza
     $('mpHome').querySelector('.val').textContent=places.home?short(places.home.label):'nie zapisano';
     $('mpWork').querySelector('.val').textContent=places.work?short(places.work.label):'nie zapisano';
     const n=(places.recent||[]).length;$('mpRec').querySelector('.val').textContent=n?String(n):'brak';
-    {const h=LSget('hist',[]),k=Array.isArray(h)?h.length:0;$('mpHist').querySelector('.val').textContent=k?String(k):'brak'}   // Wersja 439
+    {const h=histGet(),k=h.length;$('mpHist').querySelector('.val').textContent=k?String(k):'brak'}   // Wersja 439
   };
   upd();window.mpUpd=upd;
   new MutationObserver(upd).observe($('settings'),{attributes:true,attributeFilter:['class','data-cat']});
@@ -16692,7 +16694,7 @@ function ortoLeaf(){   // tryb kafelków (Leaflet): zdjęcia nad mapą OSM (poza
     places.recent=[];savePlaces();try{renderChips()}catch(e){}try{renderRec()}catch(e){}upd();note('Wyczyszczono ostatnie cele');
   };
   $('mpHist').onclick=async()=>{   // Wersja 439: historia przejazdów
-    const h=LSget('hist',[]),n=Array.isArray(h)?h.length:0;if(!n){note('Historia przejazdów jest pusta');return}
+    const h=histGet(),n=h.length;if(!n){note('Historia przejazdów jest pusta');return}
     if(!await dlg({ic:'x',warn:true,title:'Wyczyścić historię przejazdów?',text:plF(n,'Zniknie','Znikną','Zniknie')+' '+plN(n,'zapisana podróż','zapisane podróże','zapisanych podróży')+' (cele, godziny, czasy jazdy). Ulubione miejsca i ostatnie cele zostaną.',ok:'Wyczyść',no:'Anuluj'}))return;
     LSput('hist',[]);try{const b=$('histbox');if(b&&b.style.display==='block')b.style.display='none'}catch(e){}upd();note('Wyczyszczono historię przejazdów');
   };
