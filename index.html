@@ -2151,7 +2151,7 @@ body.night #pick #rxinfo .fcGo{color:#9cc6ff}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 480</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 481</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -5013,8 +5013,8 @@ function rxListUpd(){   /* Wersja 428: lista przejazdów kolejowych na wybranej 
     b.dataset.l1=ty+', '+d+' od startu';b.dataset.l2=(tr?', '+tr:'')+(of?', bywa zamknięty o tej porze':'')+' – najbliższe pociągi';b._c=c;rxLbl(b);
     b.onclick=()=>{try{showBoard(c,{R,al})}catch(e){}};W.append(b)}   // Wersja 456: tablica wie, kiedy tu będziemy
   D.append(W);box.append(D);rxTrainShow(R,R.fcHit)}
-function fcGoBtn(box,sh){   /* Wersja 461: „Ustaw wyjazd na 15:23” – wyjazd później omija pociągi przy przejazdach (wg rozkładu); trasa i prognoza od nowa */
-  const at=new Date(Math.round((Date.now()+sh*1000)/60000)*60000),hm=at.toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'});
+function fcGoBtn(box,sh,abs){   /* Wersja 481: abs – godzina wyjazdu (s) przy zaplanowanym wyjeździe */   /* Wersja 461: „Ustaw wyjazd na 15:23” – wyjazd później omija pociągi przy przejazdach (wg rozkładu); trasa i prognoza od nowa */
+  const at=new Date(Math.round((abs?abs*1000:Date.now()+sh*1000)/60000)*60000),hm=at.toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'});
   const b=document.createElement('button');b.type='button';b.className='sec fcGo';b.textContent='Ustaw wyjazd na '+hm;
   b.onclick=()=>{try{const e=$('dep'),p=n=>String(n).padStart(2,'0');e.value=at.getFullYear()+'-'+p(at.getMonth()+1)+'-'+p(at.getDate())+'T'+p(at.getHours())+':'+p(at.getMinutes());
     e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))}catch(e){}};
@@ -5044,7 +5044,7 @@ async function loadRouteCrossings(R,when){
       if(best)t+=' · mniej zamknięć będzie ok. '+new Date(Date.now()+best*3600000).getHours()+':00';
     }
     box.textContent=t;try{rxListUpd()}catch(e){}   // Wersja 428
-    const fc=()=>routeForecast(R,xs,when).then(q=>{if(route!==R)return;box.textContent=q?t+' · '+q:t;if(!q)R.fcHit=null;rxTrainShow(R,R.fcHit);pmBanSet();if(q&&!when&&R.fcShift>=480&&!(($('arrBy')||{}).value))fcGoBtn(box,R.fcShift)}).catch(()=>{});   /* 471: przy „Przyjazd na godzinę” – bez przesuwania wyjazdu */   /* przycisk od 8 min – wyjazd bliżej niż za 5 min planer i tak liczy jako „teraz” */R.fcRun=fc;   // Wersja 454: także lista przejazdów; od nowa co 30 s
+    const fc=()=>routeForecast(R,xs,when).then(q=>{if(route!==R)return;box.textContent=q?t+' · '+q:t;if(!q)R.fcHit=null;rxTrainShow(R,R.fcHit);pmBanSet();if(q&&!when&&R.fcShift>=480&&!(($('arrBy')||{}).value))fcGoBtn(box,R.fcShift);if(q&&when&&R.fcShiftAt&&!(($('arrBy')||{}).value))fcGoBtn(box,0,R.fcShiftAt)}).catch(()=>{});   /* 471: przy „Przyjazd na godzinę” – bez przesuwania wyjazdu */   /* przycisk od 8 min – wyjazd bliżej niż za 5 min planer i tak liczy jako „teraz” */R.fcRun=fc;   // Wersja 454: także lista przejazdów; od nowa co 30 s
     fc();if(!gtfs)setTimeout(fc,9000);   // rozkład jazdy może jeszcze się wczytywać
   }catch(e){}
 }
@@ -7648,7 +7648,7 @@ function voiceHelp(){
     if(!R.fcHit)return 'Sprawdzam jeszcze rozkład pociągów.';
     const k=R.fcHit.size;
     if(!k)return (dt?o+'na przejazdach nie powinno być pociągów pasażerskich.':'Według rozkładu teraz na przejazdach na trasie nie powinno być pociągów pasażerskich.')+(R.fcCut?' Prognoza obejmuje '+(R.fcCut===1?'najbliższy przejazd':plN(R.fcCut,'najbliższy przejazd','najbliższe przejazdy','najbliższych przejazdów'))+' na trasie.':'');   /* Wersja 480 */
-    return o+'możliwy pociąg przy '+(k===1?'jednym przejeździe':(['','','dwóch','trzech','czterech','pięciu','sześciu','siedmiu','ośmiu','dziewięciu','dziesięciu'][k]||k)+' przejazdach')+'.'+(!dt&&R.fcShift?' Wyjazd za około '+Math.round(R.fcShift/60)+' minut je omija.':'')}
+    return o+'możliwy pociąg przy '+(k===1?'jednym przejeździe':(['','','dwóch','trzech','czterech','pięciu','sześciu','siedmiu','ośmiu','dziewięciu','dziesięciu'][k]||k)+' przejazdach')+'.'+(!dt&&R.fcShift?' Wyjazd za około '+Math.round(R.fcShift/60)+' minut je omija.':'')+(dt&&R.fcShiftAt?' Wyjazd o '+new Date(R.fcShiftAt*1000).toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'})+' je omija.':'')}   // 481
   function xWaitV(full){   /* Wersja 455: najbliższy przejazd na trasie przed nami – za ile i o której tam będziemy; według rozkładu (jak na liście „Przed nami”)
      możliwe czekanie na pociąg; full – pytanie „czy będę czekać”: zawsze odpowiedź o pociągu */
     const hh=x=>new Date(x*1000).toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'});
@@ -15609,11 +15609,16 @@ async function routeForecast(R,xs,when){
   if(!dl.length)return '';
   const cut=dl.length<rows.length?dl.length:0,inH=sh=>dl.every(r=>eta(r,sh)<=H);R.fcCut=cut;
   const hit=sh=>{const out=[];for(const r of dl){const d=r.L.find(q=>Math.abs(q.t-eta(r,sh))<75);if(d)out.push({r,d})}return out};
-  const h0=hit(0);R.fcHit=new Map(h0.map(o=>[o.r.x,o.d]));R.fcShift=null;   // Wersja 454: dla listy przejazdów; 461: przesunięcie wyjazdu
+  const h0=hit(0);R.fcHit=new Map(h0.map(o=>[o.r.x,o.d]));R.fcShift=null;R.fcShiftAt=null;   // Wersja 454: dla listy przejazdów; 461: przesunięcie wyjazdu
   if(!h0.length)return 'prognoza wg rozkładu: brak pociągów w Twoim czasie przejazdu'+(cut?' przy '+(cut===1?'najbliższym przejeździe':cut+' najbliższych przejazdach'):'')+' (orientacyjnie)';
   const f=h0[0],tm=new Date(f.d.t*1000).toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'});
   let t='🚆 możliwy pociąg przy '+h0.length+' '+(h0.length===1?'przejeździe':'przejazdach')+' (pierwszy za '+fmtKm(f.r.al)+', ok. '+tm+')';
   if(!when)for(const sh of [180,300,480,600,900,1200,1800])if(inH(sh)&&!hit(sh).length){t+=' · wyjazd za ok. '+Math.round(sh/60)+' min omija je wg rozkładu';R.fcShift=sh;break}
+  if(when){   /* Wersja 481: zaplanowany wyjazd – najbliższa inna pora (wcześniej albo później), która omija pociągi; przy „Przyjazd na godzinę” tylko wcześniej
+     (później to spóźnienie); nie bliżej niż za 6 min – bliższy wyjazd planer liczy jako „teraz” */
+    const ar=!!(($('arrBy')||{}).value),S=ar?[-180,-300,-480,-600,-900]:[180,-180,300,-300,480,-480,600,-600,900,-900,1200,1800];
+    for(const sh of S)if(dep+sh>=now+360&&inH(sh)&&!hit(sh).length){
+      t+=' · wyjazd o '+new Date((dep+sh)*1000).toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'})+' ('+Math.round(Math.abs(sh)/60)+' min '+(sh<0?'wcześniej':'później')+') omija je wg rozkładu';R.fcShiftAt=dep+sh;break}}
   return t;
 }
 
