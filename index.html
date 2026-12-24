@@ -2163,7 +2163,7 @@ body.night #bsub .eg.late{color:#f28b82}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 517</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 518</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -3714,7 +3714,9 @@ function arriveSay(){
   const k='n'+((route.steps&&route.steps.length)||1)+'z';
   if(clips.arrive&&$('voice').checked&&!voiceMuted&&!navOff()){spoken[k]=Date.now();if(navigator.vibrate)try{navigator.vibrate([120])}catch(e){}if(playClip('arrive',volNav))return}
   const st=route.steps||[],sd=arrSide(st[st.length-1]);   // Wersja 265
-  say(k,'Dojechaliśmy do celu'+(sd?'. Cel jest '+sd+'.':''),[120],'Jesteśmy na miejscu'+(sd?', cel '+sd.replace(' stronie',''):''));
+  let gs='';try{const gt=goalT();if(gt!=null){const d=Math.round((Date.now()-gt)/60000),mw=k=>k===1?'minutę':plN(k,'minutę','minuty','minut');   /* Wersja 518: godzina celu */
+    gs=d>1?' – '+mw(d)+' po czasie':d<-1?' – '+mw(-d)+' przed czasem':' – na czas'}}catch(e){}
+  say(k,'Dojechaliśmy do celu'+gs+(sd?'. Cel jest '+sd+'.':gs?'.':''),[120],'Jesteśmy na miejscu'+gs+(sd?', cel '+sd.replace(' stronie',''):''));
 }
 // ---- Wersja 250: nazwa i numer drogi, po której jedziemy – tabliczka nad paskiem dolnym (jak w Mapach Google, Waze i Yanosiku) ----
 // Na trasie: droga bieżącego odcinka trasy (nazwa i numer z serwera tras). Bez trasy albo poza nią: najbliższa droga zgodna z kierunkiem jazdy
