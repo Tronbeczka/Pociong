@@ -2163,7 +2163,7 @@ body.night #bsub .eg.late{color:#f28b82}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 528</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 529</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -7675,6 +7675,16 @@ function voiceHelp(){
   const MIC_ERR={'no-speech':'Nie słychać polecenia. Dotknij mikrofonu i powiedz je jeszcze raz.','audio-capture':'Mikrofon jest niedostępny – może używa go inna aplikacja.',
     'not-allowed':'Brak zgody na mikrofon. Zezwól na mikrofon w ustawieniach przeglądarki.','service-not-allowed':'Brak zgody na mikrofon. Zezwól na mikrofon w ustawieniach przeglądarki.',
     network:'Rozpoznawanie mowy wymaga internetu.','language-not-supported':'Ta przeglądarka nie rozpoznaje mowy po polsku.'};
+  function sunV(rise){   /* Wersja 529: najbliższy zachód (rise – wschód) Słońca w miejscu auta; −0,833° – górny brzeg tarczy z załamaniem światła */
+    const p=(typeof gpsOk!=='undefined'&&gpsOk)||last;if(!p)return 'Nie mam jeszcze pozycji GPS.';
+    const h0=-.833,now=Date.now(),el=ms=>sunElev(p.lat,p.lon,ms),up=el(now)>h0;
+    const nx=w=>{let pv=el(now);for(let k=1;k<=48*60;k++){const ms=now+k*60000,e=el(ms);if(w?pv<=h0&&e>h0:pv>h0&&e<=h0)return ms;pv=e}return null};
+    const n=new Date(),tm=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1),
+      at=ms=>{const d=new Date(ms);return (d.toDateString()===n.toDateString()?'':d.toDateString()===tm.toDateString()?'jutro ':d.toLocaleDateString('pl-PL',{day:'numeric',month:'long'})+' ')+'o '+d.toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'})},
+      za=ms=>{const k=Math.round((ms-now)/60000),h=Math.floor(k/60),m=k%60;return k<1?'':' – za '+(h?(h===1?'godzinę':plN(h,'godzinę','godziny','godzin'))+(m?' i ':''):'')+(m?(m===1?'minutę':plN(m,'minutę','minuty','minut')):'')};
+    const S=nx(false),R=nx(true);if(!S||!R)return 'Nie umiem teraz policzyć godziny wschodu i zachodu Słońca.';
+    if(rise)return up?'Słońce już wzeszło. Zachód słońca '+at(S)+za(S)+'.':'Wschód słońca '+at(R)+'.';
+    return up?'Zachód słońca '+at(S)+za(S)+'.':'Słońce już zaszło. Wschód słońca '+at(R)+'.'}
   function backV(){const r=window.backClose&&window.backClose();return typeof r==='string'?r:r?'Zamknięte':'Nie ma otwartego okna'}   // Wersja 425: „wstecz”, „wróć”
   function xOptVoice(on){   // Wersja 432: „omijaj przejazdy kolejowe” – opcja „Mniej przejazdów kolejowych” głosem (jak pole w planerze)
     const el=$('avX'),same=(opts.x===true)===on;if(el&&el.checked!==on){el.checked=on;try{el.onchange()}catch(e){}}
@@ -7907,6 +7917,8 @@ function voiceHelp(){
       if(route&&window.preview&&!window.browse){reply('To podgląd trasy z wybranego startu. Żeby jechać, ustaw start: Twoja lokalizacja.');return}
       if(route&&vis&&!window.browse){if(voiceGo.stop)voiceGo.stop();P.style.display='none';exitPreview(true);startGps(false);reply('Ruszamy.');return}
       reply(route&&!window.browse?'Prowadzę.':'Dokąd jedziemy? Powiedz na przykład „jedź do domu” albo nazwę miejsca.')
+    }else if(/(zach(?:ód|od)\S* (?:słońca|slonca)|(?:zajdzie|zachodzi) (?:słońce|slonce)|ściemni|sciemni|(?:robi|zrobi) (?:się|sie) ciemno|(?:będzie|bedzie) ciemno|zmrok|zmierzch|ile (?:jeszcze )?(?:będzie|bedzie) jasno|do (?:której|ktorej) (?:jest |będzie |bedzie )?jasno)/.test(t)){reply(sunV(false))   /* Wersja 529 */
+    }else if(/(wsch(?:ód|od)\S* (?:słońca|slonca)|(?:wzejdzie|wschodzi) (?:słońce|slonce)|rozjaśni|rozjasni|(?:robi|zrobi) (?:się|sie) jasno|(?:będzie|bedzie) jasno|^(?:o (?:której|ktorej) |kiedy )?(?:świt|swit)$)/.test(t)){reply(sunV(true))   /* 529 */
     }else if(/^(?:wznów|wznow)(?:\s+(?:trasę|trase|nawigację|nawigacje|nawigacja|prowadzenie|jazdę|jazde|podróż|podroz))?$/.test(t)){   /* Wersja 528: wznowienie przerwanej trasy głosem */
       if(route&&!window.preview&&!window.browse&&!window.planPend&&!window.planMap){reply('Trasa jest już wyznaczona.');return}
       const R=LSget('resume',null);
