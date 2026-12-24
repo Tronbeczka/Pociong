@@ -2163,7 +2163,7 @@ body.night #bsub .eg.late{color:#f28b82}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 509</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 510</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -4572,7 +4572,7 @@ function slTolls(R){   // [{al, name}] – punkty poboru opłat (bramki jednego 
 }
 function slArrUpd(a,xal){   // Wersja 290: przyjazd do celu / przystanku – tak samo jak na pasku dolnym (pełne minuty od teraz)
   const al=route.along||0,mins=Math.max(1,Math.round(Math.max(0,routeT(route,xal)-routeT(route,al))/60));
-  a.S.textContent='przyjazd ok. '+new Date(Date.now()+mins*60000).toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'});
+  a.S.textContent='przyjazd ok. '+hmR(Date.now()+Math.max(0,routeT(route,xal)-routeT(route,al))*1000);   // Wersja 510: jak dolny pasek (zaokrąglona do minuty)
 }
 function slXUpd(x,xal){const f=slXInfo(x.c,xal);x.S.textContent=x.kt+(f.eta?' · '+f.eta:'')+(x.of?' · bywa zamknięty o tej porze':'');x.W.textContent=f.w;x.W.style.display=f.w?'':'none'}
 function stepListOpen(){
@@ -5164,7 +5164,7 @@ $('share').onclick=async()=>{
   $('menu').classList.remove('open');
   if(!route||!endPt){note('Najpierw wyznacz trasę','Dotknij przycisku „Wyznacz trasę” na mapie i wybierz cel.');return}
   const mins=Math.max(1,Math.round(routeRem(route)/60));
-  const eta=new Date(Date.now()+mins*60000).toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'});
+  const eta=hmR(Date.now()+routeRem(route)*1000);   // Wersja 510: jak dolny pasek
   const txt='Jadę do: '+(F.to.el.value||'celu')+'. Przyjazd ok. '+eta+' (za '+fmtMin(mins)+'). Cel: https://www.google.com/maps/dir/?api=1&destination='+endPt.lat+','+endPt.lon;
   try{if(navigator.share){await navigator.share({text:txt});return}}catch(e){if(e.name==='AbortError')return}
   try{await navigator.clipboard.writeText(txt);note('Skopiowano do schowka',txt)}catch(e){dlg({ic:'copy',title:'Skopiuj wiadomość',input:txt,ro:true,ok:'Gotowe',no:false})}
@@ -7176,7 +7176,7 @@ $('sharePos').onclick=async()=>{
   const c=last;if(!c){note('Brak pozycji GPS','Włącz lokalizację w telefonie i poczekaj chwilę na sygnał.');return}
   let txt='Jestem tutaj: https://www.google.com/maps?q='+c.lat.toFixed(6)+','+c.lon.toFixed(6);
   if(route&&endPt){const mins=Math.max(1,Math.round(routeRem(route)/60));
-    txt+='\nJadę do: '+(F.to.el.value||'celu')+', przyjazd ok. '+new Date(Date.now()+mins*60000).toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'})+' (za '+fmtMin(mins)+').'}
+    txt+='\nJadę do: '+(F.to.el.value||'celu')+', przyjazd ok. '+hmR(Date.now()+routeRem(route)*1000)+' (za '+fmtMin(mins)+').'}   // 510
   try{if(navigator.share){await navigator.share({text:txt});return}}catch(e){if(e.name==='AbortError')return}
   try{await navigator.clipboard.writeText(txt);note('Skopiowano do schowka',txt)}catch(e){dlg({ic:'copy',title:'Skopiuj wiadomość',input:txt,ro:true,ok:'Gotowe',no:false})}
 };
@@ -14576,7 +14576,7 @@ setInterval(livePush,3000);
       const r=await fetch(db+'/trk/'+code+'.json');if(!r.ok)throw 0;const o=await r.json();
       if(!o){if(started)setBanner('warn','Udostępnianie zakończone','Kierowca wyłączył udostępnianie dojazdu');return}
       lastOk=Date.now();
-      const age=Math.round((Date.now()-o.t)/1000),eta=o.eta?new Date(o.eta).toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'}):null;
+      const age=Math.round((Date.now()-o.t)/1000),eta=o.eta?hmR(o.eta):null;/* 510: jak pasek kierowcy */
       grpFr=[{id:'live',n:o.n||'Kierowca',lat:o.lat,lon:o.lon,h:o.h,t:o.t}];
       const ttl=(o.n||'Kierowca')+(o.to?' → '+o.to:''),sub=(eta?'przyjazd ok. '+eta+(o.rem!=null?' · jeszcze '+o.rem+' km':'')+' · ':'')+o.v+' km/h · pozycja sprzed '+(age<90?age+' s':Math.round(age/60)+' min');
       if(!started){started=true;enterBrowse({lat:o.lat,lon:o.lon,title:ttl,label:ttl});window.brwLive=true;$('brwFav').style.display='none';$('brwGo').style.display='none'}   // brwLive (Wersja 205): „auto” podglądu to śledzony kierowca – przycisk „do auta” wraca do niego
