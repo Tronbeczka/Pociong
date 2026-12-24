@@ -34,7 +34,7 @@ async def main():
         sp=await say(pg,f'kiedy wyjechać żeby zdążyć na {y.hour} {y.minute:02d}')
         av=await pg.evaluate("()=>$('arrBy').value")
         t('„kiedy wyjechać żeby zdążyć na H MM” – też',bool(sp) and sp[0].startswith('Wyjedź ') and av.endswith(f'T{y.hour:02d}:{y.minute:02d}'),(sp,av))
-        t('pomoc głosowa – „O której wyjechać, żeby być na 8:00?”',await pg.evaluate("()=>VHELP[0].includes('O której wyjechać, żeby być na 8:00?')"))
+        t('pomoc głosowa – „O której wyjechać, żeby być na 8:00?”',await pg.evaluate("()=>VHELP.flat().includes('O której wyjechać, żeby być na 8:00?')"))   # od 514 w grupie „Godzina wyjazdu i przyjazdu"
         err=[l for l in logs if 'pageerror' in l]
         t('bez błędów strony',not err,err[:3])
         await b.close()

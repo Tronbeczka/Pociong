@@ -34,6 +34,7 @@ async def main():
         r0=await pg.evaluate(ROW,0)
         await pg.click('#rxList .rxr >> nth=0');await pg.wait_for_timeout(500)
         bd=await pg.evaluate(BOARD)
+        r0=await pg.evaluate(ROW,0)   # (wersja 520) wiersz odczytany po otwarciu tablicy – od 507 odświeżany razem z nią (wcześniej: minuta różnicy na granicy minuty)
         tw=(r0['tw'] or '').replace('możliwy pociąg ok. ','')
         t('z listy, przejazd z możliwym pociągiem: „Będziesz tu ok. HH:MM (według trasy) – możliwy pociąg ok. HH:MM”, wyróżnione',
           ok and bd['open'] and bd['line']==f"Będziesz tu ok. {r0['xt']} (według trasy) – możliwy pociąg ok. {tw}" and bd['hit'],(ok,r0,bd))

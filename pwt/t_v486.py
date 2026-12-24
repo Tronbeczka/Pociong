@@ -49,7 +49,7 @@ async def main():
         t('„czy zdążę przed pociągiem” – nadal odpowiedź o przejeździe (nie o godzinie przyjazdu)',bool(sp) and not re.match(ARR,sp[0]) and not sp[0].startswith('Nie rozumiem'),sp)
         sp=await say(pg,'czy będę czekać na przejeździe')
         t('„czy będę czekać na przejeździe” – też bez zmian',bool(sp) and not re.match(ARR,sp[0]) and not sp[0].startswith('Nie rozumiem'),sp)
-        t('pomoc głosowa – „Czy zdążymy na 8:00?” w grupie „W czasie jazdy”',await pg.evaluate("()=>VHELP[VHT.indexOf('W czasie jazdy')].includes('Czy zdążymy na 8:00?')"))
+        t('pomoc głosowa – „Czy zdążymy…” (od wersji 514 w grupie „Godzina wyjazdu i przyjazdu”)',await pg.evaluate("()=>{const g=VHELP[VHT.indexOf('Godzina wyjazdu i przyjazdu')]||VHELP[VHT.indexOf('W czasie jazdy')];return g.includes('Czy zdążymy?')||g.includes('Czy zdążymy na 8:00?')}"))
         err=[l for l in logs if 'pageerror' in l]
         t('bez błędów strony',not err,err[:3])
         await b.close()

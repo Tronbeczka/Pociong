@@ -66,7 +66,7 @@ async def main():
         t('godzina za ok. 3 min – jak teraz („Wyjazd teraz – …”)',r['dep']=='' and r['dt'] is None and bool(sp) and sp[0].startswith('Wyjazd teraz – '),(sp,r))
         sp=await say(pg,'wyjazd o 25:10')
         t('niemożliwa godzina – prośba o powtórzenie',sp==['Nie rozumiem tej godziny. Powiedz na przykład: wyjazd o 7:30.'],sp)
-        t('pomoc głosowa – „Wyjazd o 7:30”',await pg.evaluate("()=>VHELP[0].includes('Wyjazd o 7:30')"))
+        t('pomoc głosowa – „Wyjazd o 7:30”',await pg.evaluate("()=>VHELP.flat().includes('Wyjazd o 7:30')"))   # od 514 w grupie „Godzina wyjazdu i przyjazdu"
         await fix(pg,51.1079,17.0385,30,0);await pg.evaluate("()=>{try{voiceGo.stop()}catch(e){}$('go').click()}");await pg.wait_for_timeout(1500)
         await until(pg,"()=>!!route&&!window.planPend&&!window.planMap&&!window.preview",10000)
         sp=await say(pg,'wyjazd o 7:30')

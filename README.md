@@ -1249,3 +1249,27 @@ Regresja na 503: 2433/2436 – dwa testy do poprawy po stronie testu: t_v400 (oc
 - 513 `jz/patch513.py`, `pwt/t_v513.py`: „Co nowego” (512)
 
 Regresja na 513: 2507/2507 (bez błędów); axe 4×(dzień/noc) bez naruszeń; soak: 0 błędów; małpki x420plan (ziarno 99 – 660 s także na 503, czyli kolejność kroków, nie spowolnienie) i x379monkey (31) bez naruszeń.
+
+## Wersje 514–520 – pomoc głosowa: grupa „Godzina wyjazdu i przyjazdu”, przyjazd na czas na mecie i w historii
+
+- 514 `jz/patch514.py`, `pwt/t_v514.py`: pomoc głosowa – nowa grupa „Godzina wyjazdu i przyjazdu” (druga): „Chcę być na 8:00”, „O której
+  wyjechać, żeby być na 8:00?”, „Wyjazd o 7:30”, „Wyjazd teraz”, „Kiedy najlepiej wyjechać?”, „Czy zdążymy?”, „Ile mamy zapasu?” – dotąd
+  rozrzucone po trzech grupach („Dokąd jechać” urosła do 11 przykładów); bez powtórzeń; `t_v486`, `t_v490`, `t_v492` – nowe miejsce
+- 515 `jz/patch515.py`, `pwt/t_v515.py`: koniec jazdy z godziną celu – w opisie przyjazdu „Jesteśmy u celu · 8 min przed czasem”
+  (albo „· 6 min po czasie”, „· na czas”), w historii przejazdów „· na 08:00: 8 min przed czasem” (zapis `g`, `gl` w „hist”)
+- 516 `jz/patch516.py`, `pwt/t_v516.py`: „Co nowego” (514–515)
+Długa jazda (`x468long.py`, 4 przejazdy) na 513: sterta 50–53 MB po pierwszym przejeździe, DOM stały, 0 błędów; przegląd zrzutów
+(`x459sweep.py`, 320/390 px, dzień/noc) – bez nowych usterek.
+- 517 `jz/patch517.py`, `pwt/t_v517.py`: „Przyjazd na godzinę” w czasie jazdy tylko, gdy pasuje do tej jazdy (najwyżej 3 h po przewidywanym
+  przyjeździe; `arrByT()`): zostawiona w planerze godzina na jutro nie daje już „15 godzin i 49 minut przed czasem” w „czy zdążymy”, koloru
+  na pasku ani zapasu w „Przed nami” (znalezione w `x394vhelp.py`); godzina podana głosem w jeździe – zawsze
+
+## Wersje 518–520 – meta i podsumowanie tygodnia z godziną przyjazdu
+
+- 518 `jz/patch518.py`, `pwt/t_v518.py`: komunikat głosowy na mecie z godziną celu – „Dojechaliśmy do celu – 8 minut przed czasem.”,
+  „– 6 minut po czasie”, „– na czas” (nagrany klip – bez zmian)
+- 519 `jz/patch519.py`, `pwt/t_v519.py`: „Podsumowanie tygodnia” (osiągnięcia) – „Przyjazdy na godzinę: 4 z 5 na czas” (historia przejazdów,
+  ostatnie 7 dni, wpisy z godziną celu; „na czas” – najwyżej minuta po czasie)
+- 520 `jz/patch520.py`, `pwt/t_v520.py`: „Co nowego” (518–519)
+
+Regresja na 520: 2549/2550 – t_v456 na granicy minuty (wiersz listy odczytany przed otwarciem tablicy); po poprawce testu (odczyt po otwarciu – od 507 wiersz odświeża się razem z tablicą) 9/9 dwa razy. axe 4×(dzień/noc) bez naruszeń; soak: 0 błędów; małpki x420plan (100) i x379monkey (32) bez naruszeń.
