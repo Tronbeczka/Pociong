@@ -1224,3 +1224,28 @@ Regresja na 487: 2310/2310 (bez błędów); axe 4×(dzień/noc) bez naruszeń (j
   `t_v411` – tolerancja ±1 min w obie strony
 
 Regresja na 503: 2433/2436 – dwa testy do poprawy po stronie testu: t_v400 (oczekiwana godzina na karcie liczona z obcięciem sekund, od 503 zaokrąglenie) i t_v456 (odczyt wiersza listy sprzed 10 s – na granicy minuty ±1); po poprawce oba przechodzą (4/4, 9/9). axe 4×(dzień/noc) bez naruszeń; soak: 0 błędów; małpki x420plan (ziarna 95–98) i x379monkey (29, 30) bez naruszeń; x394vhelp – tylko znane „Kraków”.
+
+## Wersje 504–513 – ✕ przy godzinach w „Więcej opcji”, kolor godziny przyjazdu
+
+- 504 `jz/patch504.py`, `pwt/t_v504.py`: „Więcej opcji” – przyciski ✕ przy „Godzina wyjazdu” i „Przyjazd na godzinę” („Usuń godzinę
+  wyjazdu/przyjazdu”, 40×40 px), widoczne tylko z wpisaną godziną (także wpisaną bez zdarzeń – przez `moreSum`): czyszczą pole, trasa od
+  nowa; fokus na „Więcej opcji” (nie na polu – w niektórych telefonach otwierałoby wybór daty)
+- 505 `jz/patch505.py`, `pwt/t_v505.py`: dolny pasek w jeździe z godziną celu („Przyjazd na godzinę” albo „chcę być na …”, ten sam cel) –
+  godzina przyjazdu zielona (zdążymy, także na styk), czerwona przy spóźnieniu od 2 min; kontrast ≥ 4,5 w dzień i w nocy; tekst bez zmian
+- 506 `jz/patch506.py`, `pwt/t_v506.py`: „Co nowego” (504–505)
+- 507 `jz/patch507.py`, `pwt/t_v507.py`: tablica przejazdu otwarta z listy przejazdów w planerze – godziny na liście od razu odświeżone
+  (dotąd co 30 s – lista mogła pokazać minutę wcześniej niż „Będziesz tu ok. …”; `t_v456` – tolerancja ±1 min przy odczycie sprzed otwarcia)
+- 508 `jz/patch508.py`, `pwt/t_v508.py`: wznowienie trasy po odświeżeniu strony (np. gdy telefon zamknął aplikację w tle) – także godzina
+  celu: zapis w „resume” (z ostrzegania – zapis przy pierwszym sprawdzeniu nowej godziny – albo z „Przyjazd na godzinę”), „Wznowić
+  trasę?” – „Do: … · na 08:00”, po „Wznów” godzina celu wraca (ostrzeżenia o spóźnieniu, „czy zdążymy”, kolor na pasku)
+- 509 `jz/patch509.py`, `pwt/t_v509.py`: „Co nowego” (508)
+- 510 `jz/patch510.py`, `pwt/t_v510.py`: godzina przyjazdu taka sama jak na dolnym pasku (zaokrąglona do minuty) także w „Przed nami”
+  („przyjazd ok. …” celu i przystanku), w udostępnianiu przyjazdu i pozycji oraz u odbiorcy śledzenia dojazdu (po 497 lista
+  i udostępnianie mogły podać minutę wcześniej niż pasek)
+- 511 `jz/patch511.py`, `pwt/t_v511.py`: kolor godziny przyjazdu (505) także z przystankiem po drodze („przystanek … · cel HH:MM”);
+  `goalT()` – godzina celu w czasie jazdy (ostrzeganie albo „Przyjazd na godzinę”), `goalSpan()` – kolor
+- 512 `jz/patch512.py`, `pwt/t_v512.py`: „Przed nami” – przy celu podróży z godziną celu: „przyjazd ok. 07:52 · 8 min zapasu”,
+  „· 6 min po czasie”, „· na styk”, „· 1 h 15 min zapasu”; przystanki po drodze – bez zmian
+- 513 `jz/patch513.py`, `pwt/t_v513.py`: „Co nowego” (512)
+
+Regresja na 513: 2507/2507 (bez błędów); axe 4×(dzień/noc) bez naruszeń; soak: 0 błędów; małpki x420plan (ziarno 99 – 660 s także na 503, czyli kolejność kroków, nie spowolnienie) i x379monkey (31) bez naruszeń.
