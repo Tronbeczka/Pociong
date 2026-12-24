@@ -1912,6 +1912,13 @@ body.night #pick #rxinfo .fcGo{color:#9cc6ff}
 :is(body,body.night) #pick #more .fld button.tx:active{background:var(--u-hair)}
 #pick #more .fld .tx svg,#pick #more .fld .tx .ic{width:18px;height:18px}
 /* ===== END Wersja 504 ===== */
+/* ===== Wersja 505 ===== */
+#bsub .eg{font-weight:700}
+#bsub .eg.ok{color:#137333}
+#bsub .eg.late{color:#c5221f}
+body.night #bsub .eg.ok{color:#81c995}
+body.night #bsub .eg.late{color:#f28b82}
+/* ===== END Wersja 505 ===== */
 /* ===== Wersja 390 ===== */
 #achOpen{max-width:620px;margin-left:auto;margin-right:auto}
 @media (min-width:700px){#srchBox{right:auto;width:min(640px,100%);border-radius:0 0 28px 0}}
@@ -2156,7 +2163,7 @@ body.night #pick #rxinfo .fcGo{color:#9cc6ff}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 504</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 505</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -2532,7 +2539,13 @@ function barTrip0(){
     const va=viaAhead(route,al);   // Wersja 262
     if(va!=null){const mv=Math.max(1,Math.round(Math.max(0,routeT(route,va)-routeT(route,al))/60)),ev=new Date(Math.round((b0+Math.max(0,routeT(route,va)-routeT(route,al))*1000)/60000)*60000).toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'});   // 497
       m.textContent=fmtMin(mins);sb.textContent='przystanek '+ev+' · cel '+eta+(route.jamD!=null?' · korek za '+fmtD(route.jamD):'');return}
-    m.textContent=fmtMin(mins);sb.textContent=fmtD(rem)+' · przyjazd '+dayPfx(ea)+eta+(route.jamD!=null?' · korek za '+fmtD(route.jamD):'');return}
+    m.textContent=fmtMin(mins);sb.textContent=fmtD(rem)+' · przyjazd '+dayPfx(ea)+eta+(route.jamD!=null?' · korek za '+fmtD(route.jamD):'');
+    {let gt=null;   /* Wersja 505: godzina celu w czasie jazdy – godzina przyjazdu zielona (zdążymy) albo czerwona (spóźnienie) */
+     if(!window.planPend&&!window.planMap&&endPt){const g=window.arrGoal;if(g&&dist(endPt.lat,endPt.lon,g.lat,g.lon)<=1500)gt=g.t;
+       else{const v=($('arrBy')||{}).value,d=v?new Date(v):null;if(d&&isFinite(d.getTime())&&d.getTime()>Date.now())gt=d.getTime()}}
+     if(gt!=null){const k=Math.round((gt-ea.getTime())/60000)>=-1?'ok':'late',e=document.createElement('span');e.className='eg '+k;e.textContent=eta;
+       sb.textContent=fmtD(rem)+' · przyjazd '+dayPfx(ea);sb.append(e,route.jamD!=null?' · korek za '+fmtD(route.jamD):'')}}
+    return}
   m.textContent=new Date().toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'});
   sb.textContent='Dotknij, aby wyznaczyć trasę';   // Wersja 249: dotknięcie paska otwiera planowanie trasy (dotąd „Bez trasy”, dotknięcie nic nie robiło)
 }
