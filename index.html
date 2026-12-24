@@ -2163,7 +2163,7 @@ body.night #bsub .eg.late{color:#f28b82}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 510</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 511</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -2520,6 +2520,11 @@ var nav=null,navSaid={},rerouting=false,routeSeq=0;   // routeSeq: numer kolejne
 // Wersja 178: dolny pasek pokazuje czas potrzebny na pokonanie trasy (duży napis), pod nim drogę do celu i godzinę przyjazdu. Dotąd duży napis powtarzał stan
 // przejazdów („0 przejazdów kolejowych”), który i tak jest na górnym banerze. Bez trasy: godzina i podpowiedź; kolor paska nadal mówi o ostrzeżeniu (żółty / czerwony).
 function barTrip(){try{barTrip0()}catch{}}
+function goalT(){   /* Wersja 511: godzina celu w czasie jazdy (ms) – z ostrzegania (ten sam cel) albo z „Przyjazd na godzinę”; null – brak */
+  if(!route||window.planPend||window.planMap||window.preview||!endPt)return null;
+  const g=window.arrGoal;if(g&&dist(endPt.lat,endPt.lon,g.lat,g.lon)<=1500)return g.t;
+  const v=($('arrBy')||{}).value,d=v?new Date(v):null;return d&&isFinite(d.getTime())&&d.getTime()>Date.now()?d.getTime():null}
+function goalSpan(gt,ea,txt){const e=document.createElement('span');e.className='eg '+(Math.round((gt-ea.getTime())/60000)>=-1?'ok':'late');e.textContent=txt;return e}   // 505/511: zielona – zdążymy (także na styk), czerwona – spóźnienie
 function viaAhead(R,al){   // Wersja 262: miejsce najbliższego przystanku na trasie (m od startu) – z listy przystanków (rzut na trasę), a bez niej z kroku „przystanek”
   const v=viaList&&viaList[0];
   if(v&&R.pts&&R.pts.length>1){if(!R.vpr||R.vpr.v!==v){const m=projRoute(R,v.lat,v.lon,0,R.pts.length-2);R.vpr={v,al:m.along,off:m.off}}
@@ -2538,13 +2543,12 @@ function barTrip0(){
     // Wersja 256: z przystankiem po drodze – godzina przyjazdu na najbliższy przystanek i do celu
     const va=viaAhead(route,al);   // Wersja 262
     if(va!=null){const mv=Math.max(1,Math.round(Math.max(0,routeT(route,va)-routeT(route,al))/60)),ev=new Date(Math.round((b0+Math.max(0,routeT(route,va)-routeT(route,al))*1000)/60000)*60000).toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'});   // 497
-      m.textContent=fmtMin(mins);sb.textContent='przystanek '+ev+' · cel '+eta+(route.jamD!=null?' · korek za '+fmtD(route.jamD):'');return}
+      m.textContent=fmtMin(mins);sb.textContent='przystanek '+ev+' · cel '+eta+(route.jamD!=null?' · korek za '+fmtD(route.jamD):'');
+      {const gt=goalT();if(gt!=null){sb.textContent='przystanek '+ev+' · cel ';sb.append(goalSpan(gt,ea,eta),route.jamD!=null?' · korek za '+fmtD(route.jamD):'')}}   // Wersja 511: kolor także z przystankiem
+      return}
     m.textContent=fmtMin(mins);sb.textContent=fmtD(rem)+' · przyjazd '+dayPfx(ea)+eta+(route.jamD!=null?' · korek za '+fmtD(route.jamD):'');
-    {let gt=null;   /* Wersja 505: godzina celu w czasie jazdy – godzina przyjazdu zielona (zdążymy) albo czerwona (spóźnienie) */
-     if(!window.planPend&&!window.planMap&&endPt){const g=window.arrGoal;if(g&&dist(endPt.lat,endPt.lon,g.lat,g.lon)<=1500)gt=g.t;
-       else{const v=($('arrBy')||{}).value,d=v?new Date(v):null;if(d&&isFinite(d.getTime())&&d.getTime()>Date.now())gt=d.getTime()}}
-     if(gt!=null){const k=Math.round((gt-ea.getTime())/60000)>=-1?'ok':'late',e=document.createElement('span');e.className='eg '+k;e.textContent=eta;
-       sb.textContent=fmtD(rem)+' · przyjazd '+dayPfx(ea);sb.append(e,route.jamD!=null?' · korek za '+fmtD(route.jamD):'')}}
+    {const gt=goalT();   /* Wersja 505: godzina celu w czasie jazdy – godzina przyjazdu zielona (zdążymy) albo czerwona (spóźnienie); 511: goalT() */
+     if(gt!=null){sb.textContent=fmtD(rem)+' · przyjazd '+dayPfx(ea);sb.append(goalSpan(gt,ea,eta),route.jamD!=null?' · korek za '+fmtD(route.jamD):'')}}
     return}
   m.textContent=new Date().toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'});
   sb.textContent='Dotknij, aby wyznaczyć trasę';   // Wersja 249: dotknięcie paska otwiera planowanie trasy (dotąd „Bez trasy”, dotknięcie nic nie robiło)
