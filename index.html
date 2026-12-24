@@ -2163,7 +2163,7 @@ body.night #bsub .eg.late{color:#f28b82}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 507</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 508</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -4781,7 +4781,7 @@ function arrChk(){try{
   if(!g){const v=($('arrBy')||{}).value,d=v?new Date(v):null;if(!d||!isFinite(d.getTime())||d.getTime()<=Date.now())return;
     g=window.arrGoal={t:d.getTime(),lat:endPt.lat,lon:endPt.lon,w:null}}
   const eta=Math.round((Date.now()+routeRem(route)*1000)/60000)*60000,late=Math.round((eta-g.t)/60000);   // 494: godzina i spóźnienie z tej samej minuty
-  if(g.w==null){g.w=late>=3?late:0;return}   // pierwsze sprawdzenie: spóźnienie znane już przy starcie nie jest ostrzeżeniem
+  if(g.w==null){g.w=late>=3?late:0;try{saveResume()}catch(e){}return}   // pierwsze sprawdzenie: spóźnienie znane już przy starcie nie jest ostrzeżeniem; 508: godzina do wznowienia trasy
   if(late<=0){g.w=0;return}   // znów na czas – następne spóźnienie znów ostrzeżemy
   if(late>=3&&late>=(g.w?g.w+10:3)){g.w=late;
     const hm=x=>new Date(x).toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'}),mw=k=>k===1?'minutę':plN(k,'minutę','minuty','minut'),
@@ -15678,13 +15678,17 @@ function shareParse(ti,tx,ur){   // {pt, label, q}: punkt (jeśli są współrz�
 // --- wznowienie trasy po odświeżeniu strony ---
 function saveResume(){
   if(!route||!endPt||demo||sim||window.preview||window.browse)return;
-  LSput('resume',{t:Date.now(),to:{lat:endPt.lat,lon:endPt.lon,label:(F.to&&F.to.el&&F.to.el.value)||'cel'},via:(viaList||[]).slice(0,3).map(v=>({lat:v.lat,lon:v.lon}))});
+  let goal=null;try{const g=window.arrGoal;   /* Wersja 508: godzina celu – z ostrzeganiem albo z „Przyjazd na godzinę” */
+    if(g&&g.t>Date.now()&&dist(endPt.lat,endPt.lon,g.lat,g.lon)<=1500)goal={t:g.t,lat:g.lat,lon:g.lon};
+    else{const v=($('arrBy')||{}).value,d=v?new Date(v):null;if(d&&isFinite(d.getTime())&&d.getTime()>Date.now())goal={t:d.getTime(),lat:endPt.lat,lon:endPt.lon}}}catch(e){}
+  LSput('resume',{t:Date.now(),to:{lat:endPt.lat,lon:endPt.lon,label:(F.to&&F.to.el&&F.to.el.value)||'cel'},via:(viaList||[]).slice(0,3).map(v=>({lat:v.lat,lon:v.lon})),goal});
 }
 function dropResume(){try{localStorage.removeItem('resume')}catch(e){}}
 async function resumeTrip(R){
   pickDest({label:R.to.label,lat:R.to.lat,lon:R.to.lon});F.from.el.value='';F.from.pt=null;
   ['via','via2','via3'].forEach((k,i)=>{const v=(R.via||[])[i];F[k].el.value=v?'Przystanek '+(i+1):'';F[k].pt=v?{lat:v.lat,lon:v.lon,label:'Przystanek '+(i+1)}:null});
   try{await $('go').onclick()}finally{['via','via2','via3'].forEach(k=>{F[k].el.value='';F[k].pt=null})}   // przystanki zostają w trasie (viaList), pola zostają puste
+  try{const g=R.goal;if(g&&g.t>Date.now()&&route&&endPt&&dist(endPt.lat,endPt.lon,g.lat,g.lon)<=1500)window.arrGoal={t:g.t,lat:g.lat,lon:g.lon,w:null}}catch(e){}   // Wersja 508: godzina celu wraca
 }
 (function(){
   const R=LSget('resume',null);if(!R)return;
@@ -15696,7 +15700,7 @@ async function resumeTrip(R){
     if(route||window.browse||tries>40){clearInterval(iv);return}
     if(tries<8)return;   // najpierw znika ekran ładowania
     clearInterval(iv);
-    evToast('🧭 Wznowić trasę?','Do: '+String(R.to.label||'celu').slice(0,60),[['Wznów',()=>{resumeTrip(R)}],['Nie',dropResume]],25000);
+    evToast('🧭 Wznowić trasę?','Do: '+String(R.to.label||'celu').slice(0,60)+(R.goal&&R.goal.t>Date.now()?' · na '+new Date(R.goal.t).toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'}):''),[['Wznów',()=>{resumeTrip(R)}],['Nie',dropResume]],25000);   // 508: „na 08:00”
   },1000);
 })();
 
