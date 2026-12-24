@@ -2151,7 +2151,7 @@ body.night #pick #rxinfo .fcGo{color:#9cc6ff}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 483</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 484</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -4307,7 +4307,8 @@ $('swapAB').onclick=()=>{
   const d=first();if(d){pick(d);return}
   const q=F[k].el.value.trim();if(q.length<3||F[k].pt)return;
   clearTimeout(sugTimer);const tok=++sugTok;
-  geocode(q).then(r=>{if(tok!==sugTok)return;showSug(r,k);const d=first();if(d)pick(d)}).catch(er=>{if(tok===sugTok)$('rinfo').textContent='Podpowiedzi niedostępne: '+netErr(er)});
+  geocode(q).then(r=>{if(tok!==sugTok||$('pick').style.display==='none')return;showSug(r,k);const d=first();if(d)pick(d)})   /* 484: planer już schowany – bez wyboru */
+ .catch(er=>{if(tok===sugTok)$('rinfo').textContent='Podpowiedzi niedostępne: '+netErr(er)});
 }));
 $('fromGps').onclick=()=>{F.from.el.value='';F.from.pt=null;$('sug').innerHTML='';$('rinfo').textContent='Start: Twoja lokalizacja (GPS)'};
 try{$('osrm').value=localStorage.getItem('osrm')||''}catch(e){}
@@ -5703,7 +5704,8 @@ let plannerShown=false;const t0load=Date.now();
   try{document.fonts&&document.fonts.ready.then(()=>window.phFit())}catch(e){}
 })();
 function showPlanner(){try{moreSum()}catch(e){}   /* Wersja 431: godzina wyjazdu, która w międzyczasie minęła, znika z opisu */if(window.planMap){window.planMap=false;$('pkMapBar').style.display='none';document.body.classList.remove('planmap')}$('evToast').style.display='none';plannerShown=true;$('pick').style.display='flex';$('planfab').style.display='none';try{rxRefresh()}catch(e){}}   // Wersja 453: godziny przejazdów od razu aktualne
-$('pickx').onclick=()=>{$('pick').style.display='none';$('sug').innerHTML='';
+$('pickx').onclick=()=>{$('pick').style.display='none';$('sug').innerHTML='';clearTimeout(sugTimer);sugTok++;   /* Wersja 484: trwające szukanie (Enter, podpowiedzi) – porzucone */
+
   if(window.planPend&&!window.preview){try{if(voiceGo.stop)voiceGo.stop()}catch(e){}clearRoute();try{$('then').style.display='none';setDist('')}catch(e){}}};   // Wersja 407: podgląd bez „Jedź” – porzucony
 $('planfab').onclick=showPlanner;
 setInterval(()=>{
