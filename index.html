@@ -1902,6 +1902,11 @@ body.night #xBoard .xs.xme.hit .ic{color:#f5a524}
 #pick #rxinfo .fcGo{display:inline-flex;align-items:center;width:auto;margin:6px 0 0;padding:7px 14px;border-radius:999px;font-size:.85rem;font-weight:600;background:var(--u-accSoft);color:#1558b0;box-shadow:none}
 body.night #pick #rxinfo .fcGo{color:#9cc6ff}
 /* ===== END Wersja 461 ===== */
+/* ===== Wersja 472 ===== */
+@media (max-width:520px){#repGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}   /* w poziomie (od 800 px) zostają trzy kolumny z wersji 373 */
+@media (max-width:340px){#repGrid button{flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;padding:10px 6px}}
+#histbox a.wl{cursor:pointer;margin-right:14px;color:var(--u-acc);font-weight:700}
+/* ===== END Wersja 472 ===== */
 /* ===== Wersja 390 ===== */
 #achOpen{max-width:620px;margin-left:auto;margin-right:auto}
 @media (min-width:700px){#srchBox{right:auto;width:min(640px,100%);border-radius:0 0 28px 0}}
@@ -2146,7 +2151,7 @@ body.night #pick #rxinfo .fcGo{color:#9cc6ff}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 471</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 472</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -15354,7 +15359,7 @@ function showWatchList(){
     s.textContent=(last?fmtKm(dist(last.lat,last.lon,w.lat,w.lon))+' od Ciebie · ':'')+nextTrainTxt(c);
     const go=document.createElement('a'),del=document.createElement('a');
     go.textContent='pokaż';del.textContent='usuń';
-    for(const a of [go,del])a.style.cssText='cursor:pointer;margin-right:14px;color:#1a73e8;font-weight:700';
+    for(const a of [go,del])a.className='wl';   // Wersja 472: kolor z motywu (w nocy jaśniejszy)
     go.onclick=()=>{
       b.style.display='none';
       if(route&&!window.preview){showBoard(c);return}   // w trakcie jazdy nie opuszczamy nawigacji – pokazujemy tylko tablicę
