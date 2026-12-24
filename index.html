@@ -2151,7 +2151,7 @@ body.night #pick #rxinfo .fcGo{color:#9cc6ff}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 481</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 482</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -7624,7 +7624,16 @@ function voiceHelp(){
     return 'Na trasie '+plF(n,'','zostały','zostało')+' '+plN(n,'','przejazdy kolejowe','przejazdów kolejowych')+'. Najbliższe: '+L.slice(0,3).map(one).join('; ')+'.'}
   async function arrV(h,mi){   /* Wersja 478: przyjazd na godzinę głosem */
     if(h>23||mi>59)return 'Nie rozumiem tej godziny. Powiedz na przykład: chcę być na 8:00.';
-    if(route&&!window.planPend&&!window.planMap&&!window.preview)return 'Jesteśmy już w drodze.';
+    if(route&&!window.planPend&&!window.planMap&&!window.preview){   /* Wersja 482: w czasie jazdy – czy zdążymy na tę godzinę (przyjazd jak w „ile do celu”) */
+      if(!endPt||!(route.len>0))return 'Jesteśmy już w drodze.';
+      const n=Date.now(),hm=d=>d.toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'}),at=new Date(n);at.setHours(h,mi,0,0);
+      if(at.getTime()-n>18*3600e3)at.setDate(at.getDate()-1);else if(n-at.getTime()>6*3600e3)at.setDate(at.getDate()+1);   // o 0:10 „na 23:40” – wczoraj (już po czasie); o 23:00 „na 1:00” – jutro
+      const eta=new Date(n+routeRem(route)*1000),d=Math.round((at.getTime()-eta.getTime())/60000),mw=k=>k===1?'minutę':plN(k,'minutę','minuty','minut'),
+        fm=k=>k<60?mw(k):(Math.floor(k/60)===1?'godzinę':plN(Math.floor(k/60),'godzinę','godziny','godzin'))+(k%60?' i '+mw(k%60):'');
+      if(at.getTime()<n-60000)return 'Jest już po '+hm(at)+'. Na miejscu będziemy około '+hm(eta)+'.';
+      if(d>1)return 'Zdążymy – na miejscu będziemy około '+hm(eta)+', '+fm(d)+' przed czasem.';
+      if(d>=-1)return 'Będzie na styk – na miejscu będziemy około '+hm(eta)+'.';
+      return 'Nie zdążymy – na miejscu będziemy około '+hm(eta)+', '+fm(-d)+' po czasie.'}
     if(!F.to.pt&&!F.to.el.value.trim())return 'Najpierw powiedz, dokąd jedziemy – wtedy policzę, o której wyjechać.';
     const n=new Date(),at=new Date(n.getFullYear(),n.getMonth(),n.getDate(),h,mi);if(at.getTime()<=n.getTime()+60000)at.setDate(at.getDate()+1);   // ta godzina już była – jutro
     const p=x=>String(x).padStart(2,'0'),hm=d=>d.toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'}),e=$('arrBy');
