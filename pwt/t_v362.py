@@ -12,7 +12,7 @@ async def ask(pg,txt,ms=5000):
         await pg.wait_for_timeout(250)
     await pg.wait_for_timeout(300)
     return await pg.evaluate("()=>window.__sp.slice()")
-STUB="""()=>{const R={'kraków':[{lat:50.0614,lon:19.9366,title:'Kraków',sub:'małopolskie',label:'Kraków'}],'dzień dobry':[{lat:51.1,lon:17.0,title:'Dobra',sub:'Wrocław',label:'Dobra, Wrocław'}],
+STUB="""()=>{const R={'kraków':[{lat:50.0614,lon:19.9366,title:'Kraków',sub:'małopolskie',label:'Kraków'}],'dzień dobry':[{lat:51.1,lon:17.0,title:'Dobra',sub:'Wrocław',label:'Dobra, Wrocław'}],'piękny dzień':[{lat:51.1,lon:17.0,title:'Dobra',sub:'Wrocław',label:'Dobra, Wrocław'}],
   'galeria dominikańska':[{lat:51.108,lon:17.04,title:'Galeria Dominikańska',sub:'Wrocław',label:'Galeria Dominikańska, Wrocław'}]};
   geocode=async q=>{window.__gq=q;return R[q.toLowerCase()]||[]};planRoute=async()=>{window.__pl=F.to.el.value;return true};voiceGo=()=>{window.__vg=(window.__vg||0)+1}}"""
 TO="()=>({vis:getComputedStyle($('evToast')).display!=='none',t1:$('evT1').textContent,t2:$('evT2').textContent,b:[...$('evB').children].map(x=>x.textContent)})"
@@ -33,8 +33,8 @@ async def main():
         t('„Galeria Dominikańska” – pytanie o nazwę z dwóch słów',sp==['Jechać do: Galeria Dominikańska?'] and q['vis'],(sp,q))
         sp=await ask(pg,'nie');q=await pg.evaluate(TO);r=await pg.evaluate("()=>window.__vg")
         t('… „nie” – okienko znika, bez trasy',not q['vis'] and r==1,(sp,q,r))
-        sp=await ask(pg,'dzień dobry')
-        t('„dzień dobry” (wynik „Dobra” nie pasuje do wypowiedzi) – „Nie rozumiem”',len(sp)==1 and sp[0].startswith('Nie rozumiem'),sp)
+        sp=await ask(pg,'piękny dzień')
+        t('„piękny dzień” (wynik „Dobra” nie pasuje do wypowiedzi) – „Nie rozumiem”',len(sp)==1 and sp[0].startswith('Nie rozumiem'),sp)   # od wersji 526 „dzień dobry” to powitanie (bez szukania miejsca) – dopasowanie wyniku sprawdza inna fraza
         sp=await ask(pg,'zrób mi kawę');gq=await pg.evaluate("()=>window.__gq")
         t('„zrób mi kawę” – „Nie rozumiem”, bez szukania miejsca',len(sp)==1 and sp[0].startswith('Nie rozumiem') and gq is None,(sp,gq))
         sp=await ask(pg,'ile mam paliwa w baku teraz')

@@ -1273,3 +1273,62 @@ Długa jazda (`x468long.py`, 4 przejazdy) na 513: sterta 50–53 MB po pierwszym
 - 520 `jz/patch520.py`, `pwt/t_v520.py`: „Co nowego” (518–519)
 
 Regresja na 520: 2549/2550 – t_v456 na granicy minuty (wiersz listy odczytany przed otwarciem tablicy); po poprawce testu (odczyt po otwarciu – od 507 wiersz odświeża się razem z tablicą) 9/9 dwa razy. axe 4×(dzień/noc) bez naruszeń; soak: 0 błędów; małpki x420plan (100) i x379monkey (32) bez naruszeń.
+
+## Wersje 521–523 – głos bez internetu i pytania o przyjazd
+
+- 521 `jz/patch521.py`, `pwt/t_v521.py`: sama nazwa miejsca głosem („Kraków”) bez internetu – „Nie mogę teraz wyszukać „Kraków” – brak
+  połączenia z internetem.” (dotąd „Nie rozumiem…”, jakby polecenie było złe); z internetem – po staremu („Jechać do: Kraków?”)
+- 522 `jz/patch522.py`, `pwt/t_v522.py`: „kiedy dojedziemy”, „o której dojedziemy”, „za ile dojedziemy”, „daleko jeszcze”, „godzina
+  przyjazdu”, „o której przyjazd” – jak „ile do celu” (dotąd „Nie rozumiem”); „jaka jest godzina przyjazdu” – dotąd podawała obecną godzinę;
+  „za ile będziemy na przejeździe” – jak „kiedy będę na przejeździe”; pytania z „przejazd” nie trafiają już do „ile do celu”
+- 523 `jz/patch523.py`, `pwt/t_v523.py`: „Co nowego” (522)
+Małpki na 520: x420plan 101–106, x379monkey 33–35 (wyjścia – „Wstecz” na początku historii, jak w telefonie), x441srch 10–11 – bez błędów
+i naruszeń.
+
+## Wersje 524–535 – głos: brakujące polecenia, słońce, statystyki, odległość; ustawienia od góry; „jutro” przy zmianie czasu
+
+- 524 `jz/patch524.py`, `pwt/t_v524.py`: „stop”, „przestań”, „wystarczy”, „cicho” – przerywają bieżący komunikat (bez wyciszania);
+  „włącz dźwięk” – jak „włącz głos”; „pokaż mapę”, „wróć do mapy”, „mapa” poza planerem – zamyka otwarte okna (dotąd „Nie rozumiem”)
+- 525 `jz/patch525.py`, `pwt/t_v525.py`: ustawienia otwierają się na początku listy – kod przewinięcia do góry stał od wersji 283 za
+  komentarzem „//” w tej samej linii i się nie wykonywał (przegląd całego pliku: jedyne takie miejsce)
+- 526 `jz/patch526.py`, `pwt/t_v526.py`: „zatankuj”, samo „do domu” / „do pracy” / „dom” / „praca” (bez adresu i z ulubionym „Dom” –
+  nadal ulubione), „jak szybko jedziemy”, „jak długo jeszcze”, powitania („cześć”, „dzień dobry”), samo „dodaj przystanek” – podpowiedź
+- 527 `jz/patch527.py`, `pwt/t_v527.py`: „objazd”, „zmień trasę”, „pokaż alternatywy” – inne trasy; „stop nawigacja” – koniec trasy;
+  „powiększ”, „bliżej”, „pomniejsz” – mapa; „pokaż przejazdy” – przejazdy na trasie
+- 528 `jz/patch528.py`, `pwt/t_v528.py`: „wznów trasę” – przerwana trasa (jak „Wznów” w okienku, także po jego zniknięciu); samo
+  „ostatni cel”; „historia” / „pokaż historię” – lista przejazdów
+- 529 `jz/patch529.py`, `pwt/t_v529.py`: „kiedy zachód słońca?”, „kiedy się ściemni?”, „ile jeszcze będzie jasno?” (dotąd czas dojazdu),
+  „wschód słońca” – z położenia auta (te same obliczenia co tryb nocny); test porównuje z biblioteką astral (±2 min) przy ustawionym zegarze
+- 530 `jz/patch530.py`, `pwt/t_v530.py`: „ile dziś przejechaliśmy?”, „statystyki”, „przebieg” – kilometry dziś / w tygodniu / razem;
+  „osiągnięcia”, „nagrody” – ekran osiągnięć
+- 531 `jz/patch531.py`, `pwt/t_v531.py`: pomoc głosowa – „Stop”, „Pomniejsz”, „Objazd”, „Wznów trasę”; grupa „Statystyki i dzień”
+- 532 `jz/patch532.py`, `pwt/t_v532.py`: „Więcej opcji” – „jutro” przy godzinie wyjazdu i przyjazdu z kalendarza (dotąd „teraz + 24 h”: w noc
+  zmiany czasu przez godzinę jutrzejsza godzina pokazywała się z datą)
+- 533 `jz/patch533.py`, `pwt/t_v533.py`: „jak daleko do Krakowa?”, „ile do Opola?”, „ile kilometrów do domu?” – odległość w linii prostej
+  z nazwą znalezionego miejsca (dotąd „jak daleko do …” podawało czas dojazdu do bieżącego celu, nawet innego); cel trasy – czas dojazdu;
+  „ile do skrętu” – najbliższy manewr; „ile do końca trasy” – jak „ile do celu”
+- 534 `jz/patch534.py`, `pwt/t_v534.py`: tablica przejazdu i tablica pociągu – nazwy pociągów i kierunków (z rozkładu jazdy i danych
+  na żywo) wstawiane jako tekst (znaki „&”, „<”, „>” zamieniane, jak nazwy miejsc w innych oknach); lista głosów – też; przegląd
+  wszystkich wstawień HTML: dane zewnętrzne trafiały do HTML tylko w tych trzech miejscach
+- 535 `jz/patch535.py`, `pwt/t_v535.py`: „Co nowego” (524, 526–530, 533)
+Zmienione testy: `t_v310` i `t_v362` – „dzień dobry” od wersji 526 to powitanie („Dzień dobry! Powiedz na przykład…”), nie „Nie rozumiem”;
+w `t_v362` dopasowanie wyniku wyszukiwania do wypowiedzi sprawdza teraz fraza „piękny dzień”.
+Przegląd fraz ze wszystkich starszych testów (242) – pierwsza pasująca gałąź poleceń w wersji 523 i 534: zmiany tylko tam, gdzie dotąd było
+„Nie rozumiem” albo gałąź ta sama (rozszerzona), oraz „ile do celu” (nowa gałąź z tą samą odpowiedzią).
+
+## Wersje 536–539 – wyszukiwarka: odległości i dzień parkowania; odporność na uszkodzone dane
+
+- 536 `jz/patch536.py`, `pwt/t_v536.py`: wyszukiwarka – przy ulubionych, domu i pracy, zaparkowanym aucie i ostatnich celach odległość od
+  auta w linii prostej („160 m”, „1,6 km”, „21 km”), na końcu wiersza, przed ołówkiem i ✕; test w dzień i w nocy (kontrast ≥ 4,5), 320 px
+- 537 `jz/patch537.py`, `pwt/t_v537.py`: historia przejazdów i miejsce parkowania wczytywane z pominięciem błędnych wpisów (jak ulubione,
+  dom, praca i ostatnie cele od wersji 396) – dotąd jeden zły wpis (np. z kopii ustawień) psuł okno historii, zapis przejazdu po
+  dojechaniu do celu i „gdzie jest moje auto”. (Pierwsza wersja poprawki odrzucała też ulubione bez nazwy – zamiast nazywać je „Miejsce”
+  jak od wersji 396; wyłapał to `t_v396` w regresji – poprawione przed publikacją.)
+- 538 `jz/patch538.py`, `pwt/t_v538.py`: „Zaparkowane auto” w wyszukiwarce z dniem, gdy nie dziś („wczoraj 20:40”, „21.12 07:15”)
+- 539 `jz/patch539.py`, `pwt/t_v539.py`: „Co nowego” (536, 538)
+Regresja na 539 (wszystkie testy t_v231–t_v539 i t_core, t_hold, t_junc, t_v210, t_plates, t_gest, t_v213): 2713/2714 – jedyny błąd
+`t_v396` wyłapał zbyt ostre odrzucanie ulubionych w pierwszej wersji 537 (poprawione); po poprawce `t_v396` 7/7, a testy ulubionych
+(`t_v427`, `t_v436`, `t_v536`–`t_v538`) powtórzone na ostatecznej 539 – bez błędów. Każdy nowy test przechodzi na swojej wersji i nie
+przechodzi na poprzedniej. axe (x281, x433, x470, x476; dzień i noc) – bez naruszeń; soak (x266) – 0 błędów (1 oczekiwany errNote Photon).
+Nowe narzędzie `pwt/vcmp.js`: porównanie pierwszej pasującej gałęzi poleceń głosowych w dwóch wersjach dla listy fraz (np. ze wszystkich
+testów) – przy zmianach w poleceniach widać od razu, które dotychczasowe frazy zmieniły znaczenie.
