@@ -1919,6 +1919,10 @@ body.night #pick #rxinfo .fcGo{color:#9cc6ff}
 body.night #bsub .eg.ok{color:#81c995}
 body.night #bsub .eg.late{color:#f28b82}
 /* ===== END Wersja 505 ===== */
+/* ===== Wersja 536 ===== */
+#srchFavs>div>small.rk,#srchRec>div>small.rk{flex:none;font-size:.84rem;font-weight:500;color:var(--u-ink2);font-variant-numeric:tabular-nums;white-space:nowrap;padding:0 2px 0 4px}
+#srchFavs>div>small.rk:last-child{padding-right:10px}
+/* ===== END Wersja 536 ===== */
 /* ===== Wersja 390 ===== */
 #achOpen{max-width:620px;margin-left:auto;margin-right:auto}
 @media (min-width:700px){#srchBox{right:auto;width:min(640px,100%);border-radius:0 0 28px 0}}
@@ -2163,7 +2167,7 @@ body.night #bsub .eg.late{color:#f28b82}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 535</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 536</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -6771,6 +6775,9 @@ function favEditBtn(f){   /* Wersja 427: własna nazwa ulubionego miejsca – na
     try{const nb=[...$('srchFavs').querySelectorAll('button.fe')][favs.indexOf(f)];if(nb)nb.focus({preventScroll:true})}catch(er){}   // fokus wraca na ołówek tego miejsca
     try{note('Zmieniono nazwę miejsca',nv)}catch(er){}};
   return e}
+function rkAdd(d,p){   /* Wersja 536: odległość miejsca od auta (w linii prostej) na końcu wiersza listy miejsc */
+  try{const q=(typeof gpsOk!=='undefined'&&gpsOk)||last;if(!q||!p||!isFinite(+p.lat)||!isFinite(+p.lon))return;const m=dist(q.lat,q.lon,+p.lat,+p.lon);
+    const s=document.createElement('small');s.className='rk';s.textContent=m<995?Math.max(10,Math.round(m/10)*10)+'\u00a0m':m<9950?(m/1000).toFixed(1).replace('.',',')+'\u00a0km':Math.round(m/1000)+'\u00a0km';d.appendChild(s)}catch(e){}}
 function renderFavs(){
   const b=$('srchFavs');b.innerHTML='';if(!favs.length)return;
   const h=document.createElement('b');h.className='h';h.innerHTML=icoSvg('star')+'Ulubione miejsca';b.appendChild(h);
@@ -6779,7 +6786,7 @@ function renderFavs(){
     sp.onclick=()=>{$('srchBox').style.display='none';placePick(f)};
     x.onclick=e=>{e.stopPropagation();const it=favs[i];favs.splice(i,1);LSput('favs',favs);renderFavs();   // Wersja 378: z możliwością cofnięcia
       try{evToast('📍 Usunięto z ulubionych',it.title,[['Cofnij',()=>{if(!favs.includes(it)){favs.splice(Math.min(i,favs.length),0,it);LSput('favs',favs)}renderFavs()}]],7000)}catch(er){}};
-    d.appendChild(sp);d.appendChild(favEditBtn(f));d.appendChild(x);b.appendChild(d)});   // Wersja 427: ołówek – własna nazwa
+    d.appendChild(sp);rkAdd(d,f);d.appendChild(favEditBtn(f));d.appendChild(x);b.appendChild(d)});   // Wersja 427: ołówek – własna nazwa; 536: odległość
 }
 $('srchfab').addEventListener('click',()=>renderFavs());
 // ---- Wersja 385: ostatnie cele w wyszukiwarce (pod ulubionymi, bez tych, które już są w ulubionych) ----
@@ -6796,7 +6803,7 @@ function renderRec(){
     x.type='button';x.textContent='✕';x.setAttribute('aria-label','Usuń z ostatnich: '+ti);
     x.onclick=e=>{e.stopPropagation();const k=places.recent.indexOf(r);if(k<0)return;places.recent.splice(k,1);savePlaces();renderRec();try{renderChips()}catch(er){}
       try{evToast('🕘 Usunięto z ostatnich',ti,[['Cofnij',()=>{if(!places.recent.includes(r)){places.recent.splice(Math.min(k,places.recent.length),0,r);savePlaces()}renderRec();try{renderChips()}catch(er){}}]],7000)}catch(er){}};
-    d.append(sp,x);b.appendChild(d)});
+    d.append(sp);rkAdd(d,r);d.append(x);b.appendChild(d)});   /* 536 */
 }
 $('srchfab').addEventListener('click',()=>renderRec());
 // ---- Wersja 387: własne miejsca w podpowiedziach (planer, wyszukiwarka): dom, praca, ulubione, ostatnie cele – każde wpisane słowo zaczyna słowo nazwy ----
@@ -7462,7 +7469,7 @@ function favPl(){   // Wersja 436: „Dom” i „Praca” na górze listy miejs
     const d=document.createElement('div'),sp=document.createElement('span');sp.className='pl'+k;sp.innerHTML='<b></b><small></small>';
     sp.querySelector('b').textContent=nm;sp.querySelector('small').textContent=P.label||'';
     sp.onclick=()=>{$('srchBox').style.display='none';placePick({title:nm,sub:P.label||'',label:P.label||nm,lat:+P.lat,lon:+P.lon})};
-    d.appendChild(sp);b.insertBefore(d,b.firstChild)}
+    d.appendChild(sp);rkAdd(d,P);b.insertBefore(d,b.firstChild)}   /* 536 */
 }
 // wpis „Zaparkowane auto” na liście ulubionych
 {
@@ -7472,7 +7479,7 @@ function favPl(){   // Wersja 436: „Dom” i „Praca” na górze listy miejs
     const b=$('srchFavs'),d=document.createElement('div'),sp=document.createElement('span');
     sp.className='pkCar';sp.textContent='Zaparkowane auto · '+new Date(P.t).toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'});   // Wersja 385: ikona „P” zamiast znaku 🅿️
     sp.onclick=()=>{$('srchBox').style.display='none';enterBrowse({title:'Zaparkowane auto',sub:'',label:'Zaparkowane auto',lat:P.lat,lon:P.lon})};
-    d.appendChild(sp);b.insertBefore(d,b.firstChild);
+    d.appendChild(sp);rkAdd(d,P);b.insertBefore(d,b.firstChild);   /* 536 */
   };
 }
 
