@@ -2151,7 +2151,7 @@ body.night #pick #rxinfo .fcGo{color:#9cc6ff}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 474</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 475</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -6569,7 +6569,7 @@ function showBoard(c,o){   // Wersja 456: o – {R, al}: przejazd z listy w plan
    if(X&&X.n>0)own.push('Zwykle czekasz tu ok. '+(X.s/X.n>=90?Math.round(X.s/X.n/60)+' min':Math.round(X.s/X.n)+' s')+' ('+X.n+' '+(X.n===1?'raz':'razy')+')');
    if(cs>=1)own.push('o tej porze rogatki bywały zamknięte ('+cs+'×)');
    if(own.length)h+='<div class="xs xi">'+icoSvg('chart')+'<span>'+own.join(' · ')+'</span></div>'}
-  if(me!=null){const d=new Date(me*1000),n=new Date(),dd=Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-new Date(n.getFullYear(),n.getMonth(),n.getDate()))/864e5);
+  if(me!=null){const d=new Date(me*1000),n=new Date(),dd=me-nowT()<6*3600?0:Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-new Date(n.getFullYear(),n.getMonth(),n.getDate()))/864e5);   // 475: dzień tylko przy ≥ 6 h
     h+='<div class="xs xi xme'+(fd?' hit':'')+'">'+icoSvg('clock')+'<span>Będziesz tu '+(dd===1?'jutro ':dd>1?d.toLocaleDateString('pl-PL',{day:'numeric',month:'long'})+' ':'')+'ok. '+hh(me)+' (według trasy)'+(fd?(sl?' – możliwe czekanie, pociąg ok. ':' – możliwy pociąg ok. ')+hh(fd.t):'')+'</span></div>'}
   {const ls=liveStatus();if(ls)h+='<div class="xs xw">'+icoSvg('warn')+'<span>'+ls+'</span></div>';
    const nowS=nowT(),ap=(L||[]).filter(x=>x.t<nowS+1200&&x.t>=nowS-5);
