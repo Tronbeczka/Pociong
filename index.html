@@ -2167,7 +2167,7 @@ body.night #bsub .eg.late{color:#f28b82}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 537</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 538</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -7479,7 +7479,7 @@ function favPl(){   // Wersja 436: „Dom” i „Praca” na górze listy miejs
   renderFavs=function(){
     o();try{favPl()}catch(e){}const P=parkGet();if(!P)return;   // Wersja 436: dom i praca (zaparkowane auto – nad nimi)
     const b=$('srchFavs'),d=document.createElement('div'),sp=document.createElement('span');
-    sp.className='pkCar';sp.textContent='Zaparkowane auto · '+new Date(P.t).toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'});   // Wersja 385: ikona „P” zamiast znaku 🅿️
+    sp.className='pkCar';sp.textContent='Zaparkowane auto'+(w=>w?' · '+w:'')((()=>{const d=new Date(P.t),n=new Date(),y=new Date(n.getFullYear(),n.getMonth(),n.getDate()-1);if(P.t==null||!isFinite(d.getTime()))return '';const hm=d.toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'});return d.toDateString()===n.toDateString()?hm:d.toDateString()===y.toDateString()?'wczoraj '+hm:d.toLocaleDateString('pl-PL',{day:'numeric',month:'numeric'})+' '+hm})());   /* Wersja 538: dzień, gdy nie dziś */   // Wersja 385: ikona „P” zamiast znaku 🅿️
     sp.onclick=()=>{$('srchBox').style.display='none';enterBrowse({title:'Zaparkowane auto',sub:'',label:'Zaparkowane auto',lat:P.lat,lon:P.lon})};
     d.appendChild(sp);rkAdd(d,P);b.insertBefore(d,b.firstChild);   /* 536 */
   };
