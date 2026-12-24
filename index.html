@@ -2163,7 +2163,7 @@ body.night #bsub .eg.late{color:#f28b82}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 524</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 525</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -6116,7 +6116,8 @@ function openSettings(){
   {const t=$('evToast');if(t&&!$('evB').children.length)t.style.display='none'}   // Wersja 237: podpowiedź z mapy nie zostaje na ustawieniach (każda droga otwarcia, także z ekranu startu)
   $('start').classList.add('sec');$('start').textContent='Uruchom GPS (Start)';
   $('menu').classList.remove('open');$('setVer').textContent=(($('ver')||{}).textContent||'')+(OWNER?' · właściciel':'');
-  try{window.setFind&&window.setFind('')}catch(e){}try{setCat('')}catch(e){}$('settings').classList.add('open');   // Wersja 283: świeże otwarcie – bez starego szukania$('settings').querySelector('.sBody').scrollTop=0;try{evPlace()}catch(e){}
+  try{window.setFind&&window.setFind('')}catch(e){}try{setCat('')}catch(e){}$('settings').classList.add('open');   /* Wersja 283: świeże otwarcie – bez starego szukania */
+  {const sb=$('settings').querySelector('.sBody');if(sb)sb.scrollTop=0}try{evPlace()}catch(e){}   /* Wersja 525: ta linia stała dotąd za komentarzem „//” – lista zostawała przewinięta */
 }
 function closeSettings(){$('settings').classList.remove('open');try{evPlace()}catch(e){}}
 $('start').addEventListener('click',closeSettings);
