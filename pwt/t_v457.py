@@ -15,7 +15,7 @@ BOARD="""()=>{const B=$('xBoard'),l=B.querySelector('.xme'),h=B.querySelector('h
   hit:!!l&&l.classList.contains('hit'),me:[...B.querySelectorAll('.xr.me')].map(r=>r.textContent)}}"""
 TAP="(id)=>{const c=xAll.get(id),q=proj(c.lat,c.lon);if(!q)throw new Error('przejazd '+id+' poza kadrem');window.mapTap(q.x,q.y)}"
 def mins(h):a,b=h.split(':');return int(a)*60+int(b)
-def near(a,b):return a is not None and b is not None and abs(mins(a)-mins(b))%1440<=1
+def near(a,b):return a is not None and b is not None and abs((mins(a)-mins(b)+720)%1440-720)<=1
 async def until(pg,cond,ms=30000):
     for _ in range(ms//250):
         if await pg.evaluate(cond):return True

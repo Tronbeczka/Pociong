@@ -1115,3 +1115,26 @@ i t_v243 (czas wczytywania kafelków; po powtórzeniu 31/31 ×2); axe (x281axe, 
 Regresja na wersji 470: 2175/2175 (247 testów); axe (x281axe, x433axe, x470axe – dzień i noc): bez naruszeń poza starszym kolorem odnośników
 „pokaż” / „usuń” na liście obserwowanych w nocy (do poprawki w następnej wersji); przejazd całej trasy (x266soak): 0 błędów; kilka jazd z rzędu
 (x468long): pamięć stała, bez błędów. Nie testowano na prawdziwym telefonie.
+
+## Wersje 471–473 – przyjazd na godzinę, poprawki wąskiego ekranu
+
+- 471 `jz/patch471.py`, `pwt/t_v471.py`: planer – „Przyjazd na godzinę” (Więcej opcji): wyjazd = przyjazd − czas jazdy − 5 min (czas jazdy drugi raz
+  dla tej godziny wyjazdu – korki); „Wyjedź o …, żeby być ok. … (5 min zapasu)”, „Wyjedź teraz…”, „Nie zdążysz na … – wyjeżdżając teraz, dojedziesz
+  ok. …”; prognoza pociągów i lista przejazdów od tej godziny; przyjazd i wyjazd wykluczają się; miniona godzina przyjazdu – bez znaczenia;
+  przy przyjeździe na godzinę bez przycisku „Ustaw wyjazd na …”
+- 472 `jz/patch472.py`, `pwt/t_v472.py`: „Zgłoś zdarzenie” przy 320 px – prawa kolumna kafelków wychodziła poza ekran (kolumny minmax(0,1fr),
+  do 340 px ikona nad napisem; w poziomie – trzy kolumny jak dotąd); „pokaż” / „usuń” na liście obserwowanych w kolorze motywu (w nocy kontrast
+  3,5:1 → ok. 6,8:1); znalezione przez `pwt/x470ovf.py` (tekst ucięty / poza ekranem) i `pwt/x470axe.py`
+- 473 `jz/patch473.py`, `pwt/t_v473.py`: „Co nowego” (471)
+
+## Wersje 474–476 – przyjazd od ustawionej godziny wyjazdu, „jutro” tylko przy odległej godzinie
+
+- 474 `jz/patch474.py`, `pwt/t_v474.py`: trasa z planera przed „Jedź” (np. „Pokaż trasę na mapie”) z godziną wyjazdu albo przyjazdem na godzinę –
+  dolny pasek i głos „ile do celu” podają przyjazd od godziny wyjazdu (dotąd zawsze od teraz, inaczej niż karty tras); w jeździe – od teraz
+- 475 `jz/patch475.py`, `pwt/t_v475.py`: tablica przejazdu – dzień („jutro”, data) przy „Będziesz tu ok. …” tylko, gdy do tej chwili jest co najmniej
+  6 h (tuż przed północą było „Będziesz tu jutro ok. 00:05”); testy t_v453, t_v456, t_v457, t_v461 – porównania godzin także przez północ
+- 476 `jz/patch476.py`, `pwt/t_v476.py`: „Co nowego” (474)
+
+Regresja na wersji 476 (wersje 471–476 razem): 2212/2212 (253 testy); axe (x281axe, x433axe, x470axe, x476axe – dzień i noc): nowe ekrany bez
+naruszeń, w „Więcej opcji” dwa starsze (pole „Godzina wyjazdu” tylko z podpowiedzią, lista „Silnik spalinowy / elektryczne” bez nazwy) – do
+poprawki w następnej wersji; przejazd całej trasy (x266soak): 0 błędów. Nie testowano na prawdziwym telefonie.

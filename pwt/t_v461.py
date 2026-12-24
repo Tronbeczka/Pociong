@@ -39,7 +39,7 @@ async def main():
         ok2=await until(pg,"()=>!!$('rxinfo').querySelector('.fcGo')",8000)
         r=await pg.evaluate("()=>({tx:$('rxinfo').textContent,b:($('rxinfo').querySelector('.fcGo')||{}).textContent,exp:new Date(Math.round((Date.now()+480000)/60000)*60000).toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'})})")
         m=re.search(r'Ustaw wyjazd na (\d\d:\d\d)$',r['b'] or '')
-        t('„wyjazd za ok. 8 min omija je” i przycisk „Ustaw wyjazd na HH:MM” (za ok. 8 min)',ok and ok2 and 'wyjazd za ok. 8 min omija je wg rozkładu' in r['tx'] and bool(m) and abs(mins(m.group(1))-mins(r['exp']))%1440<=1,(ok,ok2,r))
+        t('„wyjazd za ok. 8 min omija je” i przycisk „Ustaw wyjazd na HH:MM” (za ok. 8 min)',ok and ok2 and 'wyjazd za ok. 8 min omija je wg rozkładu' in r['tx'] and bool(m) and abs((mins(m.group(1))-mins(r['exp'])+720)%1440-720)<=1,(ok,ok2,r))
         c1=await pg.evaluate(CONTRAST)
         await pg.evaluate("()=>document.body.classList.add('night')");await pg.wait_for_timeout(150)
         c2=await pg.evaluate(CONTRAST)

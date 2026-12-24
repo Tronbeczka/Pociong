@@ -18,7 +18,8 @@ SCAN="""(st)=>{const W=innerWidth,out=[];
     const cs=getComputedStyle(e);if(cs.visibility==='hidden'||+cs.opacity===0)continue;
     const id=(e.id?'#'+e.id:e.tagName.toLowerCase()+(e.className&&typeof e.className==='string'?'.'+e.className.trim().split(/\\s+/).join('.'):''));
     if(e.scrollWidth>e.clientWidth+1&&/(hidden|clip)/.test(cs.overflowX)&&cs.textOverflow!=='ellipsis')out.push(st+' | ucięty: '+id+' | '+e.textContent.trim().slice(0,50));
-    if(r.right>W+1||r.left<-1)out.push(st+' | poza ekranem: '+id+' | '+Math.round(r.left)+'..'+Math.round(r.right)+' | '+e.textContent.trim().slice(0,40))}
+    let sc=false;for(let q=e.parentElement;q&&q!==document.body;q=q.parentElement){const o=getComputedStyle(q).overflowX;if(o==='auto'||o==='scroll'){sc=true;break}}   // w przewijanym pasku (np. modele aut) – w porządku
+    if(!sc&&(r.right>W+1||r.left<-1))out.push(st+' | poza ekranem: '+id+' | '+Math.round(r.left)+'..'+Math.round(r.right)+' | '+e.textContent.trim().slice(0,40))}
   return out}"""
 async def main():
     async with async_playwright() as p:

@@ -58,7 +58,10 @@ async def main():
                 elif k<.66:
                     act='Unikaj …';await pg.evaluate("(i)=>{$('more').open=true;const L=['avMw','avToll'];$(L[i%2]).click()}",rnd.randint(0,1))
                 elif k<.69:
-                    act='godzina wyjazdu';await pg.evaluate("(h)=>{const d=new Date(Date.now()+h*3600000);$('dep').value=h?new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16):'';$('dep').dispatchEvent(new Event('change'))}",rnd.choice([0,0,2]))
+                    if rnd.random()<.5 or not await pg.evaluate("()=>!!$('arrBy')"):
+                        act='godzina wyjazdu';await pg.evaluate("(h)=>{const d=new Date(Date.now()+h*3600000);$('dep').value=h?new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16):'';$('dep').dispatchEvent(new Event('change'))}",rnd.choice([0,0,2]))
+                    else:   # od wersji 471: przyjazd na godzinę (także za wcześnie i miniony)
+                        act='przyjazd na godzinę';await pg.evaluate("(m)=>{const d=new Date(Date.now()+m*60000);$('arrBy').value=m?new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16):'';$('arrBy').dispatchEvent(new Event('change'))}",rnd.choice([0,10,45,90,-30]))
                 elif k<.77:
                     act='Jedź';await pg.evaluate("()=>{const b=$('go');if(getComputedStyle($('pick')).display!=='none')b.click()}")
                 elif k<.83:
