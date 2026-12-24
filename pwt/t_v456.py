@@ -55,7 +55,9 @@ async def main():
         r1=await pg.evaluate(ROW,1)
         await pg.click('#rxList .rxr >> nth=1');await pg.wait_for_timeout(500)
         bd=await pg.evaluate(BOARD)
-        t('przejazd bez możliwego pociągu: samo „Będziesz tu ok. HH:MM (według trasy)”',bd['open'] and bd['line']==f"Będziesz tu ok. {r1['xt']} (według trasy)" and not bd['hit'] and bd['me']==[],(r1,bd))
+        _m=re.fullmatch(r'Będziesz tu ok\. (\d\d:\d\d) \(według trasy\)',bd['line'] or '')   # (wersja 503) wiersz listy odświeżany co 30 s – na granicy minuty ±1
+        _ok=bool(_m) and bool(r1['xt']) and abs((int(_m.group(1)[:2])*60+int(_m.group(1)[3:])-int(r1['xt'][:2])*60-int(r1['xt'][3:])+720)%1440-720)<=1
+        t('przejazd bez możliwego pociągu: samo „Będziesz tu ok. HH:MM (według trasy)”',bd['open'] and _ok and not bd['hit'] and bd['me']==[],(r1,bd))
         await pg.click('#xBoardX');await pg.wait_for_timeout(300)
         await pg.evaluate("()=>showBoard(xAll.get(9800))");await pg.wait_for_timeout(400)
         bd=await pg.evaluate(BOARD)

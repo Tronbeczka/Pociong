@@ -18,7 +18,7 @@ async def main():
         a0=await pg.evaluate("()=>document.querySelector('#altlist .arr').textContent")
         await pg.evaluate("()=>{const r=Date.now.bind(Date),d=Date.now()-r();window.__dn=r;Date.now=()=>r()+600000}")
         await pg.wait_for_timeout(31500)
-        r=await pg.evaluate("()=>{const a=document.querySelector('#altlist .arr').textContent,f=x=>'przyjazd '+new Date(x+planRoute.r.duration*1000).toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'}),exp=[f(Date.now()),f(Date.now()-60000)];Date.now=window.__dn;return {a,exp}}")
+        r=await pg.evaluate("()=>{const a=document.querySelector('#altlist .arr').textContent,f=x=>'przyjazd '+new Date(x+planRoute.r.duration*1000).toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'}),exp=[f(Date.now()+60000),f(Date.now()),f(Date.now()-60000)];Date.now=window.__dn;return {a,exp}}")
         t('po 10 minutach w planerze godzina przyjazdu przesunięta (odświeżanie co 30 s; ±1 min – granica minuty)',ok and r['a']!=a0 and r['a'] in r['exp'],(a0,r))
         err=[l for l in logs if 'pageerror' in l]
         t('bez błędów strony',not err,err[:3])

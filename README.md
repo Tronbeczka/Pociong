@@ -1177,3 +1177,50 @@ Regresja na 479: 2231/2231 (bez błędów); axe 4×(dzień/noc) bez naruszeń; s
 - `pwt/x487look.py`: zrzuty zdania z podpowiedzią pory wyjazdu i przyciskiem (320/390 px, dzień/noc, przyjazd na godzinę)
 
 Regresja na 487: 2310/2310 (bez błędów); axe 4×(dzień/noc) bez naruszeń (jedno przejściowe – pomiar w trakcie pojawiania się okna „Co nowego”; narzędzia axe czekają teraz na koniec animacji); soak: 0 błędów; małpki x420plan (ziarna 52, 94) i x379monkey (28) – po poprawce 484 bez naruszeń.
+
+## Wersje 488–503 – plan na jutro, godzina wyjazdu i przyjazdu głosem, jedna godzina przyjazdu, podgląd trasy w planerze
+
+- 488 `jz/patch488.py`, `pwt/t_v488.py`: dzień przy godzinach z planera – `dayPfx(d, głosem)`: tylko co najmniej 6 h od teraz (jak na tablicy
+  przejazdu), „jutro ” albo „27.12 ” (głosem „27 grudnia ”): „Wyjedź jutro o 07:34, żeby być ok. 08:00”, „Prognoza na jutro 08:00”, dolny
+  pasek „przyjazd jutro 07:55”, „ile do celu” – „Przyjazd jutro o …”; głos: „chcę być jutro na 9:00”, „jutro chcę być na …”, „przyjazd jutro
+  na 9:15”, „czy zdążę jutro na 8” (dotąd „Nie rozumiem” albo dzisiejsza godzina); po północy do 4:00 „jutro” to ten ranek
+- 489 `jz/patch489.py`, `pwt/t_v489.py`: komunikat o spóźnieniu (485) – ikona zegara w kolorze ostrzeżenia zamiast znaku ⏰ w tytule;
+  godziny w treści ze spacją nierozdzielającą („cel 08:00” bez łamania wiersza; `t_v485` – oba zapisy)
+- 490 `jz/patch490.py`, `pwt/t_v490.py`: głos – „O której wyjechać, żeby być na 8:00?”, „kiedy wyjechać, żeby zdążyć na 8”, „o której
+  muszę wyjechać, żeby być na miejscu o 9:30” (dotąd prognoza pociągów bez tej godziny albo „Nie rozumiem”) – jak „chcę być na …”;
+  „kiedy najlepiej wyjechać” bez godziny – nadal prognoza; przykład w pomocy głosowej
+- 491 `jz/patch491.py`, `pwt/t_v491.py`: „Co nowego” (488, 490)
+- 492 `jz/patch492.py`, `pwt/t_v492.py`: godzina wyjazdu głosem – „wyjazd o 7:30”, „wyjeżdżam jutro o 7”, „ruszamy o 8 15”, „wyjazd za
+  20 minut”, „wyjazd za pół godziny”, „wyjazd teraz”, „usuń godzinę wyjazdu”, „bez godziny przyjazdu” (dotąd „Nie rozumiem”):
+  „Wyjazd o 07:30 – na miejscu około 07:55.”; godzina za mniej niż 5 min – jak teraz; bez celu i w jeździe – osobne odpowiedzi;
+  przykład w pomocy głosowej
+- 493 `jz/patch493.py`, `pwt/t_v493.py`: planer – godzina wyjazdu z planu minęła (planer otwarty, bez „Jedź”): trasa i prognoza same od teraz
+  („Wyjedź o 7:34…” → „Wyjedź teraz…” albo „Nie zdążysz…”); co 30 s (dotąd przy zaplanowanym wyjeździe nic się nie odświeżało)
+  i po otwarciu planera; jedno przeliczenie
+- 494 `jz/patch494.py`, `pwt/t_v494.py`: „czy zdążymy” w jeździe i ostrzeżenie o spóźnieniu – godzina przyjazdu zaokrąglona do minuty
+  tak samo jak różnica (dotąd „około 08:01, 2 minuty po czasie” przy celu 8:00 – znalezione w przeglądzie pomocy głosowej `x394vhelp.py`)
+- 495 `jz/patch495.py`, `pwt/t_v495.py`: „Co nowego” (492–493)
+- `pwt/x420plan.py`: nowe polecenia głosowe w losowych próbach (486–492)
+- 496 `jz/patch496.py`, `pwt/t_v496.py`: „kiedy najlepiej wyjechać” / „o której wyjechać” przy „Przyjazd na godzinę” – najpierw godzina
+  wyjazdu z planera („Wyjedź o 07:34, żeby być na 08:00.”, „Wyjedź teraz…”, „Nie zdążysz…”), potem prognoza „Według rozkładu wtedy …”;
+  bez „możesz jechać od razu” i bez rady „Wyjazd za około X minut je omija” (później – spóźnienie)
+- 497 `jz/patch497.py`, `pwt/t_v497.py`: jedna godzina przyjazdu – dolny pasek (także przystanek po drodze), „ile do celu”, „czy zdążymy”
+  i ostrzeżenie o spóźnieniu zaokrąglają do minuty (dotąd pasek i „ile do celu” obcinały sekundy – minuta wcześniej niż „czy zdążymy”)
+- 498 `jz/patch498.py`, `pwt/t_v498.py`: „ile do celu” w czasie jazdy z godziną celu – „Przyjazd o 07:52 – 8 minut przed czasem.”,
+  „… – 6 minut po czasie.”, „… – na styk.”; godzina dla innego celu – bez dopisku
+- 499 `jz/patch499.py`, `pwt/t_v499.py`: trasa wyznaczona od nowa w otwartym planerze bez trasy – głosem („chcę być na …”, „wyjazd o …”),
+  zamianą startu i celu, wyborem godziny w „Porównaj godziny wyjazdu” – jest podglądem: zamknięcie planera ją porzuca (dotąd zostawała
+  jak trasa w czasie jazdy, bez „Jedź”; „wyjazd o …” mówiło wtedy „Nie udało się wyznaczyć trasy.” – znalezione w `x394vhelp.py`);
+  podgląd trasy z wybranego startu zostaje sobą (pierwsza wersja poprawki robiła z niego podgląd planera – `x420plan.py`, ziarna 97 i 98:
+  „podgląd przy schowanym planerze”; poprawione przed publikacją); „wyjazd o …” odpowiada według wyniku wyznaczania trasy
+- 500 `jz/patch500.py`, `pwt/t_v500.py`: „Co nowego” (496, 498)
+- 501 `jz/patch501.py`, `pwt/t_v501.py`: głos – „czy zdążymy?”, „czy się spóźnimy?”, „ile mamy zapasu?”, „czy zdążę na czas?” (bez godziny;
+  dotąd „Nie rozumiem”): w jeździe według godziny celu („Zdążymy na 08:00 – na miejscu będziemy około 07:52, 8 minut przed czasem.”),
+  w planerze według „Przyjazd na godzinę” („Zdążysz, jeśli wyjedziesz o 07:34 – na 08:00 z pięciominutowym zapasem.”); bez godziny –
+  „Nie ma ustawionej godziny przyjazdu. Powiedz na przykład: chcę być na 8:00.”; „czy zdążę przed pociągiem” – bez zmian
+- 502 `jz/patch502.py`, `pwt/t_v502.py`: „Co nowego” (501)
+- 503 `jz/patch503.py`, `pwt/t_v503.py`: godzina przyjazdu na kartach tras w planerze, w podglądzie trasy („odjazd teraz → …”) i w „Nie
+  zdążysz … dojedziesz ok. …” zaokrąglona do minuty (`hmR`) – jak dolny pasek od 497 (po 497 karta mogła pokazać minutę wcześniej niż pasek);
+  `t_v411` – tolerancja ±1 min w obie strony
+
+Regresja na 503: 2433/2436 – dwa testy do poprawy po stronie testu: t_v400 (oczekiwana godzina na karcie liczona z obcięciem sekund, od 503 zaokrąglenie) i t_v456 (odczyt wiersza listy sprzed 10 s – na granicy minuty ±1); po poprawce oba przechodzą (4/4, 9/9). axe 4×(dzień/noc) bez naruszeń; soak: 0 błędów; małpki x420plan (ziarna 95–98) i x379monkey (29, 30) bez naruszeń; x394vhelp – tylko znane „Kraków”.

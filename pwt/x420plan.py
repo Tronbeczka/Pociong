@@ -24,7 +24,8 @@ TXT=['Rynek','Sky','Legnicka','dom','dzia','Oława','xx','ab','Krakowska 12']
 VOICE=['jedziemy','jedź do domu','zamknij','pomiń przystanek','dodaj przystanek na stacji','inna trasa','zatrzymaj nawigację','jedź do działki','jedź do Krakowa przez Oławę','start',
   'pokaż trasę na mapie','wróć','mapa','otwórz planer','omijaj przejazdy kolejowe','nie omijaj przejazdów','pokaż całą trasę','wstecz','wróć do planera',
   'jakie przejazdy na trasie','ile do przejazdu','czy będę czekać na przejeździe','kiedy będę na przejeździe',
-  'kiedy najlepiej wyjechać','chcę być na 8:00','przyjazd na 23 30']   # 425, 432, 449, 455, 466, 478
+  'kiedy najlepiej wyjechać','chcę być na 8:00','przyjazd na 23 30',
+  'czy zdążymy na 8:00','chcę być jutro na 8:00','o której wyjechać żeby być na 9','wyjazd o 7:30','wyjazd za 20 minut','wyjazd teraz','bez godziny przyjazdu']   # 425, 432, 449, 455, 466, 478, 486, 488, 490, 492
 async def main():
     rnd=random.Random(SEED)
     async with async_playwright() as p:

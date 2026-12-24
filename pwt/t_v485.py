@@ -37,7 +37,8 @@ async def main():
         _,r=await chk(pg,5)
         mt=re.match(r'^Uwaga: dojedziemy około (\d\d:\d\d) – ([456]) minut[y]? po czasie\.$',r['sp'][0] if r['sp'] else '')
         t('korek: 5 min po czasie – „Uwaga: dojedziemy około HH:MM – 5 minut po czasie.”',bool(mt) and len(r['sp'])==1,r)
-        t('… i krótko na ekranie (cel HH:MM)',len(r['ts'])==1 and r['ts'][0].startswith('⏰ Spóźnienie | Przyjazd ok. ') and r['ts'][0].endswith('(cel '+a.strftime('%H:%M')+')'),r['ts'])
+        ts=[x.replace('\xa0',' ') for x in r['ts']]   # od wersji 489 godziny ze spacją nierozdzielającą
+        t('… i krótko na ekranie (cel HH:MM)',len(ts)==1 and ts[0].startswith('⏰ Spóźnienie | Przyjazd ok. ') and ts[0].endswith('(cel '+a.strftime('%H:%M')+')'),r['ts'])
         _,r=await chk(pg,6)
         t('dalej ok. 6 min po czasie – bez powtórki',r['sp']==[] and r['ts']==[],r)
         _,r=await chk(pg,16)

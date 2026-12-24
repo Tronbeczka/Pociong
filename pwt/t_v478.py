@@ -40,7 +40,7 @@ async def main():
         P=(datetime.datetime.now()-datetime.timedelta(hours=2)).replace(second=0,microsecond=0)
         sp=await say(pg,'muszę dojechać na '+P.strftime('%-H:%M'))
         arr=await pg.evaluate("()=>$('arrBy').value")
-        t('godzina, która już minęła – jutro',arr==(P+datetime.timedelta(days=1)).strftime('%Y-%m-%dT%H:%M') and len(sp)==1 and sp[0].startswith('Wyjedź o '),(arr,sp))
+        t('godzina, która już minęła – jutro (od wersji 488 „Wyjedź jutro o …”)',arr==(P+datetime.timedelta(days=1)).strftime('%Y-%m-%dT%H:%M') and len(sp)==1 and sp[0].startswith('Wyjedź jutro o '),(arr,sp))
         sp=await say(pg,'chcę być na 25:00',1500)
         t('niemożliwa godzina – prośba o powtórzenie',sp==['Nie rozumiem tej godziny. Powiedz na przykład: chcę być na 8:00.'],sp)
         await pg.evaluate("()=>{const e=$('arrBy');e.value='';e.dispatchEvent(new Event('change',{bubbles:true}))}");await pg.wait_for_timeout(300)
