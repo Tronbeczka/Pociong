@@ -2151,7 +2151,7 @@ body.night #pick #rxinfo .fcGo{color:#9cc6ff}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 502</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 503</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -2619,6 +2619,7 @@ function plSpeech(t){
 }
 function plF(n,one,few,many){n=Math.abs(Math.round(n));return n===1?one:(n%10>=2&&n%10<=4&&(n%100<12||n%100>14))?few:many}   // Wersja 287: forma po liczbie (1 nagroda, 2 nagrody, 5 nagród, 22 nagrody, 12 nagród)
 function plN(n,one,few,many){return n+' '+plF(n,one,few,many)}
+function hmR(ms){return new Date(Math.round(ms/60000)*60000).toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'})}   // Wersja 503: godzina przyjazdu – zaokrąglona do minuty (wszędzie tak samo)
 function dayPfx(d,v){   /* Wersja 488: dzień przy godzinie z planera – tylko co najmniej 6 h od teraz (jak na tablicy przejazdu): „jutro ”, „27.12 ” (v – głosem: „27 grudnia ”) */
   if(!(d instanceof Date)||!isFinite(d.getTime())||d.getTime()-Date.now()<6*3600e3)return '';
   const n=new Date(),t=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1);
@@ -4355,7 +4356,7 @@ async function planRouteRun(seq){
          if(dep.getTime()>Date.now()+300000){dtL=dep;arrNote='Wyjedź '+dayPfx(dep)+'o '+hm(dep)+', żeby być ok. '+hm(at)+' (5 min zapasu) · '}
          else arrNote='Wyjedź teraz, żeby być ok. '+hm(at)+' · '}
        else if(Date.now()+r.duration*1000<=at.getTime())arrNote='Wyjedź teraz, żeby być ok. '+hm(at)+' · ';
-       else arrNote='Nie zdążysz na '+hm(at)+' – wyjeżdżając teraz, dojedziesz ok. '+hm(new Date(Date.now()+r.duration*1000))+' · ';
+       else arrNote='Nie zdążysz na '+hm(at)+' – wyjeżdżając teraz, dojedziesz ok. '+hmR(Date.now()+r.duration*1000)+' · ';   // 503
        planRoute.dt=dtL}}
     if(old())return planRoute.cur;
     let pickNote='',chosen=false;
@@ -4730,7 +4731,7 @@ function enterPreview(r){
     if(!freeCam)freeCam=true;
     curRot=tgtRot=rot0;   // także w obrocie: follow() przy pierwszym kierunku jazdy (kierunek trasy) przestawia mapę od razu o np. 108° – lot zaczynałby się od skoku
     panE=(c0.lon-c1.lon)*111195*Math.cos(rad(c1.lat));panN=(c0.lat-c1.lat)*111195}}
-  window.pvTxt=(r.distance/1000).toFixed(1).replace('.',',')+' km · odjazd teraz → '+new Date(Date.now()+r.duration*1000).toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'});$('bsub').textContent=window.pvTxt;
+  window.pvTxt=(r.distance/1000).toFixed(1).replace('.',',')+' km · odjazd teraz → '+hmR(Date.now()+r.duration*1000);/* 503 */$('bsub').textContent=window.pvTxt;
   clearInterval(window.pvT);vecNext=0;   // mapa wokół oglądanego miejsca (kamery): ponawiamy ładowanie, aż się wczyta, i doczytujemy po przesunięciu
   window.pvT=setInterval(()=>{
     if(!window.preview){clearInterval(window.pvT);return}
@@ -7255,7 +7256,7 @@ function viaRoad(r){
   return (r._vr=best&&bd>=Math.min(3000,(r.distance||0)*.25)?best:'');
 }
 // Wersja 411: godzina przyjazdu na kartach tras (od wybranej godziny wyjazdu albo od teraz) – odświeżana co 30 s przy otwartym planerze
-function altArr(dur){return new Date((planRoute.dt instanceof Date?planRoute.dt.getTime():Date.now())+dur*1000).toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'})}
+function altArr(dur){return hmR((planRoute.dt instanceof Date?planRoute.dt.getTime():Date.now())+dur*1000)}   // 503: zaokrąglona jak dolny pasek
 setInterval(()=>{try{if($('pick').style.display==='none')return;if(planRoute.dt instanceof Date){rxRefresh();return}   /* 493: zaplanowany wyjazd – tylko czy jego godzina nie minęła */
   document.querySelectorAll('#altlist .arr[data-dur]').forEach(e=>{const t='przyjazd '+altArr(+e.dataset.dur);if(e.textContent!==t)e.textContent=t});rxRefresh()}catch(e){}},30000);   // Wersja 453: godziny przejazdów
 function renderAlts(){try{pkMapUpd()}catch(e){}
