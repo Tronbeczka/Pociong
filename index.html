@@ -2151,7 +2151,7 @@ body.night #pick #rxinfo .fcGo{color:#9cc6ff}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 493</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 494</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -4758,7 +4758,7 @@ function arrChk(){try{
   if(g&&dist(endPt.lat,endPt.lon,g.lat,g.lon)>1500)g=window.arrGoal=null;   // inny cel (parking obok celu – ten sam)
   if(!g){const v=($('arrBy')||{}).value,d=v?new Date(v):null;if(!d||!isFinite(d.getTime())||d.getTime()<=Date.now())return;
     g=window.arrGoal={t:d.getTime(),lat:endPt.lat,lon:endPt.lon,w:null}}
-  const eta=Date.now()+routeRem(route)*1000,late=Math.round((eta-g.t)/60000);
+  const eta=Math.round((Date.now()+routeRem(route)*1000)/60000)*60000,late=Math.round((eta-g.t)/60000);   // 494: godzina i spóźnienie z tej samej minuty
   if(g.w==null){g.w=late>=3?late:0;return}   // pierwsze sprawdzenie: spóźnienie znane już przy starcie nie jest ostrzeżeniem
   if(late<=0){g.w=0;return}   // znów na czas – następne spóźnienie znów ostrzeżemy
   if(late>=3&&late>=(g.w?g.w+10:3)){g.w=late;
@@ -7674,7 +7674,8 @@ function voiceHelp(){
       const n=Date.now(),hm=d=>d.toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'}),at=new Date(n);at.setHours(h,mi,0,0);
       if(at.getTime()-n>18*3600e3)at.setDate(at.getDate()-1);else if(n-at.getTime()>6*3600e3)at.setDate(at.getDate()+1);   // o 0:10 „na 23:40” – wczoraj (już po czasie); o 23:00 „na 1:00” – jutro
       if(at.getTime()>=n-60000)window.arrGoal={t:at.getTime(),lat:endPt.lat,lon:endPt.lon,w:null};   // Wersja 485: ostrzeżenie, gdy zaczniemy się spóźniać
-      const eta=new Date(n+routeRem(route)*1000),d=Math.round((at.getTime()-eta.getTime())/60000),mw=k=>k===1?'minutę':plN(k,'minutę','minuty','minut'),
+      const eta=new Date(Math.round((n+routeRem(route)*1000)/60000)*60000),d=Math.round((at.getTime()-eta.getTime())/60000),   // 494: przyjazd zaokrąglony do minuty – zgodny z różnicą
+       mw=k=>k===1?'minutę':plN(k,'minutę','minuty','minut'),
         fm=k=>k<60?mw(k):(Math.floor(k/60)===1?'godzinę':plN(Math.floor(k/60),'godzinę','godziny','godzin'))+(k%60?' i '+mw(k%60):'');
       if(at.getTime()<n-60000)return 'Jest już po '+hm(at)+'. Na miejscu będziemy około '+hm(eta)+'.';
       if(d>1)return 'Zdążymy – na miejscu będziemy około '+hm(eta)+', '+fm(d)+' przed czasem.';
