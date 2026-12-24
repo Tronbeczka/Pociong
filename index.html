@@ -2151,7 +2151,7 @@ body.night #pick #rxinfo .fcGo{color:#9cc6ff}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 477</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 478</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -7585,7 +7585,7 @@ try{
 }
 
 // ---- Wersja 295: przykłady poleceń głosowych ----
-const VHELP=[['Jedź do domu','Jedź do pracy','Jak dojechać do Sky Tower?','Kraków','Jedź do ostatniego celu','Pokaż ulubione','Dodaj do ulubionych','Otwórz planer'],['Jedziemy','Co przed nami?','Powtórz','Ile do celu?','Czy są korki?','Pokaż całą trasę','Czy jest szybsza trasa?','Czy będzie padać?'],['Gdzie jestem?','Kiedy najbliższy pociąg?','Najbliższy przejazd','Jakie przejazdy na trasie?','Ile do przejazdu?','Czy będę czekać na przejeździe?','Kiedy najlepiej wyjechać?'],['Najbliższy szpital','Gdzie jest apteka?','Wezwij pomoc'],
+const VHELP=[['Jedź do domu','Jedź do pracy','Jak dojechać do Sky Tower?','Kraków','Jedź do ostatniego celu','Pokaż ulubione','Dodaj do ulubionych','Otwórz planer','Chcę być na 8:00'],['Jedziemy','Co przed nami?','Powtórz','Ile do celu?','Czy są korki?','Pokaż całą trasę','Czy jest szybsza trasa?','Czy będzie padać?'],['Gdzie jestem?','Kiedy najbliższy pociąg?','Najbliższy przejazd','Jakie przejazdy na trasie?','Ile do przejazdu?','Czy będę czekać na przejeździe?','Kiedy najlepiej wyjechać?'],['Najbliższy szpital','Gdzie jest apteka?','Wezwij pomoc'],
   ['Zgłoś korek','Zgłoś wypadek','Zgłoś awarię przejazdu'],['Stacja paliw po drodze','Jedź do najbliższej stacji','Ładowarka','Najbliższy MOP','Jestem zmęczony','Ile paliwa zostało?','Znajdź nocleg'],['Dodaj przystanek Sobótka','Jedź do Opola przez Brzeg','Przystanek na stacji','Pomiń przystanek'],['Jakie ograniczenie?','Jak szybko jadę?','Czy są fotoradary?'],['Unikaj autostrad','Bez dróg płatnych','Omijaj przejazdy kolejowe'],['Gdzie zaparkować?','Zapamiętaj parking','Gdzie jest moje auto?'],['Głośniej','Ciszej','Wycisz','Wycisz nawigację','Włącz głos','Test ostrzeżenia'],['Tryb nocny','Tryb HUD','Widok 2D','Przybliż','Pokaż trasę na mapie','Zamknij','Zakończ trasę','Anuluj']];
 const VHT=['Dokąd jechać','W czasie jazdy','Gdzie jestem i przejazdy','W nagłej sytuacji','Zgłoszenia dla innych kierowców','Po drodze','Przystanki',
   'Ograniczenia prędkości','Unikanie dróg','Parkowanie','Dźwięk','Mapa i trasa'];   // Wersja 336: nazwy grup przykładów (kolejność jak w VHELP)
@@ -7622,6 +7622,22 @@ function voiceHelp(){
     const ty=c=>c.nb?'bez zapór i świateł':c.br&&c.br!=='no'?'z zaporami':c.li==='yes'?'ze światłami':'',one=x=>'za '+kmSay(x.d,50)+(ty(x.c)?', '+ty(x.c):'');
     if(n===1)return 'Na trasie został 1 przejazd kolejowy – '+one(L[0])+'.';
     return 'Na trasie '+plF(n,'','zostały','zostało')+' '+plN(n,'','przejazdy kolejowe','przejazdów kolejowych')+'. Najbliższe: '+L.slice(0,3).map(one).join('; ')+'.'}
+  async function arrV(h,mi){   /* Wersja 478: przyjazd na godzinę głosem */
+    if(h>23||mi>59)return 'Nie rozumiem tej godziny. Powiedz na przykład: chcę być na 8:00.';
+    if(route&&!window.planPend&&!window.planMap&&!window.preview)return 'Jesteśmy już w drodze.';
+    if(!F.to.pt&&!F.to.el.value.trim())return 'Najpierw powiedz, dokąd jedziemy – wtedy policzę, o której wyjechać.';
+    const n=new Date(),at=new Date(n.getFullYear(),n.getMonth(),n.getDate(),h,mi);if(at.getTime()<=n.getTime()+60000)at.setDate(at.getDate()+1);   // ta godzina już była – jutro
+    const p=x=>String(x).padStart(2,'0'),hm=d=>d.toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'}),e=$('arrBy');
+    if(window.planMap)try{pkMapClose(true)}catch(x){}
+    if($('pick').style.display==='none')showPlanner();
+    const had=!!route&&!!window.planPend;
+    e.value=at.getFullYear()+'-'+p(at.getMonth()+1)+'-'+p(at.getDate())+'T'+p(h)+':'+p(mi);e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}));   // przelicza trasę
+    if(!had){try{await planKeep()}catch(x){}}else{await new Promise(ok=>setTimeout(ok,0));try{await planRoute.cur}catch(x){}}
+    const ri=$('rinfo').textContent;
+    if(planRoute.dt instanceof Date&&ri.startsWith('Wyjedź o '))return 'Wyjedź o '+hm(planRoute.dt)+', żeby być na '+hm(at)+' – z pięciominutowym zapasem.';
+    if(ri.startsWith('Wyjedź teraz'))return 'Wyjedź teraz, żeby być na '+hm(at)+'.';
+    if(ri.startsWith('Nie zdążysz'))return ri.split(' · ')[0].replace(' ok. ',' około ')+'.';
+    return 'Nie udało się wyznaczyć trasy.'}
   function xDepV(){   /* Wersja 466: kiedy wyjechać – prognoza trasy w planerze (ta sama co zdanie nad listą przejazdów) */
     const R=route;if(!R||(!window.planPend&&!window.planMap&&!window.preview))return R?'Jesteśmy już w drodze.':'Najpierw wybierz cel – wtedy powiem, kiedy najlepiej wyjechać.';   // podgląd trasy z wybranego startu – też plan
     if(!Array.isArray(R.xs))return 'Sprawdzam jeszcze przejazdy na trasie.';
@@ -7801,6 +7817,7 @@ function voiceHelp(){
       reply(xWaitV(false))   // Wersja 455: „ile do przejazdu”, „kiedy będę na przejeździe”
     }else if(/(?:^|\s)czy\s/.test(t)&&/(?:przejazd|przejeźd|przejezd|rogat|szlaban|pociąg|pociag)/.test(t)&&/(?:czeka|zdąż|zdąz|zdaz|zamkn|opuszcz|postoj|stać|stanę|stane)/.test(t)&&!/na\s+(?:pociąg|pociag)/.test(t)){
       reply(xWaitV(true))   // Wersja 455: „czy będę czekać na przejeździe”, „czy zdążę przed pociągiem”
+    }else if((m=t.match(/(?:chcę|chce|muszę|musze|mam|trzeba)\s+(?:być|byc|dojechać|dojechac|dotrzeć|dotrzec|zdążyć|zdazyc|dojeżdżać|dojezdzac)(?:\s+na\s+miejscu|\s+tam|\s+u\s+celu)?\s+(?:na|o|przed)\s+(?:godzinę\s+|godzine\s+|godz\s+)?(\d{1,2})(?:[:.\s](\d{2}))?(?:\s|$)/)||t.match(/^przyjazd\s+(?:na|o)\s+(?:godzinę\s+|godzine\s+)?(\d{1,2})(?:[:.\s](\d{2}))?$/))){reply(await arrV(+m[1],+(m[2]||0)))   // Wersja 478
     }else if(/(?:kiedy|o której|o ktorej)\s+(?:najlepiej\s+|mam\s+|mogę\s+|moge\s+|powinienem\s+|powinnam\s+)?(?:wyjechać|wyjechac|wyruszyć|wyruszyc|ruszyć|ruszyc|ruszać|ruszac|wyjeżdżamy|wyjezdzamy|wyjeżdżam|wyjezdzam|ruszamy)(?:\s|$)|najlepsz\S*\s+(?:godzin\S*|por\S*)\s+(?:wyjazdu|na\s+wyjazd)/.test(t)){reply(xDepV())   // Wersja 466
     }else if(/ile.*przejazd/.test(t)){
       const n=route&&route.xs?route.xs.filter(c=>{const rc=routeCross(c);return rc&&rc.off<20&&rc.along>route.along-15}).length:null;
