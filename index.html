@@ -2151,7 +2151,7 @@ body.night #pick #rxinfo .fcGo{color:#9cc6ff}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 500</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 501</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -7651,6 +7651,25 @@ function voiceHelp(){
     const ty=c=>c.nb?'bez zapór i świateł':c.br&&c.br!=='no'?'z zaporami':c.li==='yes'?'ze światłami':'',one=x=>'za '+kmSay(x.d,50)+(ty(x.c)?', '+ty(x.c):'');
     if(n===1)return 'Na trasie został 1 przejazd kolejowy – '+one(L[0])+'.';
     return 'Na trasie '+plF(n,'','zostały','zostało')+' '+plN(n,'','przejazdy kolejowe','przejazdów kolejowych')+'. Najbliższe: '+L.slice(0,3).map(one).join('; ')+'.'}
+  function goalV(){   /* Wersja 501: „czy zdążymy?” bez godziny – godzina celu z „Przyjazd na godzinę” albo z „chcę być na …” (w jeździe) */
+    const hm=d=>d.toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'}),mw=k=>k===1?'minutę':plN(k,'minutę','minuty','minut'),
+      fm=k=>k<60?mw(k):(Math.floor(k/60)===1?'godzinę':plN(Math.floor(k/60),'godzinę','godziny','godzin'))+(k%60?' i '+mw(k%60):''),
+      none='Nie ma ustawionej godziny przyjazdu. Powiedz na przykład: chcę być na 8:00.';
+    const av=($('arrBy')||{}).value,ad=av?new Date(av):null,arr=ad&&isFinite(ad.getTime())&&ad.getTime()>Date.now()?ad:null;
+    if(route&&!window.planPend&&!window.planMap&&!window.preview){
+      if(!endPt||!(route.len>0))return 'Jesteśmy już w drodze.';
+      let g=window.arrGoal;if(g&&dist(endPt.lat,endPt.lon,g.lat,g.lon)>1500)g=null;
+      const gt=g?g.t:arr?arr.getTime():null;if(gt==null)return none;
+      const eta=new Date(Math.round((Date.now()+routeRem(route)*1000)/60000)*60000),d=Math.round((gt-eta.getTime())/60000),at=new Date(gt);
+      if(d>1)return 'Zdążymy na '+hm(at)+' – na miejscu będziemy około '+hm(eta)+', '+fm(d)+' przed czasem.';
+      if(d>=-1)return 'Będzie na styk – na miejscu będziemy około '+hm(eta)+'.';
+      return 'Nie zdążymy na '+hm(at)+' – na miejscu będziemy około '+hm(eta)+', '+fm(-d)+' po czasie.'}
+    if(!arr)return none;
+    const ri=$('rinfo').textContent,dt=planRoute.dt instanceof Date?planRoute.dt:null;
+    if(route&&dt&&/^Wyjedź (?!teraz)/.test(ri))return 'Zdążysz, jeśli wyjedziesz '+dayPfx(dt,1)+'o '+hm(dt)+' – na '+hm(arr)+' z pięciominutowym zapasem.';
+    if(route&&/^Wyjedź teraz/.test(ri))return 'Zdążysz na '+hm(arr)+', jeśli wyjedziesz teraz.';
+    if(route&&/^Nie zdążysz/.test(ri))return ri.split(' · ')[0].replace(' ok. ',' około ')+'.';
+    return 'Najpierw wybierz cel – wtedy policzę, czy zdążysz na '+hm(arr)+'.'}
   async function depV(h,mi,tm,at0,clr){   /* Wersja 492: godzina wyjazdu głosem; at0 – gotowa godzina („za 20 minut”); clr – „wyjazd teraz” (both), bez godziny wyjazdu (dep) / przyjazdu (arr) */
     if(h!=null&&(h>23||mi>59))return 'Nie rozumiem tej godziny. Powiedz na przykład: wyjazd o 7:30.';
     if(route&&!window.planPend&&!window.planMap&&!window.preview)return 'Jesteśmy już w drodze.';
@@ -7884,6 +7903,7 @@ function voiceHelp(){
       reply(xWaitV(false))   // Wersja 455: „ile do przejazdu”, „kiedy będę na przejeździe”
     }else if(/(?:^|\s)czy\s/.test(t)&&/(?:przejazd|przejeźd|przejezd|rogat|szlaban|pociąg|pociag)/.test(t)&&/(?:czeka|zdąż|zdąz|zdaz|zamkn|opuszcz|postoj|stać|stanę|stane)/.test(t)&&!/na\s+(?:pociąg|pociag)/.test(t)){
       reply(xWaitV(true))   // Wersja 455: „czy będę czekać na przejeździe”, „czy zdążę przed pociągiem”
+    }else if(/^(?:czy\s+(?:zdążę|zdąże|zdaze|zdążymy|zdazymy|zdąrzymy|dojadę|dojade|dojedziemy|dotrę|dotre|dotrzemy)(?:\s+na\s+czas|\s+tam|\s+do\s+celu|\s+na\s+miejsce)?|czy\s+(?:się\s+|sie\s+)?(?:spóźnię|spoznie|spóźnimy|spoznimy)(?:\s+się|\s+sie)?|(?:ile|jaki)\s+(?:mam|mamy)\s+(?:zapasu|zapas)(?:\s+czasu)?)$/.test(t)){reply(goalV())   // Wersja 501: bez godziny w pytaniu
     }else if((m=t.match(/^(?:wyjazd|wyjeżdżam|wyjezdzam|wyjeżdżamy|wyjezdzamy|ruszam|ruszamy|wyruszam|wyruszamy|jadę|jade|jedziemy)(?:\s+jutro)?\s+o\s+(?:godzinie\s+|godz\s+)?(\d{1,2})(?:[:.\s](\d{2}))?(?:\s+jutro)?$/))){reply(await depV(+m[1],+(m[2]||0),/(?:^|\s)jutro(?:\s|$)/.test(t)))   // Wersja 492: godzina wyjazdu głosem
     }else if((m=t.match(/^(?:wyjazd|wyjeżdżam|wyjezdzam|wyjeżdżamy|wyjezdzamy|ruszam|ruszamy|wyruszam|wyruszamy|jadę|jade|jedziemy)\s+za\s+(?:(\d{1,3})\s+(?:minut|minuty|minutę|minute|min)|(pół godziny|pol godziny|godzinę|godzine))$/))){const k=m[1]?+m[1]:/^p/.test(m[2])?30:60;reply(await depV(null,null,false,new Date(Date.now()+k*60000)))
     }else if(/^(?:wyjazd|wyjeżdżam|wyjezdzam|wyjeżdżamy|wyjezdzamy|ruszam|ruszamy|wyruszam|wyruszamy|jadę|jade|jedziemy)\s+(?:teraz|od razu|zaraz)$/.test(t)||/^(?:usuń|usun|wyczyść|wyczysc|anuluj|skasuj|bez)\s+(?:godzin\S*\s+)?(?:wyjazdu|przyjazdu)$/.test(t)){reply(await depV(null,null,false,null,/przyjazdu$/.test(t)?'arr':/wyjazdu$/.test(t)?'dep':'both'))
