@@ -2130,7 +2130,7 @@ body.night #pick #rxinfo .fcGo{color:#9cc6ff}
     <div id="habit"></div><div id="chips"></div><div id="savebar"></div>
     <details id="more"><summary><span>Więcej opcji</span><small>godzina wyjazdu, unikanie dróg, paliwo</small></summary>
     <div class="lbl">Godzina wyjazdu</div>
-    <div class="fld"><span data-ic="clock"></span><input id="dep" type="datetime-local" title="Wyjazd o (puste = teraz)"></div>
+    <div class="fld"><span data-ic="clock"></span><input id="dep" type="datetime-local" title="Wyjazd o (puste = teraz)" aria-label="Godzina wyjazdu (puste – teraz)"></div>
     <small>Wyjazd o wybranej godzinie (puste = teraz): prognoza korków i najlepsza pora wyjazdu.</small>
     <div class="lbl">Przyjazd na godzinę</div>
     <div class="fld"><span data-ic="flag"></span><input id="arrBy" type="datetime-local" title="Przyjazd o – godzina wyjazdu policzy się sama" aria-label="Przyjazd na godzinę"></div>
@@ -2138,7 +2138,7 @@ body.night #pick #rxinfo .fcGo{color:#9cc6ff}
     <div class="lbl">Unikaj</div>
     <div class="opts"><label><input type="checkbox" id="avMw"> Bez autostrad</label><label><input type="checkbox" id="avToll"> Bez dróg płatnych</label><label><input type="checkbox" id="avFer"> Bez promów</label><label><input type="checkbox" id="avX"> Mniej przejazdów kolejowych</label></div>
     <div class="lbl">Paliwo (zasięg i ostrzeżenia o tankowaniu)</div>
-    <div class="fld"><span data-ic="car"></span><select id="fuelType"><option value="0">Silnik spalinowy (paliwo)</option><option value="1">Auto elektryczne (bateria)</option></select></div>
+    <div class="fld"><span data-ic="car"></span><select id="fuelType" aria-label="Rodzaj napędu"><option value="0">Silnik spalinowy (paliwo)</option><option value="1">Auto elektryczne (bateria)</option></select></div>
     <div class="fld"><span id="fuelIc" data-ic="fuel"></span><input id="fuelCap" type="number" inputmode="decimal" min="0" placeholder="Bak (litry), np. 55"></div>
     <div class="fld"><span>L</span><input id="fuelCons" type="number" inputmode="decimal" min="0" placeholder="Spalanie (l/100 km), np. 7,5"></div>
     <div class="fld"><span>%</span><input id="fuelLvl" type="number" inputmode="decimal" min="0" max="100" placeholder="Stan baku (%)"><button id="fuelFull" class="sec" type="button">Zatankowano</button></div>
@@ -2151,7 +2151,7 @@ body.night #pick #rxinfo .fcGo{color:#9cc6ff}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 476</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 477</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -7437,6 +7437,8 @@ function evUI(){
   $('fuelCap').placeholder=ev?'Bateria (kWh), np. 60':'Bak (litry), np. 55';
   $('fuelCons').placeholder=ev?'Zużycie (kWh/100 km), np. 18':'Spalanie (l/100 km), np. 7,5';
   $('fuelLvl').placeholder=ev?'Stan baterii (%)':'Stan baku (%)';$('fuelFull').textContent=ev?'Naładowano':'Zatankowano';
+  $('fuelCap').setAttribute('aria-label',ev?'Pojemność baterii w kWh':'Pojemność baku w litrach');$('fuelCons').setAttribute('aria-label',ev?'Zużycie energii w kWh na 100 km':'Spalanie w litrach na 100 km');
+  $('fuelLvl').setAttribute('aria-label',ev?'Stan baterii w procentach':'Stan baku w procentach');   // Wersja 477: nazwy dla czytnika ekranu
 }
 $('fuelType').onchange=()=>{fuel.ev=$('fuelType').value==='1';fuelSave();evUI();fuelPlan()};
 evUI();
