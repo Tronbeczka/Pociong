@@ -2127,6 +2127,9 @@ body.night #pick #rxinfo .fcGo{color:#9cc6ff}
     <div class="lbl">Godzina wyjazdu</div>
     <div class="fld"><span data-ic="clock"></span><input id="dep" type="datetime-local" title="Wyjazd o (puste = teraz)"></div>
     <small>Wyjazd o wybranej godzinie (puste = teraz): prognoza korków i najlepsza pora wyjazdu.</small>
+    <div class="lbl">Przyjazd na godzinę</div>
+    <div class="fld"><span data-ic="flag"></span><input id="arrBy" type="datetime-local" title="Przyjazd o – godzina wyjazdu policzy się sama" aria-label="Przyjazd na godzinę"></div>
+    <small>Chcesz być na miejscu o konkretnej godzinie? Godzina wyjazdu policzy się sama (czas jazdy i 5 min zapasu).</small>
     <div class="lbl">Unikaj</div>
     <div class="opts"><label><input type="checkbox" id="avMw"> Bez autostrad</label><label><input type="checkbox" id="avToll"> Bez dróg płatnych</label><label><input type="checkbox" id="avFer"> Bez promów</label><label><input type="checkbox" id="avX"> Mniej przejazdów kolejowych</label></div>
     <div class="lbl">Paliwo (zasięg i ostrzeżenia o tankowaniu)</div>
@@ -2143,7 +2146,7 @@ body.night #pick #rxinfo .fcGo{color:#9cc6ff}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 470</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 471</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -4178,9 +4181,14 @@ function moreSum(){   /* Wersja 431: „Więcej opcji” – włączone opcje wi
   {const dv=$('dep').value,d=dv?new Date(dv):null;
    if(d&&isFinite(d.getTime())&&d.getTime()>Date.now()+300000){const day=x=>x.toDateString(),tm=new Date(Date.now()+864e5);   // jak planer: wyjazd co najmniej 5 min od teraz
      L.push('wyjazd '+(day(d)===day(new Date())?'':day(d)===day(tm)?'jutro ':d.toLocaleDateString('pl-PL',{day:'numeric',month:'numeric'})+' ')+d.toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'}))}}
+  {const av=$('arrBy')?$('arrBy').value:'',d=av?new Date(av):null;   // Wersja 471: przyjazd na godzinę
+   if(d&&isFinite(d.getTime())&&d.getTime()>Date.now()){const day=x=>x.toDateString(),tm=new Date(Date.now()+864e5);
+     L.push('przyjazd '+(day(d)===day(new Date())?'':day(d)===day(tm)?'jutro ':d.toLocaleDateString('pl-PL',{day:'numeric',month:'numeric'})+' ')+d.toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'}))}}
   if(opts.mw)L.push('bez autostrad');if(opts.toll)L.push('bez dróg płatnych');if(opts.fer)L.push('bez promów');if(opts.x===true)L.push('mniej przejazdów');
   const t=L.length?L.join(' · '):'godzina wyjazdu, unikanie dróg, paliwo';if(sm.textContent!==t)sm.textContent=t;$('more').classList.toggle('on',L.length>0)}
-$('dep').addEventListener('change',()=>{try{if(window.viaReplan)window.viaReplan()}catch(e){}});
+$('dep').addEventListener('change',()=>{try{if($('dep').value&&$('arrBy').value)$('arrBy').value=''}catch(e){}try{if(window.viaReplan)window.viaReplan()}catch(e){}});   // 471: wyjazd albo przyjazd
+$('arrBy').addEventListener('change',()=>{try{if($('arrBy').value&&$('dep').value)$('dep').value=''}catch(e){}try{moreSum()}catch(e){}try{if(window.viaReplan)window.viaReplan()}catch(e){}});
+$('arrBy').addEventListener('input',()=>{try{moreSum()}catch(e){}});
 $('dep').addEventListener('input',()=>{try{moreSum()}catch(e){}});$('dep').addEventListener('change',()=>{try{moreSum()}catch(e){}});   // Wersja 431
 try{moreSum()}catch(e){}   // Wersja 409: i z nową godziną wyjazdu
 // Wersja 238: powód braku danych o ruchu po polsku (dotąd surowy tekst: „Failed to fetch”, „TomTom HTTP 429”)
@@ -4325,7 +4333,19 @@ async function planRouteRun(seq){
      viaList=ord;viaPt=ord[0]||null}
     depTime=null;{const dv=$('dep').value;if(dv){const d=new Date(dv);if(d.getTime()>Date.now()+300000)depTime=d}}
     info('Wyznaczanie najszybszej trasy…');
-    const dtL=depTime;let r;try{r=await fetchRoute(a,b,null,true)}finally{depTime=null;if(!old())planRoute.dt=dtL}
+    let dtL=depTime,r,arrNote='';try{r=await fetchRoute(a,b,null,true)}finally{depTime=null;if(!old())planRoute.dt=dtL}
+    {const av=!dtL&&$('arrBy')?$('arrBy').value:'',at=av?new Date(av):null;   /* Wersja 471: przyjazd na godzinę – wyjazd = przyjazd − czas jazdy − 5 min;
+       czas jazdy drugi raz, już dla tej godziny wyjazdu (korki); wyjazd bliżej niż za 5 min – jak „teraz” */
+     if(at&&isFinite(at.getTime())&&at.getTime()>Date.now()&&!old()){const hm=d=>d.toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'}),dq=R=>new Date(Math.floor((at.getTime()-(R.duration+300)*1000)/60000)*60000);
+       let dep=dq(r);
+       if(dep.getTime()>Date.now()+300000){info('Liczę godzinę wyjazdu…');depTime=dep;let r2=null;try{r2=await fetchRoute(a,b,null,true)}catch(e){r2=null}finally{depTime=null}
+         if(old())return planRoute.cur;
+         if(r2&&r2.duration>0&&r2.geometry){r=r2;dep=dq(r)}
+         if(dep.getTime()>Date.now()+300000){dtL=dep;arrNote='Wyjedź o '+hm(dep)+', żeby być ok. '+hm(at)+' (5 min zapasu) · '}
+         else arrNote='Wyjedź teraz, żeby być ok. '+hm(at)+' · '}
+       else if(Date.now()+r.duration*1000<=at.getTime())arrNote='Wyjedź teraz, żeby być ok. '+hm(at)+' · ';
+       else arrNote='Nie zdążysz na '+hm(at)+' – wyjeżdżając teraz, dojedziesz ok. '+hm(new Date(Date.now()+r.duration*1000))+' · ';
+       planRoute.dt=dtL}}
     if(old())return planRoute.cur;
     let pickNote='',chosen=false;
     const sig=[a.lat.toFixed(2),a.lon.toFixed(2),b.lat.toFixed(3),b.lon.toFixed(3),viaList.length].join('|');
@@ -4340,7 +4360,7 @@ async function planRouteRun(seq){
     places.recent=[{label:F.to.el.value,lat:b.lat,lon:b.lon}].concat(places.recent.filter(x=>x.label!==F.to.el.value)).slice(0,6);savePlaces();
     loadWeather(route);loadPoi(route);renderChips();$('dlmap').style.display='block';
     startTrip(a,b,r);loadRouteCrossings(route,planRoute.dt);loadZones(route);fuelPlan();offAutoStart(route);   // Wersja 215: mapa trasy w telefonie sama
-    info((planRoute.dt?'Prognoza na '+planRoute.dt.toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'})+' · ':'')+'Trasa: '+fmtMin(r.duration/60)+' · '+(r.distance/1000).toFixed(1).replace('.',',')+' km'+typicalTxt(a,b,r.duration)+pickNote+(()=>{const n=(r.inc||[]).filter(x=>x.kind==='accident').length,w=(r.inc||[]).filter(x=>x.kind==='works').length;return (n?' · wypadki na trasie: '+n:'')+(w?' · roboty drogowe: '+w:'')})()+(r.traffic?(r.delay>=120?' · korki +'+Math.round(r.delay/60)+' min':' · bez korków'):(ttKey?' · bez danych o ruchu ('+ttErrTxt(ttErr)+')':' · (korki: dodaj klucz TomTom w ustawieniach)')));
+    info((arrNote||(planRoute.dt?'Prognoza na '+planRoute.dt.toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'})+' · ':''))+'Trasa: '+fmtMin(r.duration/60)+' · '+(r.distance/1000).toFixed(1).replace('.',',')+' km'+typicalTxt(a,b,r.duration)+pickNote+(()=>{const n=(r.inc||[]).filter(x=>x.kind==='accident').length,w=(r.inc||[]).filter(x=>x.kind==='works').length;return (n?' · wypadki na trasie: '+n:'')+(w?' · roboty drogowe: '+w:'')})()+(r.traffic?(r.delay>=120?' · korki +'+Math.round(r.delay/60)+' min':' · bez korków'):(ttKey?' · bez danych o ruchu ('+ttErrTxt(ttErr)+')':' · (korki: dodaj klucz TomTom w ustawieniach)')));
     planRoute.r=r;planRoute.ab={a,b,sig};planRoute.alts=(r.alts&&r.alts.length>1)?r.alts.slice(0,3):null;
     if(!chosen)planRoute.choice=null;
     renderAlts();evScanRoutes();
@@ -5018,7 +5038,7 @@ async function loadRouteCrossings(R,when){
       if(best)t+=' · mniej zamknięć będzie ok. '+new Date(Date.now()+best*3600000).getHours()+':00';
     }
     box.textContent=t;try{rxListUpd()}catch(e){}   // Wersja 428
-    const fc=()=>routeForecast(R,xs,when).then(q=>{if(route!==R)return;box.textContent=q?t+' · '+q:t;if(!q)R.fcHit=null;rxTrainShow(R,R.fcHit);pmBanSet();if(q&&!when&&R.fcShift>=480)fcGoBtn(box,R.fcShift)}).catch(()=>{});   /* przycisk od 8 min – wyjazd bliżej niż za 5 min planer i tak liczy jako „teraz” */R.fcRun=fc;   // Wersja 454: także lista przejazdów; od nowa co 30 s
+    const fc=()=>routeForecast(R,xs,when).then(q=>{if(route!==R)return;box.textContent=q?t+' · '+q:t;if(!q)R.fcHit=null;rxTrainShow(R,R.fcHit);pmBanSet();if(q&&!when&&R.fcShift>=480&&!(($('arrBy')||{}).value))fcGoBtn(box,R.fcShift)}).catch(()=>{});   /* 471: przy „Przyjazd na godzinę” – bez przesuwania wyjazdu */   /* przycisk od 8 min – wyjazd bliżej niż za 5 min planer i tak liczy jako „teraz” */R.fcRun=fc;   // Wersja 454: także lista przejazdów; od nowa co 30 s
     fc();if(!gtfs)setTimeout(fc,9000);   // rozkład jazdy może jeszcze się wczytywać
   }catch(e){}
 }
