@@ -2151,7 +2151,7 @@ body.night #pick #rxinfo .fcGo{color:#9cc6ff}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 495</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 496</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -7695,17 +7695,23 @@ function voiceHelp(){
     if(ri.startsWith('Wyjedź teraz'))return 'Wyjedź teraz, żeby być na '+hm(at)+'.';
     if(ri.startsWith('Nie zdążysz'))return ri.split(' · ')[0].replace(' ok. ',' około ')+'.';
     return 'Nie udało się wyznaczyć trasy.'}
-  function xDepV(){   /* Wersja 466: kiedy wyjechać – prognoza trasy w planerze (ta sama co zdanie nad listą przejazdów) */
+  function xDepV(){   /* Wersja 466: kiedy wyjechać – prognoza trasy w planerze (ta sama co zdanie nad listą przejazdów); 496: z „Przyjazd na godzinę” najpierw godzina wyjazdu */
     const R=route;if(!R||(!window.planPend&&!window.planMap&&!window.preview))return R?'Jesteśmy już w drodze.':'Najpierw wybierz cel – wtedy powiem, kiedy najlepiej wyjechać.';   // podgląd trasy z wybranego startu – też plan
-    if(!Array.isArray(R.xs))return 'Sprawdzam jeszcze przejazdy na trasie.';
-    if(!R.xs.length)return 'Na trasie nie ma przejazdów kolejowych – możesz jechać od razu.';
-    if(!gtfs)return 'Rozkład jazdy jest niedostępny – nie wiem, kiedy pociągi przejadą przez przejazdy na trasie.';
-    const dt=planRoute.dt instanceof Date?planRoute.dt:null,o=dt?'Przy wyjeździe o '+dt.toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'})+' ':'Według rozkładu ';
-    if(dt&&dt.getTime()>Date.now()+2*3600e3)return 'Prognoza pociągów sięga tylko dwóch godzin naprzód – zapytaj bliżej wyjazdu.';   // jak routeForecast
-    if(!R.fcHit)return 'Sprawdzam jeszcze rozkład pociągów.';
+    const hm=d=>d.toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'}),dt=planRoute.dt instanceof Date?planRoute.dt:null;
+    let pre='';{const av=($('arrBy')||{}).value,at=av?new Date(av):null,ri=$('rinfo').textContent;   // Wersja 496: jak zdanie w planerze
+      if(at&&isFinite(at.getTime())&&at.getTime()>Date.now()){
+        if(dt&&/^Wyjedź (?!teraz)/.test(ri))pre='Wyjedź '+dayPfx(dt,1)+'o '+hm(dt)+', żeby być na '+hm(at)+'. ';
+        else if(/^Wyjedź teraz/.test(ri))pre='Wyjedź teraz, żeby być na '+hm(at)+'. ';
+        else if(/^Nie zdążysz/.test(ri))pre=ri.split(' · ')[0].replace(' ok. ',' około ')+'. '}}
+    if(!Array.isArray(R.xs))return pre+'Sprawdzam jeszcze przejazdy na trasie.';
+    if(!R.xs.length)return pre?pre+'Na trasie nie ma przejazdów kolejowych.':'Na trasie nie ma przejazdów kolejowych – możesz jechać od razu.';
+    if(!gtfs)return pre+'Rozkład jazdy jest niedostępny – nie wiem, kiedy pociągi przejadą przez przejazdy na trasie.';
+    const o=dt?(pre?'Według rozkładu wtedy ':'Przy wyjeździe o '+hm(dt)+' '):'Według rozkładu ';
+    if(dt&&dt.getTime()>Date.now()+2*3600e3)return pre+'Prognoza pociągów sięga tylko dwóch godzin naprzód – zapytaj bliżej wyjazdu.';   // jak routeForecast
+    if(!R.fcHit)return pre+'Sprawdzam jeszcze rozkład pociągów.';
     const k=R.fcHit.size;
-    if(!k)return (dt?o+'na przejazdach nie powinno być pociągów pasażerskich.':'Według rozkładu teraz na przejazdach na trasie nie powinno być pociągów pasażerskich.')+(R.fcCut?' Prognoza obejmuje '+(R.fcCut===1?'najbliższy przejazd':plN(R.fcCut,'najbliższy przejazd','najbliższe przejazdy','najbliższych przejazdów'))+' na trasie.':'');   /* Wersja 480 */
-    return o+'możliwy pociąg przy '+(k===1?'jednym przejeździe':(['','','dwóch','trzech','czterech','pięciu','sześciu','siedmiu','ośmiu','dziewięciu','dziesięciu'][k]||k)+' przejazdach')+'.'+(!dt&&R.fcShift?' Wyjazd za około '+Math.round(R.fcShift/60)+' minut je omija.':'')+(dt&&R.fcShiftAt?' Wyjazd o '+new Date(R.fcShiftAt*1000).toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'})+' je omija.':'')}   // 481
+    if(!k)return pre+(dt?o+'na przejazdach nie powinno być pociągów pasażerskich.':'Według rozkładu teraz na przejazdach na trasie nie powinno być pociągów pasażerskich.')+(R.fcCut?' Prognoza obejmuje '+(R.fcCut===1?'najbliższy przejazd':plN(R.fcCut,'najbliższy przejazd','najbliższe przejazdy','najbliższych przejazdów'))+' na trasie.':'');   /* Wersja 480 */
+    return pre+o+'możliwy pociąg przy '+(k===1?'jednym przejeździe':(['','','dwóch','trzech','czterech','pięciu','sześciu','siedmiu','ośmiu','dziewięciu','dziesięciu'][k]||k)+' przejazdach')+'.'+(!dt&&!pre&&R.fcShift?' Wyjazd za około '+Math.round(R.fcShift/60)+' minut je omija.':'')+(dt&&R.fcShiftAt?' Wyjazd o '+hm(new Date(R.fcShiftAt*1000))+' je omija.':'')}   // 481; 496: przy przyjeździe na godzinę bez „później”
   function xWaitV(full){   /* Wersja 455: najbliższy przejazd na trasie przed nami – za ile i o której tam będziemy; według rozkładu (jak na liście „Przed nami”)
      możliwe czekanie na pociąg; full – pytanie „czy będę czekać”: zawsze odpowiedź o pociągu */
     const hh=x=>new Date(x*1000).toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'});
