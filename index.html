@@ -2163,7 +2163,7 @@ body.night #bsub .eg.late{color:#f28b82}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 533</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 534</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -2559,7 +2559,7 @@ function barTrip0(){
 }
 function fillVoices(){
   const sel=$('vsel'),vs=plVoices();if(!sel)return;
-  sel.innerHTML='<option value="">Głos: automatycznie (męski)</option>'+vs.map(v=>'<option value="'+v.name.replace(/"/g,'&quot;')+'">'+v.name+'</option>').join('');
+  sel.innerHTML='<option value="">Głos: automatycznie (męski)</option>'+vs.map(v=>'<option value="'+hEsc(v.name)+'">'+hEsc(v.name)+'</option>').join('');
   sel.value=voiceName&&vs.some(v=>v.name===voiceName)?voiceName:'';
 }
 // zdania mówione przy manewrach (grzecznie, w pierwszej osobie liczby mnogiej)
@@ -2645,6 +2645,7 @@ function plSpeech(t){
 }
 function plF(n,one,few,many){n=Math.abs(Math.round(n));return n===1?one:(n%10>=2&&n%10<=4&&(n%100<12||n%100>14))?few:many}   // Wersja 287: forma po liczbie (1 nagroda, 2 nagrody, 5 nagród, 22 nagrody, 12 nagród)
 function plN(n,one,few,many){return n+' '+plF(n,one,few,many)}
+function hEsc(x){return String(x==null?'':x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c])}   /* Wersja 534: tekst z zewnętrznych danych w HTML */
 function hmR(ms){return new Date(Math.round(ms/60000)*60000).toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'})}   // Wersja 503: godzina przyjazdu – zaokrąglona do minuty (wszędzie tak samo)
 function dayPfx(d,v){   /* Wersja 488: dzień przy godzinie z planera – tylko co najmniej 6 h od teraz (jak na tablicy przejazdu): „jutro ”, „27.12 ” (v – głosem: „27 grudnia ”) */
   if(!(d instanceof Date)||!isFinite(d.getTime())||d.getTime()-Date.now()<6*3600e3)return '';
@@ -6638,7 +6639,7 @@ function showBoard(c,o){   // Wersja 456: o – {R, al}: przejazd z listy w plan
   {const ls=liveStatus();if(ls)h+='<div class="xs xw">'+icoSvg('warn')+'<span>'+ls+'</span></div>';
    const nowS=nowT(),ap=(L||[]).filter(x=>x.t<nowS+1200&&x.t>=nowS-5);
    if(ap.length){h+='<div class="xs xnow">'+icoSvg('siren')+'<b>Nadjeżdża teraz</b></div>';
-     ap.slice(0,3).forEach(x=>{shown.add(x);const m=Math.max(0,Math.round((x.t-nowS)/60)),nm=String(x.name).split(' → ');
+     ap.slice(0,3).forEach(x=>{shown.add(x);const m=Math.max(0,Math.round((x.t-nowS)/60)),nm=String(x.name).split(' → ').map(hEsc);
        h+='<div class="xr hot'+(hit(x)?' me':'')+'"><span class="xt" style="min-width:76px;font-size:.95rem">'+(m<1?'za chwilę':'za '+m+' min')+'</span><span class="xn">'+nm[0]+(nm[1]?' → '+nm[1]:'')+'<small>'+hh(x.t)+(x.along!=null?' · '+fmtKm(x.along)+' od przejazdu':'')+(x.sp!=null&&x.sp>3?' · '+Math.round(x.sp)+' km/h':'')+(x.late>=2?' · +'+x.late+' min':'')+(x.live?'':' · wg rozkładu')+'</small></span></div>'})}
    else if(gtfs)h+='<div class="xs">Według rozkładu i opóźnień żaden pociąg pasażerski nie dojedzie do tego przejazdu w ciągu 20 minut.</div>'}
   if(L===null)h+='<div class="xs">'+(ttBusy?'Rozkład jazdy jeszcze się wczytuje – poczekaj chwilę.':'Rozkład jazdy jest niedostępny – '+(OWNER?'wczytaj go w ustawieniach albo poczekaj na kolejną próbę pobrania.':'aplikacja ponawia próby, gdy telefon ma internet. Na przejeździe patrz na sygnalizację i rogatki.'))+'</div>';   // Wersja 307, 328: wczytywanie albo brak rozkładu
@@ -6646,7 +6647,7 @@ function showBoard(c,o){   // Wersja 456: o – {R, al}: przejazd z listy w plan
   else L.forEach(x=>{
     if(shown.has(x))return;   // ten pociąg jest już wyżej, w sekcji „Nadjeżdża teraz”
     const m=Math.round((x.t-nowT())/60),when=m<=0?'teraz':m<60?'za '+m+' min':'za '+Math.floor(m/60)+' h '+(m%60)+' min';
-    const nm=x.name.split(' → ');
+    const nm=String(x.name).split(' → ').map(hEsc);   /* 534 */
     h+='<div class="xr'+(hit(x)?' me':'')+'"><span class="xt">'+hh(x.t)+'</span><span class="xn">'+nm[0]+(nm[1]?'<small>→ '+nm[1]+'</small>':'')+'</span><span class="xe">'+when+(x.late>=2?'<div class="late">+'+x.late+' min</div>':'')+'</span></div>';
   });
   if(L!==null)h+='<div class="xs xfn">Aplikacja zna tylko pociągi pasażerskie z rozkładu. Pociągów towarowych i specjalnych nie widać – przy przejeździe zawsze proszę patrzeć na sygnały i rogatki.</div>';
@@ -6714,7 +6715,7 @@ function showWhere(){
   return {w,pr};
 }
 function showTrainBoard(t){
-  const B=$('xBoard'),nowS=nowT(),nm=String(t.id).split(' → ');B.dataset.c='';B._me=null;   // Wersja 457: odświeżanie (co 10 s) nie podmienia tablicy pociągu na wcześniej otwartą tablicę przejazdu
+  const B=$('xBoard'),nowS=nowT(),nm=String(t.id).split(' → ').map(hEsc);B.dataset.c='';B._me=null;   // Wersja 457: odświeżanie (co 10 s) nie podmienia tablicy pociągu na wcześniej otwartą tablicę przejazdu
   const sp=t.speed!=null?Math.round(t.speed):null;
   const lateTxt=t.late!=null?(t.late>=1?'opóźnienie '+t.late+' min':t.late<=-1?'przed czasem':'punktualnie'):'wg rozkładu (brak danych o opóźnieniach)';
   const rows=[];
