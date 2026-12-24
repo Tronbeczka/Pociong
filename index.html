@@ -2151,7 +2151,7 @@ body.night #pick #rxinfo .fcGo{color:#9cc6ff}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 479</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 480</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -4490,7 +4490,7 @@ function slJams(R){   // odcinki korków przed autem (poziom 2–4 z danych o ru
   return out.filter(r=>r.e-r.s>=150).slice(0,8).map(r=>({al:r.s,len:r.e-r.s,lv:r.lv}));
 }
 const slXC={};   // odjazdy przez przejazd – pamiętane 30 s (liczenie dla wielu przejazdów naraz jest kosztowne)
-function slDeps(c){const n=Date.now(),e=slXC[c.id];if(e&&n-e.at<30000)return e.L;let L=null;try{L=xDepartures(c)}catch(e){}slXC[c.id]={at:n,L};return L}
+function slDeps(c){const n=Date.now(),e=slXC[c.id];if(e&&n-e.at<30000)return e.L;let L=null;try{L=xDepartures(c,99)}catch(e){}slXC[c.id]={at:n,L};return L}
 function slXInfo(c,xal){   // {eta:'ok. 14:32', w:'możliwe czekanie – pociąg ok. 14:31' albo ''}
   const R=route;if(!R)return {eta:'',w:''};
   const dt=Math.max(0,routeT(R,xal)-routeT(R,R.along||0)),eta=nowT()+dt;
@@ -6523,7 +6523,7 @@ function brwHome(quiet){
 }
 
 // ================= Tablica odjazdów przy przejeździe (dotknij przejazdu na mapie) =================
-function xDepartures(c){
+function xDepartures(c,n){   /* Wersja 480: n – ile pociągów (domyślnie 8, jak na tablicy); prognoza i „Przed nami” – wszystkie z 3 godzin */
   const out=[],now=nowT();if(!gtfs)return null;
   for(const tr of gtfs){
     if(tr.cx||!tr.sh||tr.st.length<2||tr.st[0].length<5)continue;   // odwołane i objazdowe kursy nie przejadą tędy
@@ -6545,7 +6545,7 @@ function xDepartures(c){
       }
     }
   }
-  out.sort((a,b)=>a.t-b.t);return out.slice(0,8);
+  out.sort((a,b)=>a.t-b.t);return out.slice(0,n||8);
 }
 function xCtx(c){   /* Wersja 457: przejazd na trasie przed nami (dotknięty na mapie) – kiedy tam będziemy: w planerze jak „Lista przejazdów”, w jeździe jak „Przed nami” */
   try{if(!route||!route.memo||!route.pts||route.pts.length<2||!(route.len>0))return undefined;
@@ -7647,7 +7647,7 @@ function voiceHelp(){
     if(dt&&dt.getTime()>Date.now()+2*3600e3)return 'Prognoza pociągów sięga tylko dwóch godzin naprzód – zapytaj bliżej wyjazdu.';   // jak routeForecast
     if(!R.fcHit)return 'Sprawdzam jeszcze rozkład pociągów.';
     const k=R.fcHit.size;
-    if(!k)return dt?o+'na przejazdach nie powinno być pociągów pasażerskich.':'Według rozkładu teraz na przejazdach na trasie nie powinno być pociągów pasażerskich.';
+    if(!k)return (dt?o+'na przejazdach nie powinno być pociągów pasażerskich.':'Według rozkładu teraz na przejazdach na trasie nie powinno być pociągów pasażerskich.')+(R.fcCut?' Prognoza obejmuje '+(R.fcCut===1?'najbliższy przejazd':plN(R.fcCut,'najbliższy przejazd','najbliższe przejazdy','najbliższych przejazdów'))+' na trasie.':'');   /* Wersja 480 */
     return o+'możliwy pociąg przy '+(k===1?'jednym przejeździe':(['','','dwóch','trzech','czterech','pięciu','sześciu','siedmiu','ośmiu','dziewięciu','dziesięciu'][k]||k)+' przejazdach')+'.'+(!dt&&R.fcShift?' Wyjazd za około '+Math.round(R.fcShift/60)+' minut je omija.':'')}
   function xWaitV(full){   /* Wersja 455: najbliższy przejazd na trasie przed nami – za ile i o której tam będziemy; według rozkładu (jak na liście „Przed nami”)
      możliwe czekanie na pociąg; full – pytanie „czy będę czekać”: zawsze odpowiedź o pociągu */
@@ -15598,18 +15598,22 @@ async function routeForecast(R,xs,when){
   const dl=[];
   for(const r of rows.slice(0,14)){
     await new Promise(ok=>setTimeout(ok,0));if(route!==R)return '';   // po jednym przejeździe, żeby nie blokować mapy
-    const L=xDepartures(r.x);if(L===null)return '';
+    const L=xDepartures(r.x,99);if(L===null)return '';
     dl.push({al:r.al,L,x:r.x});
   }
   if(!dl.length)return '';
   const t0=when?0:routeT(R,R.along||0);   // prognoza „od teraz” liczy czas od miejsca, w którym jest auto
   const eta=(r,sh)=>dep+sh+Math.max(0,routeT(R,r.al)-t0);
+  const H=now+10800-120;   /* Wersja 480: rozkład sięga 3 godzin – przejazd, na który dojedziemy później, to „nie wiadomo”, a nie „brak pociągów” */
+  for(let i=dl.length-1;i>=0;i--)if(eta(dl[i],0)>H)dl.splice(i,1);
+  if(!dl.length)return '';
+  const cut=dl.length<rows.length?dl.length:0,inH=sh=>dl.every(r=>eta(r,sh)<=H);R.fcCut=cut;
   const hit=sh=>{const out=[];for(const r of dl){const d=r.L.find(q=>Math.abs(q.t-eta(r,sh))<75);if(d)out.push({r,d})}return out};
   const h0=hit(0);R.fcHit=new Map(h0.map(o=>[o.r.x,o.d]));R.fcShift=null;   // Wersja 454: dla listy przejazdów; 461: przesunięcie wyjazdu
-  if(!h0.length)return 'prognoza wg rozkładu: brak pociągów w Twoim czasie przejazdu (orientacyjnie)';
+  if(!h0.length)return 'prognoza wg rozkładu: brak pociągów w Twoim czasie przejazdu'+(cut?' przy '+(cut===1?'najbliższym przejeździe':cut+' najbliższych przejazdach'):'')+' (orientacyjnie)';
   const f=h0[0],tm=new Date(f.d.t*1000).toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'});
   let t='🚆 możliwy pociąg przy '+h0.length+' '+(h0.length===1?'przejeździe':'przejazdach')+' (pierwszy za '+fmtKm(f.r.al)+', ok. '+tm+')';
-  if(!when)for(const sh of [180,300,480,600,900,1200,1800])if(!hit(sh).length){t+=' · wyjazd za ok. '+Math.round(sh/60)+' min omija je wg rozkładu';R.fcShift=sh;break}
+  if(!when)for(const sh of [180,300,480,600,900,1200,1800])if(inH(sh)&&!hit(sh).length){t+=' · wyjazd za ok. '+Math.round(sh/60)+' min omija je wg rozkładu';R.fcShift=sh;break}
   return t;
 }
 
