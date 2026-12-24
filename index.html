@@ -2163,7 +2163,7 @@ body.night #bsub .eg.late{color:#f28b82}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 511</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 512</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -4576,7 +4576,9 @@ function slTolls(R){   // [{al, name}] – punkty poboru opłat (bramki jednego 
 }
 function slArrUpd(a,xal){   // Wersja 290: przyjazd do celu / przystanku – tak samo jak na pasku dolnym (pełne minuty od teraz)
   const al=route.along||0,mins=Math.max(1,Math.round(Math.max(0,routeT(route,xal)-routeT(route,al))/60));
-  a.S.textContent='przyjazd ok. '+hmR(Date.now()+Math.max(0,routeT(route,xal)-routeT(route,al))*1000);   // Wersja 510: jak dolny pasek (zaokrąglona do minuty)
+  const am=Math.round((Date.now()+Math.max(0,routeT(route,xal)-routeT(route,al))*1000)/60000)*60000;
+  let gs='';if(a.dest){const gt=goalT();if(gt!=null){const d=Math.round((gt-am)/60000);gs=d>1?' · '+fmtMin(d)+' zapasu':d<-1?' · '+fmtMin(-d)+' po czasie':' · na styk'}}   // Wersja 512: godzina celu
+  a.S.textContent='przyjazd ok. '+hmR(am)+gs;   // Wersja 510: jak dolny pasek (zaokrąglona do minuty)
 }
 function slXUpd(x,xal){const f=slXInfo(x.c,xal);x.S.textContent=x.kt+(f.eta?' · '+f.eta:'')+(x.of?' · bywa zamknięty o tej porze':'');x.W.textContent=f.w;x.W.style.display=f.w?'':'none'}
 function stepListOpen(){
@@ -4597,7 +4599,7 @@ function stepListOpen(){
       const n=navStep(it.st,true),via=it.st.type==='arrive'&&it.i<route.steps.length-1;if(nav&&it.i===nav.i)r.className='now';
       const sv=document.createElementNS('http://www.w3.org/2000/svg','svg');sv.setAttribute('viewBox','0 0 40 40');sv.setAttribute('aria-hidden','true');sv.innerHTML=navIcon(n.ic);I.append(sv);
       const b=document.createElement('b');b.textContent=via?'Przystanek po drodze':n.vb;T.append(b);
-      if(it.st.type==='arrive'){const sm=document.createElement('small');T.append(sm);ar={S:sm};slArrUpd(ar,it.al)}   // Wersja 290: godzina przyjazdu
+      if(it.st.type==='arrive'){const sm=document.createElement('small');T.append(sm);ar={S:sm,dest:!via};slArrUpd(ar,it.al)}   // Wersja 290: godzina przyjazdu; 512: dest – cel podróży
       if(!via&&((n.sh&&n.sh.length)||n.lb)){const sm=document.createElement('small');(n.sh||[]).forEach((q,j)=>{if(j)sm.append(' ');sm.append(mk('rsh '+refCls(q),q))});if(n.lb)sm.append(((n.sh||[]).length?' ':'')+n.lb);T.append(sm)}
     }else if(it.k==='c'){   // Wersja 267: fotoradar / odcinkowy pomiar prędkości
       const c=it.c;I.className='slI cam';I.innerHTML=icoSvg('cam');
