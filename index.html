@@ -2163,7 +2163,7 @@ body.night #bsub .eg.late{color:#f28b82}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 520</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 521</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -8019,7 +8019,8 @@ function voiceHelp(){
           const go=async()=>{tripFresh();F.to.el.value=lab;F.to.pt={lat:fv.lat,lon:fv.lon,label:lab};let ok=false;try{ok=await planRoute()}catch(e){}reply(ok?'Trasa do: '+fv.title:'Nie udało się wyznaczyć trasy.');if(ok)voiceGo()};
           evToast('🧭 Jechać do: '+fv.title+'?',['Ulubione',last?fmtD(dist(last.lat,last.lon,fv.lat,fv.lon))+' stąd':''].filter(Boolean).join(' · '),[['Jedź',go],['Nie',()=>{}]],15000);
           reply('Jechać do: '+fv.title+'?');return}}
-        let l=null;try{l=await geocode(raw)}catch(e){l=null}
+        let l=null,nf=false;try{l=await geocode(raw)}catch(e){l=null;nf=true}   // Wersja 521: nf – wyszukiwanie niedostępne (brak sieci)
+        if(nf){reply('Nie mogę teraz wyszukać „'+raw+'” – brak połączenia z internetem.');return}
         // wynik musi pasować do wypowiedzi: każde słowo (od 3 liter) zaczyna jakieś słowo nazwy – „dzień dobry” nie trafi w ulicę „Dobra”
         const fold=x=>String(x||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/ł/g,'l');
         const fit=it=>{const hw=fold((it.title||'')+' '+(it.label||'')).split(/[^a-z0-9]+/).filter(Boolean);return fold(t).split(/[^a-z0-9]+/).filter(x=>x.length>=3).every(x=>hw.some(h=>h.startsWith(x.slice(0,4))))};
