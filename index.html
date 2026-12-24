@@ -2163,7 +2163,7 @@ body.night #bsub .eg.late{color:#f28b82}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 518</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 519</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -15853,6 +15853,8 @@ function chRender(){
     h+='<div class="chIt'+(ok?' ok':'')+'"><i aria-hidden="true"></i><span><b>'+q.t+'</b><em style="--p:'+pr.toFixed(3)+'"></em></span><small>'+(ok?'zaliczone':(Number.isInteger(q.v)&&q.v<10?Math.floor(v):pl1(v))+' / '+q.v+(q.u||''))+'</small></div>'}
   h+='<details class="chWk"><summary>Podsumowanie tygodnia</summary><div>Ostatnie 7 dni: <b>'+a.km.toFixed(1).replace('.',',')+' km</b> w '+a.days+' '+(a.days===1?'dzień':'dni')
    +'<br>Mijane przejazdy kolejowe: <b>'+a.x+'</b> · czekanie przed przejazdem: <b>'+a.xw+'</b> · zobaczone pociągi: <b>'+a.tr+'</b>'
+   +(()=>{try{const H=LSget('hist',[]).filter(x=>x&&x.g!=null&&isFinite(x.gl)&&Date.now()-x.t<7*864e5),ok=H.filter(x=>x.gl<=1).length;   /* Wersja 519: przyjazdy z godziną celu */
+     return H.length?'<br>Przyjazdy na godzinę: <b>'+ok+' z '+H.length+'</b> na czas':''}catch(e){return ''}})()
    +'<br><small>'+(b.km<0.1?'Tydzień wcześniej nie było jazdy z aplikacją.':'W porównaniu z poprzednim tygodniem: '+(dk>=0?'+':'')+dk.toFixed(1).replace('.',',')+' km.')+'</small></div></details>';
   el.innerHTML=h;
 }
