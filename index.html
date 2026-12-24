@@ -2163,7 +2163,7 @@ body.night #bsub .eg.late{color:#f28b82}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 531</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 532</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -4219,10 +4219,10 @@ function moreSum(){   /* Wersja 431: „Więcej opcji” – włączone opcje wi
   try{$('depX').style.display=$('dep').value?'':'none';$('arrX').style.display=$('arrBy').value?'':'none'}catch(e){}   // Wersja 504: ✕ tylko przy wpisanej godzinie
   const sm=document.querySelector('#more summary small');if(!sm)return;const L=[];
   {const dv=$('dep').value,d=dv?new Date(dv):null;
-   if(d&&isFinite(d.getTime())&&d.getTime()>Date.now()+300000){const day=x=>x.toDateString(),tm=new Date(Date.now()+864e5);   // jak planer: wyjazd co najmniej 5 min od teraz
+   if(d&&isFinite(d.getTime())&&d.getTime()>Date.now()+300000){const day=x=>x.toDateString(),tm=(n=>new Date(n.getFullYear(),n.getMonth(),n.getDate()+1))(new Date());   /* 532: jutro z kalendarza */   // jak planer: wyjazd co najmniej 5 min od teraz
      L.push('wyjazd '+(day(d)===day(new Date())?'':day(d)===day(tm)?'jutro ':d.toLocaleDateString('pl-PL',{day:'numeric',month:'numeric'})+' ')+d.toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'}))}}
   {const av=$('arrBy')?$('arrBy').value:'',d=av?new Date(av):null;   // Wersja 471: przyjazd na godzinę
-   if(d&&isFinite(d.getTime())&&d.getTime()>Date.now()){const day=x=>x.toDateString(),tm=new Date(Date.now()+864e5);
+   if(d&&isFinite(d.getTime())&&d.getTime()>Date.now()){const day=x=>x.toDateString(),tm=(n=>new Date(n.getFullYear(),n.getMonth(),n.getDate()+1))(new Date());   /* 532 */
      L.push('przyjazd '+(day(d)===day(new Date())?'':day(d)===day(tm)?'jutro ':d.toLocaleDateString('pl-PL',{day:'numeric',month:'numeric'})+' ')+d.toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'}))}}
   if(opts.mw)L.push('bez autostrad');if(opts.toll)L.push('bez dróg płatnych');if(opts.fer)L.push('bez promów');if(opts.x===true)L.push('mniej przejazdów');
   const t=L.length?L.join(' · '):'godzina wyjazdu, unikanie dróg, paliwo';if(sm.textContent!==t)sm.textContent=t;$('more').classList.toggle('on',L.length>0)}
