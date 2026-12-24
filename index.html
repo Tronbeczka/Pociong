@@ -2151,7 +2151,7 @@ body.night #pick #rxinfo .fcGo{color:#9cc6ff}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 497</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 498</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -7387,7 +7387,10 @@ function etaText(){
   const hh=Math.floor(mins/60),mm=mins%60,mw=n=>n+(n===1?' minuty':' minut'),tt=hh?hh+(hh===1?' godziny':' godzin')+(mm?' i '+mw(mm):''):mw(mins);   // „około 2 godzin i 5 minut”, „około 1 minuty” (wersja 284)
   const b0=window.planPend&&planRoute.dt instanceof Date&&planRoute.dt.getTime()>Date.now()?planRoute.dt.getTime():Date.now();   // Wersja 474: jak dolny pasek
   const ea=new Date(Math.round((b0+routeRem(route)*1000)/60000)*60000);   // Wersja 497: jak dolny pasek i „czy zdążymy”
-  return 'Do celu '+zw+' '+km+', około '+tt+'. Przyjazd '+dayPfx(ea,1)+'o '+ea.toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'})+'.';   // 488: „Przyjazd jutro o …”
+  let gs='';{const g=window.arrGoal;   /* Wersja 498: godzina celu w czasie jazdy – zapas albo spóźnienie (jak „czy zdążymy”) */
+    if(g&&!window.planPend&&!window.preview&&!window.planMap&&dist(endPt.lat,endPt.lon,g.lat,g.lon)<=1500){const d=Math.round((g.t-ea.getTime())/60000),mw=k=>k===1?'minutę':plN(k,'minutę','minuty','minut'),
+      fm=k=>k<60?mw(k):(Math.floor(k/60)===1?'godzinę':plN(Math.floor(k/60),'godzinę','godziny','godzin'))+(k%60?' i '+mw(k%60):'');gs=d>1?' – '+fm(d)+' przed czasem':d<-1?' – '+fm(-d)+' po czasie':' – na styk'}}
+  return 'Do celu '+zw+' '+km+', około '+tt+'. Przyjazd '+dayPfx(ea,1)+'o '+ea.toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'})+gs+'.';   // 488: „Przyjazd jutro o …”
 }
 function nearestX(max){
   const p=(typeof gpsOk!=='undefined'&&gpsOk)||last;if(!p)return null;let b=null,bd=max;
