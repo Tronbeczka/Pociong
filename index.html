@@ -2151,7 +2151,7 @@ body.night #pick #rxinfo .fcGo{color:#9cc6ff}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 498</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 499</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -4298,7 +4298,7 @@ $('swapAB').onclick=()=>{
   a.el.value=b.el.value;a.pt=b.pt;b.el.value=av;b.pt=ap;$('sug').innerHTML='';renderChips();
   if(!(F.from.pt&&F.to.pt)&&window.planPend&&route)clearRoute();   // Wersja 414: podgląd bez celu – porzucony
   $('rinfo').textContent=F.to.pt?'':'Wybierz cel';
-  if(F.from.pt&&F.to.pt)planKeep();
+  if(F.from.pt&&F.to.pt){if(route)planKeep();else{planRoute();window.planPend=true}}   // Wersja 499: bez trasy – nowa trasa jako podgląd (jak po wyborze celu)
 };
 // Wersja 380: Enter (klawisz „Szukaj”) wybiera pierwszą podpowiedź tego pola, a gdy jeszcze jej nie ma – szuka od razu i bierze pierwszy wynik;
 // strzałka w dół – do podpowiedzi. Na ekranie dotykowym po wyborze klawiatura się chowa (widać trasę), przy klawiaturze fizycznej kursor zostaje w polu
@@ -5887,7 +5887,7 @@ $('cmpdep').onclick=async()=>{
       bt.lastChild.textContent=fmtMin(x.dur/60)+(x.o?(d===0?' (tak samo)':d<0?' ('+d+' min)':' (+'+d+' min)'):'');
       bt.onclick=()=>{
         if(x.o){const z=new Date(x.t.getTime()-x.t.getTimezoneOffset()*60000).toISOString().slice(0,16);$('dep').value=z}else $('dep').value='';
-        try{moreSum()}catch(e){}planRoute()};   // Wersja 431
+        try{moreSum()}catch(e){}if(route)planKeep();else{planRoute();window.planPend=true}};   // Wersja 431; 499: podgląd zostaje podglądem (dotąd planRoute() kończył podgląd)
       box.appendChild(bt)});
   }catch(e){box.textContent='Nie udało się porównać: '+netErr(e)}
   finally{btn.disabled=false}
@@ -7666,8 +7666,8 @@ function voiceHelp(){
     if(clr){if(clr!=='arr'&&ed.value){ed.value='';fire(ed)}if(clr!=='dep'&&ea&&ea.value){ea.value='';fire(ea)}}
     else if(at.getTime()<=Date.now()+300000){if(ea&&ea.value){ea.value='';fire(ea)}ed.value='';fire(ed)}   // za mniej niż 5 min – jak „teraz” (planer i tak tak liczy)
     else{ed.value=at.getFullYear()+'-'+p(at.getMonth()+1)+'-'+p(at.getDate())+'T'+p(at.getHours())+':'+p(at.getMinutes());fire(ed)}   // godzina wyjazdu czyści „Przyjazd na godzinę”
-    if(!had){try{await planKeep()}catch(x){}}else{await new Promise(ok=>setTimeout(ok,0));try{await planRoute.cur}catch(x){}}
-    if(!route||!window.planPend||!(route.len>0))return 'Nie udało się wyznaczyć trasy.';
+    let ok=false;if(!had){if(route){try{ok=await planKeep()}catch(x){}}else{const pr=planRoute();window.planPend=true;try{ok=await pr}catch(x){}}}else{await new Promise(r=>setTimeout(r,0));try{ok=await planRoute.cur}catch(x){}}   // 499: bez trasy – nowa trasa jako podgląd do „Jedź”; podgląd z wybranego startu zostaje podglądem
+    if(!ok||!route||!(route.len>0))return 'Nie udało się wyznaczyć trasy.';   // 499: według wyniku wyznaczania (w podglądzie z wybranego startu planPend zostaje false)
     const dt=planRoute.dt instanceof Date?planRoute.dt:null,arr=new Date((dt?dt.getTime():Date.now())+routeRem(route)*1000);
     if(clr==='arr'&&!dt)return 'Bez godziny przyjazdu – wyjazd teraz, na miejscu około '+hm(arr)+'.';
     return (dt?'Wyjazd '+dayPfx(dt,1)+'o '+hm(dt):'Wyjazd teraz')+' – na miejscu około '+hm(arr)+'.'}
@@ -7693,7 +7693,7 @@ function voiceHelp(){
     if($('pick').style.display==='none')showPlanner();
     const had=!!route&&!!window.planPend;
     e.value=at.getFullYear()+'-'+p(at.getMonth()+1)+'-'+p(at.getDate())+'T'+p(h)+':'+p(mi);e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}));   // przelicza trasę
-    if(!had){try{await planKeep()}catch(x){}}else{await new Promise(ok=>setTimeout(ok,0));try{await planRoute.cur}catch(x){}}
+    if(!had){if(route){try{await planKeep()}catch(x){}}else{const pr=planRoute();window.planPend=true;try{await pr}catch(x){}}}else{await new Promise(ok=>setTimeout(ok,0));try{await planRoute.cur}catch(x){}}   // 499: bez trasy – nowa trasa jako podgląd do „Jedź”; podgląd z wybranego startu zostaje podglądem
     const ri=$('rinfo').textContent;
     if(planRoute.dt instanceof Date&&/^Wyjedź (?!teraz)/.test(ri))return 'Wyjedź '+dayPfx(planRoute.dt,1)+'o '+hm(planRoute.dt)+', żeby być na '+hm(at)+' – z pięciominutowym zapasem.';   // 488: „Wyjedź jutro o …”
     if(ri.startsWith('Wyjedź teraz'))return 'Wyjedź teraz, żeby być na '+hm(at)+'.';
