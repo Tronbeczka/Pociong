@@ -1470,3 +1470,18 @@ kopie manifestu i ikon z gałęzi main). axe (x281, x433, x470, x476, x562; dzie
 Przegląd 360 × 640 (x459sweep, dzień i noc, 33 ekrany, także „Znaki na mapie”) i przykładowy alarm (360 × 640, 390 × 844) – bez uwag.
 Regresja na 569 (t_v231–t_v569 i t_core, t_hold, t_junc, t_v210, t_plates, t_gest, t_v213): 2960/2960. axe (x281, x433, x470, x476,
 x562; dzień i noc) – bez naruszeń; soak (x266) – 0 błędów (1 oczekiwany errNote Photon).
+
+## Wersje 570–571 – GPS nie czeka na blokadę wygaszania
+
+- 570 `jz/patch570.py`, `pwt/t_v570.py`: startGps wywołuje wakeOn bez czekania na odpowiedź – dotąd (także przed 568: `await
+  navigator.wakeLock.request`) prośba, która nie dostała odpowiedzi, blokowała uruchomienie śledzenia pozycji (watchPosition) – bez
+  pozycji i ostrzeżeń; HUD korzysta z wakeOn (ta sama blokada, ponawiana po zwolnieniu). Test: prośba bez odpowiedzi – GPS rusza
+  przy starcie aplikacji i przy starcie jazdy; HUD przy trwającej blokadzie bez nowej prośby, po zwolnieniu – ponowienie
+- 571 `jz/patch571.py`, `pwt/t_v571.py`: „Co nowego” (570)
+Przegląd (`/tmp/probe_misc.py` – bez zmian w aplikacji): szukanie w ustawieniach i wyszukiwarka ze znakami specjalnymi i emoji, bardzo
+długie nazwy ulubionych i ostatnich celów (360 px – skrócone wielokropkiem, rząd skrótów wygaszony), 4× szybko „Jedź” i „Zakończ” – bez
+błędów. Profil procesora 30 s jazdy (CDP): najwięcej czasu zajmuje rysowanie płótna przez przeglądarkę, żadna funkcja aplikacji
+powyżej 1,5% – bez zmian.
+Regresja na 571 (t_v231–t_v571 i t_core, t_hold, t_junc, t_v210, t_plates, t_gest, t_v213): 2972/2972. axe (x281, x433, x470, x476,
+x562; dzień i noc) – bez naruszeń; soak (x266) – 0 błędów (1 oczekiwany errNote Photon). Narzędzia: `pwt/probe_misc.py`, `pwt/prof.py`
+(profil procesora z CDP podczas jazdy).
