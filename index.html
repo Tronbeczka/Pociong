@@ -2179,7 +2179,7 @@ body.night #compass#compass.nu{box-shadow:0 0 0 2.5px #8ab4f8,0 3px 12px rgba(0,
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 548</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 549</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -6993,7 +6993,8 @@ async function pdVoice(k){   // tekst odpowiedzi głosowej; na ekranie – podpo
 }
 // ---- Wersja 334: najbliższy szpital / apteka (OpenStreetMap, na żądanie) ----
 const NB2={hosp:{q:'nwr(around:30000,LA,LO)[amenity=hospital][emergency!=no];',one:'Szpital',v:['🏥 Szpital','Najbliższy szpital','szpitali']},
-  pharm:{q:'nwr(around:5000,LA,LO)[amenity=pharmacy];',one:'Apteka',v:['💊 Apteka','Najbliższa apteka','aptek']}};
+  pharm:{q:'nwr(around:5000,LA,LO)[amenity=pharmacy];',one:'Apteka',v:['💊 Apteka','Najbliższa apteka','aptek']},
+  police:{q:'nwr(around:20000,LA,LO)[amenity=police];',one:'Komisariat policji',v:['🚓 Policja','Najbliższy komisariat policji','komisariatów policji']}};   /* Wersja 549 */
 var nb2C={};
 async function nb2Voice(k,go){
   const D=NB2[k],p=(typeof gpsOk!=='undefined'&&gpsOk)||last;if(!p)return 'Nie mam jeszcze pozycji GPS.';
@@ -7686,7 +7687,7 @@ try{
 }
 
 // ---- Wersja 295: przykłady poleceń głosowych ----
-const VHELP=[['Jedź do domu','Jedź do pracy','Jak dojechać do Sky Tower?','Kraków','Jedź do ostatniego celu','Pokaż ulubione','Dodaj do ulubionych','Otwórz planer'],['Chcę być na 8:00','O której wyjechać, żeby być na 8:00?','Wyjazd o 7:30','Wyjazd teraz','Kiedy najlepiej wyjechać?','Czy zdążymy?','Ile mamy zapasu?'],['Jedziemy','Co przed nami?','Powtórz','Ile do celu?','Czy są korki?','Pokaż całą trasę','Czy jest szybsza trasa?','Czy będzie padać?'],['Gdzie jestem?','Co to za miejscowość?','Kiedy najbliższy pociąg?','Najbliższy przejazd','Jakie przejazdy na trasie?','Ile do przejazdu?','Czy będę czekać na przejeździe?'],['Najbliższy szpital','Gdzie jest apteka?','Wezwij pomoc'],
+const VHELP=[['Jedź do domu','Jedź do pracy','Jak dojechać do Sky Tower?','Kraków','Jedź do ostatniego celu','Pokaż ulubione','Dodaj do ulubionych','Otwórz planer'],['Chcę być na 8:00','O której wyjechać, żeby być na 8:00?','Wyjazd o 7:30','Wyjazd teraz','Kiedy najlepiej wyjechać?','Czy zdążymy?','Ile mamy zapasu?'],['Jedziemy','Co przed nami?','Powtórz','Ile do celu?','Czy są korki?','Pokaż całą trasę','Czy jest szybsza trasa?','Czy będzie padać?'],['Gdzie jestem?','Co to za miejscowość?','Kiedy najbliższy pociąg?','Najbliższy przejazd','Jakie przejazdy na trasie?','Ile do przejazdu?','Czy będę czekać na przejeździe?'],['Najbliższy szpital','Gdzie jest apteka?','Gdzie jest policja?','Wezwij pomoc'],
   ['Zgłoś korek','Zgłoś wypadek','Zgłoś awarię przejazdu'],['Stacja paliw po drodze','Jedź do najbliższej stacji','Ładowarka','Najbliższy MOP','Jestem zmęczony','Ile paliwa zostało?','Znajdź nocleg'],['Dodaj przystanek Sobótka','Jedź do Opola przez Brzeg','Przystanek na stacji','Ile do przystanku?','Pomiń przystanek'],['Jakie ograniczenie?','Jak szybko jadę?','Czy są fotoradary?'],['Unikaj autostrad','Bez dróg płatnych','Omijaj przejazdy kolejowe'],['Gdzie zaparkować?','Zapamiętaj parking','Gdzie jest moje auto?'],['Głośniej','Ciszej','Stop','Wycisz','Wycisz nawigację','Włącz głos','Test ostrzeżenia'],['Tryb nocny','Tryb HUD','Widok 2D','Przybliż','Pomniejsz','Północ u góry','Radar opadów','Pokaż trasę na mapie','Objazd','Wznów trasę','Zamknij','Zakończ trasę','Anuluj'],['Ile dziś przejechaliśmy?','Historia przejazdów','Osiągnięcia','Kiedy zachód słońca?']];   /* Wersja 531 */
 const VHT=['Dokąd jechać','Godzina wyjazdu i przyjazdu','W czasie jazdy','Gdzie jestem i przejazdy','W nagłej sytuacji','Zgłoszenia dla innych kierowców','Po drodze','Przystanki',
   'Ograniczenia prędkości','Unikanie dróg','Parkowanie','Dźwięk','Mapa i trasa','Statystyki i dzień'];   // Wersja 336; 531: „Statystyki i dzień”: nazwy grup przykładów (kolejność jak w VHELP)
@@ -7897,8 +7898,8 @@ function voiceHelp(){
       else{reply('Pokazuję zaparkowane auto');enterBrowse({title:'Zaparkowane auto',sub:'',label:'Zaparkowane auto',lat:P.lat,lon:P.lon})}
     }else if((m=t.match(/^(?:(?:jedź|jedz|prowadź|prowadz|nawiguj|zawieź|zawiez|zaprowadź|zaprowadz|zabierz)\s+(?:mnie\s+)?|jak\s+(?:dojechać|dojechac|dojadę|dojade|dotrzeć|dotrzec)\s+|(?:chcę|chce)\s+(?:jechać|jechac|pojechać|pojechac|dojechać|dojechac|wrócić|wrocic)\s+|(?:wyznacz|pokaż|pokaz)\s+(?:mi\s+)?(?:trasę|trase|drogę|droge)\s+|(?:trasa|droga|nawigacja)\s+|(?:wracam|wracamy)\s+)(?:do|na)\s+(?:(?:najbliższ|najblizsz|jakiejś|jakiejs|jakiegoś|jakiegos|jakiś|jakis)\S*\s+)?(stacj\S*(?:\s+(?:paliw|benzynow\S*|ładowania|ladowania))?|cpn|ładowark\S*|ladowark\S*|parking\S*|mop\S*)$/))){   // Wersja 310: „jedź do najbliższej stacji paliw” – od razu (dotąd adres „najbliższej stacji paliw” w wyszukiwarce)
       reply(await pdGoVoice(/(ładow|ladow)/.test(m[1])?'charge':/^parking/.test(m[1])?'parking':/^mop/.test(m[1])?'mop':'fuel'))
-    }else if((m=t.match(/^(?:(?:jedź|jedz|prowadź|prowadz|nawiguj|zawieź|zawiez|zaprowadź|zaprowadz|zabierz)\s+(?:mnie\s+)?|jak\s+(?:dojechać|dojechac|dojadę|dojade|dotrzeć|dotrzec)\s+|(?:chcę|chce)\s+(?:jechać|jechac|pojechać|pojechac|dojechać|dojechac|wrócić|wrocic)\s+|(?:wyznacz|pokaż|pokaz)\s+(?:mi\s+)?(?:trasę|trase|drogę|droge)\s+|(?:trasa|droga|nawigacja)\s+|(?:wracam|wracamy)\s+)(?:do|na)\s+(?:(?:najbliższ|najblizsz|jakiegoś|jakiegos|jakiejś|jakiejs)\S*\s+)?(szpital\S*|apte\S*|sor)$/))){   // Wersja 334
-      reply(await nb2Voice(/^apte/.test(m[1])?'pharm':'hosp',true))
+    }else if((m=t.match(/^(?:(?:jedź|jedz|prowadź|prowadz|nawiguj|zawieź|zawiez|zaprowadź|zaprowadz|zabierz)\s+(?:mnie\s+)?|jak\s+(?:dojechać|dojechac|dojadę|dojade|dotrzeć|dotrzec)\s+|(?:chcę|chce)\s+(?:jechać|jechac|pojechać|pojechac|dojechać|dojechac|wrócić|wrocic)\s+|(?:wyznacz|pokaż|pokaz)\s+(?:mi\s+)?(?:trasę|trase|drogę|droge)\s+|(?:trasa|droga|nawigacja)\s+|(?:wracam|wracamy)\s+)(?:do|na)\s+(?:(?:najbliższ|najblizsz|jakiegoś|jakiegos|jakiejś|jakiejs)\S*\s+)?(szpital\S*|apte\S*|sor|komisariat\S*|posterun\S*|komend\S*|policj\S*)$/))){   // Wersja 334; 549: także policja
+      reply(await nb2Voice(/^apte/.test(m[1])?'pharm':/^(komisar|posterun|komend|policj)/.test(m[1])?'police':'hosp',true))
     }else if((m=t.match(/^(?:(?:jedź|jedz|prowadź|prowadz|nawiguj|zawieź|zawiez|zaprowadź|zaprowadz|zabierz)\s+(?:mnie\s+)?|jak\s+(?:dojechać|dojechac|dojadę|dojade|dotrzeć|dotrzec)\s+|(?:chcę|chce)\s+(?:jechać|jechac|pojechać|pojechac|dojechać|dojechac|wrócić|wrocic)\s+|(?:wyznacz|pokaż|pokaz)\s+(?:mi\s+)?(?:trasę|trase|drogę|droge)\s+|(?:trasa|droga|nawigacja)\s+|(?:wracam|wracamy)\s+)(?:do|na)\s+(.+)/))){   // Wersja 310: także „zawieź mnie do …”, „jedź na lotnisko”; 319: „jak dojechać do …”, „wyznacz trasę do …”
       const q=raw.length===t.length?raw.slice(raw.length-m[1].length):m[1];   // Wersja 323: nazwa z wielkimi literami („Sky Tower”)
       {const pz=q.match(/^(.+?)\s+przez\s+(.+)$/i);if(pz){   // Wersja 397: „jedź do X przez Y” – cel X, przystanek Y
@@ -8077,6 +8078,7 @@ function voiceHelp(){
       const q=showWhere();reply(q?'Pokazuję, gdzie jesteś. Dotknij „Zadzwoń 112”, aby połączyć się z numerem alarmowym.':'Nie mam jeszcze pozycji GPS. W razie potrzeby zadzwoń pod 112.')
     }else if(/(szpital|\bsor\b|izb\S* przyjęć|izb\S* przyjec)/.test(t)){reply(await nb2Voice('hosp'))   // Wersja 334
     }else if(/(apte)/.test(t)){reply(await nb2Voice('pharm'))
+    }else if(/(komisariat|posterun\S* policji|komend\S* policji|(?:gdzie|najbliższ\S*|najblizsz\S*)\s+(?:jest\s+)?(?:policj|posterun|komend))/.test(t)){reply(await nb2Voice('police'))   /* Wersja 549 */
     }else if(/(zaparkowa[cć]|znajdź parking|znajdz parking|szukaj parking|parking\S* (przy|koło|kolo|obok|blisko) cel|jakiś parking|jakis parking|najbliższy parking|najblizszy parking|parking\S* w pobliżu|parking\S* w poblizu|^parking$|^parkingi$|^(?:pokaż|pokaz|znajdź|znajdz)\s+(?:mi\s+)?parking\S*$)/.test(t)){   // Wersja 310; 546: „pokaż parkingi”: parking przy celu, bez trasy – w pobliżu (dotąd „gdzie zaparkować” pokazywało zaparkowane auto)
       reply(await pdVoice('parking'))
     }else if(/(wycisz|wyłącz) (nawigacj|wskaz|skręt|skret)|bez nawigacji|bez wskazówek|bez wskazowek/.test(t)){reply('Wyciszam nawigację, ostrzeżenia zostają');setSndMode('nonav',1)}
