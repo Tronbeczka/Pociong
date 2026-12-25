@@ -1364,3 +1364,18 @@ axe (x281, x433, x470, x476; dzień i noc): pierwsze przejście wyłapało w 543
 „…i więcej drobniejszych poprawek” (label-content-name-mismatch) – etykieta usunięta (nazwa = widoczny napis), po poprawce bez naruszeń;
 `t_v543` i `t_v548` powtórzone na ostatecznej 548. Soak (x266) – 0 błędów (1 oczekiwany errNote Photon). Przykłady pomocy głosowej
 (x394vhelp, 243 polecenia w 3 sytuacjach) – bez nowych problemów (jedyny – „Kraków” bez wyszukiwarki w testach, jak dotąd).
+
+## Wersje 549–551 – głos: komisariat policji, godziny słowami
+
+- 549 `jz/patch549.py`, `pwt/t_v549.py`: najbliższy komisariat policji – „gdzie jest policja?”, „komisariat policji”, „jedź na policję”
+  (jak szpital i apteka: okienko z „Prowadź” albo od razu trasa; zapytanie amenity=police w promieniu 20 km); samo „policja” – nadal
+  pytanie o zgłoszenie (545); pomoc głosowa – „Gdzie jest policja?” w grupie „W nagłej sytuacji”
+- 550 `jz/patch550.py`, `pwt/t_v550.py`: godziny słowami w poleceniach o czasie – „chcę być na ósmą”, „ósmą trzydzieści”, „wyjazd o wpół
+  do ósmej”, „siódmej czterdzieści pięć”, „dwudziestą pierwszą piętnaście”, „na ósmą wieczorem” (20:00) – zamieniane na cyfry przed
+  rozpoznaniem polecenia; tylko w zdaniach o czasie i gdy po godzinie nic więcej nie ma („dojedziemy do drugiej bramy” – bez zmian);
+  test porównuje odpowiedzi i pola z wersją cyframi
+- 551 `jz/patch551.py`, `pwt/t_v551.py`: „Co nowego” (549, 550)
+Regresja na 551 (t_v231–t_v551 i t_core, t_hold, t_junc, t_v210, t_plates, t_gest, t_v213): 2803/2804 – jedyny błąd `t_v354` to sam
+test: porównywał „Która godzina?” z „która godzina” w dwóch kolejnych chwilach, które wypadły po obu stronach pełnej minuty
+(„Jest 04:01.” / „Jest 04:02.”); test przyjmuje teraz obie odpowiedzi o godzinie, po poprawce 12/12.
+axe (x281, x433, x470, x476; dzień i noc) – bez naruszeń; soak (x266) – 0 błędów (1 oczekiwany errNote Photon).

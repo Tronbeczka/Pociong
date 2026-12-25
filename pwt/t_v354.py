@@ -21,7 +21,9 @@ async def main():
         await goto(pg,51.1079,17.0385,hd=30,speed=0,zoom=1,tilt=50,wait=500)
         for a,bq in (('Gdzie jestem?','gdzie jestem'),('Anuluj!','anuluj'),('Która godzina?','która godzina'),('Głośniej.','głośniej'),('Ciszej.','ciszej'),('Jedź do domu.','jedź do domu'),('Przejazd.','przejazd')):
             s1=await ask(pg,bq);s2=await ask(pg,a)
-            t(f'„{a}” – jak „{bq}”',s1==s2 and len(s1)>=1 and not any('Nie rozumiem' in x for x in s2),(s1,s2))
+            import re as _re
+            same=s1==s2 or (len(s1)==len(s2)==1 and _re.fullmatch(r'Jest \d\d:\d\d\.',s1[0]) is not None and _re.fullmatch(r'Jest \d\d:\d\d\.',s2[0]) is not None)   # godzina: na granicy minut odpowiedzi różnią się o minutę (poprawka testu, 25.12)
+            t(f'„{a}” – jak „{bq}”',same and len(s1)>=1 and not any('Nie rozumiem' in x for x in s2),(s1,s2))
         r=await pg.evaluate("()=>{const L=[],el=$('micTo'),mo=new MutationObserver(()=>L.push(el.textContent));mo.observe(el,{childList:true,characterData:true,subtree:true});"
           "window.voiceCmd('Gdzie jestem?');return new Promise(res=>setTimeout(()=>{mo.disconnect();res(L)},400))}")
         t('na ekranie najpierw dokładnie to, co usłyszała aplikacja (ze znakiem zapytania)',len(r)>=1 and r[0]=='„Gdzie jestem?”',r)
