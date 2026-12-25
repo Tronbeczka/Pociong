@@ -2890,7 +2890,7 @@ body.night #compass#compass.nu{box-shadow:0 0 0 2.5px #8ab4f8,0 3px 12px rgba(0,
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 569</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 570</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -3869,7 +3869,7 @@ async function startGps(quiet){if(window.planPend&&trip&&trip.b)try{recHabitOnce
   if(demo)stopDemo();
   if(!gtfs&&!gKey&&!ttBusy)loadTimetable(false);
   if(!navigator.geolocation){setBanner('warn','Brak GPS','Przeglądarka nie obsługuje geolokalizacji');return}
-  if(!quiet)beep();await wakeOn(!quiet);   /* Wersja 568 */
+  if(!quiet)beep();wakeOn(!quiet);   /* Wersja 568; 570: bez czekania – GPS rusza od razu, nawet gdy prośba o blokadę wisi */
   if(watchId!=null)navigator.geolocation.clearWatch(watchId);
   setBanner('ok','Szukam sygnału GPS…','Pobieram przejazdy z OpenStreetMap');
   gpsTo=0;
@@ -8390,7 +8390,7 @@ function favPl(){   // Wersja 436: „Dom” i „Praca” na górze listy miejs
     $('hudTrip').textContent=tr?($('bmain').textContent+' · '+$('bsub').textContent):'';
   };
   const setMir=v=>{mir=v;LSput('hudMir',v);H.classList.toggle('mir',v);$('hudMir').textContent='↔ Lustro: '+(v?'wł.':'wył.')};
-  $('hudBtn').onclick=()=>{closeSettings();H.style.display='block';setMir(mir);upd();showCtl();clearInterval(tm);tm=setInterval(upd,250);try{if(navigator.wakeLock)navigator.wakeLock.request('screen').catch(()=>{})}catch(e){}};
+  $('hudBtn').onclick=()=>{closeSettings();H.style.display='block';setMir(mir);upd();showCtl();clearInterval(tm);tm=setInterval(upd,250);wakeOn(false)};   /* Wersja 570: ta sama blokada wygaszania co w jeździe */
   $('hudX').onclick=e=>{e.stopPropagation();H.style.display='none';clearInterval(tm)};
   $('hudMir').onclick=e=>{e.stopPropagation();setMir(!mir);showCtl()};
   H.addEventListener('pointerdown',showCtl);
