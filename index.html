@@ -2179,7 +2179,7 @@ body.night #compass#compass.nu{box-shadow:0 0 0 2.5px #8ab4f8,0 3px 12px rgba(0,
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 543</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 544</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -7735,6 +7735,15 @@ function voiceHelp(){
     const fit=it=>{const hw=fold((it.title||'')+' '+(it.label||'')).split(/[^a-z0-9]+/).filter(Boolean);return fold(x).split(/[^a-z0-9]+/).filter(w=>w.length>=3).every(w=>hw.some(h=>h.startsWith(w.slice(0,3))))};   // 3 litery: odmiana („Kątów” – „Kąty”, „Piły” – „Piła”)
     l=(l||[]).filter(fit);if(!l.length)return 'Nie znaleziono: '+q+'.';
     const it=l[0];return at(it.title||it.label,it.lat,it.lon)}
+  function viaV(){   /* Wersja 544: droga i czas do najbliższego przystanku na trasie (viaList[0] – ten sam, który śledzi routeUpdate) */
+    if(!route||!endPt||window.preview||window.browse||!route.pts||route.pts.length<2)return 'Nie ma wyznaczonej trasy';
+    const v=(viaList||[])[0];if(!v)return 'Na trasie nie ma przystanków. Powiedz na przykład „dodaj przystanek w Opolu”.';
+    const q=projRoute(route,v.lat,v.lon,0,route.pts.length-2),al=route.along||0,va=Math.max(al,q.along);
+    const rem=Math.max(0,va-al),mins=Math.max(1,Math.round((routeT(route,va)-routeT(route,al))/60));
+    if(rem<40)return 'Jesteśmy przy przystanku.';
+    const r=Math.round(rem/100)/10,zw=Math.round(rem/10)*10<1000||r%1?'zostało':plF(r,'został','zostały','zostało');
+    const hh=Math.floor(mins/60),mm=mins%60,mw=n=>n+(n===1?' minuty':' minut'),tt=hh?hh+(hh===1?' godziny':' godzin')+(mm?' i '+mw(mm):''):mw(mins);
+    return 'Do przystanku '+zw+' '+kmSay(rem)+', około '+tt+'.'}
   function backV(){const r=window.backClose&&window.backClose();return typeof r==='string'?r:r?'Zamknięte':'Nie ma otwartego okna'}   // Wersja 425: „wstecz”, „wróć”
   function xOptVoice(on){   // Wersja 432: „omijaj przejazdy kolejowe” – opcja „Mniej przejazdów kolejowych” głosem (jak pole w planerze)
     const el=$('avX'),same=(opts.x===true)===on;if(el&&el.checked!==on){el.checked=on;try{el.onchange()}catch(e){}}
@@ -8042,6 +8051,7 @@ function voiceHelp(){
     }else if(/(szybsz\S* (trasa|trasę|trase|drog\S*)|^(inna|innej|inną|inna) (trasa|trasy|trasę|trase|droga|drogi|drogę|droge)$|alternatywn\S* (tras|drog)\S*|(tras|drog)\S* alternatywn\S*|przelicz\S* (trasę|trase|drogę|droge)|om(iń|in|inąć|inac) kor(ek|ki)|lepsz\S* (trasa|trasę|trase|drog\S*)|^(?:(?:jakiś|jakis|znajdź|znajdz|szukaj|pokaż|pokaz) )?objazd\S*$|^(?:zmień|zmien) (?:trasę|trase|drogę|droge)$|^(?:(?:pokaż|pokaz) )?(?:trasy )?alternatyw\S*$)/.test(t)){   // Wersja 329; 527: „objazd”, „zmień trasę”, „pokaż alternatywy”
       reply('Sprawdzam trasy…');reply(await fasterAsk())
     }else if(/(korek|korki|korków|korkow|zator|natężeni\S* ruchu|nateżeni\S* ruchu|jaki (jest )?ruch|jak (jest )?(z )?ruchem)/.test(t)){reply(jamVoice())   // Wersja 337
+    }else if(/^(?:za ile|ile|jak daleko|kiedy|o (?:której|ktorej))(?:\s|$)/.test(t)&&/(przystan|postoj|postój)/.test(t)&&!/(dodaj|pomiń|pomin|usuń|usun)/.test(t)){reply(viaV())   /* Wersja 544: „ile do przystanku?” */
     }else if((m=t.match(/^(?:jak daleko|ile(?: jeszcze)?(?: (?:kilometrów|kilometrow|km))?)(?: (?:jest|mamy|zostało|zostalo))? do\s+(.+)$/))&&!/(przejazd|przejeźd|przejezd|pociąg|pociag|fotoradar|radar)/.test(m[1])){   /* Wersja 533 */
       const x=m[1],q=raw.length===t.length?raw.slice(raw.length-x.length):x;
       if(/^(?:celu|cel|końca|konca|mety|miejsca)(?:\s|$)/.test(x)){reply(etaText()||'Nie ma wyznaczonej trasy');return}   // „ile do końca trasy” – jak „ile do celu”
