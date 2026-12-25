@@ -2890,7 +2890,7 @@ body.night #compass#compass.nu{box-shadow:0 0 0 2.5px #8ab4f8,0 3px 12px rgba(0,
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 562</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 563</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -16323,9 +16323,18 @@ async function fetchZip(st){
   const urls=['https://raw.githubusercontent.com/'+user+'/'+repo+'/gtfs-data/polish_trains.zip'];
   const man=OWNER?$('gurl').value.trim():'';if(man&&!urls.includes(man))urls.push(man);
   let err='';
-  for(const u of urls){
-    try{st('pobieranie…');const r=await fetch(u,{cache:'no-cache'});if(!r.ok)throw new Error('HTTP '+r.status);return await r.arrayBuffer()}
-    catch(e){err=e.message}
+  for(const u of urls){   /* Wersja 563: 30 s bez nowych danych – przerywamy (zerwane połączenie potrafi wisieć bez końca); postęp w procentach */
+    const ac=new AbortController();let wd=0;const arm=ms=>{clearTimeout(wd);wd=setTimeout(()=>ac.abort(),ms*ttK())};
+    try{st('pobieranie…');arm(30000);const r=await fetch(u,{cache:'no-cache',signal:ac.signal});if(!r.ok)throw new Error('HTTP '+r.status);
+      const tot=+(r.headers.get('content-length')||0),enc=r.headers.get('content-encoding');
+      if(!r.body||!r.body.getReader){arm(240000);return await r.arrayBuffer()}
+      const rd=r.body.getReader(),parts=[];let n=0,pc=-1;
+      for(;;){arm(30000);const q=await rd.read();if(q.done)break;parts.push(q.value);n+=q.value.length;
+        if(tot>0&&!enc&&n<tot){const p=Math.floor(n/tot*100);if(p!==pc){pc=p;st('pobieranie… '+p+'%')}}}
+      const out=new Uint8Array(n);let o=0;for(const x of parts){out.set(x,o);o+=x.length}
+      return out.buffer}
+    catch(e){err=e&&e.name==='AbortError'?'timeout – serwer rozkładu przestał przesyłać dane':String(e&&e.message||e)}
+    finally{clearTimeout(wd)}
   }
   throw new Error(err||'brak źródła');
 }
