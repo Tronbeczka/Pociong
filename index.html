@@ -2639,6 +2639,11 @@ body.night #compass#compass.nu{box-shadow:0 0 0 2.5px #8ab4f8,0 3px 12px rgba(0,
 #lgBody .lgRow b{font-weight:600;font-size:.95rem;line-height:1.25;color:var(--tx)}
 #lgBody .lgRow small{font-size:.82rem;line-height:1.35;color:var(--mut)}
 /* ===== END Wersja 558 ===== */
+/* ===== Wersja 559 ===== */
+:is(body,body.night) #pick #chips.hsR,:is(body,body.night) #pickcars.hsR{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 40px),transparent)}
+:is(body,body.night) #pick #chips.hsL,:is(body,body.night) #pickcars.hsL{-webkit-mask-image:linear-gradient(90deg,transparent,#000 40px);mask-image:linear-gradient(90deg,transparent,#000 40px)}
+:is(body,body.night) #pick #chips.hsL.hsR,:is(body,body.night) #pickcars.hsL.hsR{-webkit-mask-image:linear-gradient(90deg,transparent,#000 40px,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(90deg,transparent,#000 40px,#000 calc(100% - 40px),transparent)}
+/* ===== END Wersja 559 ===== */
 /* ===== Wersja 390 ===== */
 #achOpen{max-width:620px;margin-left:auto;margin-right:auto}
 @media (min-width:700px){#srchBox{right:auto;width:min(640px,100%);border-radius:0 0 28px 0}}
@@ -2885,7 +2890,7 @@ body.night #compass#compass.nu{box-shadow:0 0 0 2.5px #8ab4f8,0 3px 12px rgba(0,
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 558</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 559</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -6623,6 +6628,11 @@ let plannerShown=false;const t0load=Date.now();
   try{document.fonts&&document.fonts.ready.then(()=>window.phFit())}catch(e){}
 })();
 function showPlanner(){try{moreSum()}catch(e){}   /* Wersja 431: godzina wyjazdu, która w międzyczasie minęła, znika z opisu */if(window.planMap){window.planMap=false;$('pkMapBar').style.display='none';document.body.classList.remove('planmap')}$('evToast').style.display='none';plannerShown=true;$('pick').style.display='flex';$('planfab').style.display='none';try{rxRefresh()}catch(e){}}   // Wersja 453: godziny przejazdów od razu aktualne
+// ---- Wersja 559: rzędy przewijane w bok – wygaszenie przy brzegu, za którym jest więcej (klasy hsL / hsR) ----
+(function(){const hs=el=>{if(!el)return;const f=()=>{const m=el.scrollWidth-el.clientWidth;el.classList.toggle('hsR',m>4&&el.scrollLeft<m-4);el.classList.toggle('hsL',m>4&&el.scrollLeft>4)};
+  el.addEventListener('scroll',f,{passive:true});try{new ResizeObserver(f).observe(el)}catch(e){addEventListener('resize',f)}
+  try{new MutationObserver(f).observe(el,{childList:true,subtree:true})}catch(e){}f()};
+  hs($('chips'));hs($('pickcars'))})();
 $('pickx').onclick=()=>{$('pick').style.display='none';$('sug').innerHTML='';clearTimeout(sugTimer);sugTok++;   /* Wersja 484: trwające szukanie (Enter, podpowiedzi) – porzucone */
 
   if(window.planPend&&!window.preview){try{if(voiceGo.stop)voiceGo.stop()}catch(e){}clearRoute();try{$('then').style.display='none';setDist('')}catch(e){}}};   // Wersja 407: podgląd bez „Jedź” – porzucony
