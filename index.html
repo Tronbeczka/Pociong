@@ -2890,7 +2890,7 @@ body.night #compass#compass.nu{box-shadow:0 0 0 2.5px #8ab4f8,0 3px 12px rgba(0,
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 560</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 561</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -4816,8 +4816,11 @@ async function loadPoi(R){
     }
   }catch(e){}
 }
+// ---- Wersja 561: pamięć trwała dla danych pobranych do jazdy bez internetu (pytamy przy ręcznym pobieraniu; gdy już jest – nic) ----
+function askPersist(){try{const S=navigator.storage;if(!S||!S.persist||!S.persisted)return;
+  S.persisted().then(p=>p||S.persist().then(ok=>{try{bbEv('storage','pamięć trwała: '+(ok?'tak':'nie'))}catch(e){}})).catch(()=>{})}catch(e){}}
 $('dlmap').onclick=async()=>{   // Wersja 215: to samo co „Pobierz trasę offline” w Ustawieniach – całość
-  if(!route||$('dlmap').disabled)return;$('dlmap').disabled=true;const st=t=>{$('dlst').textContent=t};
+  if(!route||$('dlmap').disabled)return;askPersist();$('dlmap').disabled=true;const st=t=>{$('dlst').textContent=t};
   try{await routeOffline(route,st)}catch(e){st('Nie udało się pobrać: '+netErr(e))}
   $('dlmap').disabled=false;
 };
@@ -8053,7 +8056,7 @@ setInterval(evPlace,400);
 $('dlarea').onclick=async()=>{
   const b=$('dlarea'),st=t=>{$('dlast').textContent=t};
   if(b.disabled)return;const c=(vf&&vf.cam)||last;if(!c){st('Brak pozycji – poczekaj na GPS albo wybierz miejsce lupką.');return}
-  b.disabled=true;
+  askPersist();b.disabled=true;   /* Wersja 561 */
   try{
     const tpl=await ofmUrl(),z=14,n=Math.pow(2,z),fx=(c.lon+180)/360*n,fy=(1-Math.log(Math.tan(rad(c.lat))+1/Math.cos(rad(c.lat)))/Math.PI)/2*n,tx=Math.floor(fx),ty=Math.floor(fy),list=[];
     for(let dy=-4;dy<=4;dy++)for(let dx=-4;dx<=4;dx++)list.push([tx+dx,ty+dy]);
@@ -16943,7 +16946,7 @@ $('dlroute').onclick=async()=>{   // Wersja 215: całość (wspólna z przyciski
   const b=$('dlroute'),st=t=>{$('dlast').textContent=t};
   if(b.disabled)return;
   if(!route||!(route.len>0)){st('Najpierw wyznacz trasę, potem pobierz ją offline.');return}
-  b.disabled=true;
+  askPersist();b.disabled=true;   /* Wersja 561 */
   try{const r=await routeOffline(route,st);if(r)bbEv('offline','pobrano trasę: '+r.tiles+' kafelków')}catch(e){st('Błąd: '+netErr(e))}
   b.disabled=false;
 };
