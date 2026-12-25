@@ -1117,6 +1117,8 @@ body.night #pick #rinfo[data-k=ok]{color:#5fd18a}
 #pick .alt .tg.fast{background:#dff3e6;color:#14803c}
 #pick .alt .tg.few{background:var(--u-accSoft);color:var(--u-acc);box-shadow:inset 0 0 0 1px var(--u-acc)}
 body.night #pick .alt .tg.fast{background:#173a27;color:#6fe3a0}
+:is(body,body.night) #pick #altlist .alt .tg.toll{background:#fff1cc;color:#7a4f00}   /* Wersja 552 */
+body.night #pick #altlist .alt .tg.toll{background:#3a2e10;color:#f3c35a}
 :is(body,body.night) #pick .alt.on .tg{background:var(--u-surf)}
 #pick .alt .rcs{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;font-size:.88rem;color:var(--u-ink2)}
 #pick .alt .rcw{display:inline-flex;align-items:center;gap:4px;font-weight:600;color:#a35c00}
@@ -2179,7 +2181,7 @@ body.night #compass#compass.nu{box-shadow:0 0 0 2.5px #8ab4f8,0 3px 12px rgba(0,
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 551</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 552</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -3413,12 +3415,13 @@ function routeT(R,x){   // sekundy od startu trasy do miejsca x metrów wzdłuż
 }
 function routeRem(R,x){return R&&R.len>0?Math.max(0,routeT(R,R.len)-routeT(R,x==null?(R.along||0):x)):0}   // sekundy do celu od miejsca x (domyślnie: od auta)
 // ROUTE-PURE-END
+function tollKmOf(st){return Array.isArray(st)&&st.some(x=>x&&x.tl!=null)?st.reduce((a,x)=>a+((x&&x.tl)||0)*((x&&x.dist)||0),0)/1000:null}   /* Wersja 552: km dróg płatnych (null – brak danych) */
 function setRoute(coords,dur,steps,jam,delay,inc){
   arrivedAt=0;
   if(ovw&&!window.preview)recenter();   // nowa trasa (np. po zboczeniu z drogi) – stary przegląd całej trasy przestaje pasować, kamera wraca do auta
   document.body.classList.add('navr');
   route=makeRoute(coords,dur);route.sid=++routeSeq;route.inc=inc||[];route.jam0=(jam&&jam.length>=route.pts.length-1)?jam:null;route.jam=route.jam0;route.fsAt=0;route.fsTo=0;route.delay=delay||0;routeSeg=route.pts;routeSegI=0;navSaid={};
-  let o=0;route.steps=(steps||[]).map(x=>{const y={...x,off:o};o+=x.dist;return y});
+  let o=0;route.steps=(steps||[]).map(x=>{const y={...x,off:o};o+=x.dist;return y});route.tollKm=tollKmOf(route.steps);   /* 552 */
   routeProfile(route,steps);
   // Wersja 173: po przeliczeniu trasy w czasie jazdy prognoza znikała z mapy aż do odświeżenia co 25 min – teraz nowa trasa dostaje ją po kilku sekundach (planer pobiera ją sam, od razu)
   clearTimeout(setRoute.wxT);{const R=route;setRoute.wxT=setTimeout(()=>{if(route===R&&!R.wx&&!demo&&!sim&&!window.preview)loadWeather(R)},4000)}
@@ -4209,7 +4212,8 @@ async function fetchRouteOsrm(a,b,hdg,alt){
     j=await r.json();
   }
   if(j.code!=='Ok'||!j.routes||!j.routes[0])throw new Error(rtErr(j.code)||'nie znaleziono trasy ('+(j.code||'brak odpowiedzi')+')');
-  const mapSt=rt=>{rt.steps=fixSteps([].concat(...(rt.legs||[]).map(l=>(l.steps||[]).map(x=>({type:x.maneuver.type,mod:x.maneuver.modifier||'',exit:x.maneuver.exit,name:x.name||'',ref:x.ref||'',dest:x.destinations||'',dist:x.distance,dur:x.duration})))))};
+  const tlOf=x=>{const I=x.intersections;if(!Array.isArray(I)||!I.length)return null;return I.filter(i=>i&&Array.isArray(i.classes)&&i.classes.includes('toll')).length/I.length};   /* Wersja 552: część kroku po drodze płatnej */
+  const mapSt=rt=>{rt.steps=fixSteps([].concat(...(rt.legs||[]).map(l=>(l.steps||[]).map(x=>({type:x.maneuver.type,mod:x.maneuver.modifier||'',exit:x.maneuver.exit,name:x.name||'',ref:x.ref||'',dest:x.destinations||'',dist:x.distance,dur:x.duration,tl:tlOf(x)})))));rt.tollKm=tollKmOf(rt.steps)};
   const rt=j.routes[0];mapSt(rt);   // Wersja 250: ref – numer drogi, destinations – kierunki z drogowskazu
   // Wersja 252: trasy alternatywne (jak z TomTom: alts – wszystkie trasy, najszybsza pierwsza); pomijamy niemal takie same jak wcześniejsze
   if(alt&&j.routes.length>1){
@@ -4430,7 +4434,7 @@ async function planRouteRun(seq){
     places.recent=[{label:F.to.el.value,lat:b.lat,lon:b.lon}].concat(places.recent.filter(x=>x.label!==F.to.el.value)).slice(0,6);savePlaces();
     loadWeather(route);loadPoi(route);renderChips();$('dlmap').style.display='block';
     startTrip(a,b,r);loadRouteCrossings(route,planRoute.dt);loadZones(route);fuelPlan();offAutoStart(route);   // Wersja 215: mapa trasy w telefonie sama
-    info((arrNote||(planRoute.dt?'Prognoza na '+dayPfx(planRoute.dt)+planRoute.dt.toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'})+' · ':''))+'Trasa: '+fmtMin(r.duration/60)+' · '+(r.distance/1000).toFixed(1).replace('.',',')+' km'+typicalTxt(a,b,r.duration)+pickNote+(()=>{const n=(r.inc||[]).filter(x=>x.kind==='accident').length,w=(r.inc||[]).filter(x=>x.kind==='works').length;return (n?' · wypadki na trasie: '+n:'')+(w?' · roboty drogowe: '+w:'')})()+(r.traffic?(r.delay>=120?' · korki +'+Math.round(r.delay/60)+' min':' · bez korków'):(ttKey?' · bez danych o ruchu ('+ttErrTxt(ttErr)+')':' · (korki: dodaj klucz TomTom w ustawieniach)')));
+    info((arrNote||(planRoute.dt?'Prognoza na '+dayPfx(planRoute.dt)+planRoute.dt.toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'})+' · ':''))+'Trasa: '+fmtMin(r.duration/60)+' · '+(r.distance/1000).toFixed(1).replace('.',',')+' km'+typicalTxt(a,b,r.duration)+pickNote+(()=>{const n=(r.inc||[]).filter(x=>x.kind==='accident').length,w=(r.inc||[]).filter(x=>x.kind==='works').length;return (n?' · wypadki na trasie: '+n:'')+(w?' · roboty drogowe: '+w:'')})()+(r.tollKm>=1?' · odcinki płatne: ok. '+Math.round(r.tollKm)+' km':'')+(r.traffic?(r.delay>=120?' · korki +'+Math.round(r.delay/60)+' min':' · bez korków'):(ttKey?' · bez danych o ruchu ('+ttErrTxt(ttErr)+')':' · (korki: dodaj klucz TomTom w ustawieniach)')));
     planRoute.r=r;planRoute.ab={a,b,sig};planRoute.alts=(r.alts&&r.alts.length>1)?r.alts.slice(0,3):null;
     if(!chosen)planRoute.choice=null;
     renderAlts();evScanRoutes();
@@ -7345,7 +7349,7 @@ function renderAlts(){try{pkMapUpd()}catch(e){}
     const vr=viaRoad(r),vrH=String(vr).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);   // Wersja 411: nazwa jako tekst
     const km=(vr?(/^(A|S|DK|DW|E)\d/.test(vr)?'przez ':'przez: ')+vrH+' · ':'')+(r.distance/1000).toFixed(1).replace('.',',')+' km'+(r.delay>=180?' · korki +'+Math.round(r.delay/60)+' min':'')+
       (isFinite(r.duration)?' · <span class="arr" data-dur="'+Math.round(r.duration)+'">przyjazd '+altArr(r.duration)+'</span>':'');   // Wersja 400; 411: odświeżana
-    const tags=(multi?'<em class="tg'+(r===fastR?' fast':'')+'">'+(r===fastR?'Najszybsza':d<=0?'Podobny czas':'+'+d+' min')+'</em>':'')+(shortest===r&&r!==fastR?'<em class="tg">Najkrótsza</em>':'')+(fewest===r?'<em class="tg few">Mniej przejazdów</em>':'');
+    const tags=(multi?'<em class="tg'+(r===fastR?' fast':'')+'">'+(r===fastR?'Najszybsza':d<=0?'Podobny czas':'+'+d+' min')+'</em>':'')+(shortest===r&&r!==fastR?'<em class="tg">Najkrótsza</em>':'')+(fewest===r?'<em class="tg few">Mniej przejazdów</em>':'')+(r.tollKm>=1?'<em class="tg toll" title="Odcinki płatne: ok. '+Math.round(r.tollKm)+' km">Opłaty</em>':'');   /* 552 */
     b.innerHTML=(multi?'<span class="lt">'+(i+1)+'</span>':'<span class="lt one">'+icoSvg('route')+'</span>')+
       '<span class="rcm"><span class="rct"><b>'+fmtMin(mn)+'</b>'+tags+'</span>'+
       '<span class="rcs"><span>'+km+'</span>'+(ev?'<span class="rcw">'+icoSvg('warn')+'zgłoszenia kierowców: '+ev+'</span>':'')+'</span>'+
@@ -7688,7 +7692,7 @@ try{
 
 // ---- Wersja 295: przykłady poleceń głosowych ----
 const VHELP=[['Jedź do domu','Jedź do pracy','Jak dojechać do Sky Tower?','Kraków','Jedź do ostatniego celu','Pokaż ulubione','Dodaj do ulubionych','Otwórz planer'],['Chcę być na 8:00','O której wyjechać, żeby być na 8:00?','Wyjazd o 7:30','Wyjazd teraz','Kiedy najlepiej wyjechać?','Czy zdążymy?','Ile mamy zapasu?'],['Jedziemy','Co przed nami?','Powtórz','Ile do celu?','Czy są korki?','Pokaż całą trasę','Czy jest szybsza trasa?','Czy będzie padać?'],['Gdzie jestem?','Co to za miejscowość?','Kiedy najbliższy pociąg?','Najbliższy przejazd','Jakie przejazdy na trasie?','Ile do przejazdu?','Czy będę czekać na przejeździe?'],['Najbliższy szpital','Gdzie jest apteka?','Gdzie jest policja?','Wezwij pomoc'],
-  ['Zgłoś korek','Zgłoś wypadek','Zgłoś awarię przejazdu'],['Stacja paliw po drodze','Jedź do najbliższej stacji','Ładowarka','Najbliższy MOP','Jestem zmęczony','Ile paliwa zostało?','Znajdź nocleg'],['Dodaj przystanek Sobótka','Jedź do Opola przez Brzeg','Przystanek na stacji','Ile do przystanku?','Pomiń przystanek'],['Jakie ograniczenie?','Jak szybko jadę?','Czy są fotoradary?'],['Unikaj autostrad','Bez dróg płatnych','Omijaj przejazdy kolejowe'],['Gdzie zaparkować?','Zapamiętaj parking','Gdzie jest moje auto?'],['Głośniej','Ciszej','Stop','Wycisz','Wycisz nawigację','Włącz głos','Test ostrzeżenia'],['Tryb nocny','Tryb HUD','Widok 2D','Przybliż','Pomniejsz','Północ u góry','Radar opadów','Pokaż trasę na mapie','Objazd','Wznów trasę','Zamknij','Zakończ trasę','Anuluj'],['Ile dziś przejechaliśmy?','Historia przejazdów','Osiągnięcia','Kiedy zachód słońca?']];   /* Wersja 531 */
+  ['Zgłoś korek','Zgłoś wypadek','Zgłoś awarię przejazdu'],['Stacja paliw po drodze','Jedź do najbliższej stacji','Ładowarka','Najbliższy MOP','Jestem zmęczony','Ile paliwa zostało?','Znajdź nocleg'],['Dodaj przystanek Sobótka','Jedź do Opola przez Brzeg','Przystanek na stacji','Ile do przystanku?','Pomiń przystanek'],['Jakie ograniczenie?','Jak szybko jadę?','Czy są fotoradary?'],['Unikaj autostrad','Bez dróg płatnych','Czy trasa jest płatna?','Omijaj przejazdy kolejowe'],['Gdzie zaparkować?','Zapamiętaj parking','Gdzie jest moje auto?'],['Głośniej','Ciszej','Stop','Wycisz','Wycisz nawigację','Włącz głos','Test ostrzeżenia'],['Tryb nocny','Tryb HUD','Widok 2D','Przybliż','Pomniejsz','Północ u góry','Radar opadów','Pokaż trasę na mapie','Objazd','Wznów trasę','Zamknij','Zakończ trasę','Anuluj'],['Ile dziś przejechaliśmy?','Historia przejazdów','Osiągnięcia','Kiedy zachód słońca?']];   /* Wersja 531 */
 const VHT=['Dokąd jechać','Godzina wyjazdu i przyjazdu','W czasie jazdy','Gdzie jestem i przejazdy','W nagłej sytuacji','Zgłoszenia dla innych kierowców','Po drodze','Przystanki',
   'Ograniczenia prędkości','Unikanie dróg','Parkowanie','Dźwięk','Mapa i trasa','Statystyki i dzień'];   // Wersja 336; 531: „Statystyki i dzień”: nazwy grup przykładów (kolejność jak w VHELP)
 function voiceHelp(){
@@ -8098,6 +8102,8 @@ function voiceHelp(){
     }else if(/(szpital|\bsor\b|izb\S* przyjęć|izb\S* przyjec)/.test(t)){reply(await nb2Voice('hosp'))   // Wersja 334
     }else if(/(apte)/.test(t)){reply(await nb2Voice('pharm'))
     }else if(/(komisariat|posterun\S* policji|komend\S* policji|(?:gdzie|najbliższ\S*|najblizsz\S*)\s+(?:jest\s+)?(?:policj|posterun|komend))/.test(t)){reply(await nb2Voice('police'))   /* Wersja 549 */
+    }else if(/^czy\s+(?:(?:ta|ta\s+)?(?:trasa|droga)\s+(?:jest\s+)?(?:płatna|platna)|(?:są|sa|będą|beda)\s+(?:jakieś\s+|jakies\s+)?(?:opłaty|oplaty|bramki)|(?:płacimy|placimy|zapłacimy|zaplacimy|trzeba\s+(?:płacić|placic|zapłacić|zaplacic))(?:\s+za\s+(?:autostradę|autostrade|drogę|droge|przejazd))?)(?:\s+na\s+(?:trasie|tej\s+trasie))?$/.test(t)){   /* Wersja 552 */
+      const R=route||planRoute.r,k=R?R.tollKm:null;reply(!R?'Nie ma wyznaczonej trasy':k==null?'Nie mam danych o opłatach na tej trasie.':k>=1?'Na trasie są odcinki płatne – około '+(Math.round(k)===1?'1 kilometra':Math.round(k)+' kilometrów')+'.':'Na trasie nie ma odcinków płatnych.')
     }else if(/(zaparkowa[cć]|znajdź parking|znajdz parking|szukaj parking|parking\S* (przy|koło|kolo|obok|blisko) cel|jakiś parking|jakis parking|najbliższy parking|najblizszy parking|parking\S* w pobliżu|parking\S* w poblizu|^parking$|^parkingi$|^(?:pokaż|pokaz|znajdź|znajdz)\s+(?:mi\s+)?parking\S*$)/.test(t)){   // Wersja 310; 546: „pokaż parkingi”: parking przy celu, bez trasy – w pobliżu (dotąd „gdzie zaparkować” pokazywało zaparkowane auto)
       reply(await pdVoice('parking'))
     }else if(/(wycisz|wyłącz) (nawigacj|wskaz|skręt|skret)|bez nawigacji|bez wskazówek|bez wskazowek/.test(t)){reply('Wyciszam nawigację, ostrzeżenia zostają');setSndMode('nonav',1)}
