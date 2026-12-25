@@ -2,8 +2,9 @@
 # Odchudzony rozkład jazdy dla aplikacji (pt_app.zip) z pełnego GTFS (polish_trains.zip, ok. 29 MB → ok. 6 MB).
 # Aplikacja czyta z rozkładu tylko kilka plików i kolumn (buildGtfs w index.html), więc tutaj zostaje wyłącznie to, czego używa:
 #  • kursy pociągów (route_type 2, 1xx, 4xx albo bez typu – jak filtr w aplikacji; autobusy zastępcze aplikacja i tak pomija),
-#    tylko te, które jeżdżą w oknie dat [dziś − 2, dziś + 14] (czas polski): aplikacja liczy dziś, wczoraj i jutro, a bez internetu korzysta
-#    z rozkładu sprzed najwyżej 6 dni – okno ma zapas także na kilka dni przerwy w aktualizacji;
+#    tylko te, które jeżdżą w oknie dat [dziś − 2, dziś + 21] (czas polski): aplikacja liczy dziś, wczoraj i jutro, a bez internetu korzysta
+#    z rozkładu sprzed najwyżej 6 dni – okno ma zapas także na ok. dwa tygodnie przerwy w aktualizacji (źródło nie odpowiada; plik
+#    o tydzień dłuższym oknie jest większy tylko o ok. 3%);
 #  • kolumny: calendar(_dates), routes (route_id, agency_id, route_short_name, route_long_name, route_type), trips (trip_id, route_id,
 #    service_id, shape_id, trip_short_name, trip_headsign, plk_train_number), stops (stop_id, stop_lat, stop_lon – tylko używane przystanki),
 #    stop_times (trip_id, stop_sequence, stop_id, arrival_time, departure_time);
@@ -24,7 +25,7 @@ def mic(t):   # współrzędna jako liczba całkowita w 0,000001° – bez zaokr
     if not m:raise ValueError('współrzędna z więcej niż 6 miejscami po przecinku albo w złym formacie: '+t)
     v=int(m.group(2))*1000000+int((m.group(3) or '').ljust(6,'0'));return -v if m.group(1) else v
 def slim(src,dst,D):
-    LO=int((D-datetime.timedelta(days=2)).strftime('%Y%m%d'));HI=int((D+datetime.timedelta(days=14)).strftime('%Y%m%d'))
+    LO=int((D-datetime.timedelta(days=2)).strftime('%Y%m%d'));HI=int((D+datetime.timedelta(days=21)).strftime('%Y%m%d'))
     z=zipfile.ZipFile(src);names=set(z.namelist());out={}
     def rd(n):
         f=io.TextIOWrapper(z.open(n),'utf-8-sig',newline='');r=csv.reader(f);h=[x.strip() for x in next(r)]
