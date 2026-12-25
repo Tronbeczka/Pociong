@@ -2890,7 +2890,7 @@ body.night #compass#compass.nu{box-shadow:0 0 0 2.5px #8ab4f8,0 3px 12px rgba(0,
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 563</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 564</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -16294,7 +16294,16 @@ const lateOf=(tr,seg)=>tr.dly?Math.round(tr.dly.a[Math.max(0,Math.min(tr.st.leng
 // wcześniej niż ta linia – z „let” każdy taki odczyt kończył się cichym błędem (zmienna przed inicjalizacją), więc historia nigdy się nie wczytywała,
 // a po 30 s jazdy była nadpisywana samą bieżącą jazdą.
 var idbP;   // jedno połączenie z bazą na całą sesję (wcześniej każdy odczyt otwierał nowe)
-function idb(){if(idbP)return idbP;idbP=new Promise((ok,no)=>{const r=indexedDB.open('przejazdy',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>{const d=r.result;d.onclose=d.onversionchange=()=>{idbP=null;try{d.close()}catch(e){}};ok(d)};r.onerror=()=>{idbP=null;no(r.error)}});return idbP}
+var idbDeadUntil=0;   /* Wersja 564: baza nie odpowiedziała – do tej chwili tylko sieć */
+function idb(){if(idbP)return idbP;
+  if(Date.now()<idbDeadUntil)return Promise.reject(new Error('pamięć urządzenia (IndexedDB) nie odpowiada'));
+  idbP=new Promise((ok,no)=>{let fin=false;
+    const to=setTimeout(()=>{if(fin)return;fin=true;idbP=null;idbDeadUntil=Date.now()+60000;try{bbEv('idb','pamięć urządzenia nie odpowiada (6 s) – przez minutę tylko sieć')}catch(e){}no(new Error('pamięć urządzenia (IndexedDB) nie odpowiada'))},6000);
+    const r=indexedDB.open('przejazdy',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');
+    r.onsuccess=()=>{const d=r.result;d.onclose=d.onversionchange=()=>{idbP=null;try{d.close()}catch(e){}};clearTimeout(to);
+      if(fin){idbP=Promise.resolve(d);idbDeadUntil=0;return}fin=true;ok(d)};   // spóźnione otwarcie – baza przyda się następnym razem
+    r.onerror=()=>{clearTimeout(to);if(fin)return;fin=true;idbP=null;no(r.error)}});
+  return idbP}
 // raz na tydzień: usuń stare dane z pamięci urządzenia i zostaw najwyżej tyle najnowszych, ile wolno w danej grupie – pamięć nie rośnie bez końca
 // (kafelki mapy 30 dni / 1500, zapytania Overpass: znaki, przejazdy 14 dni / 600, pasy ruchu 14 dni / 600, dane mapy zapasowej 14 dni / 40, kafelki wysokości terenu rok / 300)
 const IDB_LIMITS=[['tile|',30,1500],['op|',14,600],['ln|',14,600],['v2|',14,40],['dem|',365,300]];
