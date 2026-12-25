@@ -2627,6 +2627,18 @@ body.night #compass#compass.nu{box-shadow:0 0 0 2.5px #8ab4f8,0 3px 12px rgba(0,
 /* ===== Wersja 557 ===== */
 :is(body,body.night) #pick #rinfo .gpsHow{display:inline;padding:0;margin:0;border:0;border-radius:4px;background:none;color:var(--u-acc);font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
 /* ===== END Wersja 557 ===== */
+/* ===== Wersja 558 ===== */
+#lgBody:focus{outline:none}
+#lgBody:focus-visible{outline:2px solid var(--acc);outline-offset:4px;border-radius:10px}
+#lgBody .lgH{margin:16px 0 2px;font-size:.8rem;font-weight:700;color:var(--mut)}
+#lgBody .lgH:first-child{margin-top:10px}
+#lgBody .lgRow{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
+#lgBody .lgRow:last-child{border-bottom:0}
+#lgBody .lgRow canvas{flex:none;width:44px;height:44px;border-radius:12px;background:var(--lgMap,#ebe8df);box-shadow:inset 0 0 0 1px var(--line)}
+#lgBody .lgRow>span{display:flex;flex-direction:column;gap:2px;min-width:0}
+#lgBody .lgRow b{font-weight:600;font-size:.95rem;line-height:1.25;color:var(--tx)}
+#lgBody .lgRow small{font-size:.82rem;line-height:1.35;color:var(--mut)}
+/* ===== END Wersja 558 ===== */
 /* ===== Wersja 390 ===== */
 #achOpen{max-width:620px;margin-left:auto;margin-right:auto}
 @media (min-width:700px){#srchBox{right:auto;width:min(640px,100%);border-radius:0 0 28px 0}}
@@ -2673,6 +2685,7 @@ body.night #compass#compass.nu{box-shadow:0 0 0 2.5px #8ab4f8,0 3px 12px rgba(0,
 <div class="sBody">
 <button id="achOpen" type="button">🏆 Osiągnięcia i nowe samochody <span id="achCnt" style="float:right;color:var(--mut);font-weight:700"></span></button>
 <section><h3><i>🎨</i>Wygląd</h3><div class="sc" data-g="look"><label><span>Motyw sezonowy<small id="seasonSub" style="display:block;font-weight:400;opacity:.65;font-size:.74rem;margin-top:2px">Halloween, Święta</small></span><select id="seasonSel"><option value="auto">Automatycznie</option><option value="off">Wyłączony</option></select></label></div></section>
+<section><h3><i>🗺️</i>Znaki na mapie</h3><div class="sc" data-g="legend"><div class="sInfo">Tak wyglądają oznaczenia na mapie. Dane mogą być niepełne – na przejeździe zawsze patrz na znaki, sygnalizację i rogatki.</div><div id="lgBody" tabindex="0" role="region" aria-label="Legenda – znaki na mapie"></div></div></section>
 <section><h3><i>🔊</i>Głos i dźwięk</h3><div class="sc" data-g="snd"></div></section>
 <section data-own><h3><i>🎙️</i>Własne nagrania komunikatów</h3><div class="sc" id="clipList"><div class="sInfo">Wgraj własny plik dźwiękowy (mp3, wav, ogg, m4a; do 3 MB) dla wybranego komunikatu. Nagranie zastępuje wtedy głos lektora. Pliki zostają tylko na tym telefonie.</div></div></section>
 <section data-own><h3><i>🧭</i>Własne wskazówki nawigacji</h3><div class="sc" id="clipNav"><div class="sInfo">Nagraj lub wgraj własne „Skręć w prawo”, „Zjedź z ronda” itd. Aplikacja powie wtedy „Za 200 metrów”, odtworzy Twoje nagranie, a po nim przeczyta nazwę ulicy. Manewry bez nagrania są czytane głosem lektora.</div></div></section>
@@ -2872,7 +2885,7 @@ body.night #compass#compass.nu{box-shadow:0 0 0 2.5px #8ab4f8,0 3px 12px rgba(0,
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 557</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 558</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -3060,7 +3073,7 @@ function icoDraw(g,k,x,y,sz,col,lw){   // ikona na canvasie: środek (x,y), rozm
 })();
 // statyczne elementy HTML: [data-ic] dostaje ikonę na początku; emoji na początku nagłówków ustawień i przycisków zamieniają się na ikony
 (function(){
-  const E2I={'🎨':'palette','🔊':'volume','🎙':'mic','🧭':'nav','📣':'megaphone','👥':'people','🌧':'rain','🚗':'car','🔋':'bolt','📊':'chart','🔧':'gear','ℹ':'info','🏆':'trophy','📍':'pin','🪟':'eye','🅿':'park','⭐':'star','🚆':'train','📤':'share'};
+  const E2I={'🎨':'palette','🔊':'volume','🎙':'mic','🧭':'nav','📣':'megaphone','👥':'people','🌧':'rain','🚗':'car','🔋':'bolt','📊':'chart','🗺':'map','🔧':'gear','ℹ':'info','🏆':'trophy','📍':'pin','🪟':'eye','🅿':'park','⭐':'star','🚆':'train','📤':'share'};
   document.querySelectorAll('[data-ic]').forEach(el=>el.insertAdjacentHTML('afterbegin',icoSvg(el.dataset.ic)));
   document.querySelectorAll('#settings h3>i,#achOpen,#hudBtn,#parkSave,#parkShow,#liveShare').forEach(el=>{
     const n=el.firstChild;if(!n||n.nodeType!==3)return;const t=n.nodeValue.replace(/\uFE0F/g,'').replace(/^\s+/,'');
@@ -5608,13 +5621,64 @@ setInterval(arrChk,15000);
     evaluate({lat:a[0],lon:a[1],speed:V,heading:bear(a[0],a[1],b[0],b[1])});
   },1000);
 };
-function startMark(x,y,k){
+function startMark(x,y,k,g){const mx=g||mxMain;   /* Wersja 558 */
   const r=Math.max(7,Math.min(15,8*k));
   mx.beginPath();mx.arc(x,y,r+3.5,0,6.2832);mx.fillStyle='#fff';mx.fill();
   mx.beginPath();mx.arc(x,y,r,0,6.2832);mx.fillStyle='#1a73e8';mx.fill();
   mx.beginPath();mx.arc(x,y,r*.42,0,6.2832);mx.fillStyle='#fff';mx.fill();
 }
-function pin(x,y,k,col){
+// ---- Wersja 558: legenda – każda ikona narysowana tą samą funkcją co na mapie ----
+function lgRender(){
+  const B=$('lgBody');if(!B)return;
+  const dpr=Math.min(3,window.devicePixelRatio||1),S=44,pal=PAL[night?'night':'day'];
+  B.style.setProperty('--lgMap',pal.bg);
+  const row=(t,d,draw)=>{const r=document.createElement('div');r.className='lgRow';
+    const cv=document.createElement('canvas');cv.width=Math.round(S*dpr);cv.height=Math.round(S*dpr);cv.setAttribute('aria-hidden','true');
+    const c=cv.getContext('2d');if(c){c.setTransform(dpr,0,0,dpr,0,0);c.save();try{draw(c)}catch(e){}c.restore()}
+    const tx=document.createElement('span'),b=document.createElement('b');b.textContent=t;tx.append(b);
+    if(d){const sm=document.createElement('small');sm.textContent=d;tx.append(sm)}
+    r.append(cv,tx);return r};
+  const hd=t=>{const h=document.createElement('div');h.className='lgH';h.setAttribute('role','heading');h.setAttribute('aria-level','3');h.textContent=t;return h};
+  const at=(sc,x,y,f)=>c=>{c.translate(x,y);c.scale(sc,sc);f(c)};
+  const X=nb=>({p:{x:0,y:0,k:15/17},c:{nb},d:1e9});
+  const tr=c=>{if(trainSkin!=='classic'){c.translate(22,22);c.scale(.8,.8);drawTrainSkin(0,0,11,{hd:-curRot},c);return}
+    c.beginPath();c.arc(22,22,11,0,6.2832);c.fillStyle=(gKey||feedUrl)?'#f6e05e':'#fff';c.fill();c.lineWidth=3.1;c.strokeStyle='#000';c.stroke()};
+  const L=[hd('Przejazdy kolejowe'),
+    row('Przejazd kolejowy','Dotknij znaku, żeby zobaczyć najbliższe pociągi. Pod znakiem: odległość i za ile minut pociąg.',at(.7,20,39,c=>drawXMark(X(false),null,c))),
+    row('Przejazd bez zapór i świateł','Żółte tło i napis „bez zapór!” – zwolnij i rozejrzyj się szczególnie uważnie.',at(.7,20,39,c=>drawXMark(X(true),null,c))),
+    row('Przejazd widoczny z daleka','Po przybliżeniu mapy kropka zmienia się w znak.',at(1.7,22,22,c=>drawXDot(X(false),true,c))),
+    row('Przejazd bez zapór – z daleka','',at(1.7,22,22,c=>drawXDot(X(true),true,c))),
+    hd('Pociągi'),
+    row('Pociąg','Położenie wyliczone z rozkładu jazdy i opóźnień – przybliżone.',tr),
+    row('Pociąg z karty u dołu ekranu','Niebieska obwódka i nazwa: ten, który najwcześniej dojedzie do przejazdu na Twojej drodze.',c=>{tr(c);c.setTransform(dpr,0,0,dpr,0,0);c.beginPath();c.arc(22,22,17,0,6.2832);c.lineWidth=3;c.strokeStyle='#1a73e8';c.stroke()}),
+    hd('Na drodze'),
+    row('Fotoradar','',at(1.25,22,22,c=>camGfx(c,12,false))),
+    row('Odcinkowy pomiar prędkości','Przy przybliżeniu: początek i koniec odcinka.',at(1.25,22,22,c=>camGfx(c,12,true))),
+    row('Sygnalizacja świetlna','',at(1.35,22,22,c=>sgGfx(c,11,'lights'))),
+    row('Znak STOP','Na trasie – tylko te, które dotyczą Twojego kierunku jazdy.',at(1.35,22,22,c=>sgGfx(c,11,'stop'))),
+    row('Ustąp pierwszeństwa','',at(1.35,22,22,c=>sgGfx(c,11,'give_way'))),
+    row('Przejście dla pieszych','',at(1.35,22,22,c=>sgGfx(c,11,'crossing'))),
+    row('Próg zwalniający','',at(1.35,22,23,c=>sgGfx(c,11,'bump'))),
+    row('Roboty drogowe na trasie','Z danych o ruchu drogowym.',at(1.35,22,23,c=>sgGfx(c,11,'works'))),
+    row('Zdarzenie drogowe na trasie','Z danych o ruchu drogowym.',at(1.35,22,23,c=>sgGfx(c,11,'accident'))),
+    hd('Zgłoszenia kierowców')];
+  for(const k in EV_TYPES){const T=EV_TYPES[k];if(T.hid)continue;L.push(row(T.n,'',at(1.15,22,22,c=>evGfx(c,14,k))))}
+  L.push(hd('Przy trasie'),
+    row('Parking','Przy celu podróży.',at(1.6,22,22,c=>poiGfx(c,8.5,'parking'))),
+    row('Stacja paliw','',at(1.6,22,22,c=>poiGfx(c,8.5,'fuel'))),
+    row('Ładowarka do aut elektrycznych','',at(1.6,22,22,c=>poiGfx(c,8.5,'charge'))),
+    row('MOP – miejsce obsługi podróżnych','',at(1.2,22,22,c=>poiGfx(c,8.5,'mop'))),
+    row('Bramki – punkt poboru opłat','',at(1.6,22,22,c=>poiGfx(c,8.5,'toll'))),
+    hd('Trasa'),
+    row('Cel podróży','',c=>pin(22,40,.95,null,c)),
+    row('Przystanek po drodze','',c=>pin(22,40,.95,'#7c4dff',c)),
+    row('Start trasy','W podglądzie trasy, gdy start jest wpisany ręcznie.',c=>startMark(22,22,1.1,c)),
+    row('Trasa i korki','Niebieska – ruch płynny, żółta – gęsty ruch, pomarańczowa – wolno, czerwona – korek, bordowa – stój albo droga zamknięta.',c=>{
+      const C=[pal.route,JC[1],JC[2],JC[3],JC[4]];c.lineWidth=6;c.lineCap='round';
+      for(let i=0;i<5;i++){c.beginPath();c.moveTo(8+i*5.6,36-i*5.6);c.lineTo(8+(i+1)*5.6,36-(i+1)*5.6);c.strokeStyle=C[i];c.stroke()}}));
+  B.replaceChildren(...L);
+}
+function pin(x,y,k,col,g){const mx=g||mxMain;   /* Wersja 558 */
   const r=Math.max(10,Math.min(30,14*k));
   mx.beginPath();mx.ellipse(x,y+1,r*.5,r*.19,0,0,6.2832);mx.fillStyle='rgba(0,0,0,.26)';mx.fill();   // Wersja 173: cień u podstawy – szpilka „stoi” na mapie
   mx.beginPath();mx.moveTo(x,y);mx.bezierCurveTo(x-r*1.2,y-r*1.1,x-r,y-r*2.6,x,y-r*2.6);
@@ -6792,6 +6856,7 @@ var setCat;   // przełącza kategorię ustawień ('' = lista)
   const S=$('settings'),SB=S.querySelector('.sBody'),SH=S.querySelector('.sHead h2');
   const CATS=[
     ['look','palette','Wygląd i mapa','Motyw, noc, rozmiar interfejsu, znaki na mapie, radar',/^(Wygląd|Radar)/,''],
+    ['legend','map','Znaki na mapie','Legenda: przejazdy, pociągi, fotoradary, znaki, korki, zgłoszenia',/^Znaki na mapie/,''],   /* Wersja 558 */
     ['snd','volume','Głos i dźwięk','Głos, głośności, zakres komunikatów, sygnały',/^Głos/,''],
     ['car','car','Samochód','Model, lakier, tablica, ślad, wygląd pociągów',/^Samochód/,''],
     ['drive','bolt','Jazda i bateria','Tryb HUD, oszczędzanie baterii',/^Jazda/,''],
@@ -6802,7 +6867,7 @@ var setCat;   // przełącza kategorię ustawień ('' = lista)
     ['clips','mic','Własne nagrania','Własne komunikaty i wskazówki nawigacji',/^Własne/,'own'],
     ['diag','gear','Diagnostyka i kopia','Log jazdy, FPS, eksport i import ustawień',/^Diagnostyka/,'own'],
     ['own','lock','Tryb właściciela','Blokada trybu właściciela',/^Tryb właściciela/,'own']];
-  const CATC={look:['#8a6cff','#5b3fe0'],snd:['#ee5a8f','#c42d65'],car:['#3d82cc','#1f4f86'],drive:['#2fb36b','#157a41'],comm:['#f08a2e','#c25a05'],data:['#17b2c0','#0a7a85'],about:['#7b8698','#4a5365'],adv:['#7b8698','#4a5365'],clips:['#e5484d','#a81c1c'],diag:['#17b2c0','#0a7a85'],own:['#8a6cff','#5b3fe0']};   // kolory kafelków kategorii (jak w ustawieniach telefonu)
+  const CATC={look:['#8a6cff','#5b3fe0'],snd:['#ee5a8f','#c42d65'],car:['#3d82cc','#1f4f86'],drive:['#2fb36b','#157a41'],legend:['#f05a4f','#b3261e'],comm:['#f08a2e','#c25a05'],data:['#17b2c0','#0a7a85'],about:['#7b8698','#4a5365'],adv:['#7b8698','#4a5365'],clips:['#e5484d','#a81c1c'],diag:['#17b2c0','#0a7a85'],own:['#8a6cff','#5b3fe0']};   // kolory kafelków kategorii (jak w ustawieniach telefonu)
   const secs=[...SB.querySelectorAll(':scope>section')],home=document.createElement('div'),homeOwn=document.createElement('div'),grpHd=document.createElement('div');
   home.id='setHome';home.className='setList';homeOwn.id='setHomeOwn';homeOwn.className='setList';homeOwn.dataset.own='';
   grpHd.className='setGrp';grpHd.dataset.own='';grpHd.innerHTML=icoSvg('lock')+'Tylko dla właściciela';
@@ -6834,6 +6899,7 @@ var setCat;   // przełącza kategorię ustawień ('' = lista)
    for(const x of SB.querySelectorAll('.sc>select')){const o=x.options[0],m=o&&o.text.match(/^([^:]{2,40}):\s+/);if(!m)continue;
      const lb=document.createElement('label'),sp=document.createElement('span');lb.className='selRow';sp.textContent=LBL[x.id]||m[1];x.before(lb);lb.append(sp,x);strip(x);
      try{new MutationObserver(()=>strip(x)).observe(x,{childList:true})}catch(e){}}}
+  {const sc0=setCat;setCat=k=>{sc0(k);if(k==='legend')try{lgRender()}catch(e){errNote('legenda',e)}}}   /* Wersja 558: legenda rysowana przy otwarciu (noc, wybrany pociąg) */
   setCat('');
   // ---- Wersja 283: szukanie w ustawieniach ----
   {
@@ -6846,7 +6912,7 @@ var setCat;   // przełącza kategorię ustawień ('' = lista)
     const txt=el=>{const c=el.cloneNode(true);c.querySelectorAll('select,option,small,svg,input,.val,.lkR').forEach(x=>x.remove());return c.textContent.replace(/\s+/g,' ').trim()};
     const shown=(el,sec)=>{for(let x=el;x&&x!==sec;x=x.parentElement)if(getComputedStyle(x).display==='none')return false;return true};
     const SYN={zapowied:'poczatku',ekspor:'kopi',import:'kopi',backup:'kopi',zapas:'kopi',przenie:'kopi',ciemn:'noc',kamer:'fotoradar',cisz:'wycisz',glosno:'glosnosc',jasnos:'przyciemnij',lotnic:'zdjecia lotnicze',satel:'zdjecia lotnicze',
-      mikrof:'polecenia glosowe',rozpozn:'polecenia glosowe',asyst:'polecenia glosowe',mowa:'glos',mowy:'glos',lektor:'glos'};   // Wersja 322: „mikrofon”, „rozpoznawanie mowy”
+      mikrof:'polecenia glosowe',legend:'znaki na mapie',ikon:'znaki na mapie',oznacz:'znaki na mapie',symbol:'znaki na mapie',rozpozn:'polecenia glosowe',asyst:'polecenia glosowe',mowa:'glos',mowy:'glos',lektor:'glos'};   // Wersja 322: „mikrofon”, „rozpoznawanie mowy”
     let IX=null,IXt=0;
     const okCat=c=>{if(!c||(c[5]==='own'&&!OWNER))return false;const row=S.querySelector('.setRow[data-cat="'+c[0]+'"]');return !(row&&getComputedStyle(row).display==='none')};   // dział niedostępny (np. bez wspólnej bazy)
     const index=()=>{
@@ -11410,7 +11476,7 @@ setVec(true);   // zawsze startujemy z mapą wektorową (kafelki rastrowe tylko 
 
 
 // ---- Markery rysowane pionowo nad pochyloną mapą (okręgi nie spłaszczają się) ----
-const mk=$('mk'), mx=mk.getContext('2d');
+const mk=$('mk'), mx=mk.getContext('2d'), mxMain=mx;   /* Wersja 558: mxMain – nakładka mapy dla funkcji rysujących na wskazanym płótnie (legenda) */
 function sizeMk(){const r=Math.min(2,window.devicePixelRatio||1),w=vpW(),h=vpH();mk.width=w*r;mk.height=h*r;mk.style.width=w+'px';mk.style.height=h+'px';mx.setTransform(r,0,0,r,0,0)}
 window.addEventListener('resize',()=>{sizeMk();perspUpd();if(typeof sizeV==='function')sizeV()});sizeMk();perspUpd();
 // ---- trasa pod mostem lub wiaduktem (Wersja 156) ----
@@ -14313,7 +14379,7 @@ function xRouteIds(){   /* Wersja 429: przejazdy na trasie w widoku całej trasy
      rysowane także po oddaleniu mapy; zbiór liczony raz na trasę */
   const R=route;if(!R||!R.xs||!R.xs.length||!(window.planMap||window.preview||(ovw&&freeCam)))return null;
   if(!R._xi||R._xiA!==R.xs||R._xiN!==R.xs.length){R._xi=new Set(R.xs.map(c=>c.id));R._xiA=R.xs;R._xiN=R.xs.length}return R._xi}
-function drawXDot(o,big){   // Wersja 178: przejazd jako mała kropka (mapa oddalona albo znak nakładałby się na bliższy)
+function drawXDot(o,big,g){const mx=g||mxMain;   // Wersja 178: przejazd jako mała kropka (mapa oddalona albo znak nakładałby się na bliższy); 558: g – inne płótno
   const r=big?5:3.2;mx.beginPath();mx.arc(o.p.x,o.p.y,r,0,6.2832);
   mx.globalAlpha=big?.95:.75;mx.fillStyle=o.c.nb?'#f9a825':'#d32f2f';mx.fill();
   if(big){mx.lineWidth=1.6;mx.strokeStyle=night?'#1b1f27':'#fff';mx.stroke()}
@@ -14325,7 +14391,7 @@ function xNext(c){const n=Date.now(),e=xNC[c.id];if(e&&n-e.at<15000)return e.v;l
   if(gtfs){const L=xDepartures(c);if(L){const f=L.find(x=>x.t>n/1000-60);v=f?Math.max(0,Math.round((f.t-n/1000)/60)):-1}}
   xNC[c.id]={at:n,v};return v}
 const xZoomOk=()=>!vf||vf.s>=.25;   // ok. 1,7 km na szerokość ekranu
-function drawXMark(o,rank){
+function drawXMark(o,rank,g){const mx=g||mxMain;   /* Wersja 558: g – inne płótno (legenda) */
   const {x,y,k}=o.p,c=o.c,u=xU(k),near=o.d<500;
   mx.save();mx.translate(x,y);mx.lineJoin='round';mx.lineCap='round';
   if(near){const ph=(performance.now()%1500)/1500;mx.beginPath();mx.arc(0,0,u*(.6+ph*1.5),0,6.2832);mx.strokeStyle='rgba(229,62,62,'+(.6*(1-ph)).toFixed(2)+')';mx.lineWidth=3;mx.stroke()}
@@ -15354,7 +15420,7 @@ let trainSkin=LSget('tskin','classic');if(!TSKINS[trainSkin]||(LOCKS.train[train
 function fillTrainSel(){const S=$('trainSel');S.innerHTML='';for(const k in TSKINS){const L=LOCKS.train[k],lk=L&&!lkOk(L),o=document.createElement('option');o.value=k;o.textContent=(lk?'🔒 ':'')+TSKINS[k]+(lk?' – '+L.d:'');S.appendChild(o)}S.value=trainSkin}
 function setTSkin(k){const L=LOCKS.train[k];if(L&&!lkOk(L)){evToast('🔒 Pociąg: '+TSKINS[k],L.d+' ('+lkProg(L)+')');fillTrainSel();return false}trainSkin=k;LSput('tskin',k);fillTrainSel();return true}
 $('trainSel').onchange=()=>setTSkin($('trainSel').value);fillTrainSel();
-function drawTrainSkin(x,y,r,o){
+function drawTrainSkin(x,y,r,o,g){const mx=g||mxMain;   /* Wersja 558 */
   const Lh=r*2.1,Wh=r*.82,k=trainSkin;
   mx.save();mx.translate(x,y);mx.rotate(rad(o.hd+curRot));mx.lineJoin='round';if(ortoUIon){mx.shadowColor='rgba(0,0,0,.7)';mx.shadowBlur=5}else{mx.shadowColor='rgba(255,255,255,.85)';mx.shadowBlur=7}   // Wersja 234: na zdjęciach cień zamiast białej poświaty
   const body=(x0,y0,w,h,col,rad_)=>{mx.beginPath();mx.roundRect(x0,y0,w,h,rad_==null?Wh*.3:rad_);mx.fillStyle=col;mx.fill();mx.lineWidth=Math.max(1.5,r*.16);mx.strokeStyle='#111';mx.stroke()};
