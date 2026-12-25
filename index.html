@@ -1597,6 +1597,9 @@ body.ui1 #stepList{zoom:1.15}body.ui2 #stepList{zoom:1.3}   /* „Wielkość prz
 #dlg p .nw{display:block;position:relative;padding-left:16px;margin:0 0 9px;text-align:left}
 #dlg p .nw:last-child{margin-bottom:0}
 #dlg p .nw::before{content:'';position:absolute;left:3px;top:.6em;width:6px;height:6px;border-radius:50%;background:var(--u-acc,#1a73e8)}
+#dlg p .nw.more{cursor:pointer;color:var(--u-acc,#1a73e8);font-weight:600;text-decoration:underline;text-underline-offset:3px;border-radius:6px}   /* Wersja 543 */
+#dlg p .nw.more::before{display:none}
+body.night #dlg p .nw.more{color:#8ab4f8}
 /* ===== END Wersja 280 ===== */
 /* ===== Wersja 283: szukanie w ustawieniach ===== */
 #sFindW{max-width:620px;margin:0 auto 14px;display:flex;align-items:center;gap:10px;min-height:48px;padding:0 4px 0 14px;border-radius:16px;background:var(--card);color:var(--mut);box-shadow:0 0 0 1px var(--line),0 1px 3px rgba(16,24,40,.05);box-sizing:border-box}
@@ -2176,7 +2179,7 @@ body.night #compass#compass.nu{box-shadow:0 0 0 2.5px #8ab4f8,0 3px 12px rgba(0,
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 542</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 543</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -6373,7 +6376,7 @@ function dlg(o){
     d.classList.toggle('warn',!!o.warn);inp.style.display=o.input!=null?'block':'none';inp.value=o.input||'';inp.placeholder=o.ph||'';inp.readOnly=!!o.ro;
     const no=$('dlgNo'),ok=$('dlgOk');no.textContent=o.no||'Anuluj';ok.textContent=o.ok||'OK';no.style.display=o.no===false?'none':'';
     const done=v=>{d.classList.remove('open');document.removeEventListener('keydown',kd,true);no.onclick=ok.onclick=null;res(v)};
-    const kd=e=>{if(e.key==='Escape'){e.preventDefault();done(o.input!=null?null:false)}else if(e.key==='Enter'&&e.target!==no){e.preventDefault();done(o.input!=null?inp.value:true)}};
+    const kd=e=>{if(e.key==='Escape'){e.preventDefault();done(o.input!=null?null:false)}else if(e.key==='Enter'&&e.target!==no&&!(e.target&&e.target.classList&&e.target.classList.contains('more'))){e.preventDefault();done(o.input!=null?inp.value:true)}};   /* 543: Enter na „…i więcej” rozwija listę, nie zamyka okna */
     document.addEventListener('keydown',kd,true);
     no.onclick=()=>done(o.input!=null?null:false);ok.onclick=()=>done(o.input!=null?inp.value:true);
     d.onclick=e=>{if(e.target===d)no.onclick()};
@@ -16351,7 +16354,10 @@ function newsShow(seen){   // seen – ostatnio widziana wersja (0 – wszystko)
   if(!top.length)return Promise.resolve(false);
   const items=top.map(x=>x[1]).concat(L.length>top.length?['…i więcej drobniejszych poprawek']:[]);
   const pr=dlg({ic:'info',title:'Co nowego w aplikacji',text:items.map(x=>'• '+x).join('\n'),left:true,ok:'OK',no:false});
-  const P=$('dlgP');if(P){P.textContent='';P.style.whiteSpace='normal';for(const x of items){const sp=document.createElement('span');sp.className='nw';sp.textContent=x;P.append(sp)}}   // punkty z odstępem i kropką w kolorze akcentu
+  const P=$('dlgP');if(P){P.textContent='';P.style.whiteSpace='normal';for(const x of items){const sp=document.createElement('span');sp.className='nw';sp.textContent=x;P.append(sp)}   // punkty z odstępem i kropką w kolorze akcentu
+    if(L.length>top.length){const m=P.lastChild;m.classList.add('more');m.setAttribute('role','button');m.tabIndex=0;   /* Wersja 543: pozostałe wpisy po dotknięciu (nazwa dla czytnika = widoczny napis) */
+      const go=()=>{const nx=m.nextSibling;m.remove();for(const x of L.slice(top.length)){const sp=document.createElement('span');sp.className='nw';sp.textContent=x[1];P.insertBefore(sp,nx)}};
+      m.onclick=go;m.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}}}
   return pr;
 }
 (function(){   // raz po aktualizacji
