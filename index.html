@@ -2890,7 +2890,7 @@ body.night #compass#compass.nu{box-shadow:0 0 0 2.5px #8ab4f8,0 3px 12px rgba(0,
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 566</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 567</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -17134,6 +17134,10 @@ setInterval(()=>verCheck(false),3*3600e3);
 setInterval(verAsk,60e3);   // po zakończeniu nawigacji
 // ---- Wersja 280: „Co nowego” ----
 const NEWS=[   // [wersja, nowość] – na liście najnowsze pierwsze, najwyżej 7
+ [566,'Rozkład jazdy ok. 4 razy mniejszy – ok. 7,5 MB zamiast 29 MB dziennie: mniej danych komórkowych i szybsze wczytywanie'],
+ [565,'Podgląd dojazdu znajomego: przy słabym połączeniu po chwili widać „Brak połączenia”, a nie starą pozycję bez informacji'],
+ [564,'Gdy pamięć przeglądarki nie odpowiada, mapa i rozkład jazdy i tak się wczytują – z internetu'],
+ [563,'Pewniejsze pobieranie rozkładu: zerwane połączenie nie blokuje go do końca jazdy, a w trakcie widać postęp w procentach'],
  [561,'Mapa i trasa pobrane do jazdy bez internetu są lepiej chronione – aplikacja prosi przeglądarkę o pamięć trwałą'],
  [560,'Osiągnięcia na szerokim ekranie (poziomo, tablet): karta „Wyzwania dnia” równo z pozostałymi'],
  [559,'Planer: rzędy przewijane w bok (skróty celów, wygląd auta) łagodnie znikają przy brzegu – widać, że jest ich więcej'],
