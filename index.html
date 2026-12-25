@@ -2179,7 +2179,7 @@ body.night #compass#compass.nu{box-shadow:0 0 0 2.5px #8ab4f8,0 3px 12px rgba(0,
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 544</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 545</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -8025,6 +8025,11 @@ function voiceHelp(){
     }else if(/zgłoś|zgłosz|zglos/.test(t)&&/(błąd|blad|problem)/.test(t)&&!/(drog|drodz|jezdni|ulic|przejazd|przejeźd|przejezd)/.test(t)){bbReport('głosowo').then(()=>{});reply('Zapisano zgłoszenie problemu')
     }else if(/zgłoś|zgłosz|zglos/.test(t)&&/(przeszkod)/.test(t)){reportEvent('obstacle');reply('Zgłaszam przeszkodę na drodze')
     }else if(/zgłoś|zgłosz|zglos/.test(t)&&/(ślisk|slisk|mgł|mgl|gołoled)/.test(t)){reportEvent('hazard');reply('Zgłaszam trudne warunki na drodze')
+    }else if((m=t.match(/^(?:jest |tu jest |tutaj jest |uwaga |uwaga na )?(policja|radiowóz|radiowoz|kontrola(?: drogowa| policji| prędkości| predkosci)?|wypadek|kolizja|stłuczka|stluczka|roboty(?: drogowe)?|remont(?: drogi)?|przeszkoda(?: na drodze)?|dziura(?: w drodze| na drodze)?|zwierzę(?: na drodze)?|zwierze(?: na drodze)?|coś na drodze|cos na drodze|mgła|mgla|ślisko|slisko|gołoledź|gololedz|oblodzenie)$/))){   /* Wersja 545: pytanie, czy zgłosić */
+      const w=m[1],ty=/^(policja|radiow|kontrola)/.test(w)?'police':/^(wypadek|kolizja|stłuczka|stluczka)/.test(w)?'accident':/^(roboty|remont)/.test(w)?'works':/^(mgła|mgla|ślisko|slisko|gołoled|gololed|oblodz)/.test(w)?'hazard':'obstacle';
+      const acc={police:'policję',accident:'wypadek',works:'roboty drogowe',hazard:'trudne warunki na drodze',obstacle:'przeszkodę na drodze'}[ty],T=EV_TYPES[ty];
+      const B=[['Zgłoś',()=>{reportEvent(ty)}]];if(ty==='accident')B.push(['Pomoc – 112',()=>{showWhere()}]);B.push(['Nie',()=>{}]);
+      evToast(T.ic+' Zgłosić '+acc+'?','Inni kierowcy zobaczą zgłoszenie na mapie.'+(ty==='accident'?' Jeśli potrzebna jest pomoc – „Pomoc – 112”.':''),B,15000);reply('Zgłosić '+acc+'?')
     }else if(/zgłoś|zgłosz|zglos/.test(t)){$('repfab').click();reply('Co zgłosić? Wybierz na ekranie albo powiedz na przykład „zgłoś korek”.')   // Wersja 317: rodzaj nierozpoznany – panel zgłoszeń
     }else if(/^(?:jakie|które|ktore)\s+(?:są\s+|sa\s+)?przejazd\S*(?:\s+kolejow\S*)?(?:\s+(?:na\s+trasie|przed\s+nami))?$|^lista\s+przejazd\S*(?:\s+kolejow\S*)?$|^(?:pokaż|pokaz)\s+przejazd\S*(?:\s+kolejow\S*)?(?:\s+(?:na\s+trasie|przed\s+nami))?$|^przejazdy(?:\s+kolejowe)?\s+(?:na\s+trasie|przed\s+nami)$/.test(t)){reply(xListV())   // Wersja 449
     }else if((/^(?:za\s+ile|ile|jak daleko|jak długo|jak dlugo|daleko)(?:\s|$)/.test(t)&&/przejazd/.test(t)&&!/przejazd(?:ów|ow|y)(?:\s|$)/.test(t))||(/^(?:kiedy|o której|o ktorej|za\s+ile)\s+(?:będę|bede|będziemy|bedziemy|dojadę|dojade|dojedziemy|dotrę|dotre|dotrzemy|jestem|będzie|bedzie|miniemy|minę|mine|przejadę|przejade|przejedziemy)(?:\s|$)/.test(t)&&/(?:przejazd|przejeźd|przejezd)/.test(t))){
@@ -8066,7 +8071,7 @@ function voiceHelp(){
     }else if(/(pogod|temperatur|ile (jest )?stopni|czy pada|pada deszcz|pada śnieg|pada snieg|(czy\s+)?(będzie|bedzie)\s+(\S+\s+)?(padać|padac|padało|padalo|deszcz|śnieg|snieg|burz\S*|mróz|mroz|ślisko|slisko|zimno|ciepło|cieplo))/.test(t)){   // Wersja 403: więcej pytań o pogodę
       reply(wxNow?'Teraz '+wxNow.t+' '+plF(wxNow.t,'stopień','stopnie','stopni')+', '+(wxNow.kd==='bez opadów'?'bez opadów':wxNow.kd)+'.'+(wxTxt?' Na trasie '+wxTxt+'.':''):'Nie mam jeszcze danych o pogodzie')
     }else if(/(zapamiętaj parking|zapamietaj parking|zaparkowałem|zaparkowalem|zaparkowałam|zaparkowalam)/.test(t)){saveParking();reply('Zapisano miejsce parkowania')
-    }else if(/(wezwij|wołaj|wolaj) (pomoc|pogotowie|karetkę|karetke|policję|policje|straż|straz)|(zadzwoń|zadzwon|dzwoń|dzwon)\s+(\S+\s+)?(112|pogotowi|policj|straż|straz|alarmow)|^(pomocy|ratunku|sos)$/.test(t)){   // Wersja 334
+    }else if(/(wezwij|wołaj|wolaj) (pomoc|pogotowie|karetkę|karetke|policję|policje|straż|straz)|(zadzwoń|zadzwon|dzwoń|dzwon)\s+(\S+\s+)?(112|pogotowi|policj|straż|straz|alarmow)|^(pomocy|ratunku|sos)$|^(?:112|1 1 2|sto dwanaście|sto dwanascie|jeden jeden dwa)$/.test(t)){   // Wersja 334; 545: samo „112”
       const q=showWhere();reply(q?'Pokazuję, gdzie jesteś. Dotknij „Zadzwoń 112”, aby połączyć się z numerem alarmowym.':'Nie mam jeszcze pozycji GPS. W razie potrzeby zadzwoń pod 112.')
     }else if(/(szpital|\bsor\b|izb\S* przyjęć|izb\S* przyjec)/.test(t)){reply(await nb2Voice('hosp'))   // Wersja 334
     }else if(/(apte)/.test(t)){reply(await nb2Voice('pharm'))
