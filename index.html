@@ -1926,6 +1926,11 @@ body.night #bsub .eg.late{color:#f28b82}
 /* ===== Wersja 540 ===== */
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 /* ===== END Wersja 540 ===== */
+/* ===== Wersja 541 ===== */
+#compass{cursor:pointer}
+#compass#compass.nu{box-shadow:0 0 0 2.5px #1a73e8,0 3px 12px rgba(0,0,0,.25)}
+body.night #compass#compass.nu{box-shadow:0 0 0 2.5px #8ab4f8,0 3px 12px rgba(0,0,0,.4)}
+/* ===== END Wersja 541 ===== */
 /* ===== Wersja 390 ===== */
 #achOpen{max-width:620px;margin-left:auto;margin-right:auto}
 @media (min-width:700px){#srchBox{right:auto;width:min(640px,100%);border-radius:0 0 28px 0}}
@@ -1953,7 +1958,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
  </div>
  <div id="lanes"></div>
  <div id="strip"><div id="info">Pociągi w pobliżu: –</div><div id="then"></div></div>
- <div id="compass"><svg viewBox="0 0 44 44" aria-hidden="true"><path d="M22 5.5l6.4 16.5H15.6z" fill="#e5392b"/><path d="M22 38.5l6.4-16.5H15.6z" fill="#9aa4b2"/><circle cx="22" cy="22" r="2.6" fill="#fff" stroke="#6b7482" stroke-width="1.3"/></svg></div>
+ <div id="compass" role="button" tabindex="0" aria-label="Kompas: północ u góry" aria-pressed="false"><svg viewBox="0 0 44 44" aria-hidden="true"><path d="M22 5.5l6.4 16.5H15.6z" fill="#e5392b"/><path d="M22 38.5l6.4-16.5H15.6z" fill="#9aa4b2"/><circle cx="22" cy="22" r="2.6" fill="#fff" stroke="#6b7482" stroke-width="1.3"/></svg></div>
  <button id="setfab" aria-label="Ustawienia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 <button id="sndfab" aria-label="Komunikaty głosowe: wszystkie" type="button"></button><button id="repfab" aria-label="Zgłoś zdarzenie" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2c.5 0 1 .27 1.28.75l8.2 14.1c.55.95-.14 2.15-1.24 2.15H3.76c-1.1 0-1.79-1.2-1.24-2.15l8.2-14.1c.28-.48.78-.75 1.28-.75z" fill="#f5a524"/><path d="M12 9v5" stroke="#3a2a00" stroke-width="2.3" stroke-linecap="round"/><circle cx="12" cy="17.3" r="1.3" fill="#3a2a00"/></svg></button>
 </div>
@@ -2017,6 +2022,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   <button id="mapmode" class="sec">Mapa<span class="val">Wektorowa</span></button>
   <label style="font-size:.9rem"><input type="checkbox" id="voice" checked> Głos</label>
   <label style="font-size:.9rem"><input type="checkbox" id="autonight" checked> Dzień/noc wg słońca</label>
+  <label style="font-size:.9rem"><input type="checkbox" id="northUp"> Północ u góry (mapa się nie obraca)</label>
   <select id="vsel" class="sec" style="max-width:100%"></select>
   <button id="vtest" class="sec" type="button">Sprawdź głos</button>
   <button id="atest" class="sec" type="button">Pokaż przykładowe ostrzeżenie o pociągu</button>
@@ -2170,7 +2176,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 540</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 541</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -3211,9 +3217,11 @@ var dimPref=(()=>{try{return localStorage.getItem('dim')!=='0'}catch(e){return t
 setInterval(updNight,60000);setTimeout(updNight,1500);
 applyNight();
 window.addEventListener('resize',()=>map.invalidateSize());
-function applyRot(){document.body.classList.toggle('flat',!tiltDeg)}
+function applyRot(){if(northUp&&tiltDeg){tiltDeg=0;try{tiltLbl()}catch(e){}}document.body.classList.toggle('flat',!tiltDeg)}   /* 541: północ u góry – zawsze płasko */
 // ręczne sterowanie mapą: przesuwanie jednym palcem, obrót i zbliżanie dwoma palcami, kółko myszy, przyciski +/−
 var freeCam=false,panE=0,panN=0,savedTilt=50,zoomMul=1,rotOff=0,scaleBase=1,zoomBase=17;
+var northUp=false;try{northUp=localStorage.getItem('northUp')==='1'}catch(e){}   /* Wersja 541: mapa północą do góry */
+const hdR=()=>northUp?0:-lastH;   /* 541: docelowy obrót mapy w widoku jazdy (dotąd zawsze -kierunek jazdy) */
 // Wersja 241: bazowe przybliżenie przy aucie (mnożnik przybliżenia zależnego od prędkości) – domyślnie ×1,45 (dotąd ×1), do wyboru w ustawieniach
 const ZOOM_PREFS=[1,1.45,2.1,3];
 var zoomPref=(()=>{try{const v=parseFloat(localStorage.getItem('zoomPref'));return ZOOM_PREFS.includes(v)?v:1.45}catch(e){return 1.45}})();
@@ -3236,7 +3244,7 @@ function recenter(){
   ovwOff();
   let tq=null;
   if(ovTilt!=null){if(tiltDeg===0&&freeCam&&ovTilt>0){tiltDeg=ovTilt;tq=tiltOv!=null?tiltOv:0;tiltLbl();applyRot()}ovTilt=null}   // widok całej trasy był płaski – nachylenie wraca razem z kamerą (nie od razu)
-  rotOff=0;tgtRot=-lastH;
+  rotOff=0;tgtRot=hdR();
   if(freeCam){
     if(window.glideStart&&window.glideStart(false,tq))return;   // kamera dojeżdża do auta płynnie
     tiltOv=tiltGo=null;freeCam=false;panE=panN=0;applyRot();tiltLbl();
@@ -3259,9 +3267,17 @@ $('recenter').onclick=recenter;
 const userZoom=()=>{if(panGlide&&panGlide.keep)glideStop();ovwOff()};   // ręczne zbliżanie przerywa lot do widoku całej trasy i zdejmuje przypięcie kamery
 $('zin').onclick=()=>{userZoom();setZoom(zoomMul*1.45);updRecenter()};
 $('zout').onclick=()=>{userZoom();setZoom(zoomMul/1.45);updRecenter()};
-$('compass').onclick=()=>{rotOff=0;tgtRot=freeCam?0:-lastH;updRecenter()};   // kompas: powrót do kierunku jazdy (przy przesuniętej mapie – północ u góry)
+$('compass').onclick=()=>{if(!freeCam&&Math.abs(rotOff)<=3&&!window.preview&&!window.browse){setNorthUp(!northUp);return}rotOff=0;tgtRot=freeCam?0:hdR();updRecenter()};   /* 541: w widoku jazdy kompas przełącza „północ u góry” */
+function setNorthUp(on,quiet){   /* Wersja 541 */
+  northUp=!!on;try{localStorage.setItem('northUp',northUp?'1':'0')}catch(e){}
+  const cb=$('northUp');if(cb)cb.checked=northUp;
+  {const c=$('compass');if(c){c.classList.toggle('nu',northUp);c.setAttribute('aria-pressed',northUp?'true':'false')}}
+  if(northUp){tiltDeg=0;tiltDyn=0;tiltOv=tiltGo=null;ovTilt=null;tiltLbl()}else if(!tiltDeg){tiltDeg=50;tiltDyn=0;tiltOv=tiltGo=null;ovTilt=null;tiltLbl()}
+  applyRot();rotOff=0;if(!freeCam)tgtRot=hdR();updRecenter();
+  if(!quiet)try{evToast(northUp?'🧭 Północ u góry':'🧭 Kierunek jazdy u góry',northUp?'Mapa się nie obraca. Dotknij kompasu, by wrócić.':'Mapa obraca się z autem.',[],3000)}catch(e){}
+}   // kompas: powrót do kierunku jazdy (przy przesuniętej mapie – północ u góry)
 const tiltLbl=()=>{$('tilt').textContent=tiltDeg>=60?'2D':tiltDeg?'3D+':'3D'};
-$('tilt').onclick=()=>{tiltDeg=tiltDeg===0?50:tiltDeg<60?64:0;tiltDyn=0;tiltOv=tiltGo=null;ovTilt=null;tiltLbl();applyRot()};
+$('tilt').onclick=()=>{if(northUp&&tiltDeg===0){setNorthUp(false,1);return}tiltDeg=tiltDeg===0?50:tiltDeg<60?64:0;tiltDyn=0;tiltOv=tiltGo=null;ovTilt=null;tiltLbl();applyRot()};
 {
   const vw=$('view'),ptrs=new Map();let pan=null,g0=null,lpT=null;
   const pair=()=>{const a=[...ptrs.values()];return {d:Math.hypot(a[1].x-a[0].x,a[1].y-a[0].y)||1,ang:Math.atan2(a[1].y-a[0].y,a[1].x-a[0].x)*180/Math.PI}};
@@ -3325,7 +3341,7 @@ function follow(p){
   const mv=dist(hAnch.lat,hAnch.lon,p.lat,p.lon);
   if(mv>6){const hm=bear(hAnch.lat,hAnch.lon,p.lat,p.lon);hAnch={lat:p.lat,lon:p.lon};if(h==null&&(p.speed||0)>0.8)h=hm}
   if(h!=null)lastH=h;
-  if(!freeCam)tgtRot=-lastH+rotOff;if(rotInit&&h!=null){curRot=tgtRot;rotInit=false}
+  if(!freeCam)tgtRot=hdR()+rotOff;if(rotInit&&h!=null){curRot=tgtRot;rotInit=false}
 }
 
 // ---- Trasa: adresy (Photon/OSM), najszybsza trasa (OSRM), niebieska linia ----
@@ -4426,10 +4442,10 @@ function exitPreview(smooth){   // smooth: kamera z widoku całej trasy leci do 
   window.preview=false;window.browse=false;document.body.classList.remove('preview');clearInterval(window.pvT);clearInterval(window.brwT);const b=$('brwBack');if(b)b.style.display='none';const q=$('brwFav');if(q)q.style.display='none';const q2=$('brwGo');if(q2)q2.style.display='none';
   if(was){   // koniec podglądu: wracamy do zwykłego widoku jazdy (bez przesunięcia i zbliżenia z podglądu, z poprzednim nachyleniem)
     if(smooth&&vec&&vf&&freeCam&&!panGlide&&tiltOv==null&&ovw){   // kamera stoi w widoku całej trasy: dolatuje do auta tą samą krzywą co po przycisku „do auta” (nachylenie wraca razem z nią)
-      ovwOff();zoomMul=1;rotOff=0;tgtRot=-lastH;ovTilt=window.pvTilt!=null?window.pvTilt:null;window.pvTilt=null;
+      ovwOff();zoomMul=1;rotOff=0;tgtRot=hdR();ovTilt=window.pvTilt!=null?window.pvTilt:null;window.pvTilt=null;
       recenter();updRecenter();return;
     }
-    panGlide=null;ovwOff();tiltOv=tiltGo=null;ovTilt=null;freeCam=false;panE=panN=0;zoomMul=1;rotOff=0;tgtRot=-lastH;
+    panGlide=null;ovwOff();tiltOv=tiltGo=null;ovTilt=null;freeCam=false;panE=panN=0;zoomMul=1;rotOff=0;tgtRot=hdR();
     if(window.pvTilt!=null){tiltDeg=window.pvTilt;window.pvTilt=null;tiltLbl();applyRot()}
     updRecenter();vd=null;
   }
@@ -5988,7 +6004,8 @@ var setCat;   // przełącza kategorię ustawień ('' = lista)
 {
   const G=k=>document.querySelector('#settings .sc[data-g="'+k+'"]');
   const mv=(g,ids)=>ids.forEach(id=>{const e=$(id);if(!e)return;const n=e.tagName==='LABEL'||e.tagName==='SELECT'||e.tagName==='BUTTON'||e.tagName==='DIV'?e:(e.closest('label')||e);G(g).appendChild(n)});
-  mv('look',['night','mapmode','ortoCb','ortoHrSt','zoomSel','theme','uiSize','autonight','dimOn','dmCb','laneCb','crOn','leCb','sigDens','terrSel','det3Sel']);
+  mv('look',['night','mapmode','ortoCb','ortoHrSt','zoomSel','theme','uiSize','autonight','northUp','dimOn','dmCb','laneCb','crOn','leCb','sigDens','terrSel','det3Sel']);   /* 541: „Północ u góry” */
+  {const cb=$('northUp');if(cb){cb.checked=northUp;cb.onchange=()=>setNorthUp(cb.checked)}const c=$('compass');if(c){c.classList.toggle('nu',northUp);c.setAttribute('aria-pressed',northUp?'true':'false');c.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();c.onclick()}})}}
   G('snd').prepend($('voice').closest('label'));
   mv('drive',['start']);
   mv('snd',['sndmode','vsel','vtest','atest','vhelp','vmode','vbose','sndsel','volTrain','volNav','volRoad','vcTrain','vcNav','vcRoad','xSumOn','sigsnd','alarmOn']);   // 450: xSumOn
@@ -6580,7 +6597,7 @@ function brwRestore(lp){   // po wyjściu z podglądu: kamera i auto (szare do p
   if(c){fix=null;provCam={lat:c.lat,lon:c.lon};document.body.classList.add('nofix');hAnch=null}
   if(lp){
     last={lat:lp.lat,lon:lp.lon,t:lp.t||0};   // czas odczytu: świeży (do 30 s) służy od razu za start trasy, starszy – trasa czeka na odczyt z telefonu
-    if(lp.h!=null&&!isNaN(lp.h)){lastH=lp.h;tgtRot=-lastH}
+    if(lp.h!=null&&!isNaN(lp.h)){lastH=lp.h;tgtRot=hdR()}
     if(!lastFetch||dist(lastFetch.lat,lastFetch.lon,lp.lat,lp.lon)>1500)loadCrossings(lp.lat,lp.lon);
   }else last=null;   // oglądane miejsce nie jest pozycją auta
   clearInterval(window.brwHT);let n=0;vecNext=0;   // mapa wokół auta doczytuje się, zanim przyjdzie odczyt GPS (potem robi to follow)
@@ -7667,7 +7684,7 @@ try{
 
 // ---- Wersja 295: przykłady poleceń głosowych ----
 const VHELP=[['Jedź do domu','Jedź do pracy','Jak dojechać do Sky Tower?','Kraków','Jedź do ostatniego celu','Pokaż ulubione','Dodaj do ulubionych','Otwórz planer'],['Chcę być na 8:00','O której wyjechać, żeby być na 8:00?','Wyjazd o 7:30','Wyjazd teraz','Kiedy najlepiej wyjechać?','Czy zdążymy?','Ile mamy zapasu?'],['Jedziemy','Co przed nami?','Powtórz','Ile do celu?','Czy są korki?','Pokaż całą trasę','Czy jest szybsza trasa?','Czy będzie padać?'],['Gdzie jestem?','Kiedy najbliższy pociąg?','Najbliższy przejazd','Jakie przejazdy na trasie?','Ile do przejazdu?','Czy będę czekać na przejeździe?'],['Najbliższy szpital','Gdzie jest apteka?','Wezwij pomoc'],
-  ['Zgłoś korek','Zgłoś wypadek','Zgłoś awarię przejazdu'],['Stacja paliw po drodze','Jedź do najbliższej stacji','Ładowarka','Najbliższy MOP','Jestem zmęczony','Ile paliwa zostało?','Znajdź nocleg'],['Dodaj przystanek Sobótka','Jedź do Opola przez Brzeg','Przystanek na stacji','Pomiń przystanek'],['Jakie ograniczenie?','Jak szybko jadę?','Czy są fotoradary?'],['Unikaj autostrad','Bez dróg płatnych','Omijaj przejazdy kolejowe'],['Gdzie zaparkować?','Zapamiętaj parking','Gdzie jest moje auto?'],['Głośniej','Ciszej','Stop','Wycisz','Wycisz nawigację','Włącz głos','Test ostrzeżenia'],['Tryb nocny','Tryb HUD','Widok 2D','Przybliż','Pomniejsz','Pokaż trasę na mapie','Objazd','Wznów trasę','Zamknij','Zakończ trasę','Anuluj'],['Ile dziś przejechaliśmy?','Historia przejazdów','Osiągnięcia','Kiedy zachód słońca?']];   /* Wersja 531 */
+  ['Zgłoś korek','Zgłoś wypadek','Zgłoś awarię przejazdu'],['Stacja paliw po drodze','Jedź do najbliższej stacji','Ładowarka','Najbliższy MOP','Jestem zmęczony','Ile paliwa zostało?','Znajdź nocleg'],['Dodaj przystanek Sobótka','Jedź do Opola przez Brzeg','Przystanek na stacji','Pomiń przystanek'],['Jakie ograniczenie?','Jak szybko jadę?','Czy są fotoradary?'],['Unikaj autostrad','Bez dróg płatnych','Omijaj przejazdy kolejowe'],['Gdzie zaparkować?','Zapamiętaj parking','Gdzie jest moje auto?'],['Głośniej','Ciszej','Stop','Wycisz','Wycisz nawigację','Włącz głos','Test ostrzeżenia'],['Tryb nocny','Tryb HUD','Widok 2D','Przybliż','Pomniejsz','Północ u góry','Pokaż trasę na mapie','Objazd','Wznów trasę','Zamknij','Zakończ trasę','Anuluj'],['Ile dziś przejechaliśmy?','Historia przejazdów','Osiągnięcia','Kiedy zachód słońca?']];   /* Wersja 531 */
 const VHT=['Dokąd jechać','Godzina wyjazdu i przyjazdu','W czasie jazdy','Gdzie jestem i przejazdy','W nagłej sytuacji','Zgłoszenia dla innych kierowców','Po drodze','Przystanki',
   'Ograniczenia prędkości','Unikanie dróg','Parkowanie','Dźwięk','Mapa i trasa','Statystyki i dzień'];   // Wersja 336; 531: „Statystyki i dzień”: nazwy grup przykładów (kolejność jak w VHELP)
 function voiceHelp(){
@@ -8075,7 +8092,9 @@ function voiceHelp(){
     else if(/^((widok|mapa|mapę|mape|tryb|włącz|wlacz|przełącz|przelacz|pokaż|pokaz)\s+)?(na\s+|w\s+)?(2\s?d|dwa\s?de|dwuwymiarow\S*|płask\S*|plask\S*|z góry|z gory)$|^(wyłącz|wylacz)\s+(widok\s+)?(3\s?d|trzy\s?de|trójwymiar\S*|trojwymiar\S*)$/.test(t)){   // Wersja 365
       tiltDeg=0;tiltDyn=0;tiltOv=tiltGo=null;ovTilt=null;tiltLbl();applyRot();reply('Widok 2D')}
     else if(/^((widok|mapa|mapę|mape|tryb|włącz|wlacz|przełącz|przelacz|pokaż|pokaz)\s+)?(na\s+|w\s+)?(3\s?d|trzy\s?de|trójwymiarow\S*|trojwymiarow\S*)$/.test(t)){
-      tiltDeg=50;tiltDyn=0;tiltOv=tiltGo=null;ovTilt=null;tiltLbl();applyRot();reply('Widok 3D')}
+      if(northUp)setNorthUp(false,1);tiltDeg=50;tiltDyn=0;tiltOv=tiltGo=null;ovTilt=null;tiltLbl();applyRot();reply('Widok 3D')}
+    else if(/^(?:(?:mapa|mapę|mape|ustaw mapę|ustaw mape|obróć mapę|obroc mape)\s+)?(?:północą|polnoca|północ|polnoc|na północ|na polnoc)(?:\s+(?:do góry|do gory|u góry|u gory|na górze|na gorze))?$|^(?:nie obracaj|zatrzymaj obracanie)(?: mapy)?$/.test(t)){if(!northUp)setNorthUp(true,1);reply('Północ u góry – mapa się nie obraca.')}   /* Wersja 541 */
+    else if(/^(?:(?:mapa|mapę|mape)\s+)?(?:kierunek jazdy|przodem|w kierunku jazdy)(?:\s+(?:do góry|do gory|u góry|u gory))?$|^(?:obracaj|obracanie)(?: mapę| mape| mapy)?$/.test(t)){if(northUp)setNorthUp(false,1);reply('Kierunek jazdy u góry – mapa obraca się z autem.')}   /* 541 */
     else if(/(przybliż|przybliz|^(?:powiększ|powieksz)(?: mapę| mape)?$|^(?:bliżej|blizej)$)/.test(t)){$('zin').click()}   /* 527: także „powiększ”, „bliżej” */
     else if(/(oddal|^pomniejsz(?: mapę| mape)?$)/.test(t)){$('zout').click()}   /* 527: także „pomniejsz” */
     else if(/(pokaż (całą |cala |calą )?trasę|pokaz (cala |całą |calą )?trase|cała trasa|cala trasa|całą trasę|przegląd trasy|przeglad trasy|widok trasy|podgląd trasy|podglad trasy)/.test(t)){   // Wersja 310
@@ -13792,17 +13811,17 @@ function liteTick(ms){
 }
 const dmWant=()=>!!(dmPref&&vec&&route&&route.len>0&&!window.preview);   // czy ma działać widok kierowcy (też „za chwilę”, zanim zdąży to zauważyć pętla klatek)
 const setCy=v=>{cyCur=v;document.documentElement.style.setProperty('--cy',(v*100).toFixed(2)+'%')};   // kotwica kamery na ekranie (wysokość auta w widoku jazdy)
-const cyFor=()=>dmWant()&&tiltDeg>8?.715:.68;
+const cyFor=()=>northUp?.5:dmWant()&&tiltDeg>8?.715:.68;   /* 541: północ u góry – auto na środku */
 function dmStep(fk){
   const on=dmWant();
-  if(on!==dmOn){dmOn=on;document.body.classList.toggle('dm',on);if(!on&&!panGlide){cyCur=.68;document.documentElement.style.removeProperty('--cy')}}   // w locie kamery kotwicę prowadzi lot (glideStep)
+  if(on!==dmOn){dmOn=on;document.body.classList.toggle('dm',on);if(!on&&!panGlide&&!northUp){cyCur=.68;document.documentElement.style.removeProperty('--cy')}}   // w locie kamery kotwicę prowadzi lot (glideStep)
   // płynne wejście/wyjście: szerokość dróg i nasycenie efektów narastają w ok. sekundę (szerokość zmienia się co 0,02, żeby nie przemalowywać mapy co klatkę)
   const aT=dmOn?1:0;dmA+=(aT-dmA)*fk*.5;if(Math.abs(aT-dmA)<.01)dmA=aT;
   const nk=1+Math.round(dmA*7)/7*.14,nk2=Math.round(nk*50)/50;if(nk2!==dmK){dmK=nk2;vd=null}
   // nachylenie: szybciej = bardziej „na wprost” i dalej, wolno albo tuż przed skrętem = bardziej z góry; po ręcznym przesunięciu mapy zostaje bez zmian
   tiltDynT=(dmOn&&tiltDeg>=40&&tiltDeg<60)?Math.max(-3,Math.min(12,(dmSp-35)*.2))-(dmTurn?4:0):0;
   if(!freeCam||!dmOn){tiltDyn+=(tiltDynT-tiltDyn)*fk*(dmOn?.5:1);if(!dmOn&&Math.abs(tiltDyn)<.02)tiltDyn=0}
-  const cyT=dmOn&&tiltDeg>8&&!(tiltGo&&tiltGo.flat)?.715:.68;   // po przerwanym locie do widoku całej trasy kamera i tak płaszczy się do 2D – kotwica też
+  const cyT=northUp?.5:dmOn&&tiltDeg>8&&!(tiltGo&&tiltGo.flat)?.715:.68;   // po przerwanym locie do widoku całej trasy kamera i tak płaszczy się do 2D – kotwica też
   if(!panGlide&&Math.abs(cyT-cyCur)>.0004){cyCur+=(cyT-cyCur)*fk*.7;if(Math.abs(cyT-cyCur)<.0004)cyCur=cyT;document.documentElement.style.setProperty('--cy',(cyCur*100).toFixed(2)+'%')}
 }
 // Powrót do auta po ręcznym przesunięciu mapy: kamera dojeżdża do samochodu płynnie (przesunięcie, obrót, przybliżenie i nachylenie zmieniają się razem),
@@ -13841,7 +13860,7 @@ function glideStop(){   // przerwanie powrotu (dotknięcie mapy, kółko myszy):
   const g=panGlide;if(!g)return;
   panGlide=null;
   if(freeCam&&vec&&vf&&vf.car&&g.f){panN+=camOff.lat*111195*g.f;panE+=camOff.lon*111195*Math.cos(rad(vf.car.lat))*g.f}   // część przesunięcia na pas, którą kamera już przeszła (powrót samego obrotu nie jest w trybie ręcznym – tam pas jest w kamerze od początku)
-  rotOff=angD(-lastH,curRot);tgtRot=curRot;
+  rotOff=angD(hdR(),curRot);tgtRot=curRot;
   setZoom(scaleCur/Math.max(MINS,scaleBase));
   if(tiltOv!=null)tiltGo=g.keep?{v:0,flat:true}:{v:null,flat:false};   // nachylenie dochodzi samo do celu lotu (do płaskiego albo do widoku jazdy)
   updRecenter();
@@ -13861,9 +13880,9 @@ function glideStep(now){
   }
   const q=g.vw?g.vw.at(k):null,uf=q?Math.max(0,Math.min(1,q[0])):k;g.f=uf;   // f – postęp przesunięcia 0…1 (używa go vecCam: dojście na pas auta)
   panE=g.e0*(1-uf);panN=g.n0*(1-uf);
-  g.hd+=(((-lastH-g.hd)%360+540)%360-180)*Math.min(1,fa*1.25);   // kierunek jazdy zmienia się skokowo (co odczyt GPS) – cel obrotu wygładzamy, żeby skręt auta nie szarpnął mapą
+  g.hd+=(((hdR()-g.hd)%360+540)%360-180)*Math.min(1,fa*1.25);   // kierunek jazdy zmienia się skokowo (co odczyt GPS) – cel obrotu wygładzamy, żeby skręt auta nie szarpnął mapą
   let d=((g.hd-g.r0)%360+540)%360-180;if(g.sg*d<-150)d+=g.sg*360;   // obrót najkrótszą drogą do kierunku jazdy; strona obrotu nie zmienia się w trakcie, gdy auto skręca
-  curRot=g.r0+d*k;tgtRot=-lastH;
+  curRot=g.r0+d*k;tgtRot=hdR();
   g.ls+=(Math.log(Math.max(MINS,scaleTgt))-g.ls)*fa;   // cel zbliżenia (zależy od prędkości auta) zmienia się płynnie
   scaleCur=q?clampS(camW()/q[1]*Math.exp((g.ls-g.ls1)*k)):Math.exp(g.l0+(g.ls-g.l0)*k+Math.log(1-g.a*4*k*(1-k)));   // zbliżenie: po krzywej lotu albo po krzywej logarytmicznej (+ chwilowe oddalenie przy dalekim powrocie)
   if(g.td!=null)tiltDyn=g.td+(tiltDynT-g.td)*k;   // nachylenie widoku kierowcy też dochodzi razem z resztą, a nie dopiero po dojechaniu
@@ -13876,7 +13895,7 @@ window.glideStart=function(rotOnly,tq){   // rotOnly: mapa nie jest przesunięta
   setZoom(1);   // wersja 180: także przy powrocie samego obrotu – „wyśrodkuj” przywraca przybliżenie jazdy
   // kamera ma dojechać do auta wraz z jego przesunięciem na pas ruchu (camOff) – o tyle krótsza jest droga
   const cE=vf&&vf.car?camOff.lon*111195*Math.cos(rad(vf.car.lat)):0,cN=camOff.lat*111195;
-  const s0=scaleCur,s1=Math.max(MINS,scaleTgt),dr=angD(curRot,-lastH),dz=Math.abs(Math.log(s1/s0)),dist=rotOnly?0:Math.hypot(panE-cE,panN-cN);
+  const s0=scaleCur,s1=Math.max(MINS,scaleTgt),dr=angD(curRot,hdR()),dz=Math.abs(Math.log(s1/s0)),dist=rotOnly?0:Math.hypot(panE-cE,panN-cN);
   const px=dist*Math.max(s0,s1),eff=px+8*Math.abs(dr)+450*dz;   // „wysiłek” ruchu w pikselach: przesunięcie + obrót (8 px na stopień) + zbliżenie
   if(rotOnly?(Math.abs(dr)<=3&&dz<.03):(px<=3&&Math.abs(dr)<=3&&dz<.03))return false;
   const far=dist*Math.min(s0,s1);   // przy dalekim powrocie (ponad ok. 1100 px przy mniejszym z zoomów) kamera na środku drogi oddala się nawet 2-krotnie
@@ -13886,7 +13905,7 @@ window.glideStart=function(rotOnly,tq){   // rotOnly: mapa nie jest przesunięta
     for(let j=0;j<=20;j++){const k=j/20;om=Math.max(om,dist*(1-k)*Math.exp(l0+(l1-l0)*k))}
     if(om>Math.max(1.3*dist*s0,Math.min(.9*Wp,vpW()*.5-20)))vw=vwnPath(dist,Wp/s0,Wp/s1);   // Wersja 173: próg to połowa szerokości ekranu (auto przy krawędzi), a nie 0,9 szerokości (auto już dawno poza ekranem)
   }
-  panGlide={k:0,f:0,hd:-lastH,tp:performance.now(),e0:rotOnly?0:panE,n0:rotOnly?0:panN,t0:performance.now(),dur:vw?Math.min(1500,Math.max(700,vw.S*500)):Math.min(1400,Math.max(600,520+200*Math.log(1+eff/180))),r0:curRot,sg:dr<0?-1:1,l0:Math.log(s0),ls:Math.log(s1),ls1:Math.log(s1),vw,cy0:cyCur,cy1:cyFor(),
+  panGlide={k:0,f:0,hd:hdR(),tp:performance.now(),e0:rotOnly?0:panE,n0:rotOnly?0:panN,t0:performance.now(),dur:vw?Math.min(1500,Math.max(700,vw.S*500)):Math.min(1400,Math.max(600,520+200*Math.log(1+eff/180))),r0:curRot,sg:dr<0?-1:1,l0:Math.log(s0),ls:Math.log(s1),ls1:Math.log(s1),vw,cy0:cyCur,cy1:cyFor(),
     a:vw?0:far>1100?Math.min(.45,.08+.22*Math.log(far/1100)):0,td:(dmOn&&freeCam&&tq==null)?tiltDyn:null,tq:tq==null?null:tq};
   if(tq!=null)tiltOv=tq;
   updRecenter();return true;
