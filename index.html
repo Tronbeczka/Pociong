@@ -2869,7 +2869,7 @@ body.night #compass#compass.nu{box-shadow:0 0 0 2.5px #8ab4f8,0 3px 12px rgba(0,
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 555</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 556</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -5020,7 +5020,7 @@ function ttErrTxt(m){
 }
 // komunikat błędu bez surowych tekstów przeglądarki („Failed to fetch” itp.)
 function rtErr(c){return c==='NoSegment'?'start albo cel jest za daleko od drogi – wybierz punkt bliżej ulicy':c==='NoRoute'?'nie ma drogi dojazdu między tymi miejscami':c==='TooBig'?'za dużo przystanków na jednej trasie':''}   // Wersja 321: kody błędów serwera tras (OSRM)
-function netErr(e){const m=String((e&&e.message)||e||'');return /Failed to fetch|NetworkError|Load failed|network|fetch|HTTP\s?(5\d\d|429)|timeout|abort/i.test(m)?'brak połączenia z internetem albo serwer nie odpowiada – spróbuj za chwilę':m}
+function netErr(e){const m=String((e&&e.message)||e||'');return /Failed to fetch|NetworkError|Load failed|network|fetch|HTTP\s?(5\d\d|429)|timeout|abort/i.test(m)?(navigator.onLine===false?'brak internetu w telefonie – spróbuj ponownie, gdy wróci zasięg':'brak połączenia z internetem albo serwer nie odpowiada – spróbuj za chwilę'):m}   /* Wersja 556: offline – konkretnie */
 // rodzaj komunikatu w planerze (błąd / ostrzeżenie / trwa / gotowe / informacja) – decyduje o ikonie i kolorze, bez zmiany treści
 (function(){
   const kind=t=>!t?'':/^(Błąd|Podpowiedzi niedostępne|Brak )/.test(t)?'err':/^Uwaga/.test(t)?'warn':(/…\s*$/.test(t)||/^(Ustalanie|Wyznaczanie|Porównuję|Sprawdzam)/.test(t))?'busy':/^Zapisano/.test(t)?'ok':'info';
@@ -8410,7 +8410,8 @@ try{
 {
   const sp=$('splash'),t0=Date.now();let done=false;
   const hide=()=>{if(done)return;done=true;sp.classList.add('out');setTimeout(()=>sp.remove(),900)};
-  const tick=setInterval(()=>{const dt=Date.now()-t0;if(dt>7000||(dt>(window.__spMin||1200)&&(window.gpsErr||window.gpsAfterIntro||(typeof last!=='undefined'&&last&&typeof vecData!=='undefined'&&vecData)||(provCam&&vecData)))){clearInterval(tick);hide()}},150);
+  const noNet=()=>{try{return !!((last||provCam)&&(navigator.onLine===false||vecErr))}catch(e){return false}};   /* Wersja 556: bez internetu albo mapa się nie wczytała – nie ma na co czekać */
+  const tick=setInterval(()=>{const dt=Date.now()-t0;if(dt>7000||(dt>(window.__spMin||1200)&&(window.gpsErr||window.gpsAfterIntro||(typeof last!=='undefined'&&last&&typeof vecData!=='undefined'&&vecData)||(provCam&&vecData)||noNet()))){clearInterval(tick);hide()}},150);
 }
 // ---- Ekran informacyjny (raz) i ostrzeżenie o pracy w tle ----
 {
@@ -9375,10 +9376,11 @@ function infoText(p){
     }else if(feedUrl&&feedAt&&Date.now()-feedAt>60000)dq='dane o pociągach nieaktualne';
     if((!dq||soft)&&xErr&&Date.now()-xErr<180000&&!xReady(p)&&route&&nav){dq='nie udało się pobrać przejazdów kolejowych – ponawiam';soft=false}   // bez trasy mówi o tym już baner; Wersja 170: ważniejsze od neutralnego „wczytuję opóźnienia…”, które inaczej by je przykrywało
   }
+  const offP=off&&!demo&&!/brak internetu/.test(dq);   /* Wersja 556: brak internetu – na początku napisu, jako ostrzeżenie */
   const vh=!demo&&window.speechSynthesis?vHint():'';   // Wersja 172: Safari zablokował mowę – wskazówka obok innych komunikatów, po dotknięciu ekranu znika
-  $('info').classList.toggle('warn',(!!dq&&!soft)||!!vh);
+  $('info').classList.toggle('warn',(!!dq&&!soft)||!!vh||offP);
   {const e=$('info'),w=e.classList.contains('warn');if(w!==(e.getAttribute('role')==='button')){if(w){e.setAttribute('role','button');e.tabIndex=0;e.title='Co oznacza to ostrzeżenie?'}else{e.removeAttribute('role');e.removeAttribute('tabindex');e.removeAttribute('title')}}}   // Wersja 305
-  const parts=[dq,vh,src,vec&&vecErr?(OWNER?vecErr:'problem z wczytaniem mapy – ponawiam'):'',route&&ttKey&&bad(ttSt)?(OWNER?'ruch: '+ttSt:'brak danych o ruchu'):'',route&&ttKey&&!off?flNote():'',route&&wxTxt&&!/bez opadów/.test(wxTxt)?wxTxt.replace(/^na trasie /,''):''].filter(Boolean);
+  const parts=[offP?'brak internetu':'',dq,vh,src,vec&&vecErr&&!off?(OWNER?vecErr:'problem z wczytaniem mapy – ponawiam'):'',route&&ttKey&&bad(ttSt)?(OWNER?'ruch: '+ttSt:'brak danych o ruchu'):'',route&&ttKey&&!off?flNote():'',route&&wxTxt&&!/bez opadów/.test(wxTxt)?wxTxt.replace(/^na trasie /,''):''].filter(Boolean);
   const tx=parts.join(' · '),el=$('info'),dsp=parts.length?'':'none';
   if(el.textContent!==tx)el.textContent=tx;
   if(el.style.display!==dsp)el.style.display=dsp;
@@ -9391,6 +9393,7 @@ async function infoExplain(){
   const e=$('info');if(e.style.display==='none')return;
   if(!e.classList.contains('warn')){if(await dlg({title:'Stan danych na żywo',text:liveWhy(),left:true,ok:'Spróbuj ponownie',no:'Zamknij',ic:'info'}))liveRetry();return}   // zwykła informacja – jak dotąd
   const tx=e.textContent,L=[];
+  if(/(^| · )brak internetu( · |$)/.test(tx))L.push('Telefon nie ma teraz połączenia z internetem. Mapa pokazuje tylko to, co jest w pamięci telefonu (na przykład trasę pobraną do jazdy bez internetu), a dane o pociągach, przejazdach i korkach się nie odświeżają. Gdy połączenie wróci, aplikacja sama wczyta wszystko od nowa.');   /* Wersja 556: jak na napisie – najpierw brak internetu */
   if(/brak danych o pociągach/.test(tx)){const st=(($('ttstat')||{}).textContent||'').replace(/^Rozkład jazdy: /,'');
     L.push('Rozkład jazdy pociągów nie jest jeszcze wczytany, więc aplikacja nie ostrzeże przed pociągiem na przejeździe.','Rozkład wczytuje się sam, gdy telefon ma internet, i aplikacja ponawia próby.'+(st?' Teraz: '+st+(/[.…]$/.test(st)?'':'.'):''))}
   if(/rozkład jazdy sprzed/.test(tx))L.push('Aplikacja korzysta ze starszego rozkładu z pamięci telefonu, bo nowszego nie udało się pobrać. Pociągi mogą jeździć inaczej – aplikacja ponawia pobieranie.');
