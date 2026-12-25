@@ -37,10 +37,13 @@ async def main():
         A2=(datetime.datetime.now()+datetime.timedelta(minutes=9)).replace(second=0,microsecond=0)
         sp=await say(pg,'przyjazd na '+A2.strftime('%-H %M'))   # dwukropek zamieniony na spację
         t('za mało czasu: „Nie zdążysz na HH:MM – wyjeżdżając teraz, dojedziesz około HH:MM.”',len(sp)==1 and re.fullmatch(r'Nie zdążysz na '+A2.strftime('%H:%M')+r' – wyjeżdżając teraz, dojedziesz około \d\d:\d\d\.',sp[0]) is not None,sp)
-        P=(datetime.datetime.now()-datetime.timedelta(hours=2)).replace(second=0,microsecond=0)
-        sp=await say(pg,'muszę dojechać na '+P.strftime('%-H:%M'))
-        arr=await pg.evaluate("()=>$('arrBy').value")
-        t('godzina, która już minęła – jutro (od wersji 488 „Wyjedź jutro o …”)',arr==(P+datetime.timedelta(days=1)).strftime('%Y-%m-%dT%H:%M') and len(sp)==1 and sp[0].startswith('Wyjedź jutro o '),(arr,sp))
+        N0=datetime.datetime.now();P=(N0-datetime.timedelta(hours=2)).replace(second=0,microsecond=0)
+        if P.date()!=N0.date():P=(N0-datetime.timedelta(minutes=10)).replace(second=0,microsecond=0)   # tuż po północy „dwie godziny temu” to wczoraj – ta godzina dziś jest jeszcze przed nami (poprawka testu, 25.12)
+        if P.date()!=N0.date():t('godzina, która już minęła – (00:00–00:10: pominięte, wczorajsza godzina)',True)
+        else:
+          sp=await say(pg,'muszę dojechać na '+P.strftime('%-H:%M'))
+          arr=await pg.evaluate("()=>$('arrBy').value")
+          t('godzina, która już minęła – jutro (od wersji 488 „Wyjedź jutro o …”)',arr==(P+datetime.timedelta(days=1)).strftime('%Y-%m-%dT%H:%M') and len(sp)==1 and sp[0].startswith('Wyjedź jutro o '),(arr,sp))
         sp=await say(pg,'chcę być na 25:00',1500)
         t('niemożliwa godzina – prośba o powtórzenie',sp==['Nie rozumiem tej godziny. Powiedz na przykład: chcę być na 8:00.'],sp)
         await pg.evaluate("()=>{const e=$('arrBy');e.value='';e.dispatchEvent(new Event('change',{bubbles:true}))}");await pg.wait_for_timeout(300)

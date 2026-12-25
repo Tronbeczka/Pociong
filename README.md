@@ -1332,3 +1332,35 @@ Regresja na 539 (wszystkie testy t_v231–t_v539 i t_core, t_hold, t_junc, t_v21
 przechodzi na poprzedniej. axe (x281, x433, x470, x476; dzień i noc) – bez naruszeń; soak (x266) – 0 błędów (1 oczekiwany errNote Photon).
 Nowe narzędzie `pwt/vcmp.js`: porównanie pierwszej pasującej gałęzi poleceń głosowych w dwóch wersjach dla listy fraz (np. ze wszystkich
 testów) – przy zmianach w poleceniach widać od razu, które dotychczasowe frazy zmieniły znaczenie.
+
+## Wersje 540–542 – „Północ u góry”; tekst w poziomie
+
+- 540 `jz/patch540.py`, `pwt/t_v540.py`: `html{-webkit-text-size-adjust:100%;text-size-adjust:100%}` – iPhone (Safari) nie powiększa sam
+  tekstu po obróceniu do poziomu (przyciski i paski mają stałe rozmiary); w Chromium bez zmian; ręczne powiększanie strony działa
+- 541 `jz/patch541.py`, `pwt/t_v541.py`: „Północ u góry” – mapa się nie obraca (obrót 0°), widok płaski, auto na środku ekranu, auto
+  z góry w kierunku jazdy; włączanie: kompas w widoku jazdy (gdy mapa nie jest obrócona ręcznie – dotąd nic nie robił), ustawienia
+  „Wygląd i mapa”, głos („północ u góry”, „kierunek jazdy u góry”, „nie obracaj mapy”); przycisk 3D wraca do zwykłego widoku; zapamiętane.
+  Domyślnie wyłączone; wszystkie miejsca, które ustawiały obrót „-kierunek jazdy”, biorą go teraz z jednej funkcji (hdR)
+- 542 `jz/patch542.py`, `pwt/t_v542.py`: „Co nowego” (541)
+
+## Wersje 543–548 – „Co nowego” w całości; głos: przystanki, zgłoszenia z potwierdzeniem, miejscowość, radar opadów
+
+- 543 `jz/patch543.py`, `pwt/t_v543.py`: „Co nowego” – gdy nowości jest więcej niż 7, wiersz „…i więcej drobniejszych poprawek” to
+  przycisk (dotknięcie albo Enter) – pokazuje pozostałe wpisy w tym samym oknie (dotąd zostawały ukryte)
+- 544 `jz/patch544.py`, `pwt/t_v544.py`: „ile do przystanku?”, „kiedy dojedziemy do przystanku?”, „kiedy przystanek?” – droga i czas do
+  najbliższego przystanku na trasie (od wersji 533 szukało miejsca o nazwie „przystanku”, a „kiedy dojedziemy do przystanku” podawało
+  czas dojazdu do celu); bez przystanków – podpowiedź
+- 545 `jz/patch545.py`, `pwt/t_v545.py`: samo „policja”, „kontrola drogowa”, „wypadek”, „roboty drogowe”, „dziura w drodze”, „zwierzę na
+  drodze”, „mgła”, „ślisko” – pytanie „Zgłosić …?” z przyciskami (głosem „tak” / „nie”), przy wypadku także „Pomoc – 112”; zgłoszenie
+  dopiero po potwierdzeniu; samo „112” – jak „wezwij pomoc”
+- 546 `jz/patch546.py`, `pwt/t_v546.py`: „co to za miejscowość?” – jak „gdzie jestem”; „radar opadów” / „wyłącz radar opadów”;
+  „ruch na drodze” – korki; „pokaż parkingi” – parkingi
+- 547 `jz/patch547.py`, `pwt/t_v547.py`: pomoc głosowa – „Co to za miejscowość?”, „Ile do przystanku?”, „Radar opadów”
+- 548 `jz/patch548.py`, `pwt/t_v548.py`: „Co nowego” (543–546)
+Regresja na 548 (t_v231–t_v548 i t_core, t_hold, t_junc, t_v210, t_plates, t_gest, t_v213): 2780/2781 – jedyny błąd `t_v478` to sam
+test: po północy „godzina sprzed dwóch godzin” wypadała wczoraj (np. 22:33 o 00:33), a taka godzina dziś jest jeszcze przed nami –
+aplikacja słusznie nie mówiła „jutro”; test bierze teraz godzinę sprzed 10 minut (00:00–00:10 – pomija sprawdzenie), po poprawce 9/9.
+axe (x281, x433, x470, x476; dzień i noc): pierwsze przejście wyłapało w 543 etykietę czytnika ekranu niezgodną z widocznym napisem
+„…i więcej drobniejszych poprawek” (label-content-name-mismatch) – etykieta usunięta (nazwa = widoczny napis), po poprawce bez naruszeń;
+`t_v543` i `t_v548` powtórzone na ostatecznej 548. Soak (x266) – 0 błędów (1 oczekiwany errNote Photon). Przykłady pomocy głosowej
+(x394vhelp, 243 polecenia w 3 sytuacjach) – bez nowych problemów (jedyny – „Kraków” bez wyszukiwarki w testach, jak dotąd).

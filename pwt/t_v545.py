@@ -1,0 +1,46 @@
+# Wersja 545: głos – samo „policja” / „wypadek” / „mgła” – pytanie „Zgłosić …?” z przyciskami; „tak” – zgłoszenie, „nie” – bez zgłoszenia;
+# przy wypadku przycisk „Pomoc – 112”; bez potwierdzenia nic nie jest zgłaszane; samo „112” – okno „Gdzie jestem” (numer alarmowy)
+import asyncio,sys,os,json
+sys.path.insert(0,'/tmp/pwt')
+from h import *
+APP=os.environ.get('APP','/tmp/app/v545.html');VER=os.environ.get('VER','wersja 545')
+TO="()=>({vis:getComputedStyle($('evToast')).display!=='none',t1:$('evT1').textContent,b:[...$('evB').children].map(x=>x.textContent),mine:evMine.map(x=>x.ty)})"
+async def say(pg,txt,ms=700):
+    await pg.evaluate("()=>{window.__sp=[]}");await pg.evaluate("(x)=>{window.voiceCmd(x)}",txt);await pg.wait_for_timeout(ms)
+    return await pg.evaluate("()=>window.__sp.slice()")
+async def main():
+    t=T()
+    async with async_playwright() as p:
+        b,pg,logs=await launch(p,w=390,h=844,dpr=1,lat=51.1079,lon=17.0385,app=APP,ls={'wxMap':'false','xhint':'true'})
+        t('wersja',await pg.evaluate("()=>document.getElementById('ver').textContent")==VER)
+        await pg.evaluate("()=>{window.__sp=[];const o=speak;speak=function(x){window.__sp.push(x);return o.apply(this,arguments)};evMine.length=0}")
+        await goto(pg,51.1079,17.0385,hd=30,speed=0,zoom=1,tilt=50,wait=300)
+        await fix(pg,51.1079,17.0385,30,0)
+        r=await say(pg,'policja');s=await pg.evaluate(TO)
+        t('„policja” – pytanie, bez zgłoszenia',r==['Zgłosić policję?'] and s['vis'] and s['t1']=='Zgłosić policję?' and s['b']==['Zgłoś','Nie'] and s['mine']==[],(r,s))
+        r=await say(pg,'tak');s=await pg.evaluate(TO)
+        t('„tak” – zgłoszona policja',s['mine']==['police'],(r,s))
+        await pg.wait_for_timeout(300)
+        r=await say(pg,'wypadek');s=await pg.evaluate(TO)
+        t('„wypadek” – pytanie z „Pomoc – 112”',r==['Zgłosić wypadek?'] and s['b']==['Zgłoś','Pomoc – 112','Nie'],(r,s))
+        r=await say(pg,'nie');s=await pg.evaluate(TO)
+        t('„nie” – okienko znika, bez zgłoszenia',not s['vis'] and s['mine']==['police'],(r,s))
+        r=await say(pg,'mgła');s=await pg.evaluate(TO)
+        t('„mgła” – „Zgłosić trudne warunki na drodze?”',r==['Zgłosić trudne warunki na drodze?'] and s['vis'],(r,s))
+        await pg.evaluate("()=>{[...$('evB').children][0].click()}");await pg.wait_for_timeout(300);s=await pg.evaluate(TO)
+        t('dotknięcie „Zgłoś” – zgłoszone trudne warunki',s['mine']==['hazard','police'],s)
+        await pg.evaluate("()=>{$('evToast').style.display='none'}")
+        r=await say(pg,'wypadek')
+        await pg.evaluate("()=>{[...$('evB').children][1].click()}");await pg.wait_for_timeout(400)
+        w=await pg.evaluate("()=>({vis:$('xBoard').style.display==='block',txt:$('xBoard').textContent.slice(0,40),mine:evMine.map(x=>x.ty)})")
+        t('„Pomoc – 112” – okno „Gdzie jestem”, bez zgłoszenia wypadku',w['vis'] and 'Gdzie jestem' in w['txt'] and w['mine']==['hazard','police'],w)
+        await pg.evaluate("()=>{$('xBoard').style.display='none'}")
+        r=await say(pg,'112')
+        w=await pg.evaluate("()=>({vis:$('xBoard').style.display==='block',txt:$('xBoard').textContent.slice(0,40)})")
+        t('„112” – okno „Gdzie jestem”',w['vis'] and 'Gdzie jestem' in w['txt'] and len(r)==1 and r[0].startswith('Pokazuję, gdzie jesteś'),(r,w))
+        await pg.evaluate("()=>{$('xBoard').style.display='none'}")
+        err=[l for l in logs if 'pageerror' in l]
+        t('bez błędów strony',not err,err[:3])
+        await b.close()
+    t.end()
+asyncio.run(main())
