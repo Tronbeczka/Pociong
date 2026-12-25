@@ -2890,7 +2890,7 @@ body.night #compass#compass.nu{box-shadow:0 0 0 2.5px #8ab4f8,0 3px 12px rgba(0,
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 565</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 566</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -15734,10 +15734,17 @@ async function buildGtfs(f,now,center,say){
   // tory tylko dla potrzebnych kursów; punkty rzadsze niż co 30 m są pomijane
   const need=new Set();keep.forEach(t=>{if(t.sh)need.add(t.sh)});
   const shapes={};
-  if(need.size&&f['shapes.txt']){
+  if(need.size&&(f['shapes.txt']||f['shapes_d.txt'])){
     say('Wczytywanie torów…');await pause();
     const raw=new Map();
-    eachRow(f['shapes.txt'],(c,ix)=>{const id=c[ix.shape_id];if(!need.has(id))return;
+    if(f['shapes_d.txt']){   /* Wersja 566: odchudzony rozkład – jeden tor w wierszu „id;szer0,dł0,Δszer,Δdł,…” w jednostkach 0,000001° (bez strat) */
+      const T=f['shapes_d.txt'];let p=0;
+      while(p<T.length){let e=T.indexOf('\n',p);if(e<0)e=T.length;const l=T.slice(p,e).replace(/\r$/,'');p=e+1;
+        const k=l.indexOf(';');if(k<1)continue;const id=l.slice(0,k);if(!need.has(id))continue;
+        const v=l.slice(k+1).split(','),a=[];let la=0,lo=0;
+        for(let i=0;i+1<v.length;i+=2){la+=+v[i];lo+=+v[i+1];a.push([i>>1,la/1e6,lo/1e6])}
+        if(a.length)raw.set(id,a)}
+    }else eachRow(f['shapes.txt'],(c,ix)=>{const id=c[ix.shape_id];if(!need.has(id))return;
       let a=raw.get(id);if(!a)raw.set(id,a=[]);a.push([+c[ix.shape_pt_sequence],+c[ix.shape_pt_lat],+c[ix.shape_pt_lon]])});
     raw.forEach((pts,id)=>{
       pts.sort((x,y)=>x[0]-y[0]);
@@ -16330,18 +16337,20 @@ function getCenter(){return new Promise(res=>{
 async function fetchZip(st){
   const m=location.hostname.match(/^([^.]+)\.github\.io$/);
   const user=m?m[1]:'Tronbeczka',repo=m?(location.pathname.split('/')[1]||'Pociong'):'Pociong';
-  const urls=['https://raw.githubusercontent.com/'+user+'/'+repo+'/gtfs-data/polish_trains.zip'];
+  const base='https://raw.githubusercontent.com/'+user+'/'+repo+'/gtfs-data/',urls=[base+'pt_app.zip',base+'polish_trains.zip'];   /* Wersja 566: najpierw odchudzony rozkład, w razie kłopotu – pełny */
+  const slimU=u=>/\/pt_app\.zip$/.test(u),zipHas=b=>{try{const n=new Set();fflate.unzipSync(new Uint8Array(b),{filter:f=>{n.add(f.name);return false}});return ['trips.txt','stop_times.txt','stops.txt'].every(x=>n.has(x))}catch(e){return false}};
   const man=OWNER?$('gurl').value.trim():'';if(man&&!urls.includes(man))urls.push(man);
   let err='';
   for(const u of urls){   /* Wersja 563: 30 s bez nowych danych – przerywamy (zerwane połączenie potrafi wisieć bez końca); postęp w procentach */
     const ac=new AbortController();let wd=0;const arm=ms=>{clearTimeout(wd);wd=setTimeout(()=>ac.abort(),ms*ttK())};
     try{st('pobieranie…');arm(30000);const r=await fetch(u,{cache:'no-cache',signal:ac.signal});if(!r.ok)throw new Error('HTTP '+r.status);
       const tot=+(r.headers.get('content-length')||0),enc=r.headers.get('content-encoding');
-      if(!r.body||!r.body.getReader){arm(240000);return await r.arrayBuffer()}
+      if(!r.body||!r.body.getReader){arm(240000);const b0=await r.arrayBuffer();if(slimU(u)&&!zipHas(b0))throw new Error('niepełny odchudzony rozkład');return b0}
       const rd=r.body.getReader(),parts=[];let n=0,pc=-1;
       for(;;){arm(30000);const q=await rd.read();if(q.done)break;parts.push(q.value);n+=q.value.length;
         if(tot>0&&!enc&&n<tot){const p=Math.floor(n/tot*100);if(p!==pc){pc=p;st('pobieranie… '+p+'%')}}}
       const out=new Uint8Array(n);let o=0;for(const x of parts){out.set(x,o);o+=x.length}
+      if(slimU(u)&&!zipHas(out.buffer))throw new Error('niepełny odchudzony rozkład');   // Wersja 566: uszkodzony albo niepełny – pełny plik
       return out.buffer}
     catch(e){err=e&&e.name==='AbortError'?'timeout – serwer rozkładu przestał przesyłać dane':String(e&&e.message||e)}
     finally{clearTimeout(wd)}
@@ -16372,7 +16381,7 @@ async function loadTimetable(force,roll){   // roll = zmiana doby w trakcie sesj
       }}
     if(fresh){try{await idbSet('zip',{ymd:today,buf})}catch(e){}}
     st('rozpakowywanie…');await pause();
-    const want=['stops.txt','trips.txt','routes.txt','stop_times.txt','calendar.txt','calendar_dates.txt','shapes.txt'];
+    const want=['stops.txt','trips.txt','routes.txt','stop_times.txt','calendar.txt','calendar_dates.txt','shapes.txt','shapes_d.txt'];   // 566: shapes_d – tory z odchudzonego rozkładu
     if(typeof fflate==='undefined')await new Promise(ok=>{let n=0;const t=setInterval(()=>{if(typeof fflate!=='undefined'||++n>150){clearInterval(t);ok()}},100)});   // biblioteka ładuje się w tle (async)
     if(typeof fflate==='undefined')throw new Error('nie wczytano biblioteki do rozpakowania');
     const z=fflate.unzipSync(new Uint8Array(buf),{filter:e=>want.includes(e.name)});
