@@ -2890,7 +2890,7 @@ body.night #compass#compass.nu{box-shadow:0 0 0 2.5px #8ab4f8,0 3px 12px rgba(0,
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 559</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 560</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -16833,7 +16833,8 @@ function wkSum(off){   // 7 dni kończących się dziś (off=0) lub tydzień wcz
 }
 function chRender(){
   chInit();let el=$('achCh');
-  if(!el){el=document.createElement('div');el.id='achCh';el.style.cssText='margin:12px 0;line-height:1.5';$('achStats').insertAdjacentElement('afterend',el)}
+  if(!el){el=document.createElement('div');el.id='achCh';el.style.cssText='line-height:1.5';   /* Wersja 560: margines z arkusza (wyśrodkowanie jak reszta kart) */
+    $('achStats').insertAdjacentElement('afterend',el)}
   const C=ACH_ST.ch,a=wkSum(0),b=wkSum(-7),dk=Math.round((a.km-b.km)*10)/10;
   // Wersja 246: lista z kółkiem zaliczenia i paskiem postępu (dotąd znaki ⬜ / ✅ w tekście)
   let h='<div class="chHd"><b>Wyzwania dnia</b><small>+40 pkt za każde</small></div>';
