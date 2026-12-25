@@ -1428,3 +1428,31 @@ Regresja na 562 (t_v231–t_v562 i t_core, t_hold, t_junc, t_v210, t_plates, t_g
 x562: legenda, planer bez zgody na lokalizację, „brak internetu”, „Co nowego”; dzień i noc) – bez naruszeń (x562 znalazł brak dostępu
 z klawiatury do przewijanej legendy – poprawione w 558 przed publikacją: obszar legendy z tabindex i rolą region, nagłówki grup jako
 nagłówki; po poprawce ponownie t_v555–t_v562 oraz 31 testów ustawień: 357/357). soak (x266) – 0 błędów (1 oczekiwany errNote Photon).
+
+## Wersje 563–567 – pewniejsze pobieranie rozkładu, odchudzony rozkład (pt_app.zip), odporność na zawieszone połączenia
+
+- 563 `jz/patch563.py`, `pwt/t_v563.py`: pobieranie rozkładu z kontrolą postępu – 30 s bez nowych danych przerywa pobieranie (zerwane
+  połączenie wcześniej potrafiło wisieć do końca sesji: ttBusy zostawało ustawione, rozkład się nie wczytywał, żadnych ostrzeżeń
+  o pociągach), potem zwykły harmonogram ponowień; w trakcie „Rozkład jazdy: pobieranie… N%”. Test: serwer, który nie odpowiada wcale
+  (prawdziwe 30 s), połączenie zerwane w połowie (strumień w teście), zwykłe pobieranie w kawałkach z postępem i wczytaniem rozkładu
+- 564 `jz/patch564.py`, `pwt/t_v564.py`: otwarcie IndexedDB z limitem 6 s – przy zawieszonej bazie (błędy przeglądarek, uszkodzona
+  pamięć strony) przez minutę tylko sieć; dotąd kafelki mapy (tileBuf czeka na idbGet) i rozkład wisiały bez końca – pusta mapa
+- 565 `jz/patch565.py`, `pwt/t_v565.py`: podgląd dojazdu znajomego (#sledz=…) – zapytanie z limitem 8 s i bez nakładania się; przy
+  zawieszonym serwerze po ok. 30 s „Brak połączenia – Próbuję ponownie…”
+- 566 `jz/patch566.py`, `pwt/t_v566.py`, `tools/gtfs_slim.py` (w gałęzi main, uruchamiany w `.github/workflows/gtfs.yml`): odchudzony
+  rozkład pt_app.zip obok pełnego polish_trains.zip – tylko pociągi (filtr jak w aplikacji), kursy z okna dat [dziś − 2, dziś + 21],
+  tylko pliki i kolumny czytane przez buildGtfs, tory w shapes_d.txt (przyrostowo w 0,000001°, bez strat – źródło ma najwyżej 6 miejsc
+  po przecinku; skrypt odrzuca dokładniejsze współrzędne i wtedy publikowany jest tylko pełny plik). 28,9 MB → ok. 7,6 MB do pobrania,
+  ok. 102 MB → ok. 32 MB tekstu do przetworzenia. Aplikacja pobiera najpierw pt_app.zip, przy 404 albo niepełnym archiwum – pełny plik.
+  Test (syntetyczny): te same kursy, godziny, przystanki i tory z obu plików, kolejność pobierania i powroty do pełnego pliku. Na
+  prawdziwym rozkładzie z 25.12.2026 `pwt/x566real.py` (Wrocław, Warszawa, Kraków przed północą, Gdańsk 6.01, Poznań 14.01): kursy i tory
+  identyczne (porównanie JSON), rozpakowanie 7,0 s → 0,7 s, przetworzenie 1,1–1,4 s → 0,5–0,7 s (komputer testowy)
+- 567 `jz/patch567.py`, `pwt/t_v567.py`: „Co nowego” (563–566)
+Narzędzia: `pwt/probe_hang.py` (serwer przyjmuje połączenie i nigdy nie odpowiada – co wisi: kafelki, Overpass, OSRM, TomTom, GitHub;
+jedyne nieograniczone oczekiwanie było przy rozkładzie – 563), `pwt/x566real.py`.
+Środowisko testów odtworzone od zera (nowa maszyna): kafelki z gałęzi test-data, osm.pkl z gałęzi testdata (`pwt/osmload.py`, pyosmium),
+wersje aplikacji z historii gałęzi main, Leaflet/fflate/axe-core/ESLint 8 z npm, `syncheck.js` (składnia bloków <script>) – `pwt/syncheck.js`.
+Regresja na 567 (t_v231–t_v567 i t_core, t_hold, t_junc, t_v210, t_plates, t_gest, t_v213) w odtworzonym środowisku: 2942/2942
+(t_v529 i t_v271 powtórzone po doinstalowaniu biblioteki astral oraz odtworzeniu /tmp/app/m/manifest271.webmanifest i /tmp/ic271 –
+kopie manifestu i ikon z gałęzi main). axe (x281, x433, x470, x476, x562; dzień i noc; axe-core 4 z npm) – bez naruszeń; soak (x266) –
+0 błędów (1 oczekiwany errNote Photon).
