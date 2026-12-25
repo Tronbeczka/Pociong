@@ -14,7 +14,7 @@ STUB="""()=>{xStaticRoute=async P=>{const at=f=>P[Math.min(P.length-1,Math.floor
   gtfs=[];xDepartures=c=>{const R=route;if(!R||!R.pts)return [];const m=projRoute(R,c.lat,c.lon,0,R.pts.length-2),eta=nowT()+Math.max(0,routeT(R,m.along)-routeT(R,R.along||0));
     return [{t:eta+(c.id===9103?25:700),late:c.id===9103?4:0,name:'IC 6101 → Kraków Główny',live:true,along:null,sp:null},{t:eta+1900,late:0,name:'KD 66100 → Legnica',live:false,along:null,sp:null}]}}"""
 HIST="()=>{const t=Date.now();localStorage.setItem('hist',JSON.stringify([{t,to:'Kąty Wrocławskie',km:25.9,min:23,est:21,x:3,xw:240,lat:51.03,lon:16.77},{t:t-864e5,to:'Rynek, Oława',km:31.2,min:34,est:30,x:1,xw:0,lat:50.94,lon:17.29}]))}"
-CATS=['look','snd','car','drive','comm','data','about']
+CATS=['look','legend','snd','car','drive','comm','data','about']
 def sheet(files,name):
     ims=[Image.open(f) for f in files];w,h=ims[0].size;sc=.5;tw,th=int(w*sc),int(h*sc)
     S=Image.new('RGB',(tw*min(4,len(ims)),(th+18)*((len(ims)+3)//4)),'white');d=ImageDraw.Draw(S)

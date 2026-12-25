@@ -1395,3 +1395,36 @@ axe (x281, x433, x470, x476; dzień i noc) – bez naruszeń; soak (x266) – 0 
 Regresja na 554 (t_v231–t_v554 i t_core, t_hold, t_junc, t_v210, t_plates, t_gest, t_v213): 2828/2828. axe (x281, x433, x470, x476; dzień
 i noc) – bez naruszeń; soak (x266) – 0 błędów (1 oczekiwany errNote Photon). Przegląd zrzutów (x_review554: planer ze znaczkiem „Opłaty”,
 „Wygląd i mapa”, „Co nowego” rozwinięte; 390 px dzień i noc, 320 px) – bez uwag.
+
+## Wersje 555–562 – biblioteki wbudowane, bez internetu, brak zgody na GPS, legenda mapy
+
+- 555 `jz/patch555.py` (+ `jz/lib/`: Leaflet 1.9.4 – BSD-2-Clause, fflate 0.8.2 – MIT, z licencjami; sha256: leaflet.min.js db49d0…,
+  leaflet.css a78371…, fflate umd c3b34f…), `pwt/t_v555.py`: Leaflet (JS i arkusz) i fflate wbudowane w stronę – dotąd przy niedostępnym
+  cdnjs (sieć z blokadą, pierwsze uruchomienie przy słabym zasięgu) aplikacja w ogóle nie startowała („L is not defined”), a przy
+  niedostępnym jsdelivr nie dało się rozpakować rozkładu; bez „preconnect” do cdnjs. Service worker (`sw.js`): lista CDN pusta, przy
+  aktywacji usuwa dawne kopie bibliotek z pamięci telefonu. Test: przy zablokowanych cdnjs i jsdelivr wszystko działa, zero zapytań do
+  CDN; przejście ze starego service workera (biblioteki w pamięci) na nowy – kopie usunięte, aplikacja działa
+- 556 `jz/patch556.py`, `pwt/t_v556.py`: bez internetu (navigator.onLine = false) – „brak internetu” na początku żółtego napisu (jako
+  ostrzeżenie, bez „problem z wczytaniem mapy”), wyjaśnienie po dotknięciu; netErr: „brak internetu w telefonie – spróbuj ponownie, gdy
+  wróci zasięg”; ekran ładowania znika od razu bez internetu albo gdy mapa się nie wczytała (dotąd zawsze 7 s)
+- 557 `jz/patch557.py`, `pwt/t_v557.py`: brak zgody na lokalizację – w polu startu „Start: wpisz adres (brak GPS)”, w planerze komunikat
+  z „Jak włączyć lokalizację?” (okno z instrukcją), błąd przy „Jedź” bez startu: „brak zgody…”, po udzieleniu zgody (zdarzenie zmiany
+  uprawnienia) GPS rusza sam; powtórny błąd GPS nie wstawia komunikatu od nowa (czytnik ekranu nie powtarza)
+- 558 `jz/patch558.py`, `pwt/t_v558.py`: Ustawienia → „Znaki na mapie” – legenda: przejazdy (zwykły, bez zapór i świateł, kropki z daleka),
+  pociągi (wybrany wygląd), fotoradary, znaki i sygnalizacja, zgłoszenia kierowców, miejsca przy trasie, szpilki, kolory korków; ikony
+  rysują funkcje mapy (drawXMark, drawXDot, drawTrainSkin, pin, startMark dostały opcjonalne płótno), noc – tło jak mapa nocą; szukanie
+  „legenda”, „ikony”, „oznaczenia”
+- 559 `jz/patch559.py`, `pwt/t_v559.py`: planer – rzędy przewijane w bok (skróty celów, wygląd auta) wygaszają się przy brzegu, za którym
+  jest więcej (klasy hsL / hsR, także po zmianie rozmiaru i zawartości)
+- 560 `jz/patch560.py`, `pwt/t_v560.py`: Osiągnięcia – „Wyzwania dnia” wyśrodkowane jak reszta kart (poziomo, tablet; margines w stylu
+  elementu wygrywał z arkuszem)
+- 561 `jz/patch561.py`, `pwt/t_v561.py`: przy ręcznym pobieraniu (mapa okolicy, trasa offline) – prośba o pamięć trwałą
+  (navigator.storage.persist), tylko gdy jej nie ma
+- 562 `jz/patch562.py`, `pwt/t_v562.py`: „Co nowego” (555–561)
+Narzędzia: `pwt/sw554.js` (stary service worker do testu przejścia), `pwt/x_states.py` (zrzuty stanów brzegowych: pierwsze uruchomienie,
+brak zgody na GPS, bez internetu, poziomo), `pwt/x459sweep.py` (+ dział „Znaki na mapie”). Lint: fflate jako znana zmienna globalna,
+biblioteki wbudowane pomijane w porównaniu.
+Regresja na 562 (t_v231–t_v562 i t_core, t_hold, t_junc, t_v210, t_plates, t_gest, t_v213): 2907/2907. axe (x281, x433, x470, x476 oraz nowy
+x562: legenda, planer bez zgody na lokalizację, „brak internetu”, „Co nowego”; dzień i noc) – bez naruszeń (x562 znalazł brak dostępu
+z klawiatury do przewijanej legendy – poprawione w 558 przed publikacją: obszar legendy z tabindex i rolą region, nagłówki grup jako
+nagłówki; po poprawce ponownie t_v555–t_v562 oraz 31 testów ustawień: 357/357). soak (x266) – 0 błędów (1 oczekiwany errNote Photon).
