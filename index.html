@@ -2181,7 +2181,7 @@ body.night #compass#compass.nu{box-shadow:0 0 0 2.5px #8ab4f8,0 3px 12px rgba(0,
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 552</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 553</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -8051,6 +8051,10 @@ function voiceHelp(){
     }else if(/zgłoś|zgłosz|zglos/.test(t)&&/(błąd|blad|problem)/.test(t)&&!/(drog|drodz|jezdni|ulic|przejazd|przejeźd|przejezd)/.test(t)){bbReport('głosowo').then(()=>{});reply('Zapisano zgłoszenie problemu')
     }else if(/zgłoś|zgłosz|zglos/.test(t)&&/(przeszkod)/.test(t)){reportEvent('obstacle');reply('Zgłaszam przeszkodę na drodze')
     }else if(/zgłoś|zgłosz|zglos/.test(t)&&/(ślisk|slisk|mgł|mgl|gołoled)/.test(t)){reportEvent('hazard');reply('Zgłaszam trudne warunki na drodze')
+    }else if(/^(?:tu |tutaj )?(?:(?:zapory|zapora|rogatki|rogatka|szlaban|szlabany)(?: na przejeździe| na przejezdzie| przejazdu)?|(?:sygnalizacja|światła|swiatla|sygnały|sygnaly)(?: na przejeździe| na przejezdzie| przejazdu| kolejowe)) (?:nie działają|nie dzialaja|nie działa|nie dziala|się nie zamykają|sie nie zamykaja|się nie zamyka|sie nie zamyka|nie opadają|nie opadaja|są zepsute|sa zepsute|nie świecą|nie swieca)$|^(?:awaria|uszkodzony|zepsuty) (?:przejazdu|przejazd)(?: kolejowego| kolejowy)?$|^przejazd(?: kolejowy)? (?:nie działa|nie dziala|jest zepsuty|uszkodzony)$/.test(t)){   /* Wersja 553: awaria przejazdu – pytanie, czy zgłosić */
+      const c=nearestX(400),go=()=>{reportEvent('xfail',c?{lat:c.lat,lon:c.lon}:undefined)};
+      evToast('🚦 Zgłosić awarię '+(c?'najbliższego przejazdu':'przejazdu w tym miejscu')+'?','Gdy ktoś utknął na torach albo grozi wypadek – dzwoń pod 112 i podaj numer z tabliczki przy przejeździe.',[['Zgłoś',go],['Nie',()=>{}]],15000);
+      reply('Zgłosić awarię '+(c?'najbliższego przejazdu':'przejazdu w tym miejscu')+'?')
     }else if((m=t.match(/^(?:jest |tu jest |tutaj jest |uwaga |uwaga na )?(policja|radiowóz|radiowoz|kontrola(?: drogowa| policji| prędkości| predkosci)?|wypadek|kolizja|stłuczka|stluczka|roboty(?: drogowe)?|remont(?: drogi)?|przeszkoda(?: na drodze)?|dziura(?: w drodze| na drodze)?|zwierzę(?: na drodze)?|zwierze(?: na drodze)?|coś na drodze|cos na drodze|mgła|mgla|ślisko|slisko|gołoledź|gololedz|oblodzenie)$/))){   /* Wersja 545: pytanie, czy zgłosić */
       const w=m[1],ty=/^(policja|radiow|kontrola)/.test(w)?'police':/^(wypadek|kolizja|stłuczka|stluczka)/.test(w)?'accident':/^(roboty|remont)/.test(w)?'works':/^(mgła|mgla|ślisko|slisko|gołoled|gololed|oblodz)/.test(w)?'hazard':'obstacle';
       const acc={police:'policję',accident:'wypadek',works:'roboty drogowe',hazard:'trudne warunki na drodze',obstacle:'przeszkodę na drodze'}[ty],T=EV_TYPES[ty];
