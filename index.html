@@ -2890,7 +2890,7 @@ body.night #compass#compass.nu{box-shadow:0 0 0 2.5px #8ab4f8,0 3px 12px rgba(0,
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 567</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 568</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -3844,12 +3844,32 @@ function gpsErrText(e){
   if(e&&e.code===3)return 'Telefon jeszcze nie ustalił pozycji – w budynku albo w tunelu trwa to dłużej.';
   return 'Telefon nie może ustalić pozycji. Sprawdź, czy lokalizacja jest włączona'+(ios?' (Ustawienia → Prywatność i ochrona → Usługi lokalizacji)':'')+' i czy jesteś pod gołym niebem.';
 }
+// ---- Wersja 568: ekran włączony w czasie jazdy (Screen Wake Lock z ponawianiem; bez niej – wskazówka, jak ustawić wygaszanie ekranu) ----
+let wlS=null,wlWarned=false;
+async function wakeOn(user){   // user: start jazdy dotknięciem – tylko wtedy wskazówka
+  if(!navigator.wakeLock){if(user)wakeWarn();return false}
+  if(wlS&&!wlS.released)return true;
+  try{const S=await navigator.wakeLock.request('screen');wlS=S;
+    S.addEventListener('release',()=>{if(wlS===S)wlS=null;   // system zwolnił blokadę – przy widocznej stronie w czasie jazdy prosimy znowu
+      setTimeout(()=>{if(document.visibilityState==='visible'&&watchId!=null&&!wlS)wakeOn(false)},1000)});
+    return true}
+  catch(e){if(user)try{bbEv('ekran','blokada wygaszania odrzucona: '+((e&&e.name)||e))}catch(er){}return false}   // odmowa (rzadka) – jak dotąd bez okna
+}
+function wakeWarn(){
+  if(wlWarned||demo)return;wlWarned=true;
+  const t1='Ekran może się wygasić w czasie jazdy',
+    t2='Ta przeglądarka nie potrafi sama utrzymać włączonego ekranu. Gdy ekran zgaśnie, GPS się zatrzyma i ostrzeżenia o pociągach nie dotrą. '
+      +(isIOS()?'Na czas jazdy ustaw: Ustawienia → Ekran i jasność → Blokada automatyczna → Nigdy.':'Na czas jazdy ustaw dłuższy czas wygaszania ekranu w ustawieniach telefonu (Wyświetlacz → Wygaszanie ekranu).');
+  try{bbEv('ekran','brak blokady wygaszania w przeglądarce – wskazówka')}catch(e){}
+  if(!LSget('wlInfo',false)){LSput('wlInfo',true);dlg({ic:'warn',title:t1,text:t2,left:true,ok:'Rozumiem',no:false})}   // pierwszy raz – okno
+  else note(t1,t2);
+}
 async function startGps(quiet){if(window.planPend&&trip&&trip.b)try{recHabitOnce(trip.b,trip.to)}catch(e){}window.planPend=false;
   try{if(route&&!route.t0s){route.t0s=Date.now();setTimeout(()=>{try{xSumSay()}catch(e){}},2500)}}catch(e){}   /* Wersja 445: początek jazdy z trasą – zapowiedź przejazdów */   // Wersja 407: ruszenie – to już nie podgląd
   if(demo)stopDemo();
   if(!gtfs&&!gKey&&!ttBusy)loadTimetable(false);
   if(!navigator.geolocation){setBanner('warn','Brak GPS','Przeglądarka nie obsługuje geolokalizacji');return}
-  if(!quiet)beep();try{if(navigator.wakeLock)await navigator.wakeLock.request('screen')}catch(e){}
+  if(!quiet)beep();await wakeOn(!quiet);   /* Wersja 568 */
   if(watchId!=null)navigator.geolocation.clearWatch(watchId);
   setBanner('ok','Szukam sygnału GPS…','Pobieram przejazdy z OpenStreetMap');
   gpsTo=0;
@@ -8526,7 +8546,7 @@ try{
   let hiddenAt=0;
   document.addEventListener('visibilitychange',()=>{
     if(document.visibilityState==='hidden'){hiddenAt=Date.now();return}
-    try{if(navigator.wakeLock&&watchId!=null)navigator.wakeLock.request('screen').catch(()=>{})}catch(e){}
+    if(watchId!=null)wakeOn(false);   /* Wersja 568: po powrocie do aplikacji – blokada wygaszania od nowa */
     if(hiddenAt&&Date.now()-hiddenAt>15000&&watchId!=null&&route)setBanner('warn','Aplikacja była w tle','Ostrzeżenia mogły nie dotrzeć. Trzymaj ekran włączony');
     hiddenAt=0;
   });
