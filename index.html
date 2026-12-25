@@ -2624,6 +2624,9 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 #compass#compass.nu{box-shadow:0 0 0 2.5px #1a73e8,0 3px 12px rgba(0,0,0,.25)}
 body.night #compass#compass.nu{box-shadow:0 0 0 2.5px #8ab4f8,0 3px 12px rgba(0,0,0,.4)}
 /* ===== END Wersja 541 ===== */
+/* ===== Wersja 557 ===== */
+:is(body,body.night) #pick #rinfo .gpsHow{display:inline;padding:0;margin:0;border:0;border-radius:4px;background:none;color:var(--u-acc);font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+/* ===== END Wersja 557 ===== */
 /* ===== Wersja 390 ===== */
 #achOpen{max-width:620px;margin-left:auto;margin-right:auto}
 @media (min-width:700px){#srchBox{right:auto;width:min(640px,100%);border-radius:0 0 28px 0}}
@@ -2869,7 +2872,7 @@ body.night #compass#compass.nu{box-shadow:0 0 0 2.5px #8ab4f8,0 3px 12px rgba(0,
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 556</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 557</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -3788,7 +3791,7 @@ function xNextInfo(c){
 }
 
 let gpsOk=null; // ostatni przyjęty odczyt (do filtrowania skoków i słabych fixów)
-function onPos(g){window.gpsErr=false;
+function onPos(g){if(window.gpsErr){window.gpsErr=false;gpsPlanOk()}window.gpsErr=false;   /* Wersja 557 */
   const c=g.coords, t=g.timestamp;
   const acc=c.accuracy||0;
   // odrzuć słaby odczyt (>60 m) i nierealny skok (>70 m/s = 250 km/h), chyba że trwa to już kilka sekund
@@ -3839,10 +3842,24 @@ async function startGps(quiet){if(window.planPend&&trip&&trip.b)try{recHabitOnce
         if(last&&Date.now()-last.t<180000)return;   // w czasie jazdy (tunel) baner zostaje, pozycję szacuje dalej nawigacja zliczeniowa
         if(gpsTo<2){setBanner('ok','Szukam sygnału GPS…',gpsErrText(e));return}
       }
-      window.gpsErr=true;setBanner('warn','Brak GPS',gpsErrText(e)+' Możesz wybrać start ręcznie (pole A).');if(e&&e.code!==1)gpsCoarse();if(!last&&!plannerShown)showPlanner()},
+      window.gpsErr=true;setBanner('warn','Brak GPS',gpsErrText(e)+' Możesz wpisać start ręcznie w planerze (pole „Start”).');if(e&&e.code!==1)gpsCoarse();if(!last&&!plannerShown)showPlanner();gpsPlanNote(e)},
     {enableHighAccuracy:true,maximumAge:1000,timeout:20000});
 }
 $('start').onclick=()=>{exitPreview(true);startGps(false)};
+// ---- Wersja 557: brak GPS w planerze – podpowiedź w polu startu, komunikat z instrukcją, samoczynny powrót GPS po udzieleniu zgody ----
+function gpsPlanNote(e){try{
+  const ri=$('rinfo');if(window.phFit)window.phFit();
+  const tx=e&&e.code===1?'Brak dostępu do lokalizacji – wpisz start ręcznie. ':'Brak sygnału GPS – wpisz start ręcznie albo poczekaj na sygnał. ',cur=ri&&ri.querySelector('.gpsHow');
+  if(cur&&cur.parentNode.firstChild.nodeValue===tx){}   // ten sam komunikat już jest – bez ponownego ogłaszania (błąd GPS powtarza się co 20 s)
+  else if(ri&&(!ri.textContent.trim()||cur)&&!F.from.pt){
+    const sp=document.createElement('span'),b=document.createElement('button');
+    sp.textContent=tx;
+    b.type='button';b.className='gpsHow';b.textContent='Jak włączyć lokalizację?';b.onclick=()=>dlg({ic:'warn',title:'Jak włączyć lokalizację',text:gpsErrText(e),left:true,ok:'OK',no:false});
+    sp.append(b);ri.replaceChildren(sp)}
+  if(e&&e.code===1&&!gpsPlanNote.w&&navigator.permissions&&navigator.permissions.query){gpsPlanNote.w=1;   // zgoda dana w ustawieniach przeglądarki – GPS od razu, bez odświeżania
+    navigator.permissions.query({name:'geolocation'}).then(st=>{st.addEventListener('change',()=>{if(st.state==='granted'&&window.gpsErr&&!demo){bbEv('gps','zgoda na lokalizację – ponowne włączenie GPS');startGps(true)}})}).catch(()=>{})}
+}catch(er){}}
+function gpsPlanOk(){try{if(window.phFit)window.phFit();const ri=$('rinfo');if(ri&&ri.querySelector('.gpsHow'))ri.textContent=''}catch(e){}}
 
 // ---- geOps Realtime API (WebSocket) ----
 let gKey='', ws=null, gTraj={}, gBox=null, pingT=null;
@@ -4974,7 +4991,7 @@ function gpsNow(){return new Promise((ok,no)=>{
   if(last&&Date.now()-last.t<30000)return ok({lat:last.lat,lon:last.lon});
   if(!navigator.geolocation)return no(new Error('brak GPS w tej przeglądarce'));
   navigator.geolocation.getCurrentPosition(g=>ok({lat:g.coords.latitude,lon:g.coords.longitude}),
-    ()=>no(new Error('brak sygnału GPS – włącz lokalizację w przeglądarce')),{enableHighAccuracy:true,timeout:10000,maximumAge:60000})})}
+    e=>no(new Error(e&&e.code===1?'brak zgody na lokalizację – wpisz start ręcznie albo zezwól na lokalizację w przeglądarce':'brak sygnału GPS – włącz lokalizację w przeglądarce')),{enableHighAccuracy:true,timeout:10000,maximumAge:60000})})}   /* Wersja 557: brak zgody ≠ brak sygnału */
 
 // --- podpowiedzi adresów (Photon, dane OpenStreetMap) ---
 const F={from:{el:$('from'),pt:null},via:{el:$('via'),pt:null},via2:{el:$('via2'),pt:null},via3:{el:$('via3'),pt:null},to:{el:$('to'),pt:null}};
@@ -6533,7 +6550,7 @@ let plannerShown=false;const t0load=Date.now();
 (function(){
   const P={from:['Start: Twoja lokalizacja (GPS)','Start: Twoja lokalizacja'],via:['Przystanek po drodze (opcjonalnie)','Przystanek (opcjonalnie)'],to:['Cel: wpisz ulicę lub adres','Cel: ulica lub adres']};
   let cv=null;try{cv=document.createElement('canvas').getContext('2d')}catch(e){}
-  const fit=e=>{const p=P[e.id];if(!p||!cv||!e.clientWidth)return;const cs=getComputedStyle(e);
+  const fit=e=>{const p=e.id==='from'&&window.gpsErr?['Start: wpisz adres (brak GPS)','Start: wpisz adres']:P[e.id];if(!p||!cv||!e.clientWidth)return;const cs=getComputedStyle(e);   /* Wersja 557: brak GPS */
     cv.font=cs.fontStyle+' '+cs.fontWeight+' '+cs.fontSize+' '+cs.fontFamily;
     const room=e.clientWidth-(parseFloat(cs.paddingLeft)||0)-(parseFloat(cs.paddingRight)||0)-2;
     const v=cv.measureText(p[0]).width<=room?p[0]:p[1];if(e.placeholder!==v)e.placeholder=v};
