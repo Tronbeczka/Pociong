@@ -47,6 +47,26 @@ jobs:
           fi
           echo "::error title=Rozkład jazdy się nie odświeża::Źródło (mkuran.pl) nie odpowiada, a opublikowany rozkład ma ponad 3 dni albo nie da się ustalić jego wieku."
           exit 1
+      # Odchudzony rozkład dla aplikacji (pt_app.zip, ok. 7 MB zamiast ok. 29 MB): tylko pociągi z najbliższych dni, tylko pliki i kolumny,
+      # które aplikacja czyta, tory zapisane przyrostowo bez strat (tools/gtfs_slim.py). Gdy któryś z tych kroków się nie uda, publikujemy
+      # sam pełny plik – aplikacja pobiera wtedy pełny, jak dotąd. Skrypt trafia do podkatalogu src/ (publikacja robi git init w katalogu głównym).
+      - name: Skrypt odchudzania (tools/gtfs_slim.py)
+        if: steps.dl.outputs.ok == '1'
+        continue-on-error: true
+        uses: actions/checkout@v4
+        with:
+          path: src
+          sparse-checkout: tools/gtfs_slim.py
+          sparse-checkout-cone-mode: false
+      - name: Odchudź rozkład dla aplikacji (pt_app.zip)
+        id: slim
+        if: steps.dl.outputs.ok == '1'
+        continue-on-error: true
+        run: |
+          rm -f pt_app.zip
+          python3 src/tools/gtfs_slim.py polish_trains.zip pt_app.zip
+          python3 src/tools/gtfs_slim.py --check pt_app.zip
+          ls -la polish_trains.zip pt_app.zip
       - name: Opublikuj w gałęzi gtfs-data (bez narastania historii)
         if: steps.dl.outputs.ok == '1'
         env:
@@ -56,6 +76,7 @@ jobs:
           git config user.name "gtfs-bot"
           git config user.email "gtfs-bot@users.noreply.github.com"
           git add polish_trains.zip updated.txt
+          if [ "${{ steps.slim.outcome }}" = success ] && [ -f pt_app.zip ]; then git add pt_app.zip; else echo "::warning title=Bez odchudzonego rozkładu::pt_app.zip nie powstał – aplikacja pobierze pełny plik."; fi
           git commit -qm "GTFS $(date -u +%F)"
           for i in 1 2 3; do
             if git push -q -f "$PUSH_URL" gtfs-data; then exit 0; fi
