@@ -1379,3 +1379,19 @@ Regresja na 551 (t_v231–t_v551 i t_core, t_hold, t_junc, t_v210, t_plates, t_g
 test: porównywał „Która godzina?” z „która godzina” w dwóch kolejnych chwilach, które wypadły po obu stronach pełnej minuty
 („Jest 04:01.” / „Jest 04:02.”); test przyjmuje teraz obie odpowiedzi o godzinie, po poprawce 12/12.
 axe (x281, x433, x470, x476; dzień i noc) – bez naruszeń; soak (x266) – 0 błędów (1 oczekiwany errNote Photon).
+
+## Wersje 552–554 – odcinki płatne na trasie; awaria przejazdu głosem
+
+- 552 `jz/patch552.py`, `pwt/t_v552.py`: z odpowiedzi OSRM (klasa „toll” na skrzyżowaniach kroku) długość płatnych odcinków trasy –
+  w planerze „· odcinki płatne: ok. N km”, na liście tras znaczek „Opłaty” (kontrast ≥ 4,5), głosem „czy trasa jest płatna?”, „czy są
+  opłaty?”, „czy trzeba płacić?” (w planerze i w jeździe); trasa bez płatnych odcinków – bez dopisku; bez danych (np. trasa z TomTom) –
+  „Nie mam danych o opłatach na tej trasie.” Test podaje własną odpowiedź serwera tras z oznaczonymi krokami; pomoc głosowa –
+  „Czy trasa jest płatna?” w grupie „Unikanie dróg”
+- 553 `jz/patch553.py`, `pwt/t_v553.py`: „zapory nie działają”, „rogatki się nie zamykają”, „światła na przejeździe nie działają”,
+  „awaria przejazdu”, „przejazd nie działa” – pytanie „Zgłosić awarię najbliższego przejazdu?” (przejazd do 400 m; bez przejazdu – „…
+  przejazdu w tym miejscu?”), zgłoszenie dopiero po potwierdzeniu, w okienku przypomnienie o 112 i numerze z tabliczki; samo „światła
+  nie działają” (np. na skrzyżowaniu) – bez pytania o przejazd
+- 554 `jz/patch554.py`, `pwt/t_v554.py`: „Co nowego” (552, 553)
+Regresja na 554 (t_v231–t_v554 i t_core, t_hold, t_junc, t_v210, t_plates, t_gest, t_v213): 2828/2828. axe (x281, x433, x470, x476; dzień
+i noc) – bez naruszeń; soak (x266) – 0 błędów (1 oczekiwany errNote Photon). Przegląd zrzutów (x_review554: planer ze znaczkiem „Opłaty”,
+„Wygląd i mapa”, „Co nowego” rozwinięte; 390 px dzień i noc, 320 px) – bez uwag.
