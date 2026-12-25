@@ -1456,3 +1456,17 @@ Regresja na 567 (t_v231–t_v567 i t_core, t_hold, t_junc, t_v210, t_plates, t_g
 (t_v529 i t_v271 powtórzone po doinstalowaniu biblioteki astral oraz odtworzeniu /tmp/app/m/manifest271.webmanifest i /tmp/ic271 –
 kopie manifestu i ikon z gałęzi main). axe (x281, x433, x470, x476, x562; dzień i noc; axe-core 4 z npm) – bez naruszeń; soak (x266) –
 0 błędów (1 oczekiwany errNote Photon).
+
+## Wersje 568–569 – ekran włączony w czasie jazdy
+
+- 568 `jz/patch568.py`, `pwt/t_v568.py`: blokada wygaszania ekranu (Screen Wake Lock) – wakeOn(): prośba przy starcie GPS i po powrocie
+  do aplikacji, a gdy system zwolni blokadę przy widocznej stronie w czasie jazdy – ponowienie po 1 s; przeglądarka bez blokady (iOS 15 –
+  16.3, starsze przeglądarki) – przy starcie jazdy (nie przy samoczynnym starcie GPS) wskazówka, jak ustawić wygaszanie ekranu: pierwszy
+  raz okno (LS wlInfo), potem komunikat raz na uruchomienie; iPhone – „Ustawienia → Ekran i jasność → Blokada automatyczna → Nigdy”,
+  Android – „Wyświetlacz → Wygaszanie ekranu”. Odmowa blokady (rzadka; Chromium bez ekranu w testach zawsze odmawia – „Wake Lock
+  permission request denied”, także po Browser.grantPermissions) – jak dotąd bez okna, tylko wpis „ekran” w dzienniku jazdy (BB). Test:
+  udawane navigator.wakeLock (przyznanie, zwolnienie, ponowienie), brak API (Android i iPhone), odmowa
+- 569 `jz/patch569.py`, `pwt/t_v569.py`: „Co nowego” (568)
+Przegląd 360 × 640 (x459sweep, dzień i noc, 33 ekrany, także „Znaki na mapie”) i przykładowy alarm (360 × 640, 390 × 844) – bez uwag.
+Regresja na 569 (t_v231–t_v569 i t_core, t_hold, t_junc, t_v210, t_plates, t_gest, t_v213): 2960/2960. axe (x281, x433, x470, x476,
+x562; dzień i noc) – bez naruszeń; soak (x266) – 0 błędów (1 oczekiwany errNote Photon).
