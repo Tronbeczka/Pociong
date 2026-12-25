@@ -2890,7 +2890,7 @@ body.night #compass#compass.nu{box-shadow:0 0 0 2.5px #8ab4f8,0 3px 12px rgba(0,
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 564</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 565</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -15577,9 +15577,10 @@ setInterval(livePush,3000);
   const m=location.hash.match(/#sledz=([A-Za-z0-9]+)&b=([^&]+)/);if(!m)return;
   let db='';try{db=atob(decodeURIComponent(m[2])).replace(/\/+$/,'')}catch(e){return}if(!/^https:\/\//.test(db))return;
   const code=m[1];let started=false,lastOk=0;
-  async function poll(){
+  let pBusy=false;async function poll(){if(pBusy)return;pBusy=true;try{await poll0()}finally{pBusy=false}}   /* Wersja 565: bez nakładania się zapytań */
+  async function poll0(){
     try{
-      const r=await fetch(db+'/trk/'+code+'.json');if(!r.ok)throw 0;const o=await r.json();
+      const r=await fetchT(db+'/trk/'+code+'.json',{cache:'no-store'},8000);if(!r.ok)throw 0;const o=await r.json();   /* Wersja 565: limit czasu */
       if(!o){if(started)setBanner('warn','Udostępnianie zakończone','Kierowca wyłączył udostępnianie dojazdu');return}
       lastOk=Date.now();
       const age=Math.round((Date.now()-o.t)/1000),eta=o.eta?hmR(o.eta):null;/* 510: jak pasek kierowcy */
