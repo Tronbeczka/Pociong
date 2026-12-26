@@ -2927,7 +2927,7 @@ body.night #histbox .chk.bad>i{background:#4a1f1d;color:#f28b82}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 590</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 591</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -6968,7 +6968,7 @@ async function chkPhone(){
     b.innerHTML='<h3>Sprawdź telefon przed jazdą</h3>';
     const s=document.createElement('p');s.className='chkS'+(n?' warn':'');s.textContent=n?'Do sprawdzenia: '+n+' z '+L.length+'. Szczegóły poniżej.':'Wszystko gotowe do jazdy.';b.appendChild(s);
     for(const x of L){const d=document.createElement('div');d.className='it chk '+x.st;d.dataset.k=x.k;
-      d.innerHTML='<i>'+icoSvg(x.st==='ok'?'check':x.st==='info'?'info':'warn')+'</i><div><b></b><small></small></div>';
+      d.innerHTML='<i role="img" aria-label="'+({ok:'w porządku',warn:'do sprawdzenia',bad:'problem',info:'informacja'}[x.st]||'')+'">'+icoSvg(x.st==='ok'?'check':x.st==='info'?'info':'warn')+'</i><div><b></b><small></small></div>';   /* Wersja 591: stan dla czytnika ekranu */
       d.querySelector('b').textContent=x.t;d.querySelector('small').textContent=x.d;
       if(x.a){const a=document.createElement('button');a.type='button';a.className='sec chkA';a.textContent=x.a[0];a.onclick=()=>{try{x.a[1]()}catch(e){}setTimeout(()=>{sig='';draw()},600)};d.querySelector('div').appendChild(a)}
       b.appendChild(d)}
