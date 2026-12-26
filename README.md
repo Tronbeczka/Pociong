@@ -1625,3 +1625,16 @@ w kodzie). axe (x281, x433, x470, x476, x562, x589; dzień i noc) – bez narusz
 - 600 `jz/patch600.py`, `pwt/t_v600.py`: „Co nowego” (598–599)
 Regresja na 600 (t_v231–t_v600 i t_core, t_hold, t_junc, t_v210, t_plates, t_gest, t_v213): 3218/3218. axe (x281, x433, x470, x476, x562,
 x589; dzień i noc) – bez naruszeń; soak (x266) – 0 błędów.
+
+## Wersje 601–603 – propozycja listy przy drugim uruchomieniu; „Internet”: sieć jest, dane nie
+
+- 601 `jz/patch601.py`, `pwt/t_v601.py`: `chkAskTry()` (jak pwaAskTry): raz, przy drugim uruchomieniu (licznik `runs`), bez trasy,
+  podglądu i otwartych paneli, auto stoi, bez innego komunikatu – „✅ Sprawdź telefon przed jazdą” z „Sprawdź” (chkPhone) / „Nie teraz”;
+  próby co 5 s od 45 s (po propozycji ekranu głównego i podpowiedzi), najwyżej 2 min; `chkAsk` poza kopią danych (NOX). W testach tylko
+  z `window.__chkAskTest`
+- 602 `jz/patch602.py`, `pwt/t_v602.py`: lista – „Internet”: navigator.onLine, ale mapa się nie pobiera (vecErr) i do tego opóźnienia
+  (LV.fails ≥ 2), rozkład (ttFails ≥ 2) albo przejazdy (xErr < 3 min) – ostrzeżenie: zasięg i dane komórkowe dla przeglądarki (iPhone:
+  Ustawienia → Sieć komórkowa → Safari); sama mapa albo same dane o pociągach – „Jest połączenie.” (awaria jednego serwera, nie sieci)
+- 603 `jz/patch603.py`, `pwt/t_v603.py`: „Co nowego” (601–602)
+Regresja na 603 (t_v231–t_v603 i t_core, t_hold, t_junc, t_v210, t_plates, t_gest, t_v213): 3241/3241. axe (x281, x433, x470, x476, x562,
+x589; dzień i noc) – bez naruszeń; soak (x266) – 0 błędów.
