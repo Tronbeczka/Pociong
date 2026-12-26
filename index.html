@@ -2928,7 +2928,7 @@ body.night #histbox .chk.bad>i{background:#4a1f1d;color:#f28b82}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 600</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 601</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -17312,6 +17312,25 @@ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();pwaEvt=e;pw
   const loop=()=>{if(window.pwaAskTry()||++k>24)return;setTimeout(loop,5000)};   // najwyżej ok. 2 min prób, potem przy następnym uruchomieniu
   setTimeout(loop,20000);
 }
+// ---- Wersja 601: propozycja „Sprawdź telefon przed jazdą” – raz, przy drugim uruchomieniu, gdy auto stoi i ekran jest wolny ----
+{
+  let k=0;
+  window.chkAskTry=()=>{   // true – pokazano albo nie ma czego proponować (koniec prób)
+    try{
+      if(LSget('chkAsk',0))return true;
+      let n=0;try{n=+localStorage.getItem('runs')||0}catch(e){}
+      if(n<2)return true;
+      if(navigator.webdriver&&!window.__chkAskTest)return true;   // testy – tylko z flagą
+      if(route||window.preview||window.browse||demo||uiBusy()||$('evToast').style.display==='block')return false;
+      const g=typeof gpsOk!=='undefined'&&gpsOk;if(g&&Date.now()-g.t<15000&&(g.speed||0)>3)return false;   // w czasie jazdy – później
+      LSput('chkAsk',Date.now());
+      evToast('✅ Sprawdź telefon przed jazdą','W jednym miejscu: czy działają lokalizacja, ekran, rozkład jazdy, internet i alarm – i co poprawić.',[['Sprawdź',()=>{chkPhone()}],['Nie teraz',()=>{}]],15000);
+      return true;
+    }catch(e){return true}
+  };
+  const loop=()=>{if(window.chkAskTry()||++k>24)return;setTimeout(loop,5000)};
+  setTimeout(loop,45000);   // po propozycji ekranu głównego (od 20 s) i podpowiedzi (30 s)
+}
 window.addEventListener('appinstalled',()=>{pwaEvt=null;pwaBtn();note('Aplikacja jest na ekranie głównym','Uruchamiaj ją z ikony – otworzy się bez paska przeglądarki.')});
 $('pwaInst').onclick=async()=>{
   if(pwaStandalone()){dlg({ic:'check',title:'Aplikacja jest na ekranie głównym',text:'Korzystasz z aplikacji uruchomionej z ikony. Nowe wersje wczytują się same – gdy jakaś będzie, aplikacja zapyta o odświeżenie.',ok:'OK',no:false});return}
@@ -17918,7 +17937,7 @@ function ortoLeaf(){   // tryb kafelków (Leaflet): zdjęcia nad mapą OSM (poza
 // ---- Wersja 443: kopia danych w pliku – przeniesienie ulubionych miejsc, domu i pracy, historii i ustawień na inny telefon ----
 {
   const sc=document.querySelector('#settings .sc[data-g="data"]');
-  const NOX=/^(ownTok|ownFail|errlog|lastpos|resume|tilePrune|seenVer|verAsk|pwaAsk)$/;   // bez kodu właściciela, dziennika błędów, stanu bieżącej jazdy i pamięci podręcznej
+  const NOX=/^(ownTok|ownFail|errlog|lastpos|resume|tilePrune|seenVer|verAsk|pwaAsk|chkAsk)$/;   // bez kodu właściciela, dziennika błędów, stanu bieżącej jazdy i pamięci podręcznej
   const mk=(id,txt)=>{const b=document.createElement('button');b.id=id;b.className='sec';b.type='button';b.textContent=txt;return b};   // jak „Adres domu” obok – bez ikony
   const bOut=mk('bkOut','Zapisz kopię danych (plik)'),bIn=mk('bkIn','Wczytaj kopię danych'),inp=document.createElement('input');
   inp.type='file';inp.accept='application/json,.json';inp.id='bkFile';inp.hidden=true;inp.setAttribute('aria-hidden','true');inp.tabIndex=-1;
