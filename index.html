@@ -2657,6 +2657,26 @@ body.gpslost #speed{opacity:.5}
 #hud.nogps #hudSpd,#hud.nogps #hudU{opacity:.4}
 #hud.nogps #hudTrip{opacity:.95}
 /* ===== END Wersja 583 ===== */
+/* ===== Wersja 587: „Sprawdź telefon przed jazdą” ===== */
+#histbox .chkS{margin:2px 0 6px;padding:9px 12px;border-radius:12px;font-weight:700;background:#e6f4ea;color:#14572b}
+#histbox .chkS.warn{background:#fff3d4;color:#6b4300}
+body.night #histbox .chkS{background:#173524;color:#9be0b0}
+body.night #histbox .chkS.warn{background:#3b2d10;color:#ffd98a}
+#histbox .it.chk{display:flex;align-items:flex-start;gap:12px}
+#histbox .chk>i{flex:none;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin-top:1px}
+#histbox .chk>i svg{width:17px;height:17px;margin:0;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;vertical-align:0}
+#histbox .chk.ok>i{background:#e6f4ea;color:#1e8e3e}
+#histbox .chk.warn>i{background:#fff3d4;color:#b26a00}
+#histbox .chk.bad>i{background:#fde7e5;color:#c5221f}
+#histbox .chk.info>i{background:var(--u-surf2,#eef1f5);color:var(--u-ink2,#586372)}
+body.night #histbox .chk.ok>i{background:#173524;color:#81c995}
+body.night #histbox .chk.warn>i{background:#3b2d10;color:#f5a524}
+body.night #histbox .chk.bad>i{background:#4a1f1d;color:#f28b82}
+#histbox .chk>div{flex:1;min-width:0}
+#histbox .chk small{display:block;margin-top:2px;line-height:1.35}
+#histbox .chk .chkA{display:inline-block;width:auto;margin:8px 0 2px;padding:7px 14px;border-radius:999px;font-size:.86rem;font-weight:700}
+#histbox#histbox>button.chkX{display:block;width:100%;margin-right:0}   /* przyklejony na dole na całą szerokość – lista przewija się pod nim */
+/* ===== END Wersja 587 ===== */
 /* ===== Wersja 390 ===== */
 #achOpen{max-width:620px;margin-left:auto;margin-right:auto}
 @media (min-width:700px){#srchBox{right:auto;width:min(640px,100%);border-radius:0 0 28px 0}}
@@ -2780,6 +2800,7 @@ body.gpslost #speed{opacity:.5}
   <button id="share" class="sec">Udostępnij przyjazd</button>
   <button id="sharePos" class="sec">Udostępnij moją pozycję</button>
   <button id="hudBtn" class="sec">Tryb HUD (odbicie na szybie)</button>
+  <button id="chkPhone" class="sec" type="button">Sprawdź telefon przed jazdą</button>
   <button id="icoReset" class="sec" type="button" style="width:100%">Przywróć domyślne ułożenie ikon (przenosisz je, przytrzymując)</button>
   <select id="uiSize" class="sec"><option value="0">Rozmiar interfejsu: normalny</option><option value="1">Rozmiar interfejsu: większy</option><option value="2">Rozmiar interfejsu: największy</option></select>
   <button id="parkSave" class="sec">Zapamiętaj miejsce parkowania</button>
@@ -2903,7 +2924,7 @@ body.gpslost #speed{opacity:.5}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 586</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 587</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -6863,6 +6884,91 @@ $('xstat').onclick=()=>{
   }
   const c=document.createElement('button');c.textContent='Zamknij';c.onclick=()=>b.style.display='none';b.appendChild(c);b.style.display='block';
 };
+// ================= Wersja 587: „Sprawdź telefon przed jazdą” – czy telefon jest gotowy do jazdy z ostrzeżeniami =================
+function chkItems(perm){
+  const L=[],A=(k,ic,st,t,d,a)=>L.push({k,ic,st,t,d,a:a||null}),now=Date.now();
+  // 1) lokalizacja
+  try{
+    const how=['Jak włączyć?',()=>dlg({ic:'warn',title:'Jak włączyć lokalizację',text:gpsErrText({code:1}),left:true,ok:'OK',no:false})];
+    if(!navigator.geolocation)A('gps','gpsoff','bad','Lokalizacja (GPS)','Ta przeglądarka nie podaje pozycji – ostrzeżenia nie zadziałają. Otwórz aplikację w Chrome albo Safari.');
+    else if(perm==='denied')A('gps','gpsoff','bad','Lokalizacja (GPS)','Brak zgody na lokalizację – bez niej aplikacja nie ostrzeże o przejazdach i pociągach.',how);
+    else if(gpsOk&&gpsAt){const age=(now-gpsAt)/1000,acc=Math.round(gpsOk.acc||0);
+      if(age>15)A('gps','gps','warn','Lokalizacja (GPS)','Brak nowego odczytu od '+(age<90?Math.round(age)+' s':Math.round(age/60)+' min')+' – telefon nie podaje pozycji (budynek, tunel?).',watchId!=null?['Uruchom GPS od nowa',()=>gpsRewatch()]:null);
+      else if(acc>30)A('gps','gps','warn','Lokalizacja (GPS)','Działa, ale niedokładnie (±'+Math.round(acc/5)*5+' m) – pod gołym niebem będzie lepiej.');
+      else A('gps','gps','ok','Lokalizacja (GPS)','Działa – dokładność ±'+Math.max(1,acc)+' m.')}
+    else if(watchId==null)A('gps','gps','warn','Lokalizacja (GPS)','Nie jest uruchomiona.',['Uruchom GPS',()=>startGps(false)]);
+    else A('gps','gps','info','Lokalizacja (GPS)','Szukam sygnału… W budynku może to potrwać dłużej.');
+  }catch(e){}
+  // 2) ekran
+  try{
+    if('wakeLock' in navigator)A('scr','phone','ok','Ekran','Nie zgaśnie w czasie jazdy – aplikacja utrzymuje go włączonym.');
+    else A('scr','phone','warn','Ekran','Ta przeglądarka nie utrzyma włączonego ekranu, a po wygaszeniu ostrzeżenia nie dotrą. '+(isIOS()?'Na czas jazdy ustaw: Ustawienia → Ekran i jasność → Blokada automatyczna → Nigdy.':'Na czas jazdy ustaw dłuższy czas wygaszania ekranu (Wyświetlacz → Wygaszanie ekranu).'));
+  }catch(e){}
+  // 3) rozkład jazdy i 4) opóźnienia
+  try{
+    if(demo){}
+    else if(gKey||feedUrl)A('tt','train','ok','Dane o pociągach','Z ustawionego źródła.');
+    else if(gtfs){A('tt','train',ttStale?'warn':'ok','Rozkład jazdy',ttStale?'Starszy rozkład z pamięci telefonu – aplikacja próbuje pobrać nowszy.':'Wczytany – aplikacja ostrzega o pociągach pasażerskich.');
+      const age=liveTs?(nowT()*1000-liveTs)/60000:null;
+      if(liveN&&age!=null&&age>=-2&&age<=8)A('live','clock','ok','Opóźnienia pociągów','Działają – dane sprzed '+fmtAge(Math.max(1,age))+'.');
+      else if(liveLoading())A('live','clock','info','Opóźnienia pociągów','Wczytują się…');
+      else A('live','clock','warn','Opóźnienia pociągów',liveN&&age!=null&&age>8?'Dane sprzed '+fmtAge(age)+' – godziny pociągów mogą się różnić.':'Brak danych – pociągi według rozkładu, godziny mogą się różnić.',['Spróbuj ponownie',()=>liveRetry()])}
+    else if(ttBusy){const pm=/(\d+)%/.exec(($('gstat')||{}).textContent||'');A('tt','train','info','Rozkład jazdy','Wczytuje się'+(pm?' ('+pm[1]+'%)':'')+' – ostrzeżenia o pociągach za chwilę.')}
+    else A('tt','train','bad','Rozkład jazdy','Niedostępny – aplikacja nie ostrzeże o pociągach. Pobiera się sam, gdy telefon ma internet.',['Spróbuj ponownie',()=>{if(!gtfs&&!gKey&&!ttBusy&&!demo)loadTimetable(false)}]);
+  }catch(e){}
+  // 5) internet
+  try{if(netOff())A('net','signal','bad','Internet','Brak połączenia – działa tylko to, co jest zapisane w telefonie (bez opóźnień pociągów i korków).');else A('net','signal','ok','Internet','Jest połączenie.')}catch(e){}
+  // 6) przejazdy w okolicy
+  try{
+    const p=last;
+    if(!p)A('xs','cross','info','Przejazdy kolejowe','Pojawią się po ustaleniu pozycji.');
+    else if(xReady(p)){let n=0;for(const c of xAll.values())if(c&&isFinite(c.lat)&&dist(p.lat,p.lon,c.lat,c.lon)<=5000)n++;
+      A('xs','cross','ok','Przejazdy kolejowe','Wczytane – '+(n?plN(n,'przejazd','przejazdy','przejazdów')+' w promieniu 5 km.':'w promieniu 5 km nie ma przejazdów.'))}
+    else if(xErr&&now-xErr<180000)A('xs','cross','warn','Przejazdy kolejowe','Nie udało się pobrać – aplikacja ponawia próby.');
+    else A('xs','cross','info','Przejazdy kolejowe','Wczytują się…');
+  }catch(e){}
+  // 7) zapisywanie ustawień
+  try{if(window.lsBlocked)A('ls','lock','warn','Zapisywanie ustawień','Przeglądarka nie pozwala zapisywać danych – ustawienia i miejsca znikną po zamknięciu. Zezwól na pliki cookie w ustawieniach przeglądarki.');else A('ls','lock','ok','Zapisywanie ustawień','Działa.')}catch(e){}
+  // 8) alarm i komunikaty
+  try{const al=$('alarmOn').checked,so=sndMode()!=='off';
+    if(!al)A('al','bell','warn','Alarm o pociągu','Alarm pełnoekranowy jest wyłączony – zostaje tylko komunikat.',['Włącz alarm',()=>{$('alarmOn').checked=true;LSput('alarmOn',true)}]);
+    else if(!so)A('al','bell','warn','Alarm o pociągu','Alarm pełnoekranowy włączony, ale komunikaty są wyciszone (włączysz je, dotykając prędkościomierza).');
+    else A('al','bell','ok','Alarm o pociągu','Alarm pełnoekranowy i komunikaty są włączone.');
+  }catch(e){}
+  // 9) bateria
+  try{const B=batSt&&batSt.b;if(B&&isFinite(B.level)){const lv=Math.round(B.level*100);
+    if(!B.charging&&lv<20)A('bat','bat','warn','Bateria',lv+'% – na dłuższą jazdę podłącz ładowarkę (włączył się tryb oszczędny).');
+    else A('bat','bat','ok','Bateria',lv+'%'+(B.charging?' – ładuje się.':'.'))}}catch(e){}
+  // 10) aplikacja na ekranie głównym
+  try{const sa=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+    if(sa)A('pwa','home','ok','Ekran główny','Aplikacja uruchomiona z ikony na ekranie głównym.');
+    else A('pwa','home','info','Ekran główny','Dodaj aplikację do ekranu głównego – pełny ekran i szybszy start.',$('pwaInst')?['Jak dodać?',()=>$('pwaInst').click()]:null);
+  }catch(e){}
+  return L;
+}
+async function chkPhone(){
+  try{closeSettings()}catch(e){}try{$('menu').classList.remove('open')}catch(e){}
+  const b=$('histbox');let perm='',sig='';
+  const ask=async()=>{try{if(navigator.permissions&&navigator.permissions.query)perm=(await navigator.permissions.query({name:'geolocation'})).state}catch(e){}};
+  const draw=()=>{
+    const L=chkItems(perm),k=L.map(x=>x.k+x.st+x.d).join('|');if(k===sig&&b.querySelector('.chkS'))return;sig=k;
+    const st=b.scrollTop,n=L.filter(x=>x.st==='warn'||x.st==='bad').length;
+    b.innerHTML='<h3>Sprawdź telefon przed jazdą</h3>';
+    const s=document.createElement('p');s.className='chkS'+(n?' warn':'');s.textContent=n?'Do sprawdzenia: '+n+' z '+L.length+'. Szczegóły poniżej.':'Wszystko gotowe do jazdy.';b.appendChild(s);
+    for(const x of L){const d=document.createElement('div');d.className='it chk '+x.st;d.dataset.k=x.k;
+      d.innerHTML='<i>'+icoSvg(x.st==='ok'?'check':x.st==='info'?'info':'warn')+'</i><div><b></b><small></small></div>';
+      d.querySelector('b').textContent=x.t;d.querySelector('small').textContent=x.d;
+      if(x.a){const a=document.createElement('button');a.type='button';a.className='sec chkA';a.textContent=x.a[0];a.onclick=()=>{try{x.a[1]()}catch(e){}setTimeout(()=>{sig='';draw()},600)};d.querySelector('div').appendChild(a)}
+      b.appendChild(d)}
+    const c=document.createElement('button');c.type='button';c.className='chkX';c.textContent='Zamknij';c.onclick=()=>{b.style.display='none'};b.appendChild(c);
+    b.scrollTop=st;
+  };
+  await ask();draw();b.style.display='block';b.scrollTop=0;
+  clearInterval(chkPhone.t);chkPhone.t=setInterval(async()=>{
+    if(b.style.display==='none'||!b.querySelector('.chkS')){clearInterval(chkPhone.t);return}   // zamknięte albo w arkuszu jest już coś innego
+    if(document.hidden)return;await ask();draw()},2000);
+}
+$('chkPhone').onclick=()=>{chkPhone()};
 // ---- alarm pełnoekranowy ----
 const alarm={last:0,dis:null,id:null};
 $('alarmOn').checked=LSget('alarmOn',true);$('alarmOn').onchange=()=>LSput('alarmOn',$('alarmOn').checked);
@@ -6890,7 +6996,7 @@ var setCat;   // przełącza kategorię ustawień ('' = lista)
   mv('look',['night','mapmode','ortoCb','ortoHrSt','zoomSel','theme','uiSize','autonight','northUp','dimOn','dmCb','laneCb','crOn','leCb','sigDens','terrSel','det3Sel']);   /* 541: „Północ u góry” */
   {const cb=$('northUp');if(cb){cb.checked=northUp;cb.onchange=()=>setNorthUp(cb.checked)}const c=$('compass');if(c){c.classList.toggle('nu',northUp);c.setAttribute('aria-pressed',northUp?'true':'false');c.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();c.onclick()}})}}
   G('snd').prepend($('voice').closest('label'));
-  mv('drive',['start']);
+  mv('drive',['start','chkPhone']);   /* Wersja 587 */
   mv('snd',['sndmode','vsel','vtest','atest','vhelp','vmode','vbose','sndsel','volTrain','volNav','volRoad','vcTrain','vcNav','vcRoad','xSumOn','sigsnd','alarmOn']);   // 450: xSumOn
   document.querySelectorAll('#cfg small').forEach(x=>{if(/^Samochód \(widok/.test(x.textContent))x.remove()});
   mv('car',['cars','carCols']);
@@ -6909,7 +7015,7 @@ var setCat;   // przełącza kategorię ustawień ('' = lista)
     ['legend','map','Znaki na mapie','Legenda: przejazdy, pociągi, fotoradary, znaki, korki, zgłoszenia',/^Znaki na mapie/,''],   /* Wersja 558 */
     ['snd','volume','Głos i dźwięk','Głos, głośności, zakres komunikatów, sygnały',/^Głos/,''],
     ['car','car','Samochód','Model, lakier, tablica, ślad, wygląd pociągów',/^Samochód/,''],
-    ['drive','bolt','Jazda i bateria','Tryb HUD, oszczędzanie baterii',/^Jazda/,''],
+    ['drive','bolt','Jazda i bateria','Sprawdzenie telefonu, tryb HUD, oszczędzanie baterii',/^Jazda/,''],
     ['comm','people','Społeczność','Zgłoszenia kierowców, znajomi na mapie',/^(Zgłoszenia|Znajomi)/,'db'],
     ['data','chart','Historia i dane','Historia, przejazdy, parking, mapa i trasa offline',/^Historia/,''],
     ['about','info','O aplikacji','Dokładność danych, błąd mapy, zgłoszone problemy w aplikacji',/^O aplikacji/,''],
