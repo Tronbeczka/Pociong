@@ -1500,3 +1500,34 @@ Regresja na 573 (t_v231–t_v573 i t_core, t_hold, t_junc, t_v210, t_plates, t_g
 północy (00:24): „godzina, która już minęła” (00:13) to przyjazd jutro o 00:13, a wyjazd wypada jeszcze dziś o 23:47 – aplikacja słusznie
 mówi „Wyjedź o 23:47…”, test oczekiwał „Wyjedź jutro o …”. Poprawka testu (oba warianty, wyjazd dziś musi być w przyszłości i do 3 h przed
 przyjazdem); po poprawce t_v478 9/9. axe (x281, x433, x470, x476, x562; dzień i noc) – bez naruszeń; soak (x266) – 0 błędów.
+
+## Wersje 574–581 – niepoprawne dane z serwerów, utrata sygnału GPS, przeglądarka bez zapisu
+
+- 574 `jz/patch574.py`, `pwt/t_v574.py`: serwer zwraca niepoprawne dane (np. stronę HTML z kodem 200 zamiast JSON/zip) – wyszukiwarka
+  i planer: „serwer zwrócił niepoprawne dane – spróbuj za chwilę” zamiast surowego „Unexpected token '<' … is not valid JSON” (netErr
+  rozpoznaje błędy JSON z Chrome, Safari i Firefoksa); rozkład jazdy: „niedostępny – serwer rozkładu zwrócił uszkodzony plik…” zamiast
+  „niedostępny (invalid zip data)” i ponowne próby jak przy braku sieci (dotąd uszkodzony plik nie był pobierany ponownie sam); przy
+  odświeżaniu zostaje poprzedni rozkład. Zwykłe błędy sieci i kody HTTP – bez zmian
+- 575 `jz/patch575.py`, `pwt/t_v575.py`: utrata sygnału GPS w czasie jazdy po trasie – po 15 s bez odczytu żółty napis u góry „brak
+  sygnału GPS – pozycja szacowana” (w czasie szacowania pozycji, wersja 105), potem „brak sygnału GPS od 40 s / 2 min”; po dotknięciu –
+  wyjaśnienie. Tylko gdy auto jechało (≥ 3 m/s – na postoju telefon może nie podawać odczytów), przy widocznej aplikacji (15 s na odczyt
+  po powrocie), nie w podglądzie trasy; w testach tylko z `window.__gpsLostTest` (testy podają pozycję ręcznie, z przerwami)
+- 576 `jz/patch576.py`, `pwt/t_v576.py`: przeglądarka nie pozwala zapisywać danych (dostęp do localStorage rzuca wyjątek – np. Safari
+  z zablokowanymi plikami cookie) – w oknie „Zanim ruszysz” (pojawia się wtedy przy każdym uruchomieniu) żółte wyjaśnienie, dlaczego
+  ustawienia znikną, i co zmienić; test na zablokowanym localStorage (dzień, noc) i na zwykłym (bez wyjaśnienia)
+- 577 `jz/patch577.py`, `pwt/t_v577.py`: napis u góry bez powtórzenia – „brak danych o ruchu” bez „· brak danych o korkach” (jedna
+  przyczyna: serwer ruchu nie odpowiada); sam napis o korkach – własne wyjaśnienie po dotknięciu; tryb właściciela bez zmian
+- 578 `jz/patch578.py`, `pwt/t_v578.py`: „Co nowego” (574–577)
+- 579 `jz/patch579.py`, `pwt/t_v579.py`: po powrocie do aplikacji – gdy przez 10 s nie przyjdzie odczyt GPS, śledzenie pozycji startuje
+  od nowa (clearWatch + watchPosition z tą samą obsługą błędów – `gpsErrCb` – i tymi samymi ustawieniami); wpis w dzienniku jazdy.
+  Test: podmienione document.hidden – bez odczytu po 10 s nowe śledzenie (i odczyt z niego), z odczytem w ciągu 10 s / ponownym
+  zniknięciem w tle / bez flagi `__gpsRewatchTest` – bez zmian
+- 580 `jz/patch580.py`, `pwt/t_v580.py`: przy utracie sygnału GPS (575) auto szare i lekko przezroczyste (klasa `gpslost`; wartości
+  dobrane na zrzutach – przy mocniejszej przezroczystości niebieska linia trasy prześwitywała i auto nadal wyglądało na niebieskie)
+- 581 `jz/patch581.py`, `pwt/t_v581.py`: „Co nowego” (579–580)
+Przegląd stanów brzegowych (bez zmian w aplikacji poza powyższymi): `pwt/probe_nols.py` – localStorage rzucający wyjątek, IndexedDB
+rzucające wyjątek, przepełniona pamięć – aplikacja startuje bez błędów; `pwt/probe_captive.py` – wszystkie serwery zwracają stronę HTML
+(200), 503 albo pusty JSON – stąd 574; `pwt/probe_slowcpu.py`, `pwt/probe_tl.py` – start przy spowolnionym procesorze (×4) i oś czasu
+zapytań: kilkusekundowy start w testach to czas zamiennika Overpass w Pythonie, nie aplikacji. `pwt/x459sweep.py`: zmienne DPR i ONLYDAY
+(zrzuty w wysokiej rozdzielczości, tylko dzień); przegląd 390 × 844 (DPR 2) i 844 × 390 – bez uwag.
+Regresja na 581 (t_v231–t_v581 i t_core, t_hold, t_junc, t_v210, t_plates, t_gest, t_v213): 3057/3057.

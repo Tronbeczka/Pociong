@@ -23,9 +23,9 @@ def sheet(files,name):
     S.save(name)
 async def main():
     async with async_playwright() as p:
-        for night in (False,True):
+        for night in ((False,True) if not os.environ.get("ONLYDAY") else (False,)):
             for w,hh in WS:
-                b,pg,logs=await launch(p,w=w,h=hh,dpr=1,lat=51.1079,lon=17.0385,app=APP,night=night,ls={'wxMap':'false','xhint':'true','xoff84':'1','hint104':'1','hintSL':'1'})
+                b,pg,logs=await launch(p,w=w,h=hh,dpr=int(os.environ.get('DPR','1')),lat=51.1079,lon=17.0385,app=APP,night=night,ls={'wxMap':'false','xhint':'true','xoff84':'1','hint104':'1','hintSL':'1'})
                 k=f'{TAG}_{w}x{hh}_{"n" if night else "d"}';n=[0];files=[]
                 async def shot(nm,wait=500):
                     await pg.wait_for_timeout(wait);n[0]+=1;f=f'{OUT}/{k}_{n[0]:02d}_{nm}.png';await pg.screenshot(path=f);files.append(f)
