@@ -2928,7 +2928,7 @@ body.night #histbox .chk.bad>i{background:#4a1f1d;color:#f28b82}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 594</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 595</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -6960,6 +6960,9 @@ function chkItems(perm){
     else if(iosOld())A('pwa','home','info','Ekran główny','Na tym iPhonie (system starszy niż iOS 18.4) lepiej zostać w Safari – w aplikacji z ekranu głównego ekran może gasnąć w czasie jazdy.');   /* Wersja 594 */
     else A('pwa','home','info','Ekran główny','Dodaj aplikację do ekranu głównego – pełny ekran i szybszy start.',$('pwaInst')?['Jak dodać?',()=>$('pwaInst').click()]:null);
   }catch(e){}
+  // 11) wersja aplikacji (Wersja 595)
+  try{if(verNew&&verNew>APPV)A('ver','down','warn','Wersja aplikacji','Jest nowsza wersja ('+verNew+', masz '+APPV+') – odśwież, żeby mieć najnowsze poprawki. Ustawienia i zapisane dane zostaną.',['Odśwież',()=>{try{localStorage.setItem('verAsk',JSON.stringify({v:verNew,at:Date.now()}))}catch(e){}location.reload()}]);
+    else A('ver','check','ok','Wersja aplikacji','Wersja '+APPV+(window.verOkAt?' – aktualna.':'.'))}catch(e){}
   return L;
 }
 async function chkPhone(){
@@ -17317,7 +17320,7 @@ let verAt=0,verNew=0,verSkip=0,verAsking=false;
 async function verCheck(force){
   const now=Date.now();if(!force&&now-verAt<30*60e3)return;verAt=now;
   if(navigator.onLine===false||!/^https?:$/.test(location.protocol))return;
-  try{const r=await fetch('wersja.json?t='+now,{cache:'no-store'});if(!r.ok)return;const j=await r.json(),v=Math.floor(+j.v||0);if(v>APPV)verNew=v}catch(e){return}
+  try{const r=await fetch('wersja.json?t='+now,{cache:'no-store'});if(!r.ok)return;const j=await r.json(),v=Math.floor(+j.v||0);if(v>APPV)verNew=v;window.verOkAt=Date.now()}catch(e){return}
   verAsk();
 }
 async function verAsk(){
