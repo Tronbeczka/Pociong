@@ -2677,6 +2677,9 @@ body.night #histbox .chk.bad>i{background:#4a1f1d;color:#f28b82}
 #histbox .chk .chkA{display:inline-block;width:auto;margin:8px 0 2px;padding:7px 14px;border-radius:999px;font-size:.86rem;font-weight:700}
 #histbox#histbox>button.chkX{display:block;width:100%;margin-right:0}   /* przyklejony na dole na całą szerokość – lista przewija się pod nim */
 /* ===== END Wersja 587 ===== */
+/* ===== Wersja 588: przycisk „Sprawdź telefon przed jazdą” w wyjaśnieniu ostrzeżenia ===== */
+#dlgP .chkLink{display:block;width:100%;margin:14px 0 12px;padding:11px 14px;border-radius:14px;font-weight:700;text-align:center;white-space:normal}
+/* ===== END Wersja 588 ===== */
 /* ===== Wersja 390 ===== */
 #achOpen{max-width:620px;margin-left:auto;margin-right:auto}
 @media (min-width:700px){#srchBox{right:auto;width:min(640px,100%);border-radius:0 0 28px 0}}
@@ -2924,7 +2927,7 @@ body.night #histbox .chk.bad>i{background:#4a1f1d;color:#f28b82}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 587</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 588</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -9658,7 +9661,12 @@ async function infoExplain(){
   if(!L.length)L.push(tx.charAt(0).toUpperCase()+tx.slice(1)+'.');
   L.push('Na przejeździe zawsze patrz na znaki, sygnalizację i rogatki.');
   let det='';try{det=liveWhy()}catch(er){}   // dawne okienko „Stan danych na żywo” – teraz jako szczegóły pod wyjaśnieniem
-  if(await dlg({ic:'warn',title:'Co oznacza to ostrzeżenie?',text:L.join('\n\n')+(det?'\n\nSzczegóły:\n'+det:''),left:true,ok:'Spróbuj ponownie',no:'Zamknij'})){
+  const main=L.join('\n\n'),pr=dlg({ic:'warn',title:'Co oznacza to ostrzeżenie?',text:main+(det?'\n\nSzczegóły:\n'+det:''),left:true,ok:'Spróbuj ponownie',no:'Zamknij'});
+  try{const P=$('dlgP'),bt=document.createElement('button');   /* Wersja 588: przycisk do listy „Sprawdź telefon przed jazdą” – między wyjaśnieniem a szczegółami */
+    if(P&&P.textContent.startsWith(main)){bt.type='button';bt.className='sec chkLink';bt.textContent='Sprawdź telefon przed jazdą';
+      bt.onclick=()=>{$('dlgNo').click();setTimeout(()=>{try{chkPhone()}catch(e){}},60)};
+      P.replaceChildren(document.createTextNode(main),bt,document.createTextNode(det?'Szczegóły:\n'+det:''))}}catch(e){}
+  if(await pr){
     liveRetry();if(!gtfs&&!gKey&&!ttBusy&&!demo)loadTimetable(false);
     if(/sygnał(u)? GPS/.test(tx))try{gpsRewatch()}catch(e){}}   /* Wersja 585: napis o GPS – śledzenie pozycji od nowa */
 }
