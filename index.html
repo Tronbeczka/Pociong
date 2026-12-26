@@ -2890,7 +2890,7 @@ body.night #compass#compass.nu{box-shadow:0 0 0 2.5px #8ab4f8,0 3px 12px rgba(0,
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 571</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 572</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -9478,7 +9478,7 @@ function infoText(p){
   let dq='',soft=false;   // soft: sama informacja (opóźnienia się wczytują), a nie ostrzeżenie
   const off=netOff();
   if(!demo){
-    if(!gtfs&&!gKey&&!feedUrl)dq='brak danych o pociągach – aplikacja nie ostrzeże';
+    if(!gtfs&&!gKey&&!feedUrl){if(ttBusy){const pm=/(\d+)%/.exec(($('gstat')||{}).textContent||'');dq='wczytuję rozkład jazdy'+(pm?' ('+pm[1]+'%)':'')+' – ostrzeżenia o pociągach za chwilę'}else dq='brak danych o pociągach – aplikacja nie ostrzeże'}   /* Wersja 572: w trakcie wczytywania – co się dzieje */
     else if(gtfs&&!gKey&&!feedUrl){
       const age=liveTs?(nowT()*1000-liveTs)/60000:null;
       const sn=ttStaleNote();
@@ -9510,6 +9510,7 @@ async function infoExplain(){
   if(!e.classList.contains('warn')){if(await dlg({title:'Stan danych na żywo',text:liveWhy(),left:true,ok:'Spróbuj ponownie',no:'Zamknij',ic:'info'}))liveRetry();return}   // zwykła informacja – jak dotąd
   const tx=e.textContent,L=[];
   if(/(^| · )brak internetu( · |$)/.test(tx))L.push('Telefon nie ma teraz połączenia z internetem. Mapa pokazuje tylko to, co jest w pamięci telefonu (na przykład trasę pobraną do jazdy bez internetu), a dane o pociągach, przejazdach i korkach się nie odświeżają. Gdy połączenie wróci, aplikacja sama wczyta wszystko od nowa.');   /* Wersja 556: jak na napisie – najpierw brak internetu */
+  if(/wczytuję rozkład jazdy/.test(tx))L.push('Aplikacja pobiera i przygotowuje rozkład jazdy pociągów (raz dziennie). Do tego czasu nie ostrzega przed pociągami – znaki przejazdów i ostrzeżenia o samych przejazdach już działają.');   /* Wersja 572 */
   if(/brak danych o pociągach/.test(tx)){const st=(($('ttstat')||{}).textContent||'').replace(/^Rozkład jazdy: /,'');
     L.push('Rozkład jazdy pociągów nie jest jeszcze wczytany, więc aplikacja nie ostrzeże przed pociągiem na przejeździe.','Rozkład wczytuje się sam, gdy telefon ma internet, i aplikacja ponawia próby.'+(st?' Teraz: '+st+(/[.…]$/.test(st)?'':'.'):''))}
   if(/rozkład jazdy sprzed/.test(tx))L.push('Aplikacja korzysta ze starszego rozkładu z pamięci telefonu, bo nowszego nie udało się pobrać. Pociągi mogą jeździć inaczej – aplikacja ponawia pobieranie.');
