@@ -2898,7 +2898,7 @@ body.gpslost #carTopW{opacity:.8;filter:grayscale(1)}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 581</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 582</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -5082,6 +5082,7 @@ function ttErrTxt(m){
   if(c===401||c===403)return 'TomTom nie przyjął klucza';
   if(c===429)return 'wyczerpany dzienny limit TomTom';
   if(c>=500)return 'serwer TomTom nie odpowiada';
+  if(/JSON|Unrecognized token/i.test(m))return 'serwer TomTom zwrócił niepoprawne dane';   /* Wersja 582 */
   if(/Failed to fetch|NetworkError|Load failed|network|fetch|timeout|abort/i.test(m))return 'brak połączenia z TomTom';
   return m||'brak odpowiedzi TomTom';
 }
