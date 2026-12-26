@@ -2898,7 +2898,7 @@ body.gpslost #carTopW{opacity:.8;filter:grayscale(1)}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 580</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 581</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -17196,6 +17196,8 @@ setInterval(()=>verCheck(false),3*3600e3);
 setInterval(verAsk,60e3);   // po zakończeniu nawigacji
 // ---- Wersja 280: „Co nowego” ----
 const NEWS=[   // [wersja, nowość] – na liście najnowsze pierwsze, najwyżej 7
+ [580,'Przy utracie sygnału GPS auto na mapie robi się szare – od razu widać, że jego pozycja jest szacowana'],
+ [579,'Gdy po powrocie do aplikacji GPS milczy przez 10 s, śledzenie pozycji uruchamia się od nowa – auto nie zostaje w miejscu'],
  [577,'Krótszy napis u góry, gdy brakuje danych o ruchu (bez powtórzenia o korkach), i wyjaśnienie napisu o nieaktualnych korkach'],
  [576,'Gdy przeglądarka nie pozwala zapisywać danych (np. blokuje pliki cookie), okno „Zanim ruszysz” wyjaśnia, dlaczego ustawienia się nie zapamiętują i co zmienić'],
  [575,'Utrata sygnału GPS w czasie jazdy (np. w tunelu) widoczna u góry ekranu: „brak sygnału GPS – pozycja szacowana”, a potem jak długo trwa przerwa'],
