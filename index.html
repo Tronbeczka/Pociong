@@ -2903,7 +2903,7 @@ body.gpslost #speed{opacity:.5}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 584</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 585</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -9532,8 +9532,8 @@ async function infoExplain(){
   const e=$('info');if(e.style.display==='none')return;
   if(!e.classList.contains('warn')){if(await dlg({title:'Stan danych na żywo',text:liveWhy(),left:true,ok:'Spróbuj ponownie',no:'Zamknij',ic:'info'}))liveRetry();return}   // zwykła informacja – jak dotąd
   const tx=e.textContent,L=[];
-  if(/słaby sygnał GPS/.test(tx))L.push('Telefon podaje pozycję, ale bardzo niedokładną – na przykład między wysokimi budynkami albo pod wiaduktem. Aplikacja na razie jej nie używa, żeby auto nie przeskakiwało po mapie, i szacuje pozycję na trasie z ostatniej prędkości. W tym czasie ostrzeżenia mogą się spóźniać.');   /* Wersja 584 */
-  if(/sygnału GPS/.test(tx))L.push('Telefon od kilkunastu sekund nie podaje pozycji z GPS – na przykład w tunelu, pod wiaduktem, na parkingu podziemnym albo gdy lokalizacja została wyłączona. Przez ok. półtorej minuty aplikacja szacuje pozycję na trasie z ostatniej prędkości, a potem czeka na sygnał. W tym czasie ostrzeżenia mogą się spóźniać albo nie pojawić.');   /* Wersja 575 */
+  if(/słaby sygnał GPS/.test(tx))L.push('Telefon podaje pozycję, ale bardzo niedokładną – na przykład między wysokimi budynkami albo pod wiaduktem. Aplikacja na razie jej nie używa, żeby auto nie przeskakiwało po mapie, i szacuje pozycję na trasie z ostatniej prędkości. W tym czasie ostrzeżenia mogą się spóźniać. „Spróbuj ponownie” uruchamia śledzenie pozycji od nowa.');   /* Wersja 584; 585: ostatnie zdanie */
+  if(/sygnału GPS/.test(tx))L.push('Telefon od kilkunastu sekund nie podaje pozycji z GPS – na przykład w tunelu, pod wiaduktem, na parkingu podziemnym albo gdy lokalizacja została wyłączona. Przez ok. półtorej minuty aplikacja szacuje pozycję na trasie z ostatniej prędkości, a potem czeka na sygnał. W tym czasie ostrzeżenia mogą się spóźniać albo nie pojawić. „Spróbuj ponownie” uruchamia śledzenie pozycji od nowa.');   /* Wersja 575; 585: ostatnie zdanie */
   if(/(^| · )brak internetu( · |$)/.test(tx))L.push('Telefon nie ma teraz połączenia z internetem. Mapa pokazuje tylko to, co jest w pamięci telefonu (na przykład trasę pobraną do jazdy bez internetu), a dane o pociągach, przejazdach i korkach się nie odświeżają. Gdy połączenie wróci, aplikacja sama wczyta wszystko od nowa.');   /* Wersja 556: jak na napisie – najpierw brak internetu */
   if(/wczytuję rozkład jazdy/.test(tx))L.push('Aplikacja pobiera i przygotowuje rozkład jazdy pociągów (raz dziennie). Do tego czasu nie ostrzega przed pociągami – znaki przejazdów i ostrzeżenia o samych przejazdach już działają.');   /* Wersja 572 */
   if(/brak danych o pociągach/.test(tx)){const st=(($('ttstat')||{}).textContent||'').replace(/^Rozkład jazdy: /,'');
@@ -9553,7 +9553,8 @@ async function infoExplain(){
   L.push('Na przejeździe zawsze patrz na znaki, sygnalizację i rogatki.');
   let det='';try{det=liveWhy()}catch(er){}   // dawne okienko „Stan danych na żywo” – teraz jako szczegóły pod wyjaśnieniem
   if(await dlg({ic:'warn',title:'Co oznacza to ostrzeżenie?',text:L.join('\n\n')+(det?'\n\nSzczegóły:\n'+det:''),left:true,ok:'Spróbuj ponownie',no:'Zamknij'})){
-    liveRetry();if(!gtfs&&!gKey&&!ttBusy&&!demo)loadTimetable(false)}
+    liveRetry();if(!gtfs&&!gKey&&!ttBusy&&!demo)loadTimetable(false);
+    if(/sygnał(u)? GPS/.test(tx))try{gpsRewatch()}catch(e){}}   /* Wersja 585: napis o GPS – śledzenie pozycji od nowa */
 }
 $('info').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&$('info').getAttribute('role')==='button'){e.preventDefault();infoExplain()}});
 setInterval(()=>{if(!document.hidden)infoRefresh()},2000);
