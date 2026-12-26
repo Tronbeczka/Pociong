@@ -2644,6 +2644,10 @@ body.night #compass#compass.nu{box-shadow:0 0 0 2.5px #8ab4f8,0 3px 12px rgba(0,
 :is(body,body.night) #pick #chips.hsL,:is(body,body.night) #pickcars.hsL{-webkit-mask-image:linear-gradient(90deg,transparent,#000 40px);mask-image:linear-gradient(90deg,transparent,#000 40px)}
 :is(body,body.night) #pick #chips.hsL.hsR,:is(body,body.night) #pickcars.hsL.hsR{-webkit-mask-image:linear-gradient(90deg,transparent,#000 40px,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(90deg,transparent,#000 40px,#000 calc(100% - 40px),transparent)}
 /* ===== END Wersja 559 ===== */
+/* ===== Wersja 576: „Zanim ruszysz” – przeglądarka nie zapisuje danych ===== */
+#intro .iloc.ils{background:#fff3d4;color:#6b4300}
+body.night #intro .iloc.ils{background:#3b2d10;color:#ffd98a}
+/* ===== END Wersja 576 ===== */
 /* ===== Wersja 390 ===== */
 #achOpen{max-width:620px;margin-left:auto;margin-right:auto}
 @media (min-width:700px){#srchBox{right:auto;width:min(640px,100%);border-radius:0 0 28px 0}}
@@ -2682,7 +2686,7 @@ body.night #compass#compass.nu{box-shadow:0 0 0 2.5px #8ab4f8,0 3px 12px rgba(0,
 <li data-ic="phone"><div><b>Trzymaj ekran włączony.</b> Gdy telefon się wygasi, przeglądarka wstrzyma GPS i ostrzeżenia nie dojdą.</div></li>
 <li data-ic="car"><div><b>Nie obsługuj telefonu w czasie jazdy.</b> Ustaw trasę przed ruszeniem albo użyj poleceń głosowych.</div></li>
 <li data-ic="map"><div>Ograniczenia prędkości i pasy pochodzą z OpenStreetMap i mogą być nieaktualne lub niepełne. Wysokości budynków, rzeźba terenu i ostrzeżenia o stromych zjazdach są przybliżone.</div></li>
-</ul><div class="imore" aria-hidden="true">Przewiń, aby przeczytać wszystkie punkty ↓</div><p id="introLoc" class="iloc" hidden>Po dotknięciu „Rozumiem” przeglądarka zapyta o dostęp do lokalizacji. Zezwól – bez niego aplikacja nie ostrzeże o pociągach.</p><div class="ibtns"><button id="introDemo" type="button">Przykład ostrzeżenia</button><button id="introOk">Rozumiem</button></div></div></div>
+</ul><div class="imore" aria-hidden="true">Przewiń, aby przeczytać wszystkie punkty ↓</div><p id="introLs" class="iloc ils" hidden>Przeglądarka nie pozwala zapisywać danych (np. blokuje pliki cookie), więc ustawienia, miejsca i historia znikną po zamknięciu, a to okno pojawi się przy każdym uruchomieniu. Zezwól na pliki cookie w ustawieniach przeglądarki.</p><p id="introLoc" class="iloc" hidden>Po dotknięciu „Rozumiem” przeglądarka zapyta o dostęp do lokalizacji. Zezwól – bez niego aplikacja nie ostrzeże o pociągach.</p><div class="ibtns"><button id="introDemo" type="button">Przykład ostrzeżenia</button><button id="introOk">Rozumiem</button></div></div></div>
 <div id="fps" style="display:none"></div><div id="dim"></div><canvas id="jp" width="336" height="336" style="display:none"></canvas><div id="wait" style="display:none"></div><div id="alarm" role="alertdialog" aria-label="Nadjeżdża pociąg"><div class="alb t"></div><svg class="alx" viewBox="0 0 120 100" aria-hidden="true"><g stroke="#fff" stroke-width="15" stroke-linecap="butt"><path d="M22 14L98 86M98 14L22 86"/></g></svg><div class="lamps"><i></i><i></i></div><div class="al1">NADJEŻDŻA POCIĄG</div><div class="al2" id="alT">–</div><div class="al3" id="alD"></div><button id="alOk" type="button">Widzę</button><div class="alb b"></div></div>
 <div id="histbox" style="display:none"></div>
 <div id="achv" role="dialog" aria-label="Osiągnięcia"><div class="sHead"><button id="achBack" aria-label="Wróć" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Osiągnięcia</h2></div><div class="sBody"><div id="achRank"></div><div class="achStats" id="achStats"></div><div class="achTabs" id="achTabs"></div><div class="achList" id="achList"></div></div></div>
@@ -2890,7 +2894,7 @@ body.night #compass#compass.nu{box-shadow:0 0 0 2.5px #8ab4f8,0 3px 12px rgba(0,
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 575</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 576</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -8535,6 +8539,8 @@ try{
 {
   let seen=false;try{seen=localStorage.getItem('intro1')==='1'}catch(e){}
   const el=$('intro');
+  {let ok=false;try{const k='lsTest576';localStorage.setItem(k,'1');ok=localStorage.getItem(k)==='1';localStorage.removeItem(k)}catch(e){}   /* Wersja 576: czy przeglądarka pozwala zapisywać */
+   window.lsBlocked=!ok;if(!ok)$('introLs').hidden=false}
   $('introOk').onclick=()=>{el.style.display='none';try{localStorage.setItem('intro1','1')}catch(e){}
     if(window.gpsAfterIntro){window.gpsAfterIntro=false;try{$('introLoc').hidden=true}catch(e){}if(watchId==null&&!demo)startGps(true)}};   // Wersja 355
   $('about').onclick=()=>{$('menu').classList.remove('open');el.style.display='flex'};
