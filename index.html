@@ -2894,7 +2894,7 @@ body.night #intro .iloc.ils{background:#3b2d10;color:#ffd98a}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 576</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 577</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -9505,7 +9505,7 @@ function infoText(p){
   const vh=!demo&&window.speechSynthesis?vHint():'';   // Wersja 172: Safari zablokował mowę – wskazówka obok innych komunikatów, po dotknięciu ekranu znika
   $('info').classList.toggle('warn',(!!dq&&!soft)||!!vh||offP||!!gl);
   {const e=$('info'),w=e.classList.contains('warn');if(w!==(e.getAttribute('role')==='button')){if(w){e.setAttribute('role','button');e.tabIndex=0;e.title='Co oznacza to ostrzeżenie?'}else{e.removeAttribute('role');e.removeAttribute('tabindex');e.removeAttribute('title')}}}   // Wersja 305
-  const parts=[gl,offP?'brak internetu':'',dq,vh,src,vec&&vecErr&&!off?(OWNER?vecErr:'problem z wczytaniem mapy – ponawiam'):'',route&&ttKey&&bad(ttSt)?(OWNER?'ruch: '+ttSt:'brak danych o ruchu'):'',route&&ttKey&&!off?flNote():'',route&&wxTxt&&!/bez opadów/.test(wxTxt)?wxTxt.replace(/^na trasie /,''):''].filter(Boolean);
+  const parts=[gl,offP?'brak internetu':'',dq,vh,src,vec&&vecErr&&!off?(OWNER?vecErr:'problem z wczytaniem mapy – ponawiam'):'',route&&ttKey&&bad(ttSt)?(OWNER?'ruch: '+ttSt:'brak danych o ruchu'):'',route&&ttKey&&!off&&(OWNER||!bad(ttSt))?flNote():'',route&&wxTxt&&!/bez opadów/.test(wxTxt)?wxTxt.replace(/^na trasie /,''):''].filter(Boolean);
   const tx=parts.join(' · '),el=$('info'),dsp=parts.length?'':'none';
   if(el.textContent!==tx)el.textContent=tx;
   if(el.style.display!==dsp)el.style.display=dsp;
@@ -9533,6 +9533,7 @@ async function infoExplain(){
   if(/głos zablokowany/.test(tx))L.push('Przeglądarka zablokowała mowę. Dotknij dowolnego miejsca na ekranie – komunikaty głosowe znowu zadziałają.');
   if(/problem z wczytaniem mapy/.test(tx))L.push('Mapa nie wczytała się w całości – aplikacja ponawia próby.');
   if(/brak danych o ruchu/.test(tx))L.push('Dane o korkach są chwilowo niedostępne – trasa jest liczona bez nich.');
+  if(/(brak danych|dane) o korkach/.test(tx))L.push('Informacje o korkach na trasie przestały się odświeżać – kolory trasy i czas dojazdu mogą nie uwzględniać obecnego ruchu. Aplikacja ponawia próby.');   /* Wersja 577 */
   if(!L.length)L.push(tx.charAt(0).toUpperCase()+tx.slice(1)+'.');
   L.push('Na przejeździe zawsze patrz na znaki, sygnalizację i rogatki.');
   let det='';try{det=liveWhy()}catch(er){}   // dawne okienko „Stan danych na żywo” – teraz jako szczegóły pod wyjaśnieniem
