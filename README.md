@@ -1593,3 +1593,22 @@ Poprawka testu: t_v590 liczył wszystkie komunikaty (note) i okna (dlg) w czasie
 (zdjęcia lotnicze); teraz liczy tylko te o ekranie (tytuł „Ekran może się wygasić…”). Na 590 i 593 – 13/13, na 589 – 5/13.
 Regresja na 593: 3164/3166 – jedyne błędy to t_v590 (jw.); po poprawce 13/13. axe (x281, x433, x470, x476, x562, x589; dzień i noc) –
 bez naruszeń (kontrast „km/h” w HUD poprawiony w 592); soak (x266) – 0 błędów.
+
+## Wersje 594–597 – iPhone przed iOS 18.4 bez zachęty do ekranu głównego, wersja aplikacji w liście, przybliżona lokalizacja
+
+- 594 `jz/patch594.py`, `pwt/t_v594.py`: `iosOld()` – iPhone/iPad z „OS x_y” < 18.4 (wspólne z 590: `wlBroken()` = iosOld + standalone).
+  Dla iosOld: bez propozycji dodania do ekranu głównego przy trzecim uruchomieniu (pwaAskTry kończy próby), instrukcja „Dodaj do
+  ekranu głównego” z uwagą (ekran może gasnąć, iOS 18.4, Safari albo Blokada automatyczna → Nigdy), w liście „Ekran główny” – rada,
+  by zostać w Safari (bez „Jak dodać?”). Test: UA iOS 17.5 i 18.4 (Safari, runs=7)
+- 595 `jz/patch595.py`, `pwt/t_v595.py`: lista – wiersz „Wersja aplikacji”: „Wersja N.” / „Wersja N – aktualna.” (po udanym verCheck –
+  nowe `window.verOkAt`; samo verAt ustawia się też przy nieudanym zapytaniu) / „Jest nowsza wersja (M, masz N)…” + „Odśwież”
+  (zapis verAsk jak przy pytaniu o odświeżenie). t_v587: kolejność wierszy dopuszcza „wersję” na końcu
+- 596 `jz/patch596.py`, `pwt/t_v596.py`: same odczyty ≥ 1 km (np. wyłączona dokładna lokalizacja) przez 30 s – komunikat
+  „📍 Tylko przybliżona lokalizacja” (raz na uruchomienie, ±… z fmtKm, rada preciseHow(): iPhone – Witryny Safari → „Dokładna
+  lokalizacja”, inne – Lokalizacja → uprawnienia aplikacji → przeglądarka), wpis w dzienniku jazdy; dokładny odczyt zeruje odliczanie.
+  Lista: „Lokalizacja (GPS)” – przybliżona pozycja i ta sama rada (gdy najnowszy odczyt jest przybliżony: gpsRaw nowszy od gpsAt albo
+  przyjęty odczyt ≥ 1 km)
+- 597 `jz/patch597.py`, `pwt/t_v597.py`: „Co nowego” (594–596)
+Regresja na 597: 3193/3194 – jedyny błąd w t_v527 (polecenie głosowe „pokaż przejazdy” w jeździe odpowiedziało „Przejazdy na trasie jeszcze
+się wczytują.” – wyścig z wczytywaniem przejazdów; test sprawdza małe „przejazd”); ponowne uruchomienie na 597 – 10/10 dwa razy (bez zmian
+w kodzie). axe (x281, x433, x470, x476, x562, x589; dzień i noc) – bez naruszeń; soak (x266) – 0 błędów.

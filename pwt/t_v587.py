@@ -34,7 +34,7 @@ async def main():
         if not r['rows']:   # (poprzednia wersja – bez listy: dalsze kroki nie mają sensu)
             await b.close();t.end();return
         ks=list(r['rows'].keys())
-        t('kolejność: lokalizacja, ekran, rozkład, internet, przejazdy, zapis, alarm, (bateria), ekran główny',[k for k in ks if k!='bat']==['gps','scr','tt','net','xs','ls','al','pwa'],ks)
+        t('kolejność: lokalizacja, ekran, rozkład, internet, przejazdy, zapis, alarm, (bateria), ekran główny, (wersja – od 595)',[k for k in ks if k not in('bat','ver')]==['gps','scr','tt','net','xs','ls','al','pwa'] and ks[-1] in('pwa','ver'),ks)
         R=r['rows']
         t('GPS działa: „Działa – dokładność ±5 m.” (✓)',R['gps']['st']=='ok' and R['gps']['d']=='Działa – dokładność ±5 m.',R['gps'])
         t('ekran: blokada wygaszania dostępna (✓)',R['scr']['st']=='ok' and R['scr']['d'].startswith('Nie zgaśnie w czasie jazdy'),R['scr'])
