@@ -1,5 +1,5 @@
 # Wersja 305: żółte ostrzeżenie o danych u góry – dotknięcie (i Enter) otwiera wyjaśnienie: co znaczy i co zrobić
-import asyncio,sys,os
+import asyncio,sys,os,re   # (588: między wyjaśnieniem a szczegółami może być przycisk „Sprawdź telefon przed jazdą”)
 sys.path.insert(0,'/tmp/pwt')
 from h import *
 APP=os.environ.get('APP','/tmp/app/v305.html');VER=os.environ.get('VER','wersja 305')
@@ -14,7 +14,7 @@ async def main():
         t('bez rozkładu: żółte ostrzeżenie jest przyciskiem (rola, fokus) i odbiera dotyk',r['w'] and r['role']=='button' and r['ti']=='0' and 'brak danych o pociągach' in r['t'] and r['hit'],r)
         await pg.mouse.click(r['x'],r['y']);await pg.wait_for_timeout(400)
         d=await pg.evaluate(DLG)
-        t('dotknięcie: „Co oznacza to ostrzeżenie?” – rozkład niewczytany, wczytuje się sam, przypomnienie o znakach',d and d['t']=='Co oznacza to ostrzeżenie?' and d['p'].startswith('Rozkład jazdy pociągów nie jest jeszcze wczytany, więc aplikacja nie ostrzeże przed pociągiem na przejeździe.') and 'wczytuje się sam' in d['p'] and 'Na przejeździe zawsze patrz na znaki, sygnalizację i rogatki.\n\nSzczegóły:\nInternet: ' in d['p'],d)
+        t('dotknięcie: „Co oznacza to ostrzeżenie?” – rozkład niewczytany, wczytuje się sam, przypomnienie o znakach',d and d['t']=='Co oznacza to ostrzeżenie?' and d['p'].startswith('Rozkład jazdy pociągów nie jest jeszcze wczytany, więc aplikacja nie ostrzeże przed pociągiem na przejeździe.') and 'wczytuje się sam' in d['p'] and re.search(r'Na przejeździe zawsze patrz na znaki, sygnalizację i rogatki\.(\n\n|Sprawdź telefon przed jazdą)Szczegóły:\nInternet: ',d['p']) is not None,d)
         t('… pod spodem szczegóły (dawny „Stan danych na żywo”) i „Spróbuj ponownie” / „Zamknij”',d and d['ok']=='Spróbuj ponownie' and d['no']=='Zamknij' and 'Rozkład jazdy: jeszcze niewczytany' in d['p'],d)
         await pg.evaluate("()=>{window.__rt=0;const o=liveRetry;liveRetry=function(){window.__rt++;return o.apply(this,arguments)}}")
         await pg.evaluate("()=>$('dlgOk').click()");await pg.wait_for_timeout(200)

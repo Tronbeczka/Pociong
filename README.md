@@ -1552,3 +1552,26 @@ dostaje stan „bad” i HUD pokazuje „Nadjeżdża pociąg” na czerwono z mi
 ustawień nie zmienia paska – HUD jest wtedy zamknięty) – bez zmian; chaos (ziarno 11, 150 kroków) na 585 – bez błędów.
 Regresja na 586 (t_v231–t_v586 i t_core, t_hold, t_junc, t_v210, t_plates, t_gest, t_v213): 3091/3091. axe (x281, x433, x470, x476, x562;
 dzień i noc) – bez naruszeń; soak (x266) – 0 błędów (1 oczekiwany errNote Photon). Ta sama kontrola dla 581: axe bez naruszeń, soak 0 błędów.
+
+## Wersje 587–589 – „Sprawdź telefon przed jazdą”
+
+- 587 `jz/patch587.py`, `pwt/t_v587.py`: Ustawienia → Jazda i bateria → „Sprawdź telefon przed jazdą” (arkusz jak historia): lokalizacja
+  (brak przeglądarki z GPS, brak zgody + „Jak włączyć?”, brak odczytu > 15 s + „Uruchom GPS od nowa”, niedokładnie > 30 m, działa ±N m,
+  nieuruchomiona + „Uruchom GPS”, szukanie), ekran (Screen Wake Lock albo wskazówka iPhone/Android), rozkład jazdy (wczytany / starszy /
+  wczytuje się N% / niedostępny + „Spróbuj ponownie”), opóźnienia (świeże / stare + „Spróbuj ponownie” / wczytują się), internet,
+  przejazdy w promieniu 5 km (xAll po xReady), zapisywanie ustawień (lsBlocked z 576), alarm i komunikaty („Włącz alarm”), bateria
+  (Battery Status, gdy jest), ekran główny (standalone albo „Jak dodać?”). Ikona stanu ✓ / ! / i w kolorze, podsumowanie „Wszystko gotowe
+  do jazdy.” albo „Do sprawdzenia: N z M.”; odświeżanie co 2 s tylko przy zmianie treści (przycisk pod palcem nie znika), stop po
+  zamknięciu albo gdy w arkuszu jest coś innego; „Zamknij” na całą szerokość, przyklejony na dole. Opis działu „Jazda i bateria”:
+  „Sprawdzenie telefonu, tryb HUD, oszczędzanie baterii”. Test: wszystkie stany i przyciski (stuby: permissions, onLine, wakeLock,
+  lsBlocked, batSt, gtfs/liveN/liveTs, alarmOn, standalone), noc, zamknięcie, inny arkusz
+- 588 `jz/patch588.py`, `pwt/t_v588.py`: wyjaśnienie żółtego napisu („Co oznacza to ostrzeżenie?”) – przycisk „Sprawdź telefon przed
+  jazdą” między wyjaśnieniem a szczegółami (węzły: tekst, przycisk, „Szczegóły:…” – textContent zaczyna się jak dotąd); dotknięcie
+  zamyka okno i otwiera listę. Przy podmienionym dlg (testy) – bez zmian w oknie
+- 589 `jz/patch589.py`, `pwt/t_v589.py`: „Co nowego” (587–588)
+`pwt/x589axe.py` – axe dla listy, wyjaśnienia z przyciskiem, napisu „brak sygnału GPS” i HUD bez sygnału (dzień i noc).
+Poprawka testu: t_v305 sprawdzał dokładny tekst „…i rogatki.\n\nSzczegóły:” – od 588 między wyjaśnieniem a szczegółami jest przycisk
+(wyrażenie regularne dopuszcza oba warianty; na 587 i 589 – 10/10).
+Regresja na 589: 3136/3137 – jedyny błąd to t_v305 (format tekstu, jw.); po poprawce 10/10. axe (x281, x433, x470, x476, x562, x589;
+dzień i noc) – bez naruszeń poza jednym z wersji 583: w HUD bez sygnału GPS napis „km/h” przygaszony do 40% ma kontrast 3,65:1 (do
+poprawy w 592); soak (x266) – 0 błędów.
