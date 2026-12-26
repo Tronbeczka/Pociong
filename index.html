@@ -2648,6 +2648,10 @@ body.night #compass#compass.nu{box-shadow:0 0 0 2.5px #8ab4f8,0 3px 12px rgba(0,
 #intro .iloc.ils{background:#fff3d4;color:#6b4300}
 body.night #intro .iloc.ils{background:#3b2d10;color:#ffd98a}
 /* ===== END Wersja 576 ===== */
+/* ===== Wersja 580: auto szare (lekko przezroczyste) przy utracie sygnału GPS – wyraźne także na niebieskiej linii trasy ===== */
+body.gpslost #carIcon{opacity:.8;filter:grayscale(1) drop-shadow(0 2px 2.5px rgba(0,0,0,.45))!important}
+body.gpslost #carTopW{opacity:.8;filter:grayscale(1)}
+/* ===== END Wersja 580 ===== */
 /* ===== Wersja 390 ===== */
 #achOpen{max-width:620px;margin-left:auto;margin-right:auto}
 @media (min-width:700px){#srchBox{right:auto;width:min(640px,100%);border-radius:0 0 28px 0}}
@@ -2894,7 +2898,7 @@ body.night #intro .iloc.ils{background:#3b2d10;color:#ffd98a}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 579</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 580</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -9501,7 +9505,8 @@ function infoText(p){
     if((!dq||soft)&&xErr&&Date.now()-xErr<180000&&!xReady(p)&&route&&nav){dq='nie udało się pobrać przejazdów kolejowych – ponawiam';soft=false}   // bez trasy mówi o tym już baner; Wersja 170: ważniejsze od neutralnego „wczytuję opóźnienia…”, które inaczej by je przykrywało
   }
   const offP=off&&!demo&&!/brak internetu/.test(dq);
-  let gl='';try{gl=gpsLostTxt()}catch(e){}   /* Wersja 575 */   /* Wersja 556: brak internetu – na początku napisu, jako ostrzeżenie */
+  let gl='';try{gl=gpsLostTxt()}catch(e){}   /* Wersja 575 */
+  if(document.body.classList.contains('gpslost')!==!!gl)document.body.classList.toggle('gpslost',!!gl);   /* Wersja 580: auto szare przy utracie sygnału */   /* Wersja 556: brak internetu – na początku napisu, jako ostrzeżenie */
   const vh=!demo&&window.speechSynthesis?vHint():'';   // Wersja 172: Safari zablokował mowę – wskazówka obok innych komunikatów, po dotknięciu ekranu znika
   $('info').classList.toggle('warn',(!!dq&&!soft)||!!vh||offP||!!gl);
   {const e=$('info'),w=e.classList.contains('warn');if(w!==(e.getAttribute('role')==='button')){if(w){e.setAttribute('role','button');e.tabIndex=0;e.title='Co oznacza to ostrzeżenie?'}else{e.removeAttribute('role');e.removeAttribute('tabindex');e.removeAttribute('title')}}}   // Wersja 305
