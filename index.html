@@ -2927,7 +2927,7 @@ body.night #histbox .chk.bad>i{background:#4a1f1d;color:#f28b82}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 588</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 589</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -17322,6 +17322,8 @@ setInterval(()=>verCheck(false),3*3600e3);
 setInterval(verAsk,60e3);   // po zakończeniu nawigacji
 // ---- Wersja 280: „Co nowego” ----
 const NEWS=[   // [wersja, nowość] – na liście najnowsze pierwsze, najwyżej 7
+ [588,'W wyjaśnieniu żółtego napisu u góry – przycisk prosto do sprawdzenia telefonu'],
+ [587,'Nowość: „Sprawdź telefon przed jazdą” (Ustawienia → Jazda i bateria) – w jednym miejscu widać, czy działają lokalizacja, ekran, rozkład, opóźnienia, internet, alarm i bateria, a przy problemie – co zrobić'],
  [585,'Przy napisie o sygnale GPS przycisk „Spróbuj ponownie” w wyjaśnieniu uruchamia śledzenie pozycji od nowa'],
  [584,'Napis u góry odróżnia słaby sygnał GPS (pozycja bardzo niedokładna, np. między wysokimi budynkami) od całkowitego braku sygnału'],
  [583,'Bez sygnału GPS prędkościomierz jest przygaszony, a w trybie HUD widać napis „brak sygnału GPS”'],
