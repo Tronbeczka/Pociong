@@ -38,7 +38,7 @@ async def main():
         tx=(r['ls'] or {}).get('tx','')
         t('w oknie – wyjaśnienie: przeglądarka nie pozwala zapisywać, okno przy każdym uruchomieniu, co zmienić',bool(r['ls']) and r['ls']['vis'] and tx.startswith('Przeglądarka nie pozwala zapisywać danych') and 'znikną po zamknięciu' in tx and 'przy każdym uruchomieniu' in tx and 'Zezwól na pliki cookie' in tx,r['ls'])
         t('wyjaśnienie na żółtym tle (jak ostrzeżenia), ciemny tekst',bool(r['ls']) and r['ls']['bg']=='rgb(255, 243, 212)' and r['ls']['c']=='rgb(107, 67, 0)',r['ls'])
-        await pg.screenshot(path='/tmp/shots/t576_blok_dzien.png')
+        await pg.screenshot(path=f'/tmp/shots/t576_blok_dzien_{VER.split()[-1]}.png')
         await pg.evaluate("()=>$('introOk').click()");await pg.wait_for_timeout(500)
         r=await pg.evaluate(ST)
         t('„Rozumiem” – okno znika',r['intro']=='none',r)
@@ -49,7 +49,7 @@ async def main():
         b,pg,logs=await run(p,True,night=True)
         r=await pg.evaluate(ST)
         t('noc: wyjaśnienie na ciemnożółtym tle, jasny tekst',bool(r['ls']) and r['ls']['vis'] and r['ls']['bg']=='rgb(59, 45, 16)' and r['ls']['c']=='rgb(255, 217, 138)',r['ls'])
-        await pg.screenshot(path='/tmp/shots/t576_blok_noc.png')
+        await pg.screenshot(path=f'/tmp/shots/t576_blok_noc_{VER.split()[-1]}.png')
         await b.close()
         # 3) zwykła przeglądarka – pierwsze uruchomienie: okno bez wyjaśnienia
         b,pg,logs=await run(p,False)

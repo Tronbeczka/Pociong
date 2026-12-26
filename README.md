@@ -1531,3 +1531,24 @@ rzucające wyjątek, przepełniona pamięć – aplikacja startuje bez błędów
 zapytań: kilkusekundowy start w testach to czas zamiennika Overpass w Pythonie, nie aplikacji. `pwt/x459sweep.py`: zmienne DPR i ONLYDAY
 (zrzuty w wysokiej rozdzielczości, tylko dzień); przegląd 390 × 844 (DPR 2) i 844 × 390 – bez uwag.
 Regresja na 581 (t_v231–t_v581 i t_core, t_hold, t_junc, t_v210, t_plates, t_gest, t_v213): 3057/3057.
+
+## Wersje 582–586 – sygnał GPS: HUD, prędkościomierz, słaby sygnał, ponowne uruchomienie; TomTom
+
+- 582 `jz/patch582.py`, `pwt/t_v582.py`: TomTom zwraca stronę HTML zamiast JSON – w planie trasy „bez danych o ruchu (serwer TomTom
+  zwrócił niepoprawne dane)” zamiast surowego błędu przeglądarki (ttErrTxt rozpoznaje błędy JSON); pozostałe opisy bez zmian
+- 583 `jz/patch583.py`, `pwt/t_v583.py`: przy utracie sygnału GPS (575) prędkościomierz przygaszony (prędkość szacowana), w trybie HUD
+  „brak sygnału GPS · …” nad czasem przyjazdu i przygaszona prędkość (napisu u góry w HUD nie widać)
+- 584 `jz/patch584.py`, `pwt/t_v584.py`: słaby sygnał – telefon podaje odczyty, ale niedokładne (> 60 m, odrzucane w onPos):
+  „słaby sygnał GPS – pozycja szacowana”, potem „słaby sygnał GPS (±250 m)”, osobne wyjaśnienie, w HUD i w komunikacie na początku
+  szacowania („📡 Słaby sygnał GPS”). Liczą się tylko odczyty niedokładne (gpsRaw przy acc > 60) – odczyt dokładny odrzucony jako „skok”
+  nie zmienia napisu (inaczej „słaby sygnał GPS (±5 m)”)
+- 585 `jz/patch585.py`, `pwt/t_v585.py`: napis o GPS – „Spróbuj ponownie” w wyjaśnieniu uruchamia też śledzenie pozycji od nowa
+  (gpsRewatch z 579), zdanie o tym w wyjaśnieniu; przy innych napisach – bez zmian
+- 586 `jz/patch586.py`, `pwt/t_v586.py`: „Co nowego” (582–585)
+Poprawki testów: t_v580 i t_v583 – przy symulowanej utracie sygnału także `gpsRaw=null` (bez świeżego odczytu z telefonu – stan jak
+przy prawdziwej utracie); t_v576, t_v580, t_v583 – zrzuty z numerem wersji w nazwie (uruchomienie na poprzedniej wersji nadpisywało
+zrzuty z nowej). Przegląd: tryb HUD i alarm – HUD (z-index 6000) przykrywa pełnoekranowy alarm, ale przy prawdziwym zagrożeniu pasek
+dostaje stan „bad” i HUD pokazuje „Nadjeżdża pociąg” na czerwono z miganiem świateł (`pwt/probe_hudalarm.py`; przykładowy alarm z
+ustawień nie zmienia paska – HUD jest wtedy zamknięty) – bez zmian; chaos (ziarno 11, 150 kroków) na 585 – bez błędów.
+Regresja na 586 (t_v231–t_v586 i t_core, t_hold, t_junc, t_v210, t_plates, t_gest, t_v213): 3091/3091. axe (x281, x433, x470, x476, x562;
+dzień i noc) – bez naruszeń; soak (x266) – 0 błędów (1 oczekiwany errNote Photon). Ta sama kontrola dla 581: axe bez naruszeń, soak 0 błędów.

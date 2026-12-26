@@ -1,5 +1,6 @@
 # Wersja 580: przy utracie sygnału GPS w czasie jazdy (napis „brak sygnału GPS…”) auto jest szare i lekko przezroczyste (klasa gpslost, płynne
 # przejście); po odczycie GPS wraca do zwykłego wyglądu; bez utraty sygnału i przed pierwszym odczytem – jak dotąd.
+# (584: przy symulowanej utracie sygnału także bez ostatniego odczytu z telefonu – gpsRaw=null; inaczej świeży odczyt sprzed chwili oznaczałby słaby sygnał)
 import asyncio,sys,os,math,json,re
 sys.path.insert(0,'/tmp/pwt')
 from h import *
@@ -23,12 +24,12 @@ async def main():
         await pg.wait_for_timeout(700)
         r=await pg.evaluate(CAR)
         t('jazda z sygnałem GPS: auto w zwykłym wyglądzie',not r['cls'] and r['op']>0.99 and 'grayscale' not in r['f'] and r['disp']!='none',r)
-        await pg.screenshot(path='/tmp/shots/t580_gps.png')
+        await pg.screenshot(path=f'/tmp/shots/t580_gps_{VER.split()[-1]}.png')
         # utrata sygnału (20 s bez odczytu, po zakończeniu szacowania)
-        await pg.evaluate("()=>{dr=null;drOn=false;gpsAt=Date.now()-20000;infoRefresh()}");await pg.wait_for_timeout(800)
+        await pg.evaluate("()=>{dr=null;drOn=false;gpsAt=Date.now()-20000;gpsRaw=null;infoRefresh()}");await pg.wait_for_timeout(800)
         r=await pg.evaluate(CAR)
         t('utrata sygnału: napis o GPS i auto szare, lekko przezroczyste',r['cls'] and r['tx'].startswith('brak sygnału GPS') and abs(r['op']-0.8)<0.02 and 'grayscale(1)' in r['f'],r)
-        await pg.screenshot(path='/tmp/shots/t580_brak.png')
+        await pg.screenshot(path=f'/tmp/shots/t580_brak_{VER.split()[-1]}.png')
         la,lo,hh=at(d);await fix(pg,la,lo,hh,12);await pg.wait_for_timeout(800)
         r=await pg.evaluate(CAR)
         t('odczyt GPS: auto znowu w zwykłym wyglądzie',not r['cls'] and r['op']>0.99 and 'grayscale' not in r['f'],r)
