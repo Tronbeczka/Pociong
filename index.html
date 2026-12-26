@@ -2894,7 +2894,7 @@ body.night #intro .iloc.ils{background:#3b2d10;color:#ffd98a}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 578</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 579</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -3813,7 +3813,7 @@ function xNextInfo(c){
 }
 
 let gpsOk=null; // ostatni przyjęty odczyt (do filtrowania skoków i słabych fixów)
-var gpsAt=0,gpsVisAt=Date.now();   /* Wersja 575: chwila ostatniego przyjętego odczytu GPS i powrotu do aplikacji (zegar telefonu) */
+var gpsAt=0,gpsVisAt=Date.now(),gpsErrCb=null;   /* Wersja 575: chwila ostatniego przyjętego odczytu GPS i powrotu do aplikacji (zegar telefonu); 579: gpsErrCb – obsługa błędów GPS ze startu (do ponownego uruchomienia śledzenia) */
 function onPos(g){if(window.gpsErr){window.gpsErr=false;gpsPlanOk()}window.gpsErr=false;   /* Wersja 557 */
   const c=g.coords, t=g.timestamp;
   const acc=c.accuracy||0;
@@ -3879,7 +3879,7 @@ async function startGps(quiet){if(window.planPend&&trip&&trip.b)try{recHabitOnce
   setBanner('ok','Szukam sygnału GPS…','Pobieram przejazdy z OpenStreetMap');
   gpsTo=0;
   watchId=navigator.geolocation.watchPosition(onPos,
-    e=>{
+    gpsErrCb=e=>{
       if(e&&e.code===3){   // przekroczony czas: telefon wciąż szuka (budynek, tunel) – śledzenie trwa dalej
         gpsTo++;gpsCoarse();
         if(last&&Date.now()-last.t<180000)return;   // w czasie jazdy (tunel) baner zostaje, pozycję szacuje dalej nawigacja zliczeniowa
@@ -16817,6 +16817,20 @@ setTimeout(function h104(){
 // ================= Wersja 105: jazda w tunelu, wspólne korekty, wyzwania dnia, podsumowanie tygodnia =================
 // --- 1) utrata GPS (tunel, wiadukt): auto jedzie dalej po trasie z ostatnią prędkością, najwyżej ok. 100 s ---
 var dr=null,drOn=false;
+/* Wersja 579: po powrocie do aplikacji bez odczytu przez 10 s – śledzenie pozycji od nowa */
+function gpsRewatch(){
+  if(watchId==null||!navigator.geolocation||!gpsErrCb)return false;
+  try{navigator.geolocation.clearWatch(watchId)}catch(e){}
+  gpsTo=0;watchId=navigator.geolocation.watchPosition(onPos,gpsErrCb,{enableHighAccuracy:true,maximumAge:1000,timeout:20000});
+  try{bbEv('gps','śledzenie pozycji od nowa – brak odczytu po powrocie do aplikacji')}catch(e){}
+  return true;
+}
+document.addEventListener('visibilitychange',()=>{
+  clearTimeout(gpsRewatch.t);if(document.hidden||watchId==null)return;
+  const t0=Date.now();gpsRewatch.t=setTimeout(()=>{
+    if(document.hidden||watchId==null||demo||sim||gpsAt>=t0)return;   // odczyt przyszedł – wszystko w porządku
+    if(navigator.webdriver&&!window.__gpsRewatchTest)return;   // testy podają pozycję ręcznie
+    gpsRewatch()},10000)});
 /* Wersja 575: napis u góry przy utracie sygnału GPS w czasie jazdy po trasie */
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)gpsVisAt=Date.now()});
 function gpsLostTxt(){
