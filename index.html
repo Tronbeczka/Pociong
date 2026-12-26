@@ -2928,7 +2928,7 @@ body.night #histbox .chk.bad>i{background:#4a1f1d;color:#f28b82}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 593</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 594</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -3896,11 +3896,13 @@ async function wakeOn(user){   // user: start jazdy dotknięciem – tylko wtedy
     return true}
   catch(e){if(user)try{bbEv('ekran','blokada wygaszania odrzucona: '+((e&&e.name)||e))}catch(er){}return false}   // odmowa (rzadka) – jak dotąd bez okna
 }
-function wlBroken(){   /* Wersja 590: iPhone, iOS < 18.4, aplikacja z ekranu głównego – blokada wygaszania nie działa (WebKit 254545) */
-  try{if(!isIOS())return false;
-    const sa=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;if(!sa)return false;
-    const m=/OS (\d+)_(\d+)/.exec(navigator.userAgent||'');if(!m)return false;
+function iosOld(){   /* Wersja 594: iPhone/iPad z systemem starszym niż iOS 18.4 (wersja z „OS x_y” w opisie przeglądarki; bez niej – nie wiadomo) */
+  try{if(!isIOS())return false;const m=/OS (\d+)_(\d+)/.exec(navigator.userAgent||'');if(!m)return false;
     return +m[1]<18||(+m[1]===18&&+m[2]<4)}catch(e){return false}
+}
+function wlBroken(){   /* Wersja 590: iPhone, iOS < 18.4, aplikacja z ekranu głównego – blokada wygaszania nie działa (WebKit 254545) */
+  try{if(!iosOld())return false;
+    return (window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true}catch(e){return false}
 }
 function wakeWarn(){
   if(wlWarned||demo)return;wlWarned=true;
@@ -6955,6 +6957,7 @@ function chkItems(perm){
   // 10) aplikacja na ekranie głównym
   try{const sa=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
     if(sa)A('pwa','home','ok','Ekran główny','Aplikacja uruchomiona z ikony na ekranie głównym.');
+    else if(iosOld())A('pwa','home','info','Ekran główny','Na tym iPhonie (system starszy niż iOS 18.4) lepiej zostać w Safari – w aplikacji z ekranu głównego ekran może gasnąć w czasie jazdy.');   /* Wersja 594 */
     else A('pwa','home','info','Ekran główny','Dodaj aplikację do ekranu głównego – pełny ekran i szybszy start.',$('pwaInst')?['Jak dodać?',()=>$('pwaInst').click()]:null);
   }catch(e){}
   return L;
@@ -17277,6 +17280,7 @@ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();pwaEvt=e;pw
   window.pwaAskTry=()=>{   // true – pokazano albo nie ma czego proponować (koniec prób)
     try{
       if(pwaStandalone()||LSget('pwaAsk',0)||n<3)return true;
+      try{if(iosOld())return true}catch(e){}   // Wersja 594: iOS < 18.4 – z ekranu głównego ekran może gasnąć w czasie jazdy (590), więc bez zachęty
       if(!pwaEvt&&!ios())return true;   // przeglądarka nie pozwala zainstalować (np. aplikacja już jest albo przeglądarka tego nie obsługuje)
       if(route||window.preview||window.browse||demo||uiBusy())return false;
       const g=typeof gpsOk!=='undefined'&&gpsOk;if(g&&Date.now()-g.t<15000&&(g.speed||0)>3)return false;   // w czasie jazdy – później
@@ -17294,7 +17298,7 @@ $('pwaInst').onclick=async()=>{
   if(pwaEvt){const e=pwaEvt;pwaEvt=null;try{await e.prompt();await e.userChoice}catch(err){}pwaBtn();return}
   const ua=navigator.userAgent||'',ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
   dlg({ic:'info',title:'Dodaj do ekranu głównego',left:true,ok:'Rozumiem',no:false,text:ios?
-    'W Safari dotknij „Udostępnij” (kwadrat ze strzałką w górę), przewiń w dół i wybierz „Do ekranu początkowego”, potem „Dodaj”.':
+    'W Safari dotknij „Udostępnij” (kwadrat ze strzałką w górę), przewiń w dół i wybierz „Do ekranu początkowego”, potem „Dodaj”.'+((()=>{try{return iosOld()}catch(e){return false}})()?'\n\nUwaga: na iPhonie z systemem starszym niż iOS 18.4 w aplikacji uruchomionej z ekranu głównego ekran może gasnąć w czasie jazdy (błąd systemu, naprawiony w iOS 18.4). Na tym telefonie lepiej korzystać z aplikacji w Safari albo na czas jazdy ustawić: Ustawienia → Ekran i jasność → Blokada automatyczna → Nigdy.':''):   /* Wersja 594 */
     'W menu przeglądarki (⋮ w prawym górnym rogu) wybierz „Zainstaluj aplikację” albo „Dodaj do ekranu głównego”.'});
 };
 pwaBtn();
