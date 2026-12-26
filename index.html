@@ -2928,7 +2928,7 @@ body.night #histbox .chk.bad>i{background:#4a1f1d;color:#f28b82}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 595</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 596</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -3847,11 +3847,20 @@ function xNextInfo(c){
 }
 
 let gpsOk=null; // ostatni przyjęty odczyt (do filtrowania skoków i słabych fixów)
-var gpsAt=0,gpsVisAt=Date.now(),gpsErrCb=null,gpsRaw=null;   /* Wersja 575: chwila ostatniego przyjętego odczytu GPS i powrotu do aplikacji (zegar telefonu); 579: gpsErrCb – obsługa błędów GPS ze startu (do ponownego uruchomienia śledzenia) */
+var gpsAt=0,gpsVisAt=Date.now(),gpsErrCb=null,gpsRaw=null,gpsCoarseSince=0,gpsCoarseSaid=false;   /* Wersja 575: chwila ostatniego przyjętego odczytu GPS i powrotu do aplikacji (zegar telefonu); 579: gpsErrCb – obsługa błędów GPS ze startu (do ponownego uruchomienia śledzenia) */
+function preciseHow(){   /* Wersja 596: jak włączyć dokładną lokalizację */
+  return isIOS()?'Ustawienia → Prywatność i ochrona → Usługi lokalizacji → Witryny Safari → włącz „Dokładna lokalizacja”.':'w ustawieniach telefonu: Lokalizacja → uprawnienia aplikacji → przeglądarka (np. Chrome) → włącz dokładną lokalizację.';
+}
+function gpsCoarseNote(acc){   /* Wersja 596: same odczyty przybliżone przez 30 s – raz na uruchomienie */
+  if(gpsCoarseSaid||demo)return;gpsCoarseSaid=true;
+  try{bbEv('gps','tylko przybliżona lokalizacja ±'+Math.round(acc)+' m')}catch(e){}
+  evToast('📍 Tylko przybliżona lokalizacja','Telefon podaje pozycję z dokładnością ok. ±'+fmtKm(acc)+' – ostrzeżenia o przejazdach i pociągach nie zadziałają. Włącz dokładną lokalizację: '+preciseHow(),null,15000);
+}
 function onPos(g){if(window.gpsErr){window.gpsErr=false;gpsPlanOk()}window.gpsErr=false;   /* Wersja 557 */
   const c=g.coords, t=g.timestamp;
   const acc=c.accuracy||0;
   if(acc>60)gpsRaw={t:Date.now(),acc};   /* Wersja 584: ostatni niedokładny odczyt z telefonu (odrzucany niżej) – czas i dokładność */
+  if(acc>=1000){if(!gpsCoarseSince)gpsCoarseSince=Date.now();else if(Date.now()-gpsCoarseSince>30000)try{gpsCoarseNote(acc)}catch(e){}}else gpsCoarseSince=0;   /* Wersja 596 */
   // odrzuć słaby odczyt (>60 m) i nierealny skok (>70 m/s = 250 km/h), chyba że trwa to już kilka sekund
   if(gpsOk){const dt=Math.max(.2,(t-gpsOk.t)/1000),jump=dist(gpsOk.lat,gpsOk.lon,c.latitude,c.longitude);
     if(((acc>60||jump/dt>70)&&dt<6)||(acc>150&&dt<60))return}   // słaby odczyt (>60 m) i skok >70 m/s odrzucamy przez 6 s; odczyt „z sieci komórkowej” (>150 m) – przez minutę od ostatniego dobrego (po przerwie w GPS taki pierwszy odczyt przerzucał pozycję na trasie o setki metrów)
@@ -6906,6 +6915,7 @@ function chkItems(perm){
     const how=['Jak włączyć?',()=>dlg({ic:'warn',title:'Jak włączyć lokalizację',text:gpsErrText({code:1}),left:true,ok:'OK',no:false})];
     if(!navigator.geolocation)A('gps','gpsoff','bad','Lokalizacja (GPS)','Ta przeglądarka nie podaje pozycji – ostrzeżenia nie zadziałają. Otwórz aplikację w Chrome albo Safari.');
     else if(perm==='denied')A('gps','gpsoff','bad','Lokalizacja (GPS)','Brak zgody na lokalizację – bez niej aplikacja nie ostrzeże o przejazdach i pociągach.',how);
+    else if(gpsOk&&gpsAt&&((gpsRaw&&gpsRaw.t>gpsAt&&now-gpsRaw.t<10000&&gpsRaw.acc>=1000)||(now-gpsAt<=15000&&gpsOk.acc>=1000)))A('gps','gps','warn','Lokalizacja (GPS)','Telefon podaje tylko przybliżoną pozycję (±'+fmtKm(gpsRaw&&gpsRaw.t>gpsAt&&now-gpsRaw.t<10000&&gpsRaw.acc>=1000?gpsRaw.acc:gpsOk.acc)+') – ostrzeżenia nie zadziałają. Włącz dokładną lokalizację: '+preciseHow());   /* Wersja 596 */
     else if(gpsOk&&gpsAt){const age=(now-gpsAt)/1000,acc=Math.round(gpsOk.acc||0);
       if(age>15)A('gps','gps','warn','Lokalizacja (GPS)','Brak nowego odczytu od '+(age<90?Math.round(age)+' s':Math.round(age/60)+' min')+' – telefon nie podaje pozycji (budynek, tunel?).',watchId!=null?['Uruchom GPS od nowa',()=>gpsRewatch()]:null);
       else if(acc>30)A('gps','gps','warn','Lokalizacja (GPS)','Działa, ale niedokładnie (±'+Math.round(acc/5)*5+' m) – pod gołym niebem będzie lepiej.');
