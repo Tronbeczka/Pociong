@@ -2652,6 +2652,11 @@ body.night #intro .iloc.ils{background:#3b2d10;color:#ffd98a}
 body.gpslost #carIcon{opacity:.8;filter:grayscale(1) drop-shadow(0 2px 2.5px rgba(0,0,0,.45))!important}
 body.gpslost #carTopW{opacity:.8;filter:grayscale(1)}
 /* ===== END Wersja 580 ===== */
+/* ===== Wersja 583: utrata sygnału GPS – prędkościomierz przygaszony, w HUD napis i przygaszona prędkość ===== */
+body.gpslost #speed{opacity:.5}
+#hud.nogps #hudSpd,#hud.nogps #hudU{opacity:.4}
+#hud.nogps #hudTrip{opacity:.95}
+/* ===== END Wersja 583 ===== */
 /* ===== Wersja 390 ===== */
 #achOpen{max-width:620px;margin-left:auto;margin-right:auto}
 @media (min-width:700px){#srchBox{right:auto;width:min(640px,100%);border-radius:0 0 28px 0}}
@@ -2898,7 +2903,7 @@ body.gpslost #carTopW{opacity:.8;filter:grayscale(1)}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 582</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 583</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -8398,7 +8403,8 @@ function favPl(){   // Wersja 436: „Dom” i „Praca” na górze listy miejs
     if(lon){hl.textContent=$('limv').textContent;hl.classList.toggle('imp',L.classList.contains('imp'))}
     H.classList.toggle('over',lon&&$('speed').classList.contains('over'));
     const tr=typeof route!=='undefined'&&route&&route.len>0&&!window.preview;
-    $('hudTrip').textContent=tr?($('bmain').textContent+' · '+$('bsub').textContent):'';
+    const gl=document.body.classList.contains('gpslost');H.classList.toggle('nogps',gl);   /* Wersja 583: utrata sygnału GPS także w HUD */
+    $('hudTrip').textContent=(gl?'brak sygnału GPS'+(tr?' · ':''):'')+(tr?($('bmain').textContent+' · '+$('bsub').textContent):'');
   };
   const setMir=v=>{mir=v;LSput('hudMir',v);H.classList.toggle('mir',v);$('hudMir').textContent='↔ Lustro: '+(v?'wł.':'wył.')};
   $('hudBtn').onclick=()=>{closeSettings();H.style.display='block';setMir(mir);upd();showCtl();clearInterval(tm);tm=setInterval(upd,250);wakeOn(false)};   /* Wersja 570: ta sama blokada wygaszania co w jeździe */
