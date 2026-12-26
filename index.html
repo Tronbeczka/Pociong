@@ -2654,7 +2654,8 @@ body.gpslost #carTopW{opacity:.8;filter:grayscale(1)}
 /* ===== END Wersja 580 ===== */
 /* ===== Wersja 583: utrata sygnału GPS – prędkościomierz przygaszony, w HUD napis i przygaszona prędkość ===== */
 body.gpslost #speed{opacity:.5}
-#hud.nogps #hudSpd,#hud.nogps #hudU{opacity:.4}
+#hud.nogps #hudSpd{opacity:.4}
+#hud.nogps #hudU{opacity:.5}   /* Wersja 592: drobny napis – kontrast co najmniej 4,5:1 */
 #hud.nogps #hudTrip{opacity:.95}
 /* ===== END Wersja 583 ===== */
 /* ===== Wersja 587: „Sprawdź telefon przed jazdą” ===== */
@@ -2927,7 +2928,7 @@ body.night #histbox .chk.bad>i{background:#4a1f1d;color:#f28b82}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 591</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 592</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
