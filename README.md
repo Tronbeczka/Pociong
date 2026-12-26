@@ -1575,3 +1575,21 @@ Poprawka testu: t_v305 sprawdzał dokładny tekst „…i rogatki.\n\nSzczegół
 Regresja na 589: 3136/3137 – jedyny błąd to t_v305 (format tekstu, jw.); po poprawce 10/10. axe (x281, x433, x470, x476, x562, x589;
 dzień i noc) – bez naruszeń poza jednym z wersji 583: w HUD bez sygnału GPS napis „km/h” przygaszony do 40% ma kontrast 3,65:1 (do
 poprawy w 592); soak (x266) – 0 błędów.
+
+## Wersje 590–593 – iPhone (iOS < 18.4) z ekranu głównego: ekran gasł; dostępność listy i HUD
+
+- 590 `jz/patch590.py`, `pwt/t_v590.py`: Screen Wake Lock w aplikacjach z ekranu głównego na iOS przed 18.4 jest „przyznawany”, ale nie
+  działa (WebKit 254545; Safari 18.4: „Fixed Wake Lock API for Home Screen Web Apps”). `wlBroken()`: iPhone/iPad (isIOS), tryb
+  standalone (display-mode albo navigator.standalone), wersja z „OS x_y” w UA < 18.4. Przy starcie jazdy (wakeOn(true)) – wskazówka jak
+  w przeglądarkach bez blokady (pierwszy raz okno, potem komunikat) z wyjaśnieniem i radą (aktualizacja albo Blokada automatyczna →
+  Nigdy); prośba o blokadę idzie dalej. „Sprawdź telefon przed jazdą” – „Ekran” jako ostrzeżenie. Test: UA iOS 17.5 z ekranu głównego;
+  bez zmian dla karty Safari (iOS 17.5), iOS 18.4 z ekranu głównego i Androida
+- 591 `jz/patch591.py`, `pwt/t_v591.py`: lista – ikona stanu z rolą `img` i opisem (w porządku / do sprawdzenia / problem / informacja);
+  axe na liście (dzień, noc) bez naruszeń
+- 592 `jz/patch592.py`, `pwt/t_v592.py`: HUD bez sygnału GPS (583) – „km/h” przygaszone do 50% (kontrast 5,3:1; dotąd 40% – 3,65:1,
+  axe: color-contrast), prędkość jak dotąd 40% (duże cyfry); axe na HUD bez naruszeń
+- 593 `jz/patch593.py`, `pwt/t_v593.py`: „Co nowego” (590–592)
+Poprawka testu: t_v590 liczył wszystkie komunikaty (note) i okna (dlg) w czasie testu – w regresji przyszedł niezwiązany komunikat aplikacji
+(zdjęcia lotnicze); teraz liczy tylko te o ekranie (tytuł „Ekran może się wygasić…”). Na 590 i 593 – 13/13, na 589 – 5/13.
+Regresja na 593: 3164/3166 – jedyne błędy to t_v590 (jw.); po poprawce 13/13. axe (x281, x433, x470, x476, x562, x589; dzień i noc) –
+bez naruszeń (kontrast „km/h” w HUD poprawiony w 592); soak (x266) – 0 błędów.
