@@ -2890,7 +2890,7 @@ body.night #compass#compass.nu{box-shadow:0 0 0 2.5px #8ab4f8,0 3px 12px rgba(0,
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 573</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 574</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -5078,7 +5078,8 @@ function ttErrTxt(m){
 }
 // komunikat błędu bez surowych tekstów przeglądarki („Failed to fetch” itp.)
 function rtErr(c){return c==='NoSegment'?'start albo cel jest za daleko od drogi – wybierz punkt bliżej ulicy':c==='NoRoute'?'nie ma drogi dojazdu między tymi miejscami':c==='TooBig'?'za dużo przystanków na jednej trasie':''}   // Wersja 321: kody błędów serwera tras (OSRM)
-function netErr(e){const m=String((e&&e.message)||e||'');return /Failed to fetch|NetworkError|Load failed|network|fetch|HTTP\s?(5\d\d|429)|timeout|abort/i.test(m)?(navigator.onLine===false?'brak internetu w telefonie – spróbuj ponownie, gdy wróci zasięg':'brak połączenia z internetem albo serwer nie odpowiada – spróbuj za chwilę'):m}   /* Wersja 556: offline – konkretnie */
+function netErr(e){const m=String((e&&e.message)||e||'');if(/JSON|Unrecognized token/i.test(m))return 'serwer zwrócił niepoprawne dane – spróbuj za chwilę';   /* Wersja 574 */
+  return /Failed to fetch|NetworkError|Load failed|network|fetch|HTTP\s?(5\d\d|429)|timeout|abort/i.test(m)?(navigator.onLine===false?'brak internetu w telefonie – spróbuj ponownie, gdy wróci zasięg':'brak połączenia z internetem albo serwer nie odpowiada – spróbuj za chwilę'):m}   /* Wersja 556: offline – konkretnie */
 // rodzaj komunikatu w planerze (błąd / ostrzeżenie / trwa / gotowe / informacja) – decyduje o ikonie i kolorze, bez zmiany treści
 (function(){
   const kind=t=>!t?'':/^(Błąd|Podpowiedzi niedostępne|Brak )/.test(t)?'err':/^Uwaga/.test(t)?'warn':(/…\s*$/.test(t)||/^(Ustalanie|Wyznaczanie|Porównuję|Sprawdzam)/.test(t))?'busy':/^Zapisano/.test(t)?'ok':'info';
@@ -16419,12 +16420,14 @@ async function loadTimetable(force,roll){   // roll = zmiana doby w trakcie sesj
       st('gotowy, '+plN(d.trips.length,'kurs','kursy','kursów')+' (dziś i jutro)'+(center?' w promieniu '+center.r/1000+' km':''));
       if(!old)try{await idbSet('gtfs',d)}catch(e){}
     }
-  }catch(e){const m=String(e&&e.message||e||''),net=/Failed to fetch|NetworkError|Load failed|network|fetch|HTTP|timeout|abort/i.test(m);
-    st(gtfs?(net?'nie udało się odświeżyć (brak połączenia z serwerem rozkładu) – zostaje poprzedni rozkład, ponowię próbę':'nie udało się odświeżyć ('+m+') – zostaje poprzedni rozkład')
+  }catch(e){const m=String(e&&e.message||e||''),net=/Failed to fetch|NetworkError|Load failed|network|fetch|HTTP|timeout|abort/i.test(m),
+      bad=!net&&/invalid zip data|unexpected EOF|invalid block type|invalid length\/literal|invalid distance|unknown compression|JSON|Unrecognized token/i.test(m);   /* Wersja 574: uszkodzony plik z serwera */
+    st(gtfs?(net?'nie udało się odświeżyć (brak połączenia z serwerem rozkładu) – zostaje poprzedni rozkład, ponowię próbę':bad?'nie udało się odświeżyć (serwer rozkładu zwrócił uszkodzony plik) – zostaje poprzedni rozkład, ponowię próbę':'nie udało się odświeżyć ('+m+') – zostaje poprzedni rozkład')
+         :bad?'niedostępny – serwer rozkładu zwrócił uszkodzony plik. Bez rozkładu aplikacja nie ostrzeże o pociągach. Ponawiam próby.'
          :net?'niedostępny – brak połączenia z serwerem rozkładu. Bez rozkładu aplikacja nie ostrzeże o pociągach. Ponawiam próby'+(OWNER?', plik zip możesz też wskazać w ustawieniach.':' – sprawdź połączenie z internetem.')
             :'niedostępny ('+m+').'+(OWNER?' Plik zip możesz wskazać w ustawieniach.':' Dotknij żółtego ostrzeżenia u góry ekranu i wybierz „Spróbuj ponownie”.'));   // Wersja 307: plik i ręczne ładowanie – tylko u właściciela
-    if(net&&!gtfs){ttFails++;ttRetryAt=Date.now()+Math.min(300000,15000*Math.pow(2,Math.min(ttFails,5)-1))*ttK()}   // 15 s, 30 s, 1 min, 2 min, 4 min, potem co 5 min
-    else if(net&&ttStale)ttRetryAt=Date.now()+300000*ttK()}
+    if((net||bad)&&!gtfs){ttFails++;ttRetryAt=Date.now()+Math.min(300000,15000*Math.pow(2,Math.min(ttFails,5)-1))*ttK()}   // 15 s, 30 s, 1 min, 2 min, 4 min, potem co 5 min
+    else if((net||bad)&&ttStale)ttRetryAt=Date.now()+300000*ttK()}
   finally{ttBusy=false}
 }
 // pilnowanie rozkładu: ponawianie nieudanego pobrania (także starszego rozkładu) oraz odświeżenie okna dób po północy
