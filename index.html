@@ -2894,7 +2894,7 @@ body.night #intro .iloc.ils{background:#3b2d10;color:#ffd98a}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 577</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 578</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -17177,6 +17177,10 @@ setInterval(()=>verCheck(false),3*3600e3);
 setInterval(verAsk,60e3);   // po zakończeniu nawigacji
 // ---- Wersja 280: „Co nowego” ----
 const NEWS=[   // [wersja, nowość] – na liście najnowsze pierwsze, najwyżej 7
+ [577,'Krótszy napis u góry, gdy brakuje danych o ruchu (bez powtórzenia o korkach), i wyjaśnienie napisu o nieaktualnych korkach'],
+ [576,'Gdy przeglądarka nie pozwala zapisywać danych (np. blokuje pliki cookie), okno „Zanim ruszysz” wyjaśnia, dlaczego ustawienia się nie zapamiętują i co zmienić'],
+ [575,'Utrata sygnału GPS w czasie jazdy (np. w tunelu) widoczna u góry ekranu: „brak sygnału GPS – pozycja szacowana”, a potem jak długo trwa przerwa'],
+ [574,'Gdy serwer zwróci błędne dane, wyszukiwarka, planer i rozkład jazdy pokazują zrozumiały komunikat zamiast technicznego błędu po angielsku, a uszkodzony plik rozkładu pobiera się ponownie sam'],
  [572,'W trakcie wczytywania rozkładu napis u góry pokazuje postęp („wczytuję rozkład jazdy (45%)”) zamiast ostrzeżenia o braku danych'],
  [570,'GPS rusza od razu, nawet gdy przeglądarka zwleka z odpowiedzią o blokadę wygaszania ekranu; tryb HUD korzysta z tej samej blokady co jazda'],
  [568,'Ekran nie zgaśnie w czasie jazdy: blokada wygaszania wraca sama, a na telefonach, które jej nie mają (np. starsze iPhone’y), aplikacja podpowiada, jak ustawić wygaszanie'],
