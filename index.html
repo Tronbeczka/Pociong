@@ -2928,7 +2928,7 @@ body.night #histbox .chk.bad>i{background:#4a1f1d;color:#f28b82}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 601</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 602</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -6949,7 +6949,9 @@ function chkItems(perm){
     else A('tt','train','bad','Rozkład jazdy','Niedostępny – aplikacja nie ostrzeże o pociągach. Pobiera się sam, gdy telefon ma internet.',['Spróbuj ponownie',()=>{if(!gtfs&&!gKey&&!ttBusy&&!demo)loadTimetable(false)}]);
   }catch(e){}
   // 5) internet
-  try{if(netOff())A('net','signal','bad','Internet','Brak połączenia – działa tylko to, co jest zapisane w telefonie (bez opóźnień pociągów i korków).');else A('net','signal','ok','Internet','Jest połączenie.')}catch(e){}
+  try{if(netOff())A('net','signal','bad','Internet','Brak połączenia – działa tylko to, co jest zapisane w telefonie (bez opóźnień pociągów i korków).');
+    else if(vecErr&&(LV.fails>=2||ttFails>=2||(xErr&&now-xErr<180000)))A('net','signal','warn','Internet','Telefon zgłasza połączenie, ale dane się nie pobierają (mapa, pociągi, przejazdy). Sprawdź zasięg'+(isIOS()?' i czy Safari może korzystać z danych komórkowych (Ustawienia → Sieć komórkowa → Safari).':' i czy przeglądarka może korzystać z danych mobilnych (ustawienia telefonu → aplikacje → przeglądarka).'));   /* Wersja 602 */
+    else A('net','signal','ok','Internet','Jest połączenie.')}catch(e){}
   // 6) przejazdy w okolicy
   try{
     const p=last;
