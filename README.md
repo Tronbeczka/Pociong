@@ -1612,3 +1612,16 @@ bez naruszeń (kontrast „km/h” w HUD poprawiony w 592); soak (x266) – 0 b�
 Regresja na 597: 3193/3194 – jedyny błąd w t_v527 (polecenie głosowe „pokaż przejazdy” w jeździe odpowiedziało „Przejazdy na trasie jeszcze
 się wczytują.” – wyścig z wczytywaniem przejazdów; test sprawdza małe „przejazd”); ponowne uruchomienie na 597 – 10/10 dwa razy (bez zmian
 w kodzie). axe (x281, x433, x470, x476, x562, x589; dzień i noc) – bez naruszeń; soak (x266) – 0 błędów.
+
+## Wersje 598–600 – blokada wygaszania ekranu: tryb niskiego zużycia energii, odmowa
+
+- 598 `jz/patch598.py`, `pwt/t_v598.py`: każda rada „Blokada automatyczna → Nigdy” (wskazówka przy starcie jazdy – 568 i 590, lista –
+  587 i 590, instrukcja dodania do ekranu głównego – 594) z dopiskiem: w trybie niskiego zużycia energii to ustawienie jest zablokowane
+  na 30 s (Apple: „Auto-Lock (defaults to 30 seconds)”), więc na czas jazdy trzeba ten tryb wyłączyć. Test: UA iOS 17.5 z ekranu głównego,
+  iPhone bez Wake Lock (Safari), Android – bez dopisku
+- 599 `jz/patch599.py`, `pwt/t_v599.py`: odmowa Screen Wake Lock przy widocznej aplikacji (`wlDenied`) – przy starcie jazdy (wakeOn(true))
+  komunikat „Ekran może się wygasić w czasie jazdy” z przyczyną (oszczędzanie baterii / tryb niskiego zużycia energii) i radą, raz na
+  uruchomienie; lista: „Ekran” – ostrzeżenie do udanej prośby. W testach (headless zawsze odmawia) tylko z `window.__wlDenyTest`
+- 600 `jz/patch600.py`, `pwt/t_v600.py`: „Co nowego” (598–599)
+Regresja na 600 (t_v231–t_v600 i t_core, t_hold, t_junc, t_v210, t_plates, t_gest, t_v213): 3218/3218. axe (x281, x433, x470, x476, x562,
+x589; dzień i noc) – bez naruszeń; soak (x266) – 0 błędów.
