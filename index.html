@@ -2928,7 +2928,7 @@ body.night #histbox .chk.bad>i{background:#4a1f1d;color:#f28b82}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 598</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 599</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -3894,16 +3894,18 @@ function gpsErrText(e){
   return 'Telefon nie może ustalić pozycji. Sprawdź, czy lokalizacja jest włączona'+(ios?' (Ustawienia → Prywatność i ochrona → Usługi lokalizacji)':'')+' i czy jesteś pod gołym niebem.';
 }
 // ---- Wersja 568: ekran włączony w czasie jazdy (Screen Wake Lock z ponawianiem; bez niej – wskazówka, jak ustawić wygaszanie ekranu) ----
-let wlS=null,wlWarned=false;
+let wlS=null,wlWarned=false,wlDenied=0,wlDenySaid=false;   /* 599: chwila ostatniej odmowy blokady (0 – ostatnia prośba udana), komunikat już był */
 async function wakeOn(user){   // user: start jazdy dotknięciem – tylko wtedy wskazówka
   if(!navigator.wakeLock){if(user)wakeWarn();return false}
   if(user&&wlBroken())wakeWarn();   /* Wersja 590: blokada „przyznana”, ale na tym iPhonie nie działa – wskazówka (prośba i tak idzie) */
   if(wlS&&!wlS.released)return true;
-  try{const S=await navigator.wakeLock.request('screen');wlS=S;
+  try{const S=await navigator.wakeLock.request('screen');wlS=S;wlDenied=0;
     S.addEventListener('release',()=>{if(wlS===S)wlS=null;   // system zwolnił blokadę – przy widocznej stronie w czasie jazdy prosimy znowu
       setTimeout(()=>{if(document.visibilityState==='visible'&&watchId!=null&&!wlS)wakeOn(false)},1000)});
     return true}
-  catch(e){if(user)try{bbEv('ekran','blokada wygaszania odrzucona: '+((e&&e.name)||e))}catch(er){}return false}   // odmowa (rzadka) – jak dotąd bez okna
+  catch(e){if(user)try{bbEv('ekran','blokada wygaszania odrzucona: '+((e&&e.name)||e))}catch(er){}
+    if(!(navigator.webdriver&&!window.__wlDenyTest)&&document.visibilityState==='visible'){wlDenied=Date.now();if(user)wakeDenyNote()}   /* Wersja 599: odmowa przy widocznej aplikacji */
+    return false}
 }
 function iosOld(){   /* Wersja 594: iPhone/iPad z systemem starszym niż iOS 18.4 (wersja z „OS x_y” w opisie przeglądarki; bez niej – nie wiadomo) */
   try{if(!isIOS())return false;const m=/OS (\d+)_(\d+)/.exec(navigator.userAgent||'');if(!m)return false;
@@ -3913,6 +3915,10 @@ function wlBroken(){   /* Wersja 590: iPhone, iOS < 18.4, aplikacja z ekranu gł
   try{if(!iosOld())return false;
     return (window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true}catch(e){return false}
 }
+function wakeDenyTxt(){   /* Wersja 599 */
+  return 'Telefon nie pozwolił aplikacji utrzymać włączonego ekranu – zwykle '+(isIOS()?'w trybie niskiego zużycia energii':'przy włączonym oszczędzaniu baterii')+'. Gdy ekran zgaśnie, GPS się zatrzyma i ostrzeżenia nie dotrą. Na czas jazdy wyłącz ten tryb albo ustaw dłuższe wygaszanie ekranu.';
+}
+function wakeDenyNote(){if(wlDenySaid||demo)return;wlDenySaid=true;try{note('Ekran może się wygasić w czasie jazdy',wakeDenyTxt())}catch(e){}}   /* Wersja 599: raz na uruchomienie */
 function wakeWarn(){
   if(wlWarned||demo)return;wlWarned=true;
   const t1='Ekran może się wygasić w czasie jazdy',
@@ -6926,6 +6932,7 @@ function chkItems(perm){
   // 2) ekran
   try{
     if('wakeLock' in navigator&&wlBroken())A('scr','phone','warn','Ekran','Na iPhonie z systemem starszym niż iOS 18.4 aplikacja z ekranu głównego nie utrzyma włączonego ekranu (błąd systemu). Zaktualizuj system albo na czas jazdy ustaw: Ustawienia → Ekran i jasność → Blokada automatyczna → Nigdy. W trybie niskiego zużycia energii to ustawienie jest zablokowane na 30 s – na czas jazdy wyłącz ten tryb.');   /* Wersja 590 */
+    else if('wakeLock' in navigator&&wlDenied)A('scr','phone','warn','Ekran',wakeDenyTxt());   /* Wersja 599 */
     else if('wakeLock' in navigator)A('scr','phone','ok','Ekran','Nie zgaśnie w czasie jazdy – aplikacja utrzymuje go włączonym.');
     else A('scr','phone','warn','Ekran','Ta przeglądarka nie utrzyma włączonego ekranu, a po wygaszeniu ostrzeżenia nie dotrą. '+(isIOS()?'Na czas jazdy ustaw: Ustawienia → Ekran i jasność → Blokada automatyczna → Nigdy. W trybie niskiego zużycia energii to ustawienie jest zablokowane na 30 s – na czas jazdy wyłącz ten tryb.':'Na czas jazdy ustaw dłuższy czas wygaszania ekranu (Wyświetlacz → Wygaszanie ekranu).'));
   }catch(e){}
