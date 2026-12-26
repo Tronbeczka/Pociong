@@ -2903,7 +2903,7 @@ body.gpslost #speed{opacity:.5}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 583</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 584</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -3822,10 +3822,11 @@ function xNextInfo(c){
 }
 
 let gpsOk=null; // ostatni przyjęty odczyt (do filtrowania skoków i słabych fixów)
-var gpsAt=0,gpsVisAt=Date.now(),gpsErrCb=null;   /* Wersja 575: chwila ostatniego przyjętego odczytu GPS i powrotu do aplikacji (zegar telefonu); 579: gpsErrCb – obsługa błędów GPS ze startu (do ponownego uruchomienia śledzenia) */
+var gpsAt=0,gpsVisAt=Date.now(),gpsErrCb=null,gpsRaw=null;   /* Wersja 575: chwila ostatniego przyjętego odczytu GPS i powrotu do aplikacji (zegar telefonu); 579: gpsErrCb – obsługa błędów GPS ze startu (do ponownego uruchomienia śledzenia) */
 function onPos(g){if(window.gpsErr){window.gpsErr=false;gpsPlanOk()}window.gpsErr=false;   /* Wersja 557 */
   const c=g.coords, t=g.timestamp;
   const acc=c.accuracy||0;
+  if(acc>60)gpsRaw={t:Date.now(),acc};   /* Wersja 584: ostatni niedokładny odczyt z telefonu (odrzucany niżej) – czas i dokładność */
   // odrzuć słaby odczyt (>60 m) i nierealny skok (>70 m/s = 250 km/h), chyba że trwa to już kilka sekund
   if(gpsOk){const dt=Math.max(.2,(t-gpsOk.t)/1000),jump=dist(gpsOk.lat,gpsOk.lon,c.latitude,c.longitude);
     if(((acc>60||jump/dt>70)&&dt<6)||(acc>150&&dt<60))return}   // słaby odczyt (>60 m) i skok >70 m/s odrzucamy przez 6 s; odczyt „z sieci komórkowej” (>150 m) – przez minutę od ostatniego dobrego (po przerwie w GPS taki pierwszy odczyt przerzucał pozycję na trasie o setki metrów)
@@ -8404,7 +8405,7 @@ function favPl(){   // Wersja 436: „Dom” i „Praca” na górze listy miejs
     H.classList.toggle('over',lon&&$('speed').classList.contains('over'));
     const tr=typeof route!=='undefined'&&route&&route.len>0&&!window.preview;
     const gl=document.body.classList.contains('gpslost');H.classList.toggle('nogps',gl);   /* Wersja 583: utrata sygnału GPS także w HUD */
-    $('hudTrip').textContent=(gl?'brak sygnału GPS'+(tr?' · ':''):'')+(tr?($('bmain').textContent+' · '+$('bsub').textContent):'');
+    $('hudTrip').textContent=(gl?(window.gpsWeak?'słaby sygnał GPS':'brak sygnału GPS')+(tr?' · ':''):'')+(tr?($('bmain').textContent+' · '+$('bsub').textContent):'');
   };
   const setMir=v=>{mir=v;LSput('hudMir',v);H.classList.toggle('mir',v);$('hudMir').textContent='↔ Lustro: '+(v?'wł.':'wył.')};
   $('hudBtn').onclick=()=>{closeSettings();H.style.display='block';setMir(mir);upd();showCtl();clearInterval(tm);tm=setInterval(upd,250);wakeOn(false)};   /* Wersja 570: ta sama blokada wygaszania co w jeździe */
@@ -9513,7 +9514,8 @@ function infoText(p){
   }
   const offP=off&&!demo&&!/brak internetu/.test(dq);
   let gl='';try{gl=gpsLostTxt()}catch(e){}   /* Wersja 575 */
-  if(document.body.classList.contains('gpslost')!==!!gl)document.body.classList.toggle('gpslost',!!gl);   /* Wersja 580: auto szare przy utracie sygnału */   /* Wersja 556: brak internetu – na początku napisu, jako ostrzeżenie */
+  if(document.body.classList.contains('gpslost')!==!!gl)document.body.classList.toggle('gpslost',!!gl);   /* Wersja 580: auto szare przy utracie sygnału */
+  window.gpsWeak=/^słaby/.test(gl);   /* Wersja 584: słaby sygnał (dla HUD) */   /* Wersja 556: brak internetu – na początku napisu, jako ostrzeżenie */
   const vh=!demo&&window.speechSynthesis?vHint():'';   // Wersja 172: Safari zablokował mowę – wskazówka obok innych komunikatów, po dotknięciu ekranu znika
   $('info').classList.toggle('warn',(!!dq&&!soft)||!!vh||offP||!!gl);
   {const e=$('info'),w=e.classList.contains('warn');if(w!==(e.getAttribute('role')==='button')){if(w){e.setAttribute('role','button');e.tabIndex=0;e.title='Co oznacza to ostrzeżenie?'}else{e.removeAttribute('role');e.removeAttribute('tabindex');e.removeAttribute('title')}}}   // Wersja 305
@@ -9530,6 +9532,7 @@ async function infoExplain(){
   const e=$('info');if(e.style.display==='none')return;
   if(!e.classList.contains('warn')){if(await dlg({title:'Stan danych na żywo',text:liveWhy(),left:true,ok:'Spróbuj ponownie',no:'Zamknij',ic:'info'}))liveRetry();return}   // zwykła informacja – jak dotąd
   const tx=e.textContent,L=[];
+  if(/słaby sygnał GPS/.test(tx))L.push('Telefon podaje pozycję, ale bardzo niedokładną – na przykład między wysokimi budynkami albo pod wiaduktem. Aplikacja na razie jej nie używa, żeby auto nie przeskakiwało po mapie, i szacuje pozycję na trasie z ostatniej prędkości. W tym czasie ostrzeżenia mogą się spóźniać.');   /* Wersja 584 */
   if(/sygnału GPS/.test(tx))L.push('Telefon od kilkunastu sekund nie podaje pozycji z GPS – na przykład w tunelu, pod wiaduktem, na parkingu podziemnym albo gdy lokalizacja została wyłączona. Przez ok. półtorej minuty aplikacja szacuje pozycję na trasie z ostatniej prędkości, a potem czeka na sygnał. W tym czasie ostrzeżenia mogą się spóźniać albo nie pojawić.');   /* Wersja 575 */
   if(/(^| · )brak internetu( · |$)/.test(tx))L.push('Telefon nie ma teraz połączenia z internetem. Mapa pokazuje tylko to, co jest w pamięci telefonu (na przykład trasę pobraną do jazdy bez internetu), a dane o pociągach, przejazdach i korkach się nie odświeżają. Gdy połączenie wróci, aplikacja sama wczyta wszystko od nowa.');   /* Wersja 556: jak na napisie – najpierw brak internetu */
   if(/wczytuję rozkład jazdy/.test(tx))L.push('Aplikacja pobiera i przygotowuje rozkład jazdy pociągów (raz dziennie). Do tego czasu nie ostrzega przed pociągami – znaki przejazdów i ostrzeżenia o samych przejazdach już działają.');   /* Wersja 572 */
@@ -16850,6 +16853,7 @@ function gpsLostTxt(){
   if(watchId==null||demo||sim||window.preview||!route||!nav||!gpsOk||!(gpsOk.speed>=3)||!gpsAt)return '';   // tylko w jeździe po trasie i gdy auto jechało
   const now=Date.now();if(now-Math.max(gpsAt,gpsVisAt)<15000)return '';
   const s=(now-gpsAt)/1000;
+  if(gpsRaw&&gpsRaw.t>gpsAt&&now-gpsRaw.t<5000)return 'słaby sygnał GPS'+(drOn?' – pozycja szacowana':' (±'+Math.round(gpsRaw.acc)+' m)');   /* Wersja 584: odczyty przychodzą, ale są odrzucane */
   return drOn?'brak sygnału GPS – pozycja szacowana':'brak sygnału GPS od '+(s<90?Math.round(s)+' s':Math.round(s/60)+' min');
 }
 function drMark(v){dr=(route&&route.off<60&&v>=4&&!window.preview)?{al:route.along,t:Date.now(),v}:null;drOn=false}
@@ -16862,7 +16866,7 @@ setInterval(()=>{
   const slow=Math.max(0,el-60),d=dr.v*Math.min(el,60)+dr.v*slow*(1-slow/80),v=el>60?dr.v*Math.max(0,1-slow/40):dr.v;
   const al=Math.min(route.len-5,dr.al+d),a=routeAt(route,al),b=routeAt(route,al+15);
   if(!drOn){const ask=$('evToast').style.display==='block'&&$('evB').children.length;   // Wersja 308: pytanie z przyciskami na ekranie – informacja poczeka (kolejne przejście pętli)
-    if(!ask){drOn=true;try{evToast('📡 Brak sygnału GPS','Szacuję pozycję – ostrzeżenia mniej dokładne.',null,5000)}catch(e){}}}
+    if(!ask){drOn=true;const wk=gpsRaw&&gpsRaw.t>gpsAt&&Date.now()-gpsRaw.t<5000;try{evToast(wk?'📡 Słaby sygnał GPS':'📡 Brak sygnału GPS','Szacuję pozycję – ostrzeżenia mniej dokładne.',null,5000)}catch(e){}}}   /* Wersja 584: także w komunikacie na początku szacowania */
   last={lat:a[0],lon:a[1],t:now};
   evaluate({lat:a[0],lon:a[1],speed:v,heading:bear(a[0],a[1],b[0],b[1])});
 },1000);
