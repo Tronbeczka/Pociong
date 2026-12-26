@@ -2927,7 +2927,7 @@ body.night #histbox .chk.bad>i{background:#4a1f1d;color:#f28b82}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 589</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 590</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -3887,6 +3887,7 @@ function gpsErrText(e){
 let wlS=null,wlWarned=false;
 async function wakeOn(user){   // user: start jazdy dotknięciem – tylko wtedy wskazówka
   if(!navigator.wakeLock){if(user)wakeWarn();return false}
+  if(user&&wlBroken())wakeWarn();   /* Wersja 590: blokada „przyznana”, ale na tym iPhonie nie działa – wskazówka (prośba i tak idzie) */
   if(wlS&&!wlS.released)return true;
   try{const S=await navigator.wakeLock.request('screen');wlS=S;
     S.addEventListener('release',()=>{if(wlS===S)wlS=null;   // system zwolnił blokadę – przy widocznej stronie w czasie jazdy prosimy znowu
@@ -3894,10 +3895,17 @@ async function wakeOn(user){   // user: start jazdy dotknięciem – tylko wtedy
     return true}
   catch(e){if(user)try{bbEv('ekran','blokada wygaszania odrzucona: '+((e&&e.name)||e))}catch(er){}return false}   // odmowa (rzadka) – jak dotąd bez okna
 }
+function wlBroken(){   /* Wersja 590: iPhone, iOS < 18.4, aplikacja z ekranu głównego – blokada wygaszania nie działa (WebKit 254545) */
+  try{if(!isIOS())return false;
+    const sa=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;if(!sa)return false;
+    const m=/OS (\d+)_(\d+)/.exec(navigator.userAgent||'');if(!m)return false;
+    return +m[1]<18||(+m[1]===18&&+m[2]<4)}catch(e){return false}
+}
 function wakeWarn(){
   if(wlWarned||demo)return;wlWarned=true;
   const t1='Ekran może się wygasić w czasie jazdy',
-    t2='Ta przeglądarka nie potrafi sama utrzymać włączonego ekranu. Gdy ekran zgaśnie, GPS się zatrzyma i ostrzeżenia o pociągach nie dotrą. '
+    t2=wlBroken()?'Na iPhonie z systemem starszym niż iOS 18.4 aplikacja otwarta z ekranu głównego nie potrafi utrzymać włączonego ekranu (błąd systemu, naprawiony w iOS 18.4). Gdy ekran zgaśnie, GPS się zatrzyma i ostrzeżenia o pociągach nie dotrą. Zaktualizuj system albo na czas jazdy ustaw: Ustawienia → Ekran i jasność → Blokada automatyczna → Nigdy.'   /* Wersja 590 */
+    :'Ta przeglądarka nie potrafi sama utrzymać włączonego ekranu. Gdy ekran zgaśnie, GPS się zatrzyma i ostrzeżenia o pociągach nie dotrą. '
       +(isIOS()?'Na czas jazdy ustaw: Ustawienia → Ekran i jasność → Blokada automatyczna → Nigdy.':'Na czas jazdy ustaw dłuższy czas wygaszania ekranu w ustawieniach telefonu (Wyświetlacz → Wygaszanie ekranu).');
   try{bbEv('ekran','brak blokady wygaszania w przeglądarce – wskazówka')}catch(e){}
   if(!LSget('wlInfo',false)){LSput('wlInfo',true);dlg({ic:'warn',title:t1,text:t2,left:true,ok:'Rozumiem',no:false})}   // pierwszy raz – okno
@@ -6904,7 +6912,8 @@ function chkItems(perm){
   }catch(e){}
   // 2) ekran
   try{
-    if('wakeLock' in navigator)A('scr','phone','ok','Ekran','Nie zgaśnie w czasie jazdy – aplikacja utrzymuje go włączonym.');
+    if('wakeLock' in navigator&&wlBroken())A('scr','phone','warn','Ekran','Na iPhonie z systemem starszym niż iOS 18.4 aplikacja z ekranu głównego nie utrzyma włączonego ekranu (błąd systemu). Zaktualizuj system albo na czas jazdy ustaw: Ustawienia → Ekran i jasność → Blokada automatyczna → Nigdy.');   /* Wersja 590 */
+    else if('wakeLock' in navigator)A('scr','phone','ok','Ekran','Nie zgaśnie w czasie jazdy – aplikacja utrzymuje go włączonym.');
     else A('scr','phone','warn','Ekran','Ta przeglądarka nie utrzyma włączonego ekranu, a po wygaszeniu ostrzeżenia nie dotrą. '+(isIOS()?'Na czas jazdy ustaw: Ustawienia → Ekran i jasność → Blokada automatyczna → Nigdy.':'Na czas jazdy ustaw dłuższy czas wygaszania ekranu (Wyświetlacz → Wygaszanie ekranu).'));
   }catch(e){}
   // 3) rozkład jazdy i 4) opóźnienia
