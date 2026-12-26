@@ -43,7 +43,11 @@ async def main():
         else:
           sp=await say(pg,'muszę dojechać na '+P.strftime('%-H:%M'))
           arr=await pg.evaluate("()=>$('arrBy').value")
-          t('godzina, która już minęła – jutro (od wersji 488 „Wyjedź jutro o …”)',arr==(P+datetime.timedelta(days=1)).strftime('%Y-%m-%dT%H:%M') and len(sp)==1 and sp[0].startswith('Wyjedź jutro o '),(arr,sp))
+          m=re.match(r'Wyjedź (jutro )?o (\d\d):(\d\d)',sp[0]) if len(sp)==1 else None
+          if m and not m.group(1):   # przyjazd jutro tuż po północy – wyjazd może wypaść jeszcze dziś przed północą („Wyjedź o 23:47…”; poprawka testu, 26.12)
+              dep=N0.replace(hour=int(m.group(2)),minute=int(m.group(3)),second=0,microsecond=0);okm=dep>N0-datetime.timedelta(minutes=1) and (P+datetime.timedelta(days=1))-dep<datetime.timedelta(hours=3)
+          else:okm=bool(m)
+          t('godzina, która już minęła – jutro (od wersji 488 „Wyjedź jutro o …”; gdy wyjazd wypada dziś przed północą – „Wyjedź o …”)',arr==(P+datetime.timedelta(days=1)).strftime('%Y-%m-%dT%H:%M') and okm,(arr,sp))
         sp=await say(pg,'chcę być na 25:00',1500)
         t('niemożliwa godzina – prośba o powtórzenie',sp==['Nie rozumiem tej godziny. Powiedz na przykład: chcę być na 8:00.'],sp)
         await pg.evaluate("()=>{const e=$('arrBy');e.value='';e.dispatchEvent(new Event('change',{bubbles:true}))}");await pg.wait_for_timeout(300)

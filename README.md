@@ -1485,3 +1485,18 @@ powyżej 1,5% – bez zmian.
 Regresja na 571 (t_v231–t_v571 i t_core, t_hold, t_junc, t_v210, t_plates, t_gest, t_v213): 2972/2972. axe (x281, x433, x470, x476,
 x562; dzień i noc) – bez naruszeń; soak (x266) – 0 błędów (1 oczekiwany errNote Photon). Narzędzia: `pwt/probe_misc.py`, `pwt/prof.py`
 (profil procesora z CDP podczas jazdy).
+
+## Wersje 572–573 – postęp wczytywania rozkładu w napisie u góry
+
+- 572 `jz/patch572.py`, `pwt/t_v572.py`: w trakcie wczytywania rozkładu (ttBusy, bez rozkładu w pamięci) żółty napis „wczytuję rozkład
+  jazdy (N%) – ostrzeżenia o pociągach za chwilę” (procent z postępu pobierania – 563) zamiast „brak danych o pociągach – aplikacja nie
+  ostrzeże”; po dotknięciu – wyjaśnienie (rozkład się wczytuje, ostrzeżenia o samych przejazdach już działają); nieudane pobranie – jak
+  dotąd. Test: wolne pobieranie w kawałkach (postęp rośnie w napisie), wyjaśnienie, po wczytaniu bez napisu, nieudane pobranie
+- 573 `jz/patch573.py`, `pwt/t_v573.py`: „Co nowego” (572)
+Narzędzie `pwt/chaos.py` – losowe działania użytkownika (panele, ustawienia, planer, jazda, noc, obrót, zbliżanie, zgłoszenia, HUD,
+legenda, przykładowy alarm, przejście w tło) z pozycjami GPS: 3 × 150 i 4 × 300 kroków na wersji 571 – bez błędów strony, bez błędów
+złapanych przez aplikację, planer i rysowanie działają po wszystkim. Przegląd 1440 × 900 (x459sweep, dzień i noc) – bez uwag.
+Regresja na 573 (t_v231–t_v573 i t_core, t_hold, t_junc, t_v210, t_plates, t_gest, t_v213): 2982/2983 – jedyny błąd w t_v478 tuż po
+północy (00:24): „godzina, która już minęła” (00:13) to przyjazd jutro o 00:13, a wyjazd wypada jeszcze dziś o 23:47 – aplikacja słusznie
+mówi „Wyjedź o 23:47…”, test oczekiwał „Wyjedź jutro o …”. Poprawka testu (oba warianty, wyjazd dziś musi być w przyszłości i do 3 h przed
+przyjazdem); po poprawce t_v478 9/9. axe (x281, x433, x470, x476, x562; dzień i noc) – bez naruszeń; soak (x266) – 0 błędów.
