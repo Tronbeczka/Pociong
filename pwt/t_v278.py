@@ -41,7 +41,7 @@ async def main():
           [x[1] for x in pr]==['Proszę jechać prosto przez 6 kilometrów.','Proszę jechać autostradą A4 przez 16 kilometrów.'],pr)
         nx=[x for x in sp if x[1].startswith('Za 300 metrów proszę skręcić w lewo, a zaraz potem skręcić w prawo')]
         t('skręt za zmianą nazwy drogi zapowiedziany w porę (300 m)',len(nx)==1,[x for x in sp if x[0]>25000])
-        t('dojazd: „Dojechaliśmy do celu”','Dojechaliśmy do celu' in tx,tx[-3:])
+        t('dojazd: „Jesteśmy na miejscu” (od wersji 605)',any(x.startswith('Jesteśmy na miejscu') for x in tx),tx[-3:])
         await b.close()
     t.end()
 asyncio.run(main())

@@ -3,7 +3,7 @@
 import os,json,asyncio,math,re,urllib.parse,time
 from playwright.async_api import async_playwright
 APP=os.environ.get('APP','/tmp/app/cur.html')
-TILES='/tmp/wro/wro';REPO='/home/claude/pociong'
+TILES='/tmp/wro/wro';REPO='/home/claude/pociong';XSDATA=os.environ.get('XSDATA','/tmp/pwt/xsdata')
 ORIGIN='https://tronbeczka.github.io/Pociong/'
 _ovp=None;_osrm=None
 STATS={'tiles':0,'tiles404':0,'ovp':0,'osrm':0,'blocked':set()}
@@ -59,7 +59,7 @@ async def _handler(route,req):
             return await route.fulfill(status=200,content_type='application/javascript' if f.endswith('.js') else 'text/css',body=open(f,'rb').read())
         m=re.match(r'https://raw\.githubusercontent\.com/Tronbeczka/Pociong/[^/]+/(.+?)(\?.*)?$',u)
         if m:
-            f=os.path.join(REPO,m.group(1))
+            f=os.path.join(XSDATA if m.group(1).startswith('przejazdy/') else REPO,m.group(1))   # baza przejazdów: stała kopia (1.12.2026) – testy nie zależą od cotygodniowej aktualizacji w repozytorium
             if os.path.isfile(f):return await route.fulfill(status=200,content_type='application/json',body=open(f,'rb').read())
             return await route.fulfill(status=404,body='')
     except Exception as e:

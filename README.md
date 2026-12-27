@@ -1638,3 +1638,29 @@ x589; dzień i noc) – bez naruszeń; soak (x266) – 0 błędów.
 - 603 `jz/patch603.py`, `pwt/t_v603.py`: „Co nowego” (601–602)
 Regresja na 603 (t_v231–t_v603 i t_core, t_hold, t_junc, t_v210, t_plates, t_gest, t_v213): 3241/3241. axe (x281, x433, x470, x476, x562,
 x589; dzień i noc) – bez naruszeń; soak (x266) – 0 błędów.
+
+## Wersje 604–608 – lista w zgłoszeniu, „Na miejscu”, dźwięk ostrzeżeń, tryb cichy iPhone’a
+
+- 604 `jz/patch604.py`, `pwt/t_v604.py`: `bbSnapshot()` – pole `check`: wynik `chkItems('')` (punkt, stan, opis do 200 znaków);
+  także w zgłoszeniu zapisanym na urządzeniu (`bbrep`)
+- 605 `jz/patch605.py`, `pwt/t_v605.py`: bez form rodzajowych przy dojeździe – baner i dolny pasek „Na miejscu” (dotąd „Dojechaliśmy”),
+  pod nim nazwa celu do pierwszego przecinka (`arrName`; „Cel”, „Punkt 51.1, 17.0”, same współrzędne, „Wskazany punkt” – bez nazwy, wtedy
+  „Jesteśmy u celu”); głos „Jesteśmy na miejscu…”, „Jesteśmy na parkingu. Do celu jest około … metrów pieszo.”, „Jesteśmy przy
+  przystanku…”; teksty do własnych nagrań; pomoc głosowa: „Zróbmy przerwę” i „Ile kilometrów dziś?” (zamiast „Jestem zmęczony”,
+  „Ile dziś przejechaliśmy?” – polecenia w każdej formie działają jak dotąd). Zmienione stare testy: t_v258, t_v265, t_v275, t_v277,
+  t_v278, t_v518, t_v383, t_v531 (nowe teksty)
+- 606 `jz/patch606.py`, `pwt/t_v606.py`: lista „Sprawdź telefon” – punkt `snd` „Dźwięk ostrzeżeń” (informacja, po „Alarm o pociągu”):
+  iPhone – tryb cichy (przełącznik z boku albo przycisk czynności) wycisza też ostrzeżenia (dźwięki Web Audio i zwykle mowa; strona nie
+  może tego sprawdzić), inne – głośność multimediów; „Posłuchaj przykładu” = `alarmDemo()`; przy wyciszonych komunikatach punktu nie ma.
+  t_v587: kolejność punktów bez `snd`
+- 607 `jz/patch607.py`, `pwt/t_v607.py`: „Zanim ruszysz” na iPhonie – punkt „Wyłącz tryb cichy.” (`#introSnd`, ukryty poza iOS;
+  `#intro li[hidden]{display:none!important}`); 375×667 i 390×844 – punkt da się przewinąć, „Rozumiem” widoczny
+- 608 `jz/patch608.py`, `pwt/t_v608.py`: „Co nowego” (604–607)
+
+Od 27.12.2026 `pwt/h.py` podaje bazę przejazdów (`przejazdy/…` z raw.githubusercontent.com) ze stałej kopii `XSDATA`
+(domyślnie `/tmp/pwt/xsdata/przejazdy` – pliki z commitu cd76211, baza z 1.12.2026, plus `sct.json` z 27.12.2026), a nie z bieżącego
+repozytorium: cotygodniowa aktualizacja bazy nie zmienia wyników testów.
+Odtworzenie kopii: w klonie gałęzi main `mkdir -p /tmp/pwt/xsdata/przejazdy && for f in $(git ls-tree --name-only cd76211 przejazdy/);
+do git show cd76211:$f > /tmp/pwt/xsdata/$f; done` (oraz `git show 5b5f390:przejazdy/sct.json > /tmp/pwt/xsdata/przejazdy/sct.json`).
+Regresja na 608 (t_v231–t_v608 i t_core, t_hold, t_junc, t_v210, t_plates, t_gest, t_v213): 3293/3293. axe (x281, x433, x470, x476,
+x562, x589; dzień i noc) – bez naruszeń; soak (x266) – 0 błędów.

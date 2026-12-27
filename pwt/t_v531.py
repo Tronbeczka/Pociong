@@ -4,7 +4,7 @@ import asyncio,sys,os,json
 sys.path.insert(0,'/tmp/pwt')
 from h import *
 APP=os.environ.get('APP','/tmp/app/v531.html');VER=os.environ.get('VER','wersja 531')
-G=['Ile dziś przejechaliśmy?','Historia przejazdów','Osiągnięcia','Kiedy zachód słońca?']
+G=['Ile kilometrów dziś?','Historia przejazdów','Osiągnięcia','Kiedy zachód słońca?']
 async def main():
     t=T()
     async with async_playwright() as p:

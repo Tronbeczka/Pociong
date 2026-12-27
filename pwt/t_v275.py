@@ -58,7 +58,7 @@ async def main():
         for k in range(0,len(pts),5):
             await pg.evaluate(FEED,{'pts':pts[k:k+5],'dt':1000,'v':10});await pg.wait_for_timeout(100)
         q=await pg.evaluate("()=>({via:viaList.length,sp:window.__sp})")
-        t('dojazd do końca drogi do przystanku (%d m od niego): „Dojechaliśmy do przystanku…”, bez „Pominięto”'%L['off'],q['via']==0 and any(x.startswith('Dojechaliśmy do przystanku') for x in q['sp']) and not any(x.startswith('Pominięto') for x in q['sp']),(L,q))
+        t('dojazd do końca drogi do przystanku (%d m od niego): „Jesteśmy przy przystanku…”, bez „Pominięto”'%L['off'],q['via']==0 and any(x.startswith('Jesteśmy przy przystanku') for x in q['sp']) and not any(x.startswith('Pominięto') for x in q['sp']),(L,q))
         await b.close()
         # 3) przystanek na samej drodze – osiągnięty jak dotąd
         b,pg=await start(p)
@@ -69,7 +69,7 @@ async def main():
         for k in range(0,len(pts),5):
             await pg.evaluate(FEED,{'pts':pts[k:k+5],'dt':1000,'v':12});await pg.wait_for_timeout(100)
         q=await pg.evaluate("()=>({via:viaList.length,sp:window.__sp})")
-        t('przystanek przy drodze: „Dojechaliśmy do przystanku…”',q['via']==0 and any(x.startswith('Dojechaliśmy do przystanku') for x in q['sp']) and not any(x.startswith('Pominięto') for x in q['sp']),q)
+        t('przystanek przy drodze: „Jesteśmy przy przystanku…”',q['via']==0 and any(x.startswith('Jesteśmy przy przystanku') for x in q['sp']) and not any(x.startswith('Pominięto') for x in q['sp']),q)
         await b.close()
         # 4) przystanek 150 m od drogi bez dojazdu (trasa mija go w najbliższym punkcie) – osiągnięty w najbliższym punkcie, nie pominięty
         b,pg=await start(p)
@@ -84,7 +84,7 @@ async def main():
             await pg.evaluate(FEED,{'pts':pts[k:k+1],'dt':1500,'v':13});await pg.wait_for_timeout(40)
             if hit is None and await pg.evaluate("()=>viaList.length")==0:hit=await pg.evaluate("()=>Math.round(route.along)")
         q=await pg.evaluate("()=>({via:viaList.length,sp:window.__sp})")
-        t('przystanek 150 m od drogi: osiągnięty w najbliższym punkcie trasy (±40 m), bez „Pominięto”',hit is not None and abs(hit-c[0])<=60 and any(x.startswith('Dojechaliśmy do przystanku') for x in q['sp']) and not any(x.startswith('Pominięto') for x in q['sp']),(c,hit,q))
+        t('przystanek 150 m od drogi: osiągnięty w najbliższym punkcie trasy (±40 m), bez „Pominięto”',hit is not None and abs(hit-c[0])<=60 and any(x.startswith('Jesteśmy przy przystanku') for x in q['sp']) and not any(x.startswith('Pominięto') for x in q['sp']),(c,hit,q))
         await b.close()
     t.end()
 asyncio.run(main())

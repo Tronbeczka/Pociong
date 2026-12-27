@@ -60,9 +60,9 @@ async def main():
         pts=[at2(min(L2,A2+20*i)) for i in range(1,n)]   # po nowej trasie aż do parkingu
         await pg.evaluate(FEED,{'pts':pts,'dt':1000,'v':12})
         await pg.wait_for_timeout(600)
-        q=await pg.evaluate("()=>({route:!!route,sub:$('sub').textContent,big:$('big').textContent,pk:pkGoal,said:window.__said.filter(x=>/Dojechaliśmy/.test(x))})")
-        mm=[re.fullmatch(r'Dojechaliśmy na parking\. Do celu jest około (\d+) metrów pieszo\.',x) for x in q['said']]
-        t('na parkingu: „Dojechaliśmy na parking. Do celu jest około … metrów pieszo.” (odległość auta od celu)',not q['route'] and q['pk'] is None and any(m and 20<=int(m.group(1))<=200 for m in mm),q)
+        q=await pg.evaluate("()=>({route:!!route,sub:$('sub').textContent,big:$('big').textContent,pk:pkGoal,said:window.__said.filter(x=>/Jesteśmy na parkingu/.test(x))})")
+        mm=[re.fullmatch(r'Jesteśmy na parkingu\. Do celu jest około (\d+) metrów pieszo\.',x) for x in q['said']]
+        t('na parkingu: „Jesteśmy na parkingu. Do celu jest około … metrów pieszo.” (odległość auta od celu)',not q['route'] and q['pk'] is None and any(m and 20<=int(m.group(1))<=200 for m in mm),q)
         t('baner: „Parking – do celu ok. … m pieszo”',q['sub'].startswith('Parking – do celu ok. ') and 'm pieszo' in q['sub'],q)
         await pg.screenshot(path=f'{OUT}/t_arrive.png')
         await b.close()

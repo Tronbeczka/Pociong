@@ -73,7 +73,7 @@ async def main():
         sp=await pg.evaluate("()=>window.__sp")
         ar=[x for x in sp if 'dojedziemy do celu' in x and x.startswith('Za ')]
         t('zapowiedź dojazdu: „Za … metrów dojedziemy do celu. Cel będzie po prawej stronie.”',len(ar)>=1 and ar[-1].endswith('dojedziemy do celu. Cel będzie po prawej stronie.'),sp)
-        t('na miejscu: „Dojechaliśmy do celu. Cel jest po prawej stronie.”','Dojechaliśmy do celu. Cel jest po prawej stronie.' in sp,sp)
+        t('na miejscu: „Jesteśmy na miejscu. Cel jest po prawej stronie.” (od wersji 605; dotąd „Dojechaliśmy do celu…”)','Jesteśmy na miejscu. Cel jest po prawej stronie.' in sp,sp)
         await b.close()
         # --- D: przystanek po drodze osiągnięty – głos (osobna strona: czysty stan) ---
         b,pg,logs=await launch(p,w=390,h=844,dpr=2,lat=51.1079,lon=17.0385,app=APP,ls={'wxMap':'false'})
@@ -86,7 +86,7 @@ async def main():
         await pg.evaluate(SPY)
         await drive(pg,V-300,V+100,v=12)
         sp=await pg.evaluate("()=>window.__sp");vl=await pg.evaluate("()=>viaList.length")
-        t('przystanek: „Dojechaliśmy do przystanku. Prowadzę dalej do celu.” (raz)',sp.count('Dojechaliśmy do przystanku. Prowadzę dalej do celu.')==1 and vl==0,(sp,vl))
+        t('przystanek: „Jesteśmy przy przystanku. Prowadzę dalej do celu.” (raz; od wersji 605)',sp.count('Jesteśmy przy przystanku. Prowadzę dalej do celu.')==1 and vl==0,(sp,vl))
         await b.close()
     t.end()
 asyncio.run(main())

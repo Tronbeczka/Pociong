@@ -29,7 +29,7 @@ async def main():
         for k in range(12):
             await pg.evaluate(FEED,{'pts':[[q[0],q[1],0]],'dt':1000,'v':3});await pg.wait_for_timeout(150)
         st=await pg.evaluate("()=>({r:!!route,sp:window.__sp,ban:$('big').textContent,off:route&&Math.round(route.off),rem:route&&Math.round(route.len-route.along)})")
-        t('auto 300 m obok końca trasy: bez „Dojechaliśmy”, prowadzenie trwa',st['r'] and not any(x.startswith('Dojechaliśmy') for x in st['sp']),st)
+        t('auto 300 m obok końca trasy: bez „Jesteśmy na miejscu” (dawniej „Dojechaliśmy”), prowadzenie trwa',st['r'] and not any(x.startswith(('Dojechaliśmy','Jesteśmy na miejscu')) for x in st['sp']),st)
         await b.close()
         # zwykły przyjazd
         b,pg=await start(p)
@@ -42,7 +42,7 @@ async def main():
             await pg.evaluate(FEED,{'pts':pts[k:k+5],'dt':1500,'v':10});await pg.wait_for_timeout(100)
         await pg.wait_for_timeout(600)
         st=await pg.evaluate("()=>({r:!!route,sp:window.__sp})")
-        t('przyjazd do celu na trasie: „Dojechaliśmy do celu”, koniec prowadzenia',not st['r'] and any(x.startswith('Dojechaliśmy do celu') for x in st['sp']),st)
+        t('przyjazd do celu na trasie: „Jesteśmy na miejscu” (od wersji 605), koniec prowadzenia',not st['r'] and any(x.startswith('Jesteśmy na miejscu') for x in st['sp']),st)
         await b.close()
     t.end()
 asyncio.run(main())
