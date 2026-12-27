@@ -2941,7 +2941,7 @@ body.night #histbox .chk.bad>i{background:#4a1f1d;color:#f28b82}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 610</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 611</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -6393,7 +6393,7 @@ $('fpsOn').onchange=()=>{if(!$('fpsOn').checked)$('fps').style.display='none';fp
 const PF_L=[['drawMarkers','przejazdy, pociągi i reszta'],['xObst','przejazdy, pociągi i reszta'],['drawXMark','przejazdy, pociągi i reszta'],['drawXDot','przejazdy, pociągi i reszta'],
   ['drawXLabels','przejazdy, pociągi i reszta'],['drawVec','przesuwanie mapy'],['paintVec','mapa: tło, drogi, nazwy'],['llDraw','mapa: linie pasów'],['lnBody','mapa: jezdnie z pasami'],
   ['lnStroke','mapa: jezdnie z pasami'],['drawBridges','mapa: mosty'],['drawRailSet','mapa: tory'],['demDraw','mapa: rzeźba terenu'],['drawBuildings3D','budynki 3D'],
-  ['drawRadar','radar opadów'],['drawHeat','przejechane ulice'],['updCarSnap','auto'],['carShadow','auto'],['carBeams','auto'],['ortoPlan','mapa: zdjęcia lotnicze'],['ortoPaint','mapa: zdjęcia lotnicze'],['drawZebras','przejścia dla pieszych'],['drawTrail','ślad za autem'],
+  ['drawRadar','radar opadów'],['drawHeat','przejechane ulice'],['drawSct','strefy czystego transportu'],['updCarSnap','auto'],['carShadow','auto'],['carBeams','auto'],['ortoPlan','mapa: zdjęcia lotnicze'],['ortoPaint','mapa: zdjęcia lotnicze'],['drawZebras','przejścia dla pieszych'],['drawTrail','ślad za autem'],
   ['drawAlts','trasa'],['drawRouteTop','trasa'],['altLabels','trasa'],['drawTurnArrow','strzałki manewrów'],['drawLaneArrow','strzałki manewrów'],['drawJunction','strzałki manewrów'],
   ['drawSignsAll','ikonki (znaki, fotoradary…)'],['drawFriends','znajomi'],['drawWx','pogoda na mapie'],['drawSeasonFx','efekty sezonowe'],['drawPlaces','nazwy miejscowości'],['skyUpd','niebo'],['paintFar','dalsza mapa'],['farUpd','dalsza mapa']];
 const PF={on:false,orig:new Map(),st:[],sec:new Map(),hist:[],ts:0};
@@ -14825,6 +14825,7 @@ function drawMarkers(){
   try{drawTrail()}catch(e){errNote('ślad za autem',e)}   // Wersja 167: ślad leży na drodze – pod budynkami
   if(!(vec&&ortoOn))drawBuildings3D();   // Wersja 221: na zdjęciach lotniczych bez modeli budynków i drzew
   drawHeat();
+  try{drawSct()}catch(e){errNote('strefy czystego transportu',e)}   // Wersja 611
   const rcut=routeCutBegin();try{drawAlts();drawRouteTop()}finally{routeCutEnd(rcut)}drawTurnArrow();drawLaneArrow();drawJunction();
   if(false){   // (dawny niebieski znacznik – teraz auto zostaje tym samym modelem) z kierunkiem, gdy mapa jest przesunięta
     const cp=vec?(vf&&vf.car):last,q=cp&&P(cp.lat,cp.lon);
@@ -15866,6 +15867,28 @@ let heatOn=LSget('heatOn',false),visView=[],visAt=0,visCam=null;
 $('heatOn').checked=!!heatOn;
 function setHeat(v){heatOn=!!v;LSput('heatOn',heatOn);$('heatOn').checked=heatOn;visAt=0}
 $('heatOn').onchange=()=>setHeat($('heatOn').checked);
+// ---- Wersja 611: granica strefy czystego transportu na mapie ----
+function drawSct(){
+  if(!SCT||!SCT.z.length||!vec||!vf||!featOn('sctOn'))return;
+  const c=vf.cam,Z=SCT.z.filter(z=>!(c.lon<z.bb[0]-.15||c.lon>z.bb[2]+.15||c.lat<z.bb[1]-.1||c.lat>z.bb[3]+.1));if(!Z.length)return;
+  const W=vpW(),H=vpH(),m=40,dk=document.body.classList.contains('night');
+  mx.save();mx.lineCap='round';mx.lineJoin='round';
+  for(const z of Z){
+    const fut=sctFut(z);mx.beginPath();
+    for(const r of z.o.concat(z.i)){
+      let pen=false,pv=null;
+      for(let i=0;i<r.length;i+=2){
+        const q=proj(r[i+1],r[i]);if(!q){pen=false;pv=null;continue}
+        if(pv&&((pv.x<-m&&q.x<-m)||(pv.x>W+m&&q.x>W+m)||(pv.y<-m&&q.y<-m)||(pv.y>H+m&&q.y>H+m)))pen=false;   // odcinek poza ekranem
+        if(pen)mx.lineTo(q.x,q.y);else{mx.moveTo(q.x,q.y);pen=true}
+        pv=q;
+      }
+    }
+    mx.setLineDash([]);mx.lineWidth=6;mx.strokeStyle=dk?'rgba(10,13,18,.55)':'rgba(255,255,255,.85)';mx.stroke();
+    mx.setLineDash([10,7]);mx.lineWidth=3;mx.strokeStyle=fut?(dk?'#9aa7b6':'#6b7686'):(dk?'#5fd08f':'#1f8a4c');mx.stroke();
+  }
+  mx.setLineDash([]);mx.restore();
+}
 function drawHeat(){
   if(!heatOn||!vf||!vis.size)return;const now=Date.now();
   const c0=vf.cam;
