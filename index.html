@@ -2928,7 +2928,7 @@ body.night #histbox .chk.bad>i{background:#4a1f1d;color:#f28b82}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 605</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 606</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -6975,6 +6975,8 @@ function chkItems(perm){
     else if(!so)A('al','bell','warn','Alarm o pociągu','Alarm pełnoekranowy włączony, ale komunikaty są wyciszone (włączysz je, dotykając prędkościomierza).');
     else A('al','bell','ok','Alarm o pociągu','Alarm pełnoekranowy i komunikaty są włączone.');
   }catch(e){}
+  // 8b) dźwięk (Wersja 606): trybu cichego ani głośności strona nie sprawdzi – rada i przykładowe ostrzeżenie do posłuchania
+  try{if(sndMode()!=='off')A('snd','vol','info','Dźwięk ostrzeżeń',isIOS()?'Tryb cichy na iPhonie (przełącznik z boku albo przycisk czynności) wycisza też ostrzeżenia tej aplikacji – na czas jazdy wyłącz go i ustaw głośność.':'Ostrzeżenia grają z głośnością multimediów – ustaw ją przed jazdą.',['Posłuchaj przykładu',()=>alarmDemo()])}catch(e){}
   // 9) bateria
   try{const B=batSt&&batSt.b;if(B&&isFinite(B.level)){const lv=Math.round(B.level*100);
     if(!B.charging&&lv<20)A('bat','bat','warn','Bateria',lv+'% – na dłuższą jazdę podłącz ładowarkę (włączył się tryb oszczędny).');
