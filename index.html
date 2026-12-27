@@ -2928,7 +2928,7 @@ body.night #histbox .chk.bad>i{background:#4a1f1d;color:#f28b82}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 603</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 604</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -17148,7 +17148,8 @@ function bbSnapshot(why){
     banner:($('bar').dataset.ban||'')+' | '+$('bmain').textContent+' · '+$('bsub').textContent,nav:nav?{txt:nav.txt,dist:nav.dist}:null,
     routeNow:r?{along:Math.round(r.along),off:Math.round(r.off),len:Math.round(r.len),jam:Math.round(jamAheadM(r)),steps:(r.steps||[]).slice(0,40).map(x=>({t:x.type,m:x.mod||'',off:Math.round(x.off||0),n:x.name||''}))}:null,
     route:BB.rt,samples:BB.s.filter(x=>x[0]>=cut),events:BB.e.filter(x=>x.t>=now-40*60000).slice(-300),
-    errors:(typeof errLog!=='undefined'?errLog.slice(-8).map(e=>({t:e.t,s:e.s,m:String(e.m).slice(0,200)})):[])};
+    errors:(typeof errLog!=='undefined'?errLog.slice(-8).map(e=>({t:e.t,s:e.s,m:String(e.m).slice(0,200)})):[]),
+    check:(()=>{try{return chkItems('').map(x=>({k:x.k,st:x.st,d:String(x.d).slice(0,200)}))}catch(e){return null}})()};   /* Wersja 604: wynik „Sprawdź telefon przed jazdą” */
 }
 async function bbReport(why){
   const rep=bbSnapshot(why);bbEv('zgłoszenie',why||'ręczne');
