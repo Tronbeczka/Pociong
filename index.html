@@ -2941,7 +2941,7 @@ body.night #histbox .chk.bad>i{background:#4a1f1d;color:#f28b82}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 609</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 610</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -4976,6 +4976,7 @@ function routeUpdate(p){
   }else if(route.jamSaid){route.jamGone=route.jamGone||Date.now();if(Date.now()-route.jamGone>90000){route.jamSaid=0;route.jamGone=0}}
   const rem=Math.max(0,route.len-r.along);
   barTrip();
+  try{sctAhead(r.along)}catch(e){}   // Wersja 610: strefa czystego transportu przed nami
   const nearR=(r.off||0)<100;   // Wersja 277: przyjazd tylko przy trasie (rzut auta dalekiego od trasy potrafi wypaść na jej końcu)
   if(rem<40&&nearR&&pkGoal){   // Wersja 258: dojazd na parking obok celu
     const w=Math.max(10,Math.round(dist(p.lat,p.lon,pkGoal.lat,pkGoal.lon)/10)*10);pkGoal=null;
@@ -8217,6 +8218,25 @@ function sctRouteSet(R){   // trasa prowadzenia: strefy na niej (dla komunikatu 
   if(SCT)go();else sctLoad().then(()=>{try{if(route===R)go()}catch(e){}});
 }
 setTimeout(()=>{try{if(featOn('sctOn'))sctLoad()}catch(e){}},6000);
+// ---- Wersja 610: komunikat przed wjazdem do strefy (trasa prowadzenia) – raz na strefę na pół godziny, także po przeliczeniu trasy ----
+const sctSaidAt={};
+function sctAhead(al){
+  const R=route;if(!R||!R.sct||!nav||window.preview||window.browse||!featOn('sctOn'))return;
+  for(const x of R.sct){
+    const d=x.al-al;
+    if(d<=0||sctFut(x.z))continue;   // strefa za nami albo start w niej; strefa zapowiedziana, jeszcze nie obowiązuje
+    if(d>800)return;   // najbliższa strefa jeszcze daleko
+    if(Date.now()-(sctSaidAt[x.z.id]||0)<1800e3)continue;
+    const on=id=>{const e=$(id);return !!e&&getComputedStyle(e).display!=='none'};
+    if(on('alarm')||on('wait')||$('dlg').classList.contains('open')||/\bbad\b/.test($('banner').className)||($('evToast').style.display==='block'&&$('evB').children.length))return;   // ważniejsze na ekranie – spróbujemy przy następnym odczycie
+    sctSaidAt[x.z.id]=Date.now();
+    const tx='wjadą tylko auta spełniające jej wymagania (normy emisji spalin).';
+    evToast('🌿 Strefa czystego transportu za '+fmtD(d),x.z.city?x.z.city+' – '+tx:tx.charAt(0).toUpperCase()+tx.slice(1),null,9000);
+    try{say('sct'+x.z.id,'Za '+sayDist(d)+' strefa czystego transportu.',[60],'Strefa czystego transportu za '+sayDist(d)+'.')}catch(e){}
+    try{bbEv('sct',sctNm(x.z)+' za '+Math.round(d)+' m')}catch(e){}
+    return;
+  }
+}
 $('camShow').checked=LSget('camShow',true);$('camShow').onchange=()=>{LSput('camShow',$('camShow').checked);camRebuild()};
 function camParse(j){
   const el=(j&&j.elements)||[],roles=new Map();
