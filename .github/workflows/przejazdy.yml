@@ -2,6 +2,7 @@ name: Baza przejazdów kolejowych (Polska, OSM)
 
 # Co tydzień liczy z OpenStreetMap wszystkie przejazdy kolejowo-drogowe w Polsce i zapisuje je w katalogu przejazdy/
 # (komórki 0,5° × 0,5°). Aplikacja pobiera je z GitHub Pages, gdy serwery Overpass nie odpowiadają.
+# Z tego samego wyciągu: obrysy stref czystego transportu (przejazdy/sct.json, tools/sct_pl.py).
 on:
   schedule:
     - cron: '23 2 * * 2'
@@ -10,6 +11,8 @@ on:
     branches: [main]
     paths:
       - 'tools/przejazdy_pl.py'
+      - 'tools/sct_pl.py'
+      - 'tools/poland.poly'
       - '.github/workflows/przejazdy.yml'
 
 permissions:
@@ -31,25 +34,34 @@ jobs:
       - name: Biblioteka pyosmium
         run: pip install "osmium>=4.0"
       # Pobieranie z ponawianiem i wznawianiem (plik ma ok. 2 GB): zerwane połączenie nie zaczyna od zera i nie kończy zadania błędem.
-      # Gdy Geofabrik nie odpowiada, a baza w repozytorium ma mniej niż 3 tygodnie, zadanie kończy się ostrzeżeniem (za tydzień kolejna próba);
+      # Najpierw Geofabrik (wyciąg i jego granica .poly). Gdy nie odpowiada (od grudnia 2026 odrzuca połączenia z GitHub Actions),
+      # wyciąg z lustra OpenStreetMap France, a granica z repozytorium: tools/poland.poly – granica Polski (ta sama co w aplikacji,
+      # na morzu zamknięta równoleżnikiem 55,05°N), ostrożna – komórka przecięta granicą jest „częściowa”, więc za granicą nic nie udaje pełnych danych.
+      # Gdy zawiodą oba źródła, a baza w repozytorium ma mniej niż 3 tygodnie, zadanie kończy się ostrzeżeniem (za tydzień kolejna próba);
       # błąd – i mail – dopiero, gdy baza naprawdę się starzeje.
-      - name: Wyciąg OSM dla Polski (Geofabrik)
+      - name: Wyciąg OSM dla Polski (Geofabrik, zapasowo OpenStreetMap France)
         id: dl
         env:
           PBF: https://download.geofabrik.de/europe/poland-latest.osm.pbf
           POLY: https://download.geofabrik.de/europe/poland.poly
+          PBF_FR: https://download.openstreetmap.fr/extracts/europe/poland-latest.osm.pbf
         run: |
-          get(){   # get <adres> <plik>: do 6 prób, każda wznawia przerwane pobieranie
-            for i in 1 2 3 4 5 6; do
-              if curl -fsSL --http1.1 --connect-timeout 20 -C - -o "$2" "$1"; then return 0; fi
+          get(){   # get <adres> <plik> <próby>: każda próba wznawia przerwane pobieranie
+            for i in $(seq 1 "$3"); do
+              curl -fsSL --http1.1 --connect-timeout 20 -C - -o "$2" "$1" && return 0
               echo "$2: próba $i nieudana (curl: $?)"
-              if [ "$i" -lt 6 ]; then sleep $((i*${WAIT:-20})); fi
+              if [ "$i" -lt "$3" ]; then sleep $((i*${WAIT:-20})); fi
             done
             return 1
           }
-          ok=1
-          get "$PBF" poland.osm.pbf || ok=0
-          if [ "$ok" = 1 ]; then get "$POLY" poland.poly || ok=0; fi
+          ok=0
+          if get "$PBF" poland.osm.pbf 3 && get "$POLY" poland.poly 3; then
+            ok=1; echo "źródło: Geofabrik"
+          else
+            rm -f poland.osm.pbf poland.poly
+            echo "::warning title=Geofabrik nie odpowiada::Wyciąg OSM z lustra OpenStreetMap France, granica Polski z repozytorium (tools/poland.poly)."
+            if get "$PBF_FR" poland.osm.pbf 6; then cp tools/poland.poly poland.poly; ok=1; echo "źródło: OpenStreetMap France"; fi
+          fi
           echo "ok=$ok" >> "$GITHUB_OUTPUT"
           if [ "$ok" = 1 ]; then ls -la poland.osm.pbf poland.poly; exit 0; fi
           age=$(python3 -c "import json,datetime;t=json.load(open('przejazdy/meta.json'))['t'];print((datetime.date.today()-datetime.date.fromisoformat(t[:10])).days)" 2>/dev/null || echo -1)
@@ -58,11 +70,16 @@ jobs:
             echo "::warning title=Geofabrik nie odpowiada::Nie udało się pobrać wyciągu OSM – zostaje baza przejazdów sprzed $age dni. Za tydzień kolejna próba."
             exit 0
           fi
-          echo "::error title=Baza przejazdów się nie odświeża::Nie udało się pobrać wyciągu OSM, a baza ma ponad 3 tygodnie albo nie da się ustalić jej wieku."
+          echo "::error title=Baza przejazdów się nie odświeża::Nie udało się pobrać wyciągu OSM (Geofabrik ani OpenStreetMap France), a baza ma ponad 3 tygodnie albo nie da się ustalić jej wieku."
           exit 1
       - name: Liczenie przejazdów
         if: steps.dl.outputs.ok == '1'
         run: python tools/przejazdy_pl.py poland.osm.pbf poland.poly przejazdy
+      # Błąd przy strefach nie zatrzymuje zapisu bazy przejazdów (zostaje wtedy poprzedni plik sct.json).
+      - name: Strefy czystego transportu
+        if: steps.dl.outputs.ok == '1'
+        continue-on-error: true
+        run: python tools/sct_pl.py poland.osm.pbf przejazdy
       - name: Zapis do repozytorium
         if: steps.dl.outputs.ok == '1'
         run: |
@@ -70,5 +87,5 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A przejazdy
           if git diff --cached --quiet; then echo "bez zmian"; exit 0; fi
-          git commit -q -m "Baza przejazdów: $(python -c "import json;m=json.load(open('przejazdy/meta.json'));print(m['t'],m['n'],'przejazdów')")"
+          git commit -q -m "Baza przejazdów: $(python -c "import json,os;m=json.load(open('przejazdy/meta.json'));z=json.load(open('przejazdy/sct.json'))['n'] if os.path.exists('przejazdy/sct.json') else 0;print(m['t'],m['n'],'przejazdów,',z,'stref SCT')")"
           for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep 5; done
