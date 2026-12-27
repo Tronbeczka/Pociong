@@ -2659,6 +2659,10 @@ body.night #pick .alt .rcz .ic{color:#5fd08f}
 #pick #sctinfo:empty{display:none}
 #pick #sctinfo a{color:var(--u-acc);font-weight:600}
 /* ===== END Wersja 609 ===== */
+/* ===== Wersja 612: „Przed nami” – strefa czystego transportu ===== */
+#stepList .slI.z{background:#1f8a4c}
+#stepList .slI.z .ic{width:22px;height:22px;color:#fff}
+/* ===== END Wersja 612 ===== */
 /* ===== Wersja 580: auto szare (lekko przezroczyste) przy utracie sygnału GPS – wyraźne także na niebieskiej linii trasy ===== */
 body.gpslost #carIcon{opacity:.8;filter:grayscale(1) drop-shadow(0 2px 2.5px rgba(0,0,0,.45))!important}
 body.gpslost #carTopW{opacity:.8;filter:grayscale(1)}
@@ -2941,7 +2945,7 @@ body.night #histbox .chk.bad>i{background:#4a1f1d;color:#f28b82}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 611</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 612</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -5435,6 +5439,7 @@ function stepsAhead(){   // manewry od bieżącego do celu i przejazdy kolejowe 
   if(route.xs)for(const c of route.xs){const rc=routeCross(c);if(rc&&rc.off<20&&rc.along>al+10)out.push({k:'x',al:rc.along,c})}
   for(const j of slJams(route))out.push({k:'j',al:j.al,j});   // Wersja 266
   for(const c of slCams(route))out.push({k:'c',al:c.al,c});for(const o of slTolls(route))out.push({k:'t',al:o.al,o});   // Wersja 267
+  if(route.sct&&featOn('sctOn'))for(const x of route.sct)if(x.al>al+10&&!sctFut(x.z))out.push({k:'z',al:x.al,z:x.z});   // Wersja 612: wjazd do strefy czystego transportu
   out.sort((a,b)=>a.al-b.al);return out.slice(0,60);
 }
 // ---- Wersja 266: przy przejeździe – kiedy tam będziemy i czy według rozkładu może wtedy jechać pociąg; korki na trasie ----
@@ -5539,6 +5544,10 @@ function stepListOpen(){
       I.className='slI toll';I.innerHTML=icoSvg('toll');
       const b=document.createElement('b');b.textContent='Punkt poboru opłat';T.append(b);
       const sm=document.createElement('small');sm.textContent=it.o.name||'bramki';T.append(sm);
+    }else if(it.k==='z'){   // Wersja 612: wjazd do strefy czystego transportu
+      I.className='slI z';I.innerHTML=icoSvg('leaf');
+      const b=document.createElement('b');b.textContent='Strefa czystego transportu';T.append(b);
+      const sm=document.createElement('small');sm.textContent=(it.z.city?it.z.city+' – ':'')+'wjadą tylko auta spełniające jej wymagania';T.append(sm);
     }else if(it.k==='j'){   // Wersja 266: korek / zamknięta droga na trasie
       const j=it.j;I.className='slI j';I.style.background=JC[j.lv]||'#e50000';I.innerHTML=icoSvg(j.lv>=4?'cone':'car');
       const b=document.createElement('b');b.textContent=j.lv>=4?'Droga zamknięta':j.lv>=3?'Korek':'Utrudnienia w ruchu';T.append(b);
@@ -5584,6 +5593,7 @@ function aheadSay(n){
     else if(it.k==='j')x=it.j.lv>=4?'droga zamknięta':it.j.lv>=3?'korek':'utrudnienia w ruchu';
     else if(it.k==='c')x=it.c.avg?'odcinkowy pomiar prędkości':'fotoradar';
     else if(it.k==='t')x='punkt poboru opłat';
+    else if(it.k==='z')x='strefa czystego transportu';   // Wersja 612
     if(x)out.push(w+' '+x);if(out.length>=n)break;
   }
   return out.length?out.join('. ')+'.':'';
