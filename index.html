@@ -2928,7 +2928,7 @@ body.night #histbox .chk.bad>i{background:#4a1f1d;color:#f28b82}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 604</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 605</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -3361,7 +3361,7 @@ function viaAhead(R,al){   // Wersja 262: miejsce najbliższego przystanku na tr
 function barTrip0(){
   if(window.preview)return;
   const m=$('bmain'),sb=$('bsub');if(!m||!sb)return;
-  if(arrivedAt&&!route&&Date.now()-arrivedAt<12000){m.textContent='Dojechaliśmy';sb.textContent=arrivedSub;return}
+  if(arrivedAt&&!route&&Date.now()-arrivedAt<12000){m.textContent='Na miejscu';sb.textContent=arrivedSub;return}
   if(route&&route.len>0){
     const al=route.along||0,rem=Math.max(0,route.len-al),mins=Math.max(1,Math.round(routeRem(route,al)/60));
     const b0=window.planPend&&planRoute.dt instanceof Date&&planRoute.dt.getTime()>Date.now()?planRoute.dt.getTime():Date.now();   // Wersja 474: trasa z planera z godziną wyjazdu – od tej godziny
@@ -3389,7 +3389,7 @@ function navSay(st){
   const m=st.mod||'',L=m.includes('left'),R=m.includes('right'),side=L?'w lewo':R?'w prawo':'',slight=m.includes('slight')?'lekko ':m.includes('sharp')?'ostro ':'';
   switch(st.type){
    case 'depart':return 'Proszę ruszać prosto';
-   case 'arrive':return viaList.length?'Dojechaliśmy do przystanku':'Dojechaliśmy do celu';
+   case 'arrive':return viaList.length?'Jesteśmy przy przystanku':'Jesteśmy na miejscu';
    case 'roundabout':case 'rotary':return 'Na rondzie proszę zjechać '+(st.exit||1)+'. zjazdem';
    case 'roundabout turn':return 'Na rondzie proszę skręcić '+side;
    case 'exit roundabout':case 'exit rotary':return 'Proszę zjechać z ronda';
@@ -3547,7 +3547,7 @@ async function cachedOverpass(key,q,ms){
 }
 var xFails=0;
 var xOk=null;   // gdzie ostatnio udało się pobrać przejazdy (do czasu odpowiedzi nie mówimy „droga wolna”)
-var arrivedAt=0,arrivedSub='';   // chwila dojazdu do celu: baner „Dojechaliśmy” zostaje na ok. 12 s (ostrzeżenie o przejeździe ma zawsze pierwszeństwo)
+var arrivedAt=0,arrivedSub='';   // chwila dojazdu do celu: baner „Na miejscu” zostaje na ok. 12 s (ostrzeżenie o przejeździe ma zawsze pierwszeństwo)
 const xReady=p=>demo||!!(xOk&&dist(xOk.lat,xOk.lon,p.lat,p.lon)<3200);
 // Wersja 164: własna baza przejazdów dla Polski. Liczy ją co tydzień akcja GitHub z wyciągu OSM (tools/przejazdy_pl.py) i leży na GitHub Pages obok aplikacji,
 // w komórkach 0,5° × 0,5°. Dotąd jedynym źródłem były publiczne serwery Overpass – gdy wszystkie trzy były przeciążone albo ograniczały zapytania z naszego
@@ -3742,7 +3742,7 @@ function evaluate(p){
   {const n2=ahead[1];$('then').style.display=n2?'flex':'none';if(n2)$('then').textContent='Potem '+fmtD(n2.d)}
   if(!ahead.length){window._nearX=null;xNearId=null;setDist('');$('then').style.display='none';
     if(window.planMap&&pmBanSet(true))return;   // Wersja 458: trasa na mapie z planera – przejazdy na tej trasie zamiast stanu okolicy auta
-    if(arrivedAt&&!route&&Date.now()-arrivedAt<12000)setBanner('ok','Dojechaliśmy',arrivedSub);
+    if(arrivedAt&&!route&&Date.now()-arrivedAt<12000)setBanner('ok','Na miejscu',arrivedSub);
     else if(!xReady(p)){if(route&&nav)setBanner('ok','Trasa','');   // na trasie baner pokazuje wskazówki zakrętów, a o brakującym pobraniu informuje pasek informacji
       else if(xErr&&Date.now()-xErr<180000)setBanner('warn','Brak danych o przejazdach','Nie udało się ich pobrać – ponawiam');else setBanner('ok','Sprawdzam przejazdy…','Pobieram dane o przejazdach kolejowych')}   // nie wiemy jeszcze, czy w okolicy są przejazdy – nie mówimy „droga wolna”
     else setBanner('ok','0 przejazdów kolejowych',wide?'W najbliższych '+fmtKm(Math.max(warnDist,1200))+' wg danych, które mamy':'W pobliżu wg danych, które mamy',wide?'Brak przejazdów kolejowych w najbliższych '+fmtKm(Math.max(warnDist,1200)):'Brak przejazdów kolejowych w pobliżu');
@@ -4577,7 +4577,7 @@ function navAnnounce(st,i,d,v,dMain){   // zapowiedzi manewru i: z wyprzedzeniem
   }
   if(d<dMain&&!navSaid[i]){navSaid[i]=1;
     const t=navSay(st[i]),dm=Math.max(50,Math.round(d/50)*50),sl=navSlot(st[i]);
-    if(st[i].type==='arrive'){   // do celu jeszcze kawałek drogi: „dojechaliśmy” mówimy dopiero na miejscu (arriveSay)
+    if(st[i].type==='arrive'){   // do celu jeszcze kawałek drogi: „jesteśmy na miejscu” mówimy dopiero na miejscu (arriveSay)
       const sd=arrSide(st[i]),vi=i<st.length-1;   // Wersja 265: po której stronie drogi jest cel
       say('n'+i+'.'+route.sid,'Za '+dm+' metrów dojedziemy do '+(vi?'przystanku':'celu')+(sd?'. '+(vi?'Przystanek':'Cel')+' będzie '+sd+'.':''),[120],(vi?'Przystanek':'Cel')+' za '+dm+' metrów'+(sd?', '+sd.replace(' stronie',''):''));return}
     const lw=laneHint(st[i]);   // Wersja 212: pas w tej samej zapowiedzi
@@ -4603,6 +4603,12 @@ function navFar(s,i,d){
   const t=navSay(s),dv=navDir(s),w=farWords(d);
   say('n'+i+'f.'+route.sid,'Za '+w+' '+t.charAt(0).toLowerCase()+t.slice(1)+dv+'.',[80],'Za '+w+' '+t.charAt(0).toLowerCase()+t.slice(1));
 }
+// Wersja 605: nazwa celu na banerze po dojeździe – do pierwszego przecinka; bez samych współrzędnych i ogólnego „Cel”
+function arrName(l){
+  l=String(l||'').trim();
+  if(!l||/^cel$/i.test(l)||/^(Punkt\s+-?\d|Wskazany punkt$)/.test(l)||/^-?\d+(\.\d+)?\s*,\s*-?\d/.test(l))return '';
+  return l.split(',')[0].trim().slice(0,60);
+}
 // dojazd na miejsce (do 40 m od celu): własne nagranie „arrive”, a bez niego głos
 function arriveSay(){
   if(window.preview||!route)return;
@@ -4611,7 +4617,7 @@ function arriveSay(){
   const st=route.steps||[],sd=arrSide(st[st.length-1]);   // Wersja 265
   let gs='';try{const gt=goalT();if(gt!=null){const d=Math.round((Date.now()-gt)/60000),mw=k=>k===1?'minutę':plN(k,'minutę','minuty','minut');   /* Wersja 518: godzina celu */
     gs=d>1?' – '+mw(d)+' po czasie':d<-1?' – '+mw(-d)+' przed czasem':' – na czas'}}catch(e){}
-  say(k,'Dojechaliśmy do celu'+gs+(sd?'. Cel jest '+sd+'.':gs?'.':''),[120],'Jesteśmy na miejscu'+gs+(sd?', cel '+sd.replace(' stronie',''):''));
+  say(k,'Jesteśmy na miejscu'+gs+(sd?'. Cel jest '+sd+'.':gs?'.':''),[120],'Jesteśmy na miejscu'+gs+(sd?', cel '+sd.replace(' stronie',''):''));
 }
 // ---- Wersja 250: nazwa i numer drogi, po której jedziemy – tabliczka nad paskiem dolnym (jak w Mapach Google, Waze i Yanosiku) ----
 // Na trasie: droga bieżącego odcinka trasy (nazwa i numer z serwera tras). Bez trasy albo poza nią: najbliższa droga zgodna z kierunkiem jazdy
@@ -4956,12 +4962,12 @@ function routeUpdate(p){
   const rem=Math.max(0,route.len-r.along);
   barTrip();
   const nearR=(r.off||0)<100;   // Wersja 277: przyjazd tylko przy trasie (rzut auta dalekiego od trasy potrafi wypaść na jej końcu)
-  if(rem<40&&nearR&&pkGoal){   // Wersja 258: dojechaliśmy na parking obok celu
+  if(rem<40&&nearR&&pkGoal){   // Wersja 258: dojazd na parking obok celu
     const w=Math.max(10,Math.round(dist(p.lat,p.lon,pkGoal.lat,pkGoal.lon)/10)*10);pkGoal=null;
-    const cmp=finishTrip();say('n'+((route.steps&&route.steps.length)||1)+'z','Dojechaliśmy na parking. Do celu jest około '+w+' metrów pieszo.',[120],'Parking · do celu '+w+' m');
-    arrivedAt=Date.now();arrivedSub='Parking – do celu ok. '+w+' m pieszo'+cmp;setBanner('ok','Dojechaliśmy',arrivedSub);clearRoute();
+    const cmp=finishTrip();say('n'+((route.steps&&route.steps.length)||1)+'z','Jesteśmy na parkingu. Do celu jest około '+w+' metrów pieszo.',[120],'Parking · do celu '+w+' m');
+    arrivedAt=Date.now();arrivedSub='Parking – do celu ok. '+w+' m pieszo'+cmp;setBanner('ok','Na miejscu',arrivedSub);clearRoute();
     setTimeout(()=>{try{evToast('🅿️ Jesteś na parkingu','Zapisać miejsce parkowania?',[['Zapisz',saveParking],['Nie',()=>{}]],20000)}catch(e){}},2500);return}
-  if(rem<40&&nearR){const cmp=finishTrip();try{arriveSay()}catch(e){}arrivedAt=Date.now();arrivedSub='Jesteśmy u celu'+cmp;setBanner('ok','Dojechaliśmy',arrivedSub);clearRoute();setTimeout(()=>{try{evToast('🅿️ Jesteś na miejscu','Zapisać miejsce parkowania?',[['Zapisz',saveParking],['Nie',()=>{}]],20000)}catch(e){}},2500);return}
+  if(rem<40&&nearR){const nm=arrName(F.to&&F.to.el&&F.to.el.value),cmp=finishTrip();try{arriveSay()}catch(e){}arrivedAt=Date.now();arrivedSub=(nm||'Jesteśmy u celu')+cmp;setBanner('ok','Na miejscu',arrivedSub);clearRoute();setTimeout(()=>{try{evToast('🅿️ Jesteś na miejscu','Zapisać miejsce parkowania?',[['Zapisz',saveParking],['Nie',()=>{}]],20000)}catch(e){}},2500);return}
   // zjechanie z trasy (zły skręt): po ~3 s poza trasą liczymy nową, najszybszą od bieżącej pozycji
   // równoległa droga tuż obok trasy (do ~100 m) i jazda zgodnie z jej kierunkiem to nie zjechanie z trasy (błąd GPS, inny pas, dojazd do skrzyżowania)
   let along_ok=false;
@@ -5601,7 +5607,7 @@ function viaSay(){   // przystanek po drodze osiągnięty – krótko głosem, p
   for(let k=1;k<st.length-1;k++)if(st[k].type==='arrive'&&Math.abs(st[k].off-al)<200){s=st[k];break}
   const sd=arrSide(s),k='n0v'+route.sid+'_'+viaList.length;
   if(clips.arriveVia&&$('voice').checked&&!voiceMuted&&!navOff()){spoken[k]=Date.now();if(navigator.vibrate)try{navigator.vibrate([120])}catch(e){}if(playClip('arriveVia',volNav))return}
-  say(k,'Dojechaliśmy do przystanku'+(sd?', jest '+sd:'')+'. Prowadzę dalej do '+(viaList.length?'kolejnego przystanku':'celu')+'.',[120],'Jesteśmy przy przystanku'+(sd?', '+sd.replace(' stronie',''):''));
+  say(k,'Jesteśmy przy przystanku'+(sd?', jest '+sd:'')+'. Prowadzę dalej do '+(viaList.length?'kolejnego przystanku':'celu')+'.',[120],'Jesteśmy przy przystanku'+(sd?', '+sd.replace(' stronie',''):''));
 }
 function viaSkip(v){   // Wersja 275: przystanek pominięty – głos i możliwość powrotu
   if(window.preview||!route)return;
@@ -7212,7 +7218,7 @@ const NAV_SLOTS=[
  ['exitRound','Zjedź z ronda','Proszę zjechać z ronda.',null],
  ['forkL','Rozwidlenie: trzymaj się lewej','Na rozwidleniu proszę trzymać się lewej strony.',null],['forkR','Rozwidlenie: trzymaj się prawej','Na rozwidleniu proszę trzymać się prawej strony.',null],
  ['merge','Włącz się do ruchu','Proszę włączyć się do ruchu.',null],['ramp','Wjazd lub zjazd z drogi (łącznik)','Proszę zjechać zjazdem.',null],
- ['arrive','Dojazd do celu','Dojechaliśmy do celu.',null],['arriveVia','Dojazd do przystanku','Dojechaliśmy do przystanku.',null]
+ ['arrive','Dojazd do celu','Jesteśmy na miejscu.',null],['arriveVia','Dojazd do przystanku','Jesteśmy przy przystanku.',null]
 ];
 const ALL_SLOTS=CLIP_SLOTS.concat(NAV_SLOTS);
 function navSlot(st){
@@ -8718,7 +8724,7 @@ try{
 
 // ---- Wersja 295: przykłady poleceń głosowych ----
 const VHELP=[['Jedź do domu','Jedź do pracy','Jak dojechać do Sky Tower?','Kraków','Jedź do ostatniego celu','Pokaż ulubione','Dodaj do ulubionych','Otwórz planer'],['Chcę być na 8:00','O której wyjechać, żeby być na 8:00?','Wyjazd o 7:30','Wyjazd teraz','Kiedy najlepiej wyjechać?','Czy zdążymy?','Ile mamy zapasu?'],['Jedziemy','Co przed nami?','Powtórz','Ile do celu?','Czy są korki?','Pokaż całą trasę','Czy jest szybsza trasa?','Czy będzie padać?'],['Gdzie jestem?','Co to za miejscowość?','Kiedy najbliższy pociąg?','Najbliższy przejazd','Jakie przejazdy na trasie?','Ile do przejazdu?','Czy będę czekać na przejeździe?'],['Najbliższy szpital','Gdzie jest apteka?','Gdzie jest policja?','Wezwij pomoc'],
-  ['Zgłoś korek','Zgłoś wypadek','Zgłoś awarię przejazdu'],['Stacja paliw po drodze','Jedź do najbliższej stacji','Ładowarka','Najbliższy MOP','Jestem zmęczony','Ile paliwa zostało?','Znajdź nocleg'],['Dodaj przystanek Sobótka','Jedź do Opola przez Brzeg','Przystanek na stacji','Ile do przystanku?','Pomiń przystanek'],['Jakie ograniczenie?','Jak szybko jadę?','Czy są fotoradary?'],['Unikaj autostrad','Bez dróg płatnych','Czy trasa jest płatna?','Omijaj przejazdy kolejowe'],['Gdzie zaparkować?','Zapamiętaj parking','Gdzie jest moje auto?'],['Głośniej','Ciszej','Stop','Wycisz','Wycisz nawigację','Włącz głos','Test ostrzeżenia'],['Tryb nocny','Tryb HUD','Widok 2D','Przybliż','Pomniejsz','Północ u góry','Radar opadów','Pokaż trasę na mapie','Objazd','Wznów trasę','Zamknij','Zakończ trasę','Anuluj'],['Ile dziś przejechaliśmy?','Historia przejazdów','Osiągnięcia','Kiedy zachód słońca?']];   /* Wersja 531 */
+  ['Zgłoś korek','Zgłoś wypadek','Zgłoś awarię przejazdu'],['Stacja paliw po drodze','Jedź do najbliższej stacji','Ładowarka','Najbliższy MOP','Zróbmy przerwę','Ile paliwa zostało?','Znajdź nocleg'],['Dodaj przystanek Sobótka','Jedź do Opola przez Brzeg','Przystanek na stacji','Ile do przystanku?','Pomiń przystanek'],['Jakie ograniczenie?','Jak szybko jadę?','Czy są fotoradary?'],['Unikaj autostrad','Bez dróg płatnych','Czy trasa jest płatna?','Omijaj przejazdy kolejowe'],['Gdzie zaparkować?','Zapamiętaj parking','Gdzie jest moje auto?'],['Głośniej','Ciszej','Stop','Wycisz','Wycisz nawigację','Włącz głos','Test ostrzeżenia'],['Tryb nocny','Tryb HUD','Widok 2D','Przybliż','Pomniejsz','Północ u góry','Radar opadów','Pokaż trasę na mapie','Objazd','Wznów trasę','Zamknij','Zakończ trasę','Anuluj'],['Ile kilometrów dziś?','Historia przejazdów','Osiągnięcia','Kiedy zachód słońca?']];   /* Wersja 531 */
 const VHT=['Dokąd jechać','Godzina wyjazdu i przyjazdu','W czasie jazdy','Gdzie jestem i przejazdy','W nagłej sytuacji','Zgłoszenia dla innych kierowców','Po drodze','Przystanki',
   'Ograniczenia prędkości','Unikanie dróg','Parkowanie','Dźwięk','Mapa i trasa','Statystyki i dzień'];   // Wersja 336; 531: „Statystyki i dzień”: nazwy grup przykładów (kolejność jak w VHELP)
 function voiceHelp(){
