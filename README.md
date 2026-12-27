@@ -1664,3 +1664,34 @@ Odtworzenie kopii: w klonie gałęzi main `mkdir -p /tmp/pwt/xsdata/przejazdy &&
 do git show cd76211:$f > /tmp/pwt/xsdata/$f; done` (oraz `git show 5b5f390:przejazdy/sct.json > /tmp/pwt/xsdata/przejazdy/sct.json`).
 Regresja na 608 (t_v231–t_v608 i t_core, t_hold, t_junc, t_v210, t_plates, t_gest, t_v213): 3293/3293. axe (x281, x433, x470, x476,
 x562, x589; dzień i noc) – bez naruszeń; soak (x266) – 0 błędów.
+
+## Wersje 609–614 – strefy czystego transportu (SCT); propozycje po zakończeniu trasy
+
+Dane: `tools/sct_pl.py` w akcji „Baza przejazdów” (gałąź main) – relacje i zamknięte linie `boundary=low_emission_zone` z wyciągu
+OSM Polski, obrys z linii (role outer/inner), uproszczony do ok. 2 m, do `przejazdy/sct.json` (tagi: name, website, start_date,
+end_date, motor_vehicle:conditional…; prostokąt `bb`; pierścienie `o`/`i` jako [lon, lat, …]). Strefa z niepełnym obrysem jest
+pomijana; pusty wynik nie nadpisuje pliku ze strefami. 27.12.2026: Warszawa, Kraków (2 pierścienie), Szczecin, Katowice.
+W tej samej akcji zapasowe źródło wyciągu: gdy Geofabrik nie odpowiada – download.openstreetmap.fr i granica `tools/poland.poly`
+(granica Polski z aplikacji, na morzu 55,05°N; komórki przecięte granicą są „częściowe”).
+
+- 609 `jz/patch609.py`, `pwt/t_v609.py`: `sctLoad()` (GitHub Pages, potem raw; kopia w IndexedDB `sct`; następna próba za 12 h,
+  po błędzie za 1 h), `sctPrep` (strefy zniesione – `end_date` w przeszłości – pomijane; miasto: najbliższe z `SCT_CITY` do 25 km),
+  `sctIn` (punkt w obrysie), `sctEdge` (odległość od krawędzi), `sctLine` (próbki co ok. 25 m; wjazd = pierwszy punkt odcinka
+  trasy w strefie, który sięga co najmniej 40 m w głąb – ulice graniczne się nie liczą). Planer: wiersz `.rcz` na karcie trasy
+  („Strefa czystego transportu: Kraków”, strefa zapowiedziana „(od 1 marca 2099)”), notatka `#sctinfo` z linkami do
+  zasad (website z OSM; czyszczona w `clearRoute`); `route.sct` przy trasie prowadzenia; przełącznik `sctOn` (Jazda i bateria). Testy wstrzykują strefę
+  testową (`SCT=sctPrep(…)`, `sctNext` daleko w przyszłości)
+- 610 `jz/patch610.py`, `pwt/t_v610.py`: `sctAhead(al)` przy każdym odczycie na trasie – do 800 m przed wjazdem komunikat
+  „🌿 Strefa czystego transportu za … m” (ikona liścia, zielony), pod spodem miasto i wymaganie, głos (say, kategoria „Road”):
+  „Za … metrów strefa czystego transportu.”; raz na strefę na 30 min (`sctSaidAt`); czeka przy alarmie, karcie czekania, oknie,
+  pytaniu i czerwonym banerze; strefa zapowiedziana i start w strefie – bez komunikatu
+- 611 `jz/patch611.py`, `pwt/t_v611.py`: `drawSct()` w `drawMarkers` (po śladach przejazdów, przed trasą) – przerywana linia
+  3 px z obwódką 6 px (zielona; zapowiedziana – szara; noc – jaśniejsze), tylko gdy widok jest w pobliżu strefy; odcinki poza
+  ekranem i za kamerą pomijane; w pomiarze szybkości (`PF_L`)
+- 612 `jz/patch612.py`, `pwt/t_v612.py`: „Przed nami” – wiersz `k:'z'` („Strefa czystego transportu”, „Kraków – wjadą tylko auta
+  spełniające jej wymagania”), „co przed nami” głosem; po wjeździe i dla strefy zapowiedzianej – bez wiersza
+- 613 `jz/patch613.py`, `pwt/t_v613.py`: `clearRoute()` chowa widoczny komunikat z przyciskiem „Dodaj przystanek” albo „Wróć do
+  przystanku” (bez trasy `pdAddStop` nic nie robi); inne komunikaty z przyciskami (zgłoszenia, cel od znajomego) zostają
+- 614 `jz/patch614.py`, `pwt/t_v614.py`: „Co nowego” (609–613)
+Regresja na 614 (t_v231–t_v614 i t_core, t_hold, t_junc, t_v210, t_plates, t_gest, t_v213): 3346/3346. axe (x281, x433, x470, x476,
+x562, x589; dzień i noc) – bez naruszeń; soak (x266) – 0 błędów.
