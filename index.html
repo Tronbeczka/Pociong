@@ -2651,6 +2651,14 @@ body.night #intro .iloc.ils{background:#3b2d10;color:#ffd98a}
 /* ===== Wersja 607: punkt „Wyłącz tryb cichy” tylko na iPhonie ===== */
 #intro li[hidden]{display:none!important}
 /* ===== END Wersja 607 ===== */
+/* ===== Wersja 609: strefa czystego transportu na karcie trasy i notatka z zasadami ===== */
+#pick .alt .rcz{display:flex;align-items:center;gap:6px;margin-top:4px;font-size:.88rem;font-weight:600;color:var(--u-ink)}
+#pick .alt .rcz .ic{flex:none;width:18px;height:18px;vertical-align:0;color:#1f8a4c}
+body.night #pick .alt .rcz .ic{color:#5fd08f}
+#pick #sctinfo{margin:10px 2px 0;font-size:.88rem;line-height:1.38;color:var(--u-ink2)}
+#pick #sctinfo:empty{display:none}
+#pick #sctinfo a{color:var(--u-acc);font-weight:600}
+/* ===== END Wersja 609 ===== */
 /* ===== Wersja 580: auto szare (lekko przezroczyste) przy utracie sygnału GPS – wyraźne także na niebieskiej linii trasy ===== */
 body.gpslost #carIcon{opacity:.8;filter:grayscale(1) drop-shadow(0 2px 2.5px rgba(0,0,0,.45))!important}
 body.gpslost #carTopW{opacity:.8;filter:grayscale(1)}
@@ -2794,6 +2802,7 @@ body.night #histbox .chk.bad>i{background:#4a1f1d;color:#f28b82}
   <label style="font-size:.9rem"><input type="checkbox" id="cvOn" checked> Ostrzegaj o ostrych zakrętach</label>
   <label style="font-size:.9rem"><input type="checkbox" id="mopOn" checked> MOP-y i bramki na trasie</label>
   <label style="font-size:.9rem"><input type="checkbox" id="pkOn" checked> Proponuj parking przy celu</label>
+  <label style="font-size:.9rem"><input type="checkbox" id="sctOn" checked> Strefy czystego transportu na trasie</label>
   <label style="font-size:.9rem"><input type="checkbox" id="crOn" checked> Nazwa drogi nad paskiem dolnym</label>
   <label style="font-size:.9rem"><input type="checkbox" id="dmCb" checked> Widok kierowcy podczas trasy (szersze drogi, strzałki na trasie)</label>
   <label><input type="checkbox" id="laneCb"> Linie pasów na jezdni (dane z OpenStreetMap)</label>
@@ -2927,12 +2936,12 @@ body.night #histbox .chk.bad>i{background:#4a1f1d;color:#f28b82}
     <button id="cmpdep" class="sec" type="button">Porównaj godziny wyjazdu (teraz, +20, +40, +60, +90, +120 min)</button>
     <div id="depcmp"></div>
     </details>
-    </div><div id="rtR"><div id="rinfo" role="status" aria-live="polite"></div><div id="altlist"></div><button id="pkMap" class="sec" type="button" data-ic="map" style="display:none">Pokaż trasę na mapie</button><div id="fuelInfo"></div><div id="rxinfo"></div><div id="rxList"></div><div id="relev"></div><div id="evinfo"></div><div id="wxinfo"></div>
+    </div><div id="rtR"><div id="rinfo" role="status" aria-live="polite"></div><div id="altlist"></div><button id="pkMap" class="sec" type="button" data-ic="map" style="display:none">Pokaż trasę na mapie</button><div id="sctinfo"></div><div id="fuelInfo"></div><div id="rxinfo"></div><div id="rxList"></div><div id="relev"></div><div id="evinfo"></div><div id="wxinfo"></div>
     <button id="dlmap" class="sec" style="display:none;margin-top:6px" data-ic="down">Pobierz mapę trasy (offline)</button><small id="dlst"></small></div>
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 608</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 609</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -3106,7 +3115,8 @@ const ICO={
  bat:'M4.5 7.5h13A1.5 1.5 0 0 1 19 9v6a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 3 15V9a1.5 1.5 0 0 1 1.5-1.5zM21.5 10.5v3M6.5 10.5v3',
  search:'M10.5 17.5a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM15.6 15.6l4.9 4.9',
  hosp:'M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM12 7.5v9M7.5 12h9',
- pill:'M10.83 18.83L18.83 10.83A4 4 0 0 0 13.17 5.17L5.17 13.17A4 4 0 0 0 10.83 18.83zM9.17 9.17l5.66 5.66'
+ pill:'M10.83 18.83L18.83 10.83A4 4 0 0 0 13.17 5.17L5.17 13.17A4 4 0 0 0 10.83 18.83zM9.17 9.17l5.66 5.66',
+ leaf:'M5.5 18.5C5.5 10.5 10.5 5 19 5c0 8.5-5.5 13.5-13.5 13.5zM5.5 18.5L13.5 10.5'
 };
 const icoSvg=(k,c)=>'<svg class="ic'+(c?' '+c:'')+'" viewBox="0 0 24 24" aria-hidden="true"><path d="'+(ICO[k]||ICO.info)+'"/></svg>';
 const _p2d={};
@@ -4298,6 +4308,7 @@ function setRoute(coords,dur,steps,jam,delay,inc){
   try{saveResume()}catch(e){}   // trasa do wznowienia po odświeżeniu strony
   try{camRouteAt=Date.now();camRoute(0)}catch(e){}   // fotoradary i odcinkowe pomiary wzdłuż trasy
   try{demRoute(route)}catch{}   // profil wysokości i strome zjazdy (Wersja 151)
+  try{sctRouteSet(route)}catch{}   // Wersja 609: strefy czystego transportu na trasie
 }
 
 // ---- Wskazówki dojazdu (kroki z OSRM) ----
@@ -4920,7 +4931,7 @@ $('dlmap').onclick=async()=>{   // Wersja 215: to samo co „Pobierz trasę offl
   $('dlmap').disabled=false;
 };
 function clearRoute(){window.planPend=false;window.arrGoal=null;try{planRoute.seq=(planRoute.seq||0)+1;planRoute.cur=Promise.resolve(false)}catch(e){}   /* Wersja 421: trwające wyznaczanie – porzucone */pkGoal=null;dropResume();planRoute.alts=null;planRoute.choice=null;nav=null;rerouting=false;route=null;viaPt=null;viaList=[];poi=[];wxTxt='';routeSeg=null;endPt=null;rCase.setLatLngs([]);rLine.setLatLngs([]);document.body.classList.remove('navr');if(ovw&&!window.preview)recenter();else ovwOff();
-  try{['altlist','rxinfo','rxList','evinfo','wxinfo','dlst','relev'].forEach(id=>{const e=$(id);if(e)e.innerHTML=''});$('rxList').dataset.open='';$('rinfo').textContent='';$('dlmap').style.display='none';pkMapClose(false);pkMapUpd();fuelPlan()}catch(e){}barTrip()}   /* Wersja 423: dolny pasek bez opisu usuniętej trasy */   // Wersja 414: bez trasy – bez jej opisu w planerze   // bez trasy nie ma przeglądu trasy: kamera wraca do auta
+  try{['altlist','rxinfo','rxList','evinfo','wxinfo','dlst','relev','sctinfo'].forEach(id=>{const e=$(id);if(e)e.innerHTML=''});$('rxList').dataset.open='';$('rinfo').textContent='';$('dlmap').style.display='none';pkMapClose(false);pkMapUpd();fuelPlan()}catch(e){}barTrip()}   /* Wersja 423: dolny pasek bez opisu usuniętej trasy */   // Wersja 414: bez trasy – bez jej opisu w planerze   // bez trasy nie ma przeglądu trasy: kamera wraca do auta
 function routeCross(c){
   let r=route.memo.get(c.id);
   if(!r){r=projRoute(route,c.lat,c.lon,0,route.pts.length-2);route.memo.set(c.id,r)}
@@ -7050,7 +7061,7 @@ var setCat;   // przełącza kategorię ustawień ('' = lista)
   mv('snd',['sndmode','vsel','vtest','atest','vhelp','vmode','vbose','sndsel','volTrain','volNav','volRoad','vcTrain','vcNav','vcRoad','xSumOn','sigsnd','alarmOn']);   // 450: xSumOn
   document.querySelectorAll('#cfg small').forEach(x=>{if(/^Samochód \(widok/.test(x.textContent))x.remove()});
   mv('car',['cars','carCols']);
-  mv('drive',['hudBtn','eco','cvOn','mopOn','pkOn']);   // Wersja 260: ostrzeżenia i podpowiedzi z wersji 255–259
+  mv('drive',['hudBtn','eco','cvOn','mopOn','pkOn','sctOn']);   // Wersja 260: ostrzeżenia i podpowiedzi z wersji 255–259
   mv('diag',['liveDiag','liveChk','d3Diag','d3Chk','liveRelayIn','logon','fpsOn','fpsCopy','logdl','errBtn','errClr','logan','logFile','expSet','impSet','impFile']);
   mv('data',['hist','xstat','xwatch','share','sharePos','parkSave','parkShow','dlarea','dlroute','dlast','offAuto','wxMap','camShow']);
   mv('about',['about','pwaInst','report','bbList']);
@@ -7393,7 +7404,7 @@ function evActive(){
   return out;
 }
 // rodzaj powiadomienia wynika z emoji na początku tytułu (tak wołają je wszystkie wywołania) – na ekranie zamiast niego jest ikona SVG w kolorowej plakietce
-const EVK=[['📡','gpsoff','warn'],['💡','bulb','info'],['🅿','park','info'],['🧭','nav','info'],['📍','pin','info'],['🚆','train','info'],['★','star','warn'],['📋','copy','info'],['🔒','lock','mute'],['🏆','trophy','gold'],['🎯','target','ok'],['📅','cal','info'],['🪫','bat','warn'],['⛽','fuel','info'],['🔌','bolt','info'],['🛣','mop','info'],['🏥','hosp','info'],['💊','pill','info'],['📲','down','info'],['🕘','hist','info'],['⏰','clock','warn']];   // 489: spóźnienie (przyjazd na godzinę)
+const EVK=[['📡','gpsoff','warn'],['💡','bulb','info'],['🅿','park','info'],['🧭','nav','info'],['📍','pin','info'],['🚆','train','info'],['★','star','warn'],['📋','copy','info'],['🔒','lock','mute'],['🏆','trophy','gold'],['🎯','target','ok'],['📅','cal','info'],['🪫','bat','warn'],['⛽','fuel','info'],['🔌','bolt','info'],['🛣','mop','info'],['🏥','hosp','info'],['💊','pill','info'],['📲','down','info'],['🕘','hist','info'],['⏰','clock','warn'],['🌿','leaf','ok']];   // 489: spóźnienie (przyjazd na godzinę)
 const EVC={info:['#2f7be5','#fff'],warn:['#f5a524','#2a1b00'],ok:['#1fa25a','#fff'],mute:['#6b7686','#fff'],gold:['#e0a100','#2a1b00']};
 function evKind(t1){
   const s=String(t1==null?'':t1).replace(/\uFE0F/g,''),cut=(i,n)=>(s.slice(0,i)+s.slice(i+n)).replace(/\s{2,}/g,' ').trim();
@@ -8114,8 +8125,98 @@ const camCells=new Map(),camQ=[];let camBusy=0,camRouteAt=-1e9;
 const CAM_DLAT=.1,CAM_DLON=.15;
 // Wersja 260: przełączniki funkcji z wersji 250–259 (domyślnie włączone)
 [['cvOn',()=>{if(!$('cvOn').checked){cvLast=null;const s=$('sig');if(s&&/zakręt/.test($('sigt').textContent))s.classList.remove('on')}}],
- ['mopOn',()=>{}],['pkOn',()=>{}],['crOn',()=>{try{crVis()}catch(e){}}],['xSumOn',()=>{}]].forEach(([id,f])=>{const e=$(id);if(!e)return;e.checked=LSget(id,true);e.onchange=()=>{LSput(id,e.checked);f()}});
+ ['mopOn',()=>{}],['pkOn',()=>{}],['crOn',()=>{try{crVis()}catch(e){}}],['xSumOn',()=>{}],
+ ['sctOn',()=>{try{renderAlts()}catch(e){}try{if(route)sctRouteSet(route)}catch(e){}}]].forEach(([id,f])=>{const e=$(id);if(!e)return;e.checked=LSget(id,true);e.onchange=()=>{LSput(id,e.checked);f()}});
 function featOn(id){const e=$(id);return !e||e.checked}
+// ================= Wersja 609: strefy czystego transportu (SCT) =================
+// Obrysy stref z OpenStreetMap (boundary=low_emission_zone) liczy co tydzień akcja GitHub (tools/sct_pl.py) do przejazdy/sct.json – obok bazy przejazdów
+// (te same drogi pobierania: GitHub Pages, potem raw.githubusercontent.com; ostatnia kopia zostaje na urządzeniu). Planer: wiersz na karcie trasy
+// i notatka z linkiem do zasad miasta. Wymagań (normy Euro, wyjątki, opłaty) aplikacja nie ocenia – miasta zmieniają je co roku, a w OSM bywają nieaktualne.
+var SCT=null,sctNext=0,sctP=null;
+const SCT_CITY=[['Warszawa',52.23,21.01],['Kraków',50.06,19.94],['Szczecin',53.43,14.55],['Katowice',50.26,19.02],['Wrocław',51.11,17.03],['Gdańsk',54.35,18.65],['Gdynia',54.52,18.53],
+  ['Poznań',52.41,16.93],['Łódź',51.76,19.46],['Lublin',51.25,22.57],['Kielce',50.87,20.63],['Gliwice',50.29,18.67],['Zabrze',50.32,18.79],['Rzeszów',50.04,22.0],['Bydgoszcz',53.12,18.01],
+  ['Białystok',53.13,23.16],['Częstochowa',50.81,19.12],['Toruń',53.01,18.6],['Opole',50.67,17.93],['Olsztyn',53.78,20.49]];
+function sctDay(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function sctPrep(j){   // plik z akcji → strefy obowiązujące albo zapowiedziane (zniesione pomijamy); miasto – najbliższe z listy (do 25 km od środka strefy)
+  const out=[],today=sctDay(),dt=x=>/^\d{4}-\d\d-\d\d$/.test(x||'')?x:'';
+  for(const z of (j&&Array.isArray(j.z))?j.z:[]){
+    if(!z||!Array.isArray(z.o)||!Array.isArray(z.bb)||z.bb.length!==4||!z.bb.every(v=>isFinite(v)))continue;
+    const o=z.o.filter(r=>Array.isArray(r)&&r.length>=8),tg=z.tags||{},ed=dt(tg.end_date);if(!o.length||(ed&&ed<today))continue;
+    const cx=(+z.bb[0]+ +z.bb[2])/2,cy=(+z.bb[1]+ +z.bb[3])/2;let c='',bd=25000;for(const q of SCT_CITY){const d=dist(cy,cx,q[1],q[2]);if(d<bd){bd=d;c=q[0]}}
+    const web=String(tg.website||tg.url||'');
+    out.push({id:String(z.id||''),nm:String(tg['name:pl']||tg.name||'Strefa Czystego Transportu'),city:c,web:/^https?:\/\/[^\s"'<>]+$/i.test(web)?web:'',sd:dt(tg.start_date),ed,
+      bb:z.bb.map(Number),o,i:(Array.isArray(z.i)?z.i:[]).filter(r=>Array.isArray(r)&&r.length>=8)});
+  }
+  return {t:String((j&&j.t)||''),z:out};
+}
+async function sctLoad(){   // dane o strefach: z sieci co 12 h; bez sieci – kopia z urządzenia i ponowna próba za godzinę
+  if(Date.now()<sctNext)return SCT;
+  if(sctP)return sctP;
+  sctP=(async()=>{
+    const base=window.__xsBase||XS_BASE,raw=window.__xsRaw||XS_RAW;let j=null;
+    for(const [u,ms] of [[base+'sct.json',8000],[raw+'sct.json',9000]]){
+      const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),ms);
+      try{const r=await fetch(u,{signal:ctl.signal});if(r.ok){const x=await r.json();if(x&&Array.isArray(x.z)){j=x;break}}}catch(e){}finally{clearTimeout(to)}
+    }
+    if(j){SCT=sctPrep(j);sctNext=Date.now()+12*3600e3;try{await idbQ(idbSet('sct',{t:Date.now(),j}),1500)}catch(e){}}
+    else{let m=null;try{m=await idbQ(idbGet('sct'),2500)}catch(e){}if(!SCT&&m&&m.j&&Array.isArray(m.j.z))SCT=sctPrep(m.j);sctNext=Date.now()+3600e3}
+    return SCT;
+  })();
+  try{return await sctP}finally{sctP=null}
+}
+function sctRingIn(r,lon,lat){let c=false;for(let i=0,j=r.length-2;i<r.length;j=i,i+=2){const yi=r[i+1],yj=r[j+1];if((yi>lat)!==(yj>lat)&&lon<(r[j]-r[i])*(lat-yi)/(yj-yi)+r[i])c=!c}return c}
+function sctIn(z,lat,lon){const b=z.bb;return lon>=b[0]&&lon<=b[2]&&lat>=b[1]&&lat<=b[3]&&z.o.some(r=>sctRingIn(r,lon,lat))&&!z.i.some(r=>sctRingIn(r,lon,lat))}
+function sctEdge(z,lat,lon){   // m – odległość od najbliższej krawędzi obrysu
+  const kx=Math.cos(rad(lat))*111195;let best=1e18;
+  for(const r of z.o.concat(z.i))for(let i=2;i<r.length;i+=2){
+    const ax=(r[i-2]-lon)*kx,ay=(r[i-1]-lat)*111195,dx=(r[i]-r[i-2])*kx,dy=(r[i+1]-r[i-1])*111195,L=dx*dx+dy*dy;
+    let t=L>0?-(ax*dx+ay*dy)/L:0;t=t<0?0:t>1?1:t;const ex=ax+t*dx,ey=ay+t*dy,d=ex*ex+ey*ey;if(d<best)best=d}
+  return Math.sqrt(best);
+}
+const SCT_DEEP=40;   // m – wjazd liczy się dopiero tyle w głąb strefy: ulice graniczne są zwykle poza nią, a obrys biegnie ich osią
+function sctLine(P){   // P: [[lat, lon], …] → [{z, al (m od początku trasy do wjazdu; 0 – start w strefie)}] w kolejności trasy, albo null
+  if(!SCT||!SCT.z.length||!P||P.length<2)return null;
+  let w=1e9,s=1e9,e=-1e9,n=-1e9;for(const p of P){if(p[1]<w)w=p[1];if(p[1]>e)e=p[1];if(p[0]<s)s=p[0];if(p[0]>n)n=p[0]}
+  const Z=SCT.z.filter(z=>!(z.bb[0]>e||z.bb[2]<w||z.bb[1]>n||z.bb[3]<s));if(!Z.length)return null;
+  const out=[],run=new Map();let al=0;
+  const look=(lat,lon,A)=>{for(const z of Z){if(out.some(x=>x.z===z))continue;
+    if(!sctIn(z,lat,lon)){run.delete(z);continue}
+    if(!run.has(z))run.set(z,A);
+    if(sctEdge(z,lat,lon)>=SCT_DEEP)out.push({z,al:run.get(z)})}};
+  look(P[0][0],P[0][1],0);
+  for(let k=1;k<P.length;k++){   // co ok. 25 m – mała strefa (np. kilkaset metrów w centrum) nie umknie między punktami trasy
+    const a=P[k-1],b=P[k],L=dist(a[0],a[1],b[0],b[1]),m=Math.max(1,Math.ceil(L/25));
+    for(let q=1;q<=m;q++){const f=q/m;look(a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,al+L*f)}
+    al+=L;
+  }
+  return out.length?out:null;
+}
+function sctNm(z){return z.city||z.nm}
+function sctFut(z){return !!(z.sd&&z.sd>sctDay())}
+function sctDate(d){try{return new Date(d+'T12:00:00').toLocaleDateString('pl-PL',{day:'numeric',month:'long',year:'numeric'})}catch(e){return d}}
+function sctOf(r){   // strefy na trasie z planera (wynik zapamiętany przy trasie, liczony od nowa po nowych danych)
+  if(!r||!r.geometry||!Array.isArray(r.geometry.coordinates)||!featOn('sctOn'))return null;
+  if(!SCT){if(!sctOf.w){sctOf.w=1;sctLoad().then(x=>{sctOf.w=0;if(x&&$('pick').style.display!=='none')try{renderAlts()}catch(e){}})}return null}   // jedno pobieranie, potem jedno odświeżenie kart
+  if(r._sctV!==SCT){r._sct=sctLine(r.geometry.coordinates.map(c=>[c[1],c[0]]));r._sctV=SCT}
+  return r._sct;
+}
+function sctRow(r){   // wiersz na karcie trasy
+  const zs=sctOf(r);if(!zs)return '';
+  const t='Strefa czystego transportu: '+zs.map(x=>sctNm(x.z)+(sctFut(x.z)?' (od '+sctDate(x.z.sd)+')':'')).join(', ');
+  return '<span class="rcz">'+icoSvg('leaf')+'<span>'+t.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c])+'</span></span>';
+}
+function sctNote(r){   // notatka pod kartami (wybrana trasa): wymagania i link do zasad miasta
+  const el=$('sctinfo');if(!el)return;el.textContent='';const zs=sctOf(r);if(!zs)return;
+  el.append(document.createTextNode('Do strefy czystego transportu wjadą tylko auta spełniające jej wymagania (normy emisji spalin) – sprawdź, czy Twoje auto może wjechać.'));
+  const W=zs.filter(x=>x.z.web);
+  if(W.length){el.append(document.createTextNode(' Zasady: '));W.forEach((x,k)=>{if(k)el.append(document.createTextNode(', '));const a=document.createElement('a');a.href=x.z.web;a.target='_blank';a.rel='noopener';a.textContent=sctNm(x.z);el.append(a)});el.append(document.createTextNode('.'))}
+}
+function sctRouteSet(R){   // trasa prowadzenia: strefy na niej (dla komunikatu przed wjazdem)
+  R.sct=null;if(!featOn('sctOn')||!R.pts)return;
+  const go=()=>{if(SCT)R.sct=sctLine(R.pts)};
+  if(SCT)go();else sctLoad().then(()=>{try{if(route===R)go()}catch(e){}});
+}
+setTimeout(()=>{try{if(featOn('sctOn'))sctLoad()}catch(e){}},6000);
 $('camShow').checked=LSget('camShow',true);$('camShow').onchange=()=>{LSput('camShow',$('camShow').checked);camRebuild()};
 function camParse(j){
   const el=(j&&j.elements)||[],roles=new Map();
@@ -8387,11 +8488,12 @@ function renderAlts(){try{pkMapUpd()}catch(e){}
     b.innerHTML=(multi?'<span class="lt">'+(i+1)+'</span>':'<span class="lt one">'+icoSvg('route')+'</span>')+
       '<span class="rcm"><span class="rct"><b>'+fmtMin(mn)+'</b>'+tags+'</span>'+
       '<span class="rcs"><span>'+km+'</span>'+(ev?'<span class="rcw">'+icoSvg('warn')+'zgłoszenia kierowców: '+ev+'</span>':'')+'</span>'+
-      '<span class="rcx'+(xs&&nb?' nb':'')+'">'+icoSvg('train')+'<span>'+(xs==null?'Sprawdzam przejazdy kolejowe…':xs.length+' '+xPl(xs.length)+(nb?' · bez zapór: '+nb:''))+'</span></span>'+rcStrip(r)+'</span>'+
+      '<span class="rcx'+(xs&&nb?' nb':'')+'">'+icoSvg('train')+'<span>'+(xs==null?'Sprawdzam przejazdy kolejowe…':xs.length+' '+xPl(xs.length)+(nb?' · bez zapór: '+nb:''))+'</span></span>'+sctRow(r)+rcStrip(r)+'</span>'+
       (multi?'<i class="rck">'+icoSvg('check')+'</i>':'');
     if(multi)b.onclick=()=>applyAlt(i);box.appendChild(b);
     if(multi&&r.xsN===undefined){r.xsN=null;xsForCoords(r.geometry.coordinates).then(x=>{r.xsN=x;if(planRoute.alts===L)renderAlts()}).catch(()=>{r.xsN=undefined})}
   });
+  try{sctNote(sel)}catch(e){}   // Wersja 609
   // zgłoszenia na wybranej trasie
   const ev=[];if(sel&&route&&route.pts.length>2){for(const e of evActive()){const m=projRoute(route,e.lat,e.lon,0,route.pts.length-2);if(m.off<120)ev.push({e,al:m.along-route.along})}}
   ev.sort((a,b)=>a.al-b.al);
