@@ -2985,7 +2985,7 @@ body.night #histbox .chk.bad>i{background:#4a1f1d;color:#f28b82}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 635</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 636</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -8181,9 +8181,10 @@ function ohDest(r){
   const pt=F.to&&F.to.pt;if(!pt||!r||!isFinite(r.duration)||(!pt.oh&&!pt.osm))return;
   ohFetch(pt).then(s=>{
     if(!s||F.to.pt!==pt||planRoute.r!==r||$('pick').style.display==='none')return;
-    const arr=(planRoute.dt instanceof Date?planRoute.dt.getTime():nowT()*1000)+r.duration*1000;
-    let st=null;try{st=ohState(ohP(s),arr)}catch(e){}
-    const t=ohTxt(st,arr,1);if(!t)return;
+    const dep=planRoute.dt instanceof Date?planRoute.dt.getTime():nowT()*1000,arr=dep+r.duration*1000;
+    let st=null,s0=null;try{const P=ohP(s);st=ohState(P,arr);s0=ohState(P,dep)}catch(e){}
+    let t=ohTxt(st,arr,1);if(!t)return;
+    if(!st.open&&s0&&s0.open&&!s0.all&&s0.at!=null&&s0.at<=arr)t=ohTxt(s0,dep)+', przyjazd ok. '+hmR(arr)+' – już po zamknięciu';   // Wersja 636: zamknięcie w czasie jazdy
     el.className=st.open?'on':'off';el.innerHTML=icoSvg('clock');
     const x=document.createElement('span');x.textContent='Cel: '+t+' (godziny z OpenStreetMap)';el.append(x);
   }).catch(()=>{});
