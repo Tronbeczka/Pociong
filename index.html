@@ -2985,7 +2985,7 @@ body.night #histbox .chk.bad>i{background:#4a1f1d;color:#f28b82}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 632</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 633</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -5021,6 +5021,7 @@ function routeUpdate(p){
   const rem=Math.max(0,route.len-r.along);
   barTrip();
   try{sctAhead(r.along)}catch(e){}   // Wersja 610: strefa czystego transportu przed nami
+  try{ohArrive()}catch(e){}   // Wersja 633: cel zamknięty, gdy dojedziemy
   const nearR=(r.off||0)<100;   // Wersja 277: przyjazd tylko przy trasie (rzut auta dalekiego od trasy potrafi wypaść na jej końcu)
   if(rem<40&&nearR&&pkGoal){   // Wersja 258: dojazd na parking obok celu
     const w=Math.max(10,Math.round(dist(p.lat,p.lon,pkGoal.lat,pkGoal.lon)/10)*10);pkGoal=null;
@@ -8195,6 +8196,23 @@ function evInfo(t){
   for(const[k,n]of EV_S){const v=t['socket:'+k];if(v==null||/^\s*(no|0)\s*$/i.test(String(v)))continue;if(!L.includes(n))L.push(n);pw(t['socket:'+k+':output'])}
   if(!kw)pw(t['charging_station:output']);
   return L.slice(0,3).join(', ')+(kw?(L.length?' · ':'')+'do '+String(Math.round(kw*10)/10).replace('.',',')+' kW':'');
+}
+// ---- Wersja 633: w czasie jazdy – cel otwarty teraz, ale zamknięty, gdy dojedziemy: jeden komunikat na trasę ----
+function ohArrive(){
+  const R=route,E=endPt;if(!R||!E||!nav||window.preview||window.browse||window.planPend||R.ohSaid||(!E.oh&&!E.osm))return;
+  if(R.ohChk&&Date.now()-R.ohChk<60000)return;R.ohChk=Date.now();
+  ohFetch(E).then(x=>{
+    if(!x||route!==R||endPt!==E||R.ohSaid||R.len-(R.along||0)<300)return;
+    const now=nowT()*1000,ea=now+routeRem(R)*1000;let s0=null,sa=null;try{const P=ohP(x);s0=ohState(P,now);sa=ohState(P,ea)}catch(e){}
+    if(!s0||!sa||!s0.open||sa.open||s0.at==null||s0.at>ea)return;   // tylko przejście: teraz otwarte, zamknięcie przed przyjazdem
+    const on=id=>{const e=$(id);return !!e&&getComputedStyle(e).display!=='none'};
+    if(on('alarm')||on('wait')||$('dlg').classList.contains('open')||/\bbad\b/.test($('banner').className)||($('evToast').style.display==='block'&&$('evB').children.length)){R.ohChk=0;return}   // ważniejsze na ekranie – przy następnym odczycie
+    R.ohSaid=1;
+    const t=ohTxt(s0,now);
+    evToast('⏰ Cel może być zamknięty, gdy dojedziemy',t.charAt(0).toUpperCase()+t.slice(1)+', przyjazd ok. '+hmR(ea)+' (godziny z OpenStreetMap).',null,10000);
+    try{say('ohArr'+R.sid,'Cel może być zamknięty, gdy dojedziemy.',[60])}catch(e){}
+    try{bbEv('cel','zamknięty przy przyjeździe '+hmR(ea))}catch(e){}
+  }).catch(()=>{});
 }
 // ---- Wersja 268: „W pobliżu” – bez trasy: stacje paliw, ładowarki i parkingi wokół auta ----
 const NB_CAT=[['fuel','Stacje paliw','fuel','Stacja paliw'],['charge','Ładowarki','bolt','Ładowarka'],['parking','Parkingi','park','Parking'],['pharm','Apteki','pill','Apteka']];   // 630: apteki
