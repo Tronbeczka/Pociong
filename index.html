@@ -2945,7 +2945,7 @@ body.night #histbox .chk.bad>i{background:#4a1f1d;color:#f28b82}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 615</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 616</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -7633,6 +7633,7 @@ function enterBrowse(it){
   setBanner('ok','Przeglądasz: '+it.title,'Przesuwaj mapę palcem · pociągi i przejazdy w okolicy');
   bigSet(it.title);$('sub').textContent='Podgląd miejsca – bez GPS';
   $('brwBack').style.display='block';$('brwFav').style.display='block';$('brwGo').style.display='block';window.browseIt=it;
+  try{sctPlace(it)}catch(e){}   // Wersja 616: miejsce w strefie czystego transportu
   clearInterval(window.brwT);let tt=0;
   window.brwT=setInterval(()=>{
     if(!window.browse){clearInterval(window.brwT);return}
@@ -8228,6 +8229,14 @@ function sctRouteSet(R){   // trasa prowadzenia: strefy na niej (dla komunikatu 
   if(SCT)go();else sctLoad().then(()=>{try{if(route===R)go()}catch(e){}});
 }
 setTimeout(()=>{try{if(featOn('sctOn'))sctLoad()}catch(e){}},6000);
+// ---- Wersja 616: podgląd miejsca w strefie – komunikat po otwarciu podglądu (dane wczytywane w razie potrzeby) ----
+function sctPlace(it){
+  if(!it||!featOn('sctOn'))return;
+  const go=()=>{if(!window.browse||window.browseIt!==it||!SCT)return;const z=SCT.z.find(q=>sctIn(q,it.lat,it.lon));if(!z)return;
+    const tx='wjadą tylko auta spełniające jej wymagania (normy emisji spalin).';
+    evToast('🌿 '+(sctFut(z)?'Strefa czystego transportu od '+sctDate(z.sd):'W strefie czystego transportu'),z.city?z.city+' – '+tx:tx.charAt(0).toUpperCase()+tx.slice(1),null,8000)};
+  if(SCT)setTimeout(go,700);else sctLoad().then(()=>setTimeout(go,300));
+}
 // ---- Wersja 610: komunikat przed wjazdem do strefy (trasa prowadzenia) – raz na strefę na pół godziny, także po przeliczeniu trasy ----
 const sctSaidAt={};
 function sctAhead(al){
