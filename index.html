@@ -2964,7 +2964,7 @@ body.night #histbox .chk.bad>i{background:#4a1f1d;color:#f28b82}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 624</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 625</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -4935,7 +4935,7 @@ async function loadPoi(R){
     const q='[out:json][timeout:25];(nwr(around:450,'+b[0]+','+b[1]+')[amenity=parking][access!~"private|customers|no"];'+(sample.length>=4?'nwr(around:140,'+L+')[amenity~"^(fuel|charging_station)$"];nwr(around:300,'+L+')[highway~"^(rest_area|services)$"];node(around:150,'+L+')[barrier=toll_booth];':'')+');out center tags 160;';
     const j=await fetchOverpass(q);
     if(route!==R)return;
-    window._poiR=R;poi=(j.elements||[]).map(e=>{const t=e.tags||{};return {id:e.id,kind:t.highway==='rest_area'||t.highway==='services'?'mop':t.barrier==='toll_booth'?'toll':t.amenity==='fuel'?'fuel':t.amenity==='charging_station'?'charge':'parking',svc:t.highway==='services',lat:e.lat??(e.center&&e.center.lat),lon:e.lon??(e.center&&e.center.lon),name:(t.name||t.brand)||'',fee:t.fee,cap:t.capacity}}).filter(x=>x.lat!=null);
+    window._poiR=R;poi=(j.elements||[]).map(e=>{const t=e.tags||{};return {id:e.id,kind:t.highway==='rest_area'||t.highway==='services'?'mop':t.barrier==='toll_booth'?'toll':t.amenity==='fuel'?'fuel':t.amenity==='charging_station'?'charge':'parking',svc:t.highway==='services',lat:e.lat??(e.center&&e.center.lat),lon:e.lon??(e.center&&e.center.lon),name:(t.name||t.brand)||'',fee:t.fee,cap:t.capacity,oh:t.opening_hours}}).filter(x=>x.lat!=null);   // 625: godziny otwarcia
     poi=poi.filter(x=>x.kind!=='mop'||poiSide(R,x));   // Wersja 257: MOP tylko po naszej stronie drogi (na autostradzie ten z drugiej strony jest niedostępny)
     fuelPlan();
     const np=poi.filter(x=>x.kind==='parking').length;
@@ -7981,7 +7981,8 @@ function pdRender(){
       const sub=c.k==='parking'?Math.max(10,Math.round(it.goal/10)*10)+' m od celu'+(o.fee==='yes'?' · płatny':o.fee==='no'?' · bezpłatny':'')+(o.cap&&/^\d+$/.test(o.cap)?' · '+plN(+o.cap,'miejsce','miejsca','miejsc'):'')
         :'za '+fmtD(it.d)+(it.off>=60?' · '+Math.round(it.off/10)*10+' m od trasy':'')+(c.k==='mop'&&o.svc?' · stacja':'');
       const tb=document.createElement('b'),ts=document.createElement('small');tb.textContent=nm;ts.textContent=sub;tx.append(tb,ts);
-      tx.onclick=()=>{pdClose();placePick({title:nm,sub,label:nm,lat:o.lat,lon:o.lon})};
+      let oht='';if(o.oh){const e=xEtaS(route,c.k==='parking'?route.len:o.ra.al);if(e!=null)oht=ohMark(ts,o.oh,e*1000,1)}   // Wersja 625: godziny otwarcia, gdy tam dojedziemy
+      tx.onclick=()=>{pdClose();placePick({title:nm,sub:sub+(oht?' · '+oht:''),label:nm,lat:o.lat,lon:o.lon,oh:o.oh})};
       const a=document.createElement('button');a.type='button';a.className='add';
       if(c.k==='parking'){a.textContent='Prowadź';a.setAttribute('aria-label','Prowadź do parkingu: '+nm);a.onclick=()=>{pdClose();parkGo(o)}}
       else{a.innerHTML=icoSvg('plus');a.append('Przystanek');a.setAttribute('aria-label','Dodaj jako przystanek: '+nm);a.onclick=()=>{pdClose();pdAddStop(o,nm)}}
@@ -8102,22 +8103,22 @@ function ohState(P,ms){   // stan w chwili ms: null (nie wiadomo) albo {open, at
 }
 const OH_DN=['w\u00a0niedzielę','w\u00a0poniedziałek','we wtorek','w\u00a0środę','w\u00a0czwartek','w\u00a0piątek','w\u00a0sobotę'];   // twarda spacja po „w” i „o” – bez jednoliterowych wyrazów na końcu wiersza
 function ohHM(ms){return new Date(ms).toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'})}
-function ohTxt(st,ms){   // „otwarte do 22:00”, „otwarte do północy”, „zamknięte – otwarcie o 06:00 / jutro o 06:00 / w poniedziałek o 08:00”, „otwarte całą dobę”
+function ohTxt(st,ms,arr){   // „otwarte do 22:00”, „otwarte do północy”, „zamknięte – otwarcie o 06:00 / jutro o 06:00 / w poniedziałek o 08:00”, „otwarte całą dobę”; arr (625) – ms to chwila przyjazdu: „zamknięte, gdy dojedziemy”
   if(!st)return '';if(st.all)return 'otwarte całą dobę';
-  const a=st.at;if(a==null)return st.open?'otwarte':'zamknięte';
+  const a=st.at,Z=arr?'zamknięte, gdy dojedziemy':'zamknięte';if(a==null)return st.open?'otwarte':Z;
   const t=new Date(ms),dd=x=>Math.round((new Date(x.getFullYear(),x.getMonth(),x.getDate())-new Date(t.getFullYear(),t.getMonth(),t.getDate()))/864e5),
     d=new Date(a),mid=d.getHours()===0&&d.getMinutes()===0;
   if(st.open){const e=mid?new Date(a-60000):d,k=dd(e),w=k<=0||(k===1&&!mid&&a-ms<864e5)?'':' '+OH_DN[e.getDay()];
     return 'otwarte do '+(mid?'północy':ohHM(a))+w}
   const k=dd(d);
-  if(mid&&k===1)return 'zamknięte – otwarcie o\u00a0północy';
-  return 'zamknięte – otwarcie '+(k<=0?'':k===1?'jutro ':OH_DN[d.getDay()]+' ')+'o\u00a0'+ohHM(a);
+  if(mid&&k===1)return Z+' – otwarcie o\u00a0północy';
+  return Z+' – otwarcie '+(k<=0?'':k===1?'jutro ':OH_DN[d.getDay()]+' ')+'o\u00a0'+ohHM(a);
 }
 const OHC=new Map();
 function ohP(s){if(!s)return null;if(!OHC.has(s)){if(OHC.size>400)OHC.clear();let P=null;try{P=ohParse(s)}catch(e){}OHC.set(s,P)}return OHC.get(s)}
-function ohMark(el,s,ms){   // dopisuje do el „ · otwarte do 22:00” (zielone) albo „ · zamknięte – otwarcie o 06:00” (czerwone); zwraca ten tekst ('' – nie wiadomo)
+function ohMark(el,s,ms,arr){   // dopisuje do el „ · otwarte do 22:00” (zielone) albo „ · zamknięte – otwarcie o 06:00” (czerwone); zwraca ten tekst ('' – nie wiadomo)
   let st=null;try{st=ohState(ohP(s),ms)}catch(e){}
-  const t=ohTxt(st,ms);if(!t)return '';
+  const t=ohTxt(st,ms,arr);if(!t)return '';
   const sp=document.createElement('span');sp.className='oh '+(st.open?'on':'off');sp.textContent=t;el.append(' · ',sp);return t;
 }
 // ---- Wersja 268: „W pobliżu” – bez trasy: stacje paliw, ładowarki i parkingi wokół auta ----
