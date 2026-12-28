@@ -2669,6 +2669,11 @@ body.ui1 #brwGo,body.ui1 #brwFav,body.ui1 #brwBack{max-width:calc((100vw - 148px
 body.ui2 #brwGo,body.ui2 #brwFav,body.ui2 #brwBack{max-width:calc((100vw - 148px)/1.3)}
 @media (max-width:360px){#brwGo,#brwFav,#brwBack{font-size:.94rem;padding-left:16px;padding-right:16px}}
 /* ===== END Wersja 617 ===== */
+/* ===== Wersja 623: znaczek „Omija strefę” przy trasie alternatywnej ===== */
+:is(body,body.night) #pick #altlist .alt .tg.sct{display:inline-flex;align-items:center;gap:3px;background:#dff3e6;color:#126635}
+body.night #pick #altlist .alt .tg.sct{background:#173a27;color:#6fe3a0}
+#pick #altlist .alt .tg.sct .ic{flex:none;width:12px;height:12px}
+/* ===== END Wersja 623 ===== */
 /* ===== Wersja 580: auto szare (lekko przezroczyste) przy utracie sygnału GPS – wyraźne także na niebieskiej linii trasy ===== */
 body.gpslost #carIcon{opacity:.8;filter:grayscale(1) drop-shadow(0 2px 2.5px rgba(0,0,0,.45))!important}
 body.gpslost #carTopW{opacity:.8;filter:grayscale(1)}
@@ -2952,7 +2957,7 @@ body.night #histbox .chk.bad>i{background:#4a1f1d;color:#f28b82}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 622</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 623</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -8544,6 +8549,7 @@ function renderAlts(){try{pkMapUpd()}catch(e){}
   const known=multi&&L.every(r=>r.xsN&&r.xsN.length!=null),cnt=known?L.map(r=>r.xsN.length):[],minX=known?Math.min(...cnt):0;
   const fewest=known&&cnt.filter(n=>n===minX).length===1&&minX<Math.max(...cnt)?L[cnt.indexOf(minX)]:null;
   const shortest=multi?(()=>{const fr=L.find(x=>x.duration===fast),mn=Math.min(...L.map(x=>x.distance)),c=L.filter(x=>x.distance<mn+50);return c.length===1&&fr&&fr.distance-mn>=300?c[0]:null})():null;   // Wersja 252
+  const sctZ=multi&&SCT&&featOn('sctOn')?L.map(x=>sctOf(x)):null,sctAv=sctZ&&sctZ.some(Boolean)?L.filter((x,k)=>!sctZ[k]):[];   // Wersja 623: trasy bez strefy czystego transportu, gdy inna do niej wjeżdża
   list.forEach((r,i)=>{
     if(!multi&&r.xsN==null&&route&&route.xs)r.xsN=route.xs;   // jedna trasa: przejazdy policzył już loadRouteCrossings (bez drugiego zapytania)
     const b=document.createElement(multi?'button':'div');if(multi)b.type='button';b.className='alt rc'+(multi?'':' one')+(r===sel?' on':'');
@@ -8551,7 +8557,7 @@ function renderAlts(){try{pkMapUpd()}catch(e){}
     const vr=viaRoad(r),vrH=String(vr).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);   // Wersja 411: nazwa jako tekst
     const km=(vr?(/^(A|S|DK|DW|E)\d/.test(vr)?'przez ':'przez: ')+vrH+' · ':'')+(r.distance/1000).toFixed(1).replace('.',',')+' km'+(r.delay>=180?' · korki +'+Math.round(r.delay/60)+' min':'')+
       (isFinite(r.duration)?' · <span class="arr" data-dur="'+Math.round(r.duration)+'">przyjazd '+altArr(r.duration)+'</span>':'');   // Wersja 400; 411: odświeżana
-    const tags=(multi?'<em class="tg'+(r===fastR?' fast':'')+'">'+(r===fastR?'Najszybsza':d<=0?'Podobny czas':'+'+d+' min')+'</em>':'')+(shortest===r&&r!==fastR?'<em class="tg">Najkrótsza</em>':'')+(fewest===r?'<em class="tg few">Mniej przejazdów</em>':'')+(r.tollKm>=1?'<em class="tg toll" title="Odcinki płatne: ok. '+Math.round(r.tollKm)+' km">Opłaty</em>':'');   /* 552 */
+    const tags=(multi?'<em class="tg'+(r===fastR?' fast':'')+'">'+(r===fastR?'Najszybsza':d<=0?'Podobny czas':'+'+d+' min')+'</em>':'')+(shortest===r&&r!==fastR?'<em class="tg">Najkrótsza</em>':'')+(fewest===r?'<em class="tg few">Mniej przejazdów</em>':'')+(r.tollKm>=1?'<em class="tg toll" title="Odcinki płatne: ok. '+Math.round(r.tollKm)+' km">Opłaty</em>':'')+(sctAv.includes(r)?'<em class="tg sct" title="Trasa omija strefę czystego transportu">'+icoSvg('leaf')+'Omija strefę</em>':'');   /* 552; 623 */
     b.innerHTML=(multi?'<span class="lt">'+(i+1)+'</span>':'<span class="lt one">'+icoSvg('route')+'</span>')+
       '<span class="rcm"><span class="rct"><b>'+fmtMin(mn)+'</b>'+tags+'</span>'+
       '<span class="rcs"><span>'+km+'</span>'+(ev?'<span class="rcw">'+icoSvg('warn')+'zgłoszenia kierowców: '+ev+'</span>':'')+'</span>'+
