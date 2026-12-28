@@ -1808,3 +1808,23 @@ Regresja na 641 (t_v231–t_v641 i t_core, t_hold, t_junc, t_v210, t_plates, t_g
   na granicy minuty raz nie przeszedł w regresji na 644 – 8/9; po poprawce 9/9 trzy razy na 644 i 9/9 na 456)
 Regresja na 644 (t_v231–t_v644 i t_core, t_hold, t_junc, t_v210, t_plates, t_gest, t_v213): 3590/3591 – jedyny błąd to `t_v456`
 (opisany wyżej). axe (x281, x433, x470, x476, x562, x589; dzień i noc) – bez naruszeń; soak (x266) – 0 błędów.
+
+## Wersje 645–648 – życzenia noworoczne na ekranie startowym, przyciski podglądu miejsca na niskim ekranie
+
+- 645 `jz/patch645.py`, `pwt/t_v645.py`: `seasonNY(d)` – okres 27.12–6.01: na ekranie startowym „Szczęśliwego Nowego Roku! 🥂” i konfetti (🎉, 🎊,
+  ✨) wśród płatków zamiast „Wesołych Świąt! 🎄” (emoji fajerwerków 🎆 ma na wielu telefonach kwadratowe ciemne tło – odrzucone po zrzucie);
+  test na własnym kontekście z `clock.set_fixed_time` (28.12, 6.01, 20.12, 10.01) i odczytem przy DOMContentLoaded
+- 646 `jz/patch646.py`, `pwt/t_v646.py`: `brwStack` – gdy kolumna przycisków podglądu (i pigułka godzin) sięga górnego paska: „Zapisz to
+  miejsce” i „Wróć do mojej pozycji” w jednym wierszu (środki na jednej wysokości), „Prowadź tutaj” tuż nad nimi, pigułka nad nim, obok niego
+  albo schowana; przy każdym liczeniu położenia z arkusza stylów od nowa (obrót ekranu). Dotąd w poziomie z powiększonym interfejsem
+  „Prowadź tutaj” był prawie cały pod paskiem. Pigułka przelicza układ po każdej zmianie napisu. Układ liczony dopiero po animacji wejścia
+  przycisków (`getAnimations`, najwyżej 1,2 s czekania) – w pierwszej regresji 646 pomiar w trakcie animacji (obciążony procesor) dał
+  pigułkę na „Prowadź tutaj”; test z procesorem 6× wolniejszym (CDP) bez tej poprawki nie przechodzi 3 z 3 razy, z nią – przechodzi.
+  `pwt/x645pill.py` – sonda (6 układów ekranu)
+- 647 `jz/patch647.py`, `pwt/t_v647.py`: wiersz „Zapisz” / „Wróć” omija znak ograniczenia prędkości (`#lim`) – przesunięcie w prawo, gdy mieści się
+  przed prawą kolumną przycisków
+- 648 `jz/patch648.py`, `pwt/t_v648.py`: „Co nowego” (645–647)
+- `pwt/x618coll.py` na 646: te same nakładania co na 618 (prawa kolumna w poziomie o 4 px, „Jedź” nad przewijaną treścią planera); 13 px
+  kompasu w przeglądzie trasy to chwilowe powiększenie kompasu (po 2,5 s – 4 px)
+Regresja na 648 (t_v231–t_v648 i t_core, t_hold, t_junc, t_v210, t_plates, t_gest, t_v213): 3618/3618. axe (x281, x433, x470, x476,
+x562, x589; dzień i noc) – bez naruszeń; soak (x266) – 0 błędów.
