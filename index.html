@@ -2692,6 +2692,15 @@ body.night #brwOh.off{background:#3d1a17;color:#ff8f80}
 body.ui1 #brwOh{zoom:1.15;max-width:calc((100vw - 148px)/1.15)}
 body.ui2 #brwOh{zoom:1.3;max-width:calc((100vw - 148px)/1.3)}
 /* ===== END Wersja 627 ===== */
+/* ===== Wersja 628: planer – godziny otwarcia celu ===== */
+#pick #ohinfo{display:flex;align-items:flex-start;gap:7px;margin:10px 2px 0;font-size:.88rem;line-height:1.38;font-weight:600}
+#pick #ohinfo:empty{display:none}
+#pick #ohinfo .ic{flex:none;width:16px;height:16px;margin-top:2px}
+#pick #ohinfo.on{color:#14803c}
+#pick #ohinfo.off{color:#b3261e}
+body.night #pick #ohinfo.on{color:#6fe3a0}
+body.night #pick #ohinfo.off{color:#ff8f80}
+/* ===== END Wersja 628 ===== */
 /* ===== Wersja 580: auto szare (lekko przezroczyste) przy utracie sygnału GPS – wyraźne także na niebieskiej linii trasy ===== */
 body.gpslost #carIcon{opacity:.8;filter:grayscale(1) drop-shadow(0 2px 2.5px rgba(0,0,0,.45))!important}
 body.gpslost #carTopW{opacity:.8;filter:grayscale(1)}
@@ -2971,12 +2980,12 @@ body.night #histbox .chk.bad>i{background:#4a1f1d;color:#f28b82}
     <button id="cmpdep" class="sec" type="button">Porównaj godziny wyjazdu (teraz, +20, +40, +60, +90, +120 min)</button>
     <div id="depcmp"></div>
     </details>
-    </div><div id="rtR"><div id="rinfo" role="status" aria-live="polite"></div><div id="altlist"></div><button id="pkMap" class="sec" type="button" data-ic="map" style="display:none">Pokaż trasę na mapie</button><div id="sctinfo"></div><div id="fuelInfo"></div><div id="rxinfo"></div><div id="rxList"></div><div id="relev"></div><div id="evinfo"></div><div id="wxinfo"></div>
+    </div><div id="rtR"><div id="rinfo" role="status" aria-live="polite"></div><div id="altlist"></div><button id="pkMap" class="sec" type="button" data-ic="map" style="display:none">Pokaż trasę na mapie</button><div id="sctinfo"></div><div id="ohinfo"></div><div id="fuelInfo"></div><div id="rxinfo"></div><div id="rxList"></div><div id="relev"></div><div id="evinfo"></div><div id="wxinfo"></div>
     <button id="dlmap" class="sec" style="display:none;margin-top:6px" data-ic="down">Pobierz mapę trasy (offline)</button><small id="dlst"></small></div>
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 627</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 628</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -4966,7 +4975,7 @@ $('dlmap').onclick=async()=>{   // Wersja 215: to samo co „Pobierz trasę offl
   $('dlmap').disabled=false;
 };
 function clearRoute(){window.planPend=false;window.arrGoal=null;try{planRoute.seq=(planRoute.seq||0)+1;planRoute.cur=Promise.resolve(false)}catch(e){}   /* Wersja 421: trwające wyznaczanie – porzucone */pkGoal=null;dropResume();planRoute.alts=null;planRoute.choice=null;nav=null;try{const T=$('evToast'),B=[...$('evB').children].map(x=>x.textContent);if(T.style.display==='block'&&(B.includes('Dodaj przystanek')||B.includes('Wróć do przystanku')))T.style.display='none'}catch(e){}   /* Wersja 613: propozycje dla zakończonej trasy */rerouting=false;route=null;viaPt=null;viaList=[];poi=[];wxTxt='';routeSeg=null;endPt=null;rCase.setLatLngs([]);rLine.setLatLngs([]);document.body.classList.remove('navr');if(ovw&&!window.preview)recenter();else ovwOff();
-  try{['altlist','rxinfo','rxList','evinfo','wxinfo','dlst','relev','sctinfo'].forEach(id=>{const e=$(id);if(e)e.innerHTML=''});$('rxList').dataset.open='';$('rinfo').textContent='';$('dlmap').style.display='none';pkMapClose(false);pkMapUpd();fuelPlan()}catch(e){}barTrip()}   /* Wersja 423: dolny pasek bez opisu usuniętej trasy */   // Wersja 414: bez trasy – bez jej opisu w planerze   // bez trasy nie ma przeglądu trasy: kamera wraca do auta
+  try{['altlist','rxinfo','rxList','evinfo','wxinfo','dlst','relev','sctinfo','ohinfo'].forEach(id=>{const e=$(id);if(e)e.innerHTML=''});$('rxList').dataset.open='';$('rinfo').textContent='';$('dlmap').style.display='none';pkMapClose(false);pkMapUpd();fuelPlan()}catch(e){}barTrip()}   /* Wersja 423: dolny pasek bez opisu usuniętej trasy */   // Wersja 414: bez trasy – bez jej opisu w planerze   // bez trasy nie ma przeglądu trasy: kamera wraca do auta
 function routeCross(c){
   let r=route.memo.get(c.id);
   if(!r){r=projRoute(route,c.lat,c.lon,0,route.pts.length-2);route.memo.set(c.id,r)}
@@ -5210,7 +5219,7 @@ function netErr(e){const m=String((e&&e.message)||e||'');if(/JSON|Unrecognized t
   const ob=(id,fn)=>{const el=$(id);if(!el)return;const f=()=>{el.dataset.k=fn(el.textContent.trim())};new MutationObserver(f).observe(el,{childList:true,characterData:true,subtree:true});f()};
   ob('rinfo',kind);ob('ttstat',tk);
 })();
-function pickDest(pt){F.to.el.value=pt.label;F.to.pt={lat:pt.lat,lon:pt.lon,label:pt.label};$('sug').innerHTML='';$('rinfo').textContent='';renderChips()}
+function pickDest(pt){F.to.el.value=pt.label;F.to.pt={lat:pt.lat,lon:pt.lon,label:pt.label,osm:pt.osm,oh:pt.oh};$('sug').innerHTML='';$('rinfo').textContent='';renderChips()}
 function renderChips(){
   const c=$('chips'),sb=$('savebar');c.innerHTML='';sb.innerHTML='';
   const add=(ic,txt,pt,title)=>{const b=document.createElement('button');b.type='button';b.className='sec'+(pt?'':' unset');b.innerHTML=icoSvg(ic);const t=document.createElement('span');t.textContent=txt;b.appendChild(t);if(title)b.title=title;
@@ -5265,7 +5274,7 @@ function showSug(list,k){
   list.forEach(it=>{
     const d=document.createElement('div'),b=document.createElement('b'),s=document.createElement('small');
     b.textContent=it.title;s.textContent=it.sub;d.appendChild(b);d.appendChild(s);if(it.lk)d.className='lk-'+it.lk;   // Wersja 387: własne miejsce – inna ikona
-    d.onclick=()=>{clearTimeout(sugTimer);sugTok++;F[k].el.value=it.label;F[k].pt={lat:it.lat,lon:it.lon,label:it.label};box.innerHTML='';$('rinfo').textContent='';if(k==='to')renderChips();
+    d.onclick=()=>{clearTimeout(sugTimer);sugTok++;F[k].el.value=it.label;F[k].pt={lat:it.lat,lon:it.lon,label:it.label,osm:it.osm,oh:it.oh};box.innerHTML='';$('rinfo').textContent='';if(k==='to')renderChips();
       {const auto=!route||window.planPend;   // Wersja 407: bez jazdy z trasą wybór celu od razu wyznacza trasę (podgląd do „Jedź”)
        if(F.to.pt&&(k==='to'||k==='from')&&(auto||(F.from.pt&&F.to.pt))){planRoute();if(auto)window.planPend=true}
        else if(/^via/.test(k)&&window.viaReplan)window.viaReplan()}};   // Wersja 379: przystanek – trasa od nowa
@@ -7646,7 +7655,7 @@ function placePick(it){
   if(dist(it.lat,it.lon,endPt.lat,endPt.lon)<100){evToast('📍 '+nm,'To jest cel obecnej trasy.',null,5000);return}
   evToast('📍 '+nm,'Teraz prowadzę do: '+String((F.to&&F.to.el&&F.to.el.value)||'celu').slice(0,50),[
     ['Dodaj przystanek',()=>pdAddStop({lat:it.lat,lon:it.lon},lab)],
-    ['Nowy cel',()=>{pickDest({label:lab,lat:it.lat,lon:it.lon});F.from.el.value='';F.from.pt=null;showPlanner();planRoute()}],
+    ['Nowy cel',()=>{pickDest({label:lab,lat:it.lat,lon:it.lon,osm:it.osm,oh:it.oh});F.from.el.value='';F.from.pt=null;showPlanner();planRoute()}],
     ['Anuluj',()=>{}]],20000);
 }
 // Wersja 617: przyciski podglądu jeden nad drugim, bez nachodzenia – według faktycznej wysokości (zawinięty napis, powiększony interfejs)
@@ -8159,6 +8168,19 @@ function ohPlace(it){   // pigułka nad przyciskami podglądu: „Otwarte do 20:
     const t=ohTxt(st,ms);if(!t)return;
     e.className=st.open?'on':'off';e.innerHTML=icoSvg('clock');e.append(t[0].toUpperCase()+t.slice(1));e.title='Godziny otwarcia z OpenStreetMap';
     e.style.display='flex';try{brwStack()}catch(x){}
+  }).catch(()=>{});
+}
+// ---- Wersja 628: planer – godziny otwarcia celu w chwili przyjazdu ----
+function ohDest(r){
+  const el=$('ohinfo');if(!el)return;el.textContent='';el.className='';
+  const pt=F.to&&F.to.pt;if(!pt||!r||!isFinite(r.duration)||(!pt.oh&&!pt.osm))return;
+  ohFetch(pt).then(s=>{
+    if(!s||F.to.pt!==pt||planRoute.r!==r||$('pick').style.display==='none')return;
+    const arr=(planRoute.dt instanceof Date?planRoute.dt.getTime():nowT()*1000)+r.duration*1000;
+    let st=null;try{st=ohState(ohP(s),arr)}catch(e){}
+    const t=ohTxt(st,arr,1);if(!t)return;
+    el.className=st.open?'on':'off';el.innerHTML=icoSvg('clock');
+    const x=document.createElement('span');x.textContent='Cel: '+t+' (godziny z OpenStreetMap)';el.append(x);
   }).catch(()=>{});
 }
 // ---- Wersja 268: „W pobliżu” – bez trasy: stacje paliw, ładowarki i parkingi wokół auta ----
@@ -8750,6 +8772,7 @@ function renderAlts(){try{pkMapUpd()}catch(e){}
     if(multi&&r.xsN===undefined){r.xsN=null;xsForCoords(r.geometry.coordinates).then(x=>{r.xsN=x;if(planRoute.alts===L)renderAlts()}).catch(()=>{r.xsN=undefined})}
   });
   try{sctNote(sel)}catch(e){}   // Wersja 609
+  try{ohDest(sel)}catch(e){}   // Wersja 628: godziny otwarcia celu w chwili przyjazdu
   // zgłoszenia na wybranej trasie
   const ev=[];if(sel&&route&&route.pts.length>2){for(const e of evActive()){const m=projRoute(route,e.lat,e.lon,0,route.pts.length-2);if(m.off<120)ev.push({e,al:m.along-route.along})}}
   ev.sort((a,b)=>a.al-b.al);
@@ -8880,7 +8903,7 @@ $('brwGo').onclick=()=>{
   const it=window.browseIt;if(!it)return;
   const lp=brwPos();
   exitPreview();brwRestore(lp);   // Wersja 205: trasa od auta (ostatnia pozycja z GPS), a nie od wyszukanego miejsca
-  F.to.el.value=it.label||it.title;F.to.pt={lat:it.lat,lon:it.lon,label:it.label||it.title};
+  F.to.el.value=it.label||it.title;F.to.pt={lat:it.lat,lon:it.lon,label:it.label||it.title,osm:it.osm,oh:it.oh};   // 628: godziny otwarcia celu
   F.from.el.value='';F.from.pt=null;
   startGps(true);showPlanner();try{renderChips()}catch(e){}
   planRoute();
