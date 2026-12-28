@@ -1695,3 +1695,21 @@ W tej samej akcji zapasowe źródło wyciągu: gdy Geofabrik nie odpowiada – d
 - 614 `jz/patch614.py`, `pwt/t_v614.py`: „Co nowego” (609–613)
 Regresja na 614 (t_v231–t_v614 i t_core, t_hold, t_junc, t_v210, t_plates, t_gest, t_v213): 3346/3346. axe (x281, x433, x470, x476,
 x562, x589; dzień i noc) – bez naruszeń; soak (x266) – 0 błędów.
+
+## Wersje 615–618 – napis przy granicy strefy, strefa w podglądzie miejsca, przyciski podglądu bez nachodzenia
+
+- 615 `jz/patch615.py`, `pwt/t_v615.py`: `drawSct` – plakietka „Strefa czystego transportu” (zielona z liściem; zapowiedziana – szara
+  „… od 1 marca 2099”) w punkcie granicy najbliższym (W/2, 0,45·H), przesunięta do środka przy brzegu ekranu; bez napisu, gdy ten punkt
+  jest bliżej niż 60 px od boku, 90 px od góry albo 130 px od dołu; `drawSct.lab` = {x, y, w, t} (do testów)
+- 616 `jz/patch616.py`, `pwt/t_v616.py`: `sctPlace(it)` w `enterBrowse` – „🌿 W strefie czystego transportu” (miasto i wymaganie;
+  zapowiedziana – „Strefa czystego transportu od …”), 0,7 s po otwarciu podglądu; dane wczytywane, jeśli ich jeszcze nie ma
+- 617 `jz/patch617.py`, `pwt/t_v617.py`: przyciski podglądu `#brwGo`, `#brwFav`, `#brwBack` – dotąd przy `left:50%` miały najwyżej
+  połowę szerokości ekranu, napis się zawijał i przyciski nachodziły na siebie (9 px na 390 px, 29 px na 320 px, do 61 px przy dużym
+  interfejsie). Teraz `width:max-content`, najwyżej między kolumnami przycisków mapy (`100vw − 148px`, przy ui1/ui2 podzielone przez
+  powiększenie), na ekranie do 360 px czcionka 0,94rem, a `brwStack()` (0,42 s po otwarciu – po animacji wejścia; po zmianie rozmiaru
+  okna; po „Zapisano”) podnosi wyższy przycisk, gdy niższy zawinął napis
+- 618 `jz/patch618.py`, `pwt/t_v618.py`: „Co nowego” (615–617)
+- t_v457 (od 618): godzina „Będziesz tu ok. …” na tablicy może być o minutę późniejsza niż na liście przejazdów (tablica liczona
+  chwilę później – na granicy minuty test raz nie przeszedł). `tools/sct_pl.py` jest tylko w gałęzi main (kopia w tej gałęzi usunięta).
+Regresja na 618 (t_v231–t_v618 i t_core, t_hold, t_junc, t_v210, t_plates, t_gest, t_v213): 3376/3377 – t_v457 (minuta różnicy, opisane
+wyżej; potem 10/10 trzy razy). axe (x281, x433, x470, x476, x562, x589; dzień i noc) – bez naruszeń; soak (x266) – 0 błędów.

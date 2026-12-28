@@ -39,7 +39,11 @@ async def main():
         await pg.evaluate("()=>$('pkMap').click()");await pg.wait_for_timeout(2000)   # trasa na mapie (oddalona) – przejazdy jako kropki
         await pg.evaluate(TAP,9900);await pg.wait_for_timeout(500)
         bd=await pg.evaluate(BOARD)
-        t('planer, trasa na mapie: dotknięcie kropki przejazdu – tablica jak z „Listy przejazdów”',ok0 and ok and bd['line']==f"Będziesz tu ok. {r0['xt']} (według trasy) – możliwy pociąg ok. {r0['tw']}" and bd['hit'],(ok0,ok,r0,bd))
+        import re as _re
+        mm=_re.fullmatch(r'Będziesz tu ok\. (\d\d:\d\d) \(według trasy\) – możliwy pociąg ok\. (\d\d:\d\d)',bd['line'] or '')
+        mn=lambda x:int(x[:2])*60+int(x[3:5])
+        # (od 618) godzina na tablicy liczona chwilę później niż na liście – na granicy minuty bywa o minutę późniejsza
+        t('planer, trasa na mapie: dotknięcie kropki przejazdu – tablica jak z „Listy przejazdów”',ok0 and ok and bool(mm) and (mn(mm.group(1))-mn(r0['xt']))%1440 in (0,1) and mm.group(2)==r0['tw'] and bd['hit'],(ok0,ok,r0,bd))
         await pg.click('#xBoardX');await pg.wait_for_timeout(300)
         await pg.evaluate("()=>$('pkMapBack').click()");await pg.wait_for_timeout(600)
         await fix(pg,51.1079,17.0385,30,0);await pg.wait_for_timeout(200)
