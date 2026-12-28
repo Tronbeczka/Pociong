@@ -3005,7 +3005,7 @@ body.night #histbox .chk.bad>i{background:#4a1f1d;color:#f28b82}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 644</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 645</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -15866,6 +15866,7 @@ function seasonNow(){
   if(o==='halloween')s='halloween';else if(o==='xmas')s='xmas';else if(o==='bday'){s='xmas';b=true}
   return {s,b};
 }
+function seasonNY(d){const m=d.getMonth()+1,dd=d.getDate();return (m===12&&dd>=27)||(m===1&&dd<=6)}   // Wersja 645: okres noworoczny (27.12–6.01)
 let seasonCur=seasonNow();
 let plate=LSget('plate','');
 function fitPlate(){   // tablica dokładnie w prostokącie tablicy z grafiki auta (każdy model ma ją gdzie indziej)
@@ -16222,7 +16223,8 @@ $('seasonSel').onchange=()=>{LSput('season',$('seasonSel').value);seasonCur=seas
   const hal=seasonCur.s==='halloween';
   if(seasonCur.s)sp.classList.add(hal?'s-hal':'s-xmas');
   const fx=document.createElement('div');fx.className='sx';
-  const em=seasonCur.b?['🎉','✨','🎈','❄️','🎊']:hal?['🎃','🦇','👻','🕸️','🍂']:['❄️','✨','🎄','❄️','⭐'];
+  const ny=!hal&&!seasonCur.b&&seasonNY(new Date());   // Wersja 645: między świętami a Trzema Królami – Nowy Rok
+  const em=seasonCur.b?['🎉','✨','🎈','❄️','🎊']:hal?['🎃','🦇','👻','🕸️','🍂']:ny?['❄️','✨','🎉','❄️','🎊']:['❄️','✨','🎄','❄️','⭐'];
   for(let i=0;i<24;i++){const e=document.createElement('span');e.textContent=em[i%em.length];e.style.cssText='left:'+Math.round(Math.random()*96)+'%;font-size:'+(14+Math.round(Math.random()*16))+'px;animation-duration:'+(5+Math.random()*6).toFixed(1)+'s;animation-delay:-'+(Math.random()*9).toFixed(1)+'s';fx.appendChild(e)}
   sp.insertBefore(fx,sp.firstChild);
   const sb=sp.querySelector('.sb');
@@ -16232,7 +16234,7 @@ $('seasonSel').onchange=()=>{LSput('season',$('seasonSel').value);seasonCur=seas
     sp.insertBefore(c,sp.querySelector('svg'));
     const t=document.createElement('div');t.className='bd';t.textContent='Sto lat, Natalko! 🎂';sp.insertBefore(t,sb.nextSibling);
     window.__spMin=4800;
-  }else if(sb){const g=document.createElement('div');g.className='sg';g.textContent=hal?'Wesołego Halloween! 🎃':'Wesołych Świąt! 🎄';sb.after(g)}
+  }else if(sb){const g=document.createElement('div');g.className='sg';g.textContent=hal?'Wesołego Halloween! 🎃':ny?'Szczęśliwego Nowego Roku! 🥂':'Wesołych Świąt! 🎄';sb.after(g)}
 })();
 // ---- zapis przejazdów (GPX) i pól przejechanych ulic ----
 const tracks=[];let trk=null;const vis=new Set();let visDirty=false,trkDirty=false;
