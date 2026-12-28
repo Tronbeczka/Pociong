@@ -1729,3 +1729,32 @@ wyżej; potem 10/10 trzy razy). axe (x281, x433, x470, x476, x562, x589; dzień 
   w prawej kolumnie w poziomie (układ ściśnięty celowo) i przycisk „Jedź” nad przewijaną treścią planera (po przewinięciu wszystko widać)
 Regresja na 621 (t_v231–t_v621 i t_core, t_hold, t_junc, t_v210, t_plates, t_gest, t_v213): 3398/3398. axe (x281, x433, x470, x476,
 x562, x589; dzień i noc) – bez naruszeń; soak (x266) – 0 błędów.
+
+## Wersje 622–629 – strefy czystego transportu z daleka i przy trasach alternatywnych, godziny otwarcia z OpenStreetMap
+
+- 622 `jz/patch622.py`, `pwt/t_v622.py`: `drawSct` rysuje granicę także wtedy, gdy prostokąt strefy jest na ekranie (przegląd całej trasy,
+  oddalona mapa), a nie tylko przy środku widoku do ok. 10 km od strefy; napis (plakietka) tylko przy strefie zajmującej na ekranie
+  co najmniej 160 px – z daleka sama granica, bez napisu zasłaniającego cel i trasę; `drawSct.n` – liczba rysowanych stref
+- 623 `jz/patch623.py`, `pwt/t_v623.py`: planer z trasami alternatywnymi – znaczek „Omija strefę” (liść) przy trasie bez strefy, gdy inna
+  proponowana trasa do niej wjeżdża; bez znaczka, gdy wjeżdżają wszystkie, gdy żadna i przy wyłączonych strefach
+- 624 `jz/patch624.py`, `pwt/t_v624.py`: `ohParse` / `ohDay` / `ohState` / `ohTxt` – podzbiór składni `opening_hours` (24/7, reguły „;” i
+  dodatkowe „,”, dni tygodnia, PH – polskie dni wolne `plHol` z Wielkanocą i Wigilią od 2025, miesiące i daty, godziny przez północ,
+  off/open/unknown, komentarz = dni bez pewności); czego parser nie zna – nic nie pokazuje; w święto bez PH – nic. Na wycinku OSM
+  Wrocławia parser rozumie 720 z 722 wartości; 72 przypadki w Node i 200 000 losowych napisów bez wyjątku. Lista „W pobliżu”:
+  „otwarte do 22:00”, „otwarte całą dobę”, „zamknięte – otwarcie jutro o 06:00” (twarda spacja po „o” i „w”)
+- 625 `jz/patch625.py`, `pwt/t_v625.py`: „Po drodze” – stan w chwili dojazdu (`xEtaS`), parking przy celu – w chwili przyjazdu do celu;
+  „zamknięte, gdy dojedziemy – …”; godziny z odpowiedzi Overpass (`loadPoi`)
+- 626 `jz/patch626.py`, `pwt/t_v626.py`: `ohPick` – najbliższe miejsce nie zamknięte w chwili dojazdu (nieznane godziny – jak czynne;
+  wszystkie zamknięte – najbliższe z uwagą); `pdVoice`, `pdGoVoice`, `nb2Voice` (apteka, komisariat; szpital bez zmian), `fuelAdvice`
+  („Zatankuj: …” – najdalsza w zasięgu, która będzie czynna); stan w komunikacie na ekranie
+- 627 `jz/patch627.py`, `pwt/t_v627.py`: wyniki Photona z kluczem usługi (amenity, shop, tourism, leisure, office, craft, healthcare)
+  zachowują numer obiektu OSM (`osm`: N/W/R + numer); `ohFetch` – jedno zapytanie Overpass „node(…);out tags;” (pamięć wyników);
+  `ohPlace` – pigułka `#brwOh` nad „Prowadź tutaj” (w `brwStack`), znika po wyjściu z podglądu
+- 628 `jz/patch628.py`, `pwt/t_v628.py`: planer – `ohDest` pod trasami: „Cel: otwarte do 20:00 (godziny z OpenStreetMap)” albo
+  „Cel: zamknięte, gdy dojedziemy – …” (wybrana trasa i godzina wyjazdu); `osm`/`oh` celu z wyszukiwarki, `pickDest`, „Nowy cel”
+  i „Prowadź tutaj”
+- 629 `jz/patch629.py`, `pwt/t_v629.py`: „Co nowego” (622–628)
+- `pwt/chaos_sct.py`: „małpa” ze sztuczną strefą przy Rynku (przegląd trasy, dotknięcie napisu, przełączniki, podgląd miejsca w strefie,
+  jazda w strefę) – 3 × 160 kroków na 622 bez błędów
+Regresja na 629 (t_v231–t_v629 i t_core, t_hold, t_junc, t_v210, t_plates, t_gest, t_v213): 3480/3480. axe (x281, x433, x470, x476,
+x562, x589; dzień i noc) – bez naruszeń; soak (x266) – 0 błędów.
