@@ -1758,3 +1758,19 @@ x562, x589; dzień i noc) – bez naruszeń; soak (x266) – 0 błędów.
   jazda w strefę) – 3 × 160 kroków na 622 bez błędów
 Regresja na 629 (t_v231–t_v629 i t_core, t_hold, t_junc, t_v210, t_plates, t_gest, t_v213): 3480/3480. axe (x281, x433, x470, x476,
 x562, x589; dzień i noc) – bez naruszeń; soak (x266) – 0 błędów.
+
+## Wersje 630–634 – apteki i ładowarki w „W pobliżu”, godziny otwarcia zapamiętanych miejsc, komunikat o zamknięciu celu
+
+- 630 `jz/patch630.py`, `pwt/t_v630.py`: „W pobliżu” – kategoria „Apteki” (Overpass `nwr(around:3000)[amenity=pharmacy]` w tym samym
+  zapytaniu co stacje, ładowarki i parkingi) z godzinami otwarcia i „Prowadź”; napisy przy wczytywaniu i przy braku miejsc z aptekami
+- 631 `jz/patch631.py`, `pwt/t_v631.py`: `evInfo` – złącza (`socket:*`: CCS, CHAdeMO, Type 2, Tesla, Type 1, gniazdko 230 V) i największa
+  moc (`socket:*:output`, lista „;”, przecinek dziesiętny; kVA pomijane) przy ładowarkach na listach „W pobliżu” i „Po drodze”
+- 632 `jz/patch632.py`, `pwt/t_v632.py`: `osmId` (node/way/relation → N/W/R + numer) przy miejscach z Overpass, `osmOk` – numer obiektu
+  w ulubionych, ostatnich celach i celu z „Prowadź” na liście (pole pominięte, gdy go nie ma); podgląd i planer pokazują godziny także dla nich
+- 633 `jz/patch633.py`, `pwt/t_v633.py`: `ohArrive` (po `barTrip`, co minutę) – cel otwarty teraz, ale zamknięty przy przewidywanym przyjeździe
+  (`routeRem`): jeden komunikat na trasę „⏰ Cel może być zamknięty, gdy dojedziemy” z godziną zamknięcia i przyjazdu oraz krótki komunikat
+  głosowy; bez komunikatu, gdy cel jest już zamknięty, przy celu (< 300 m) i gdy na ekranie jest coś ważniejszego (wtedy przy następnym odczycie)
+- 634 `jz/patch634.py`, `pwt/t_v634.py`: „Co nowego” (630–633)
+- `pwt/t_v628.py`: od wersji 636 przyjmuje też „Cel: otwarte do 20:00, przyjazd ok. 20:08 – już po zamknięciu …”
+Regresja na 634 (t_v231–t_v634 i t_core, t_hold, t_junc, t_v210, t_plates, t_gest, t_v213): 3524/3524. axe (x281, x433, x470, x476,
+x562, x589; dzień i noc) – bez naruszeń; soak (x266) – 0 błędów.

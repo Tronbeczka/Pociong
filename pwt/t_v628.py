@@ -50,7 +50,8 @@ async def main():
         k=await pg.evaluate(CON);t('dzień: czytelny (kontrast ≥ 4,5)',k>=4.5,k)
         await at(pg,'2027-01-11T19:40');await pg.evaluate("()=>{renderAlts()}")
         r=await note(pg)
-        t('o 19:40 (przyjazd ok. 20:08): „Cel: zamknięte, gdy dojedziemy – otwarcie jutro o 08:00 …” – czerwony',r['t']=='Cel: zamknięte, gdy dojedziemy – otwarcie jutro o 08:00 (godziny z OpenStreetMap)' and r['c']=='off',r)
+        t('o 19:40 (przyjazd ok. 20:08): „Cel: zamknięte, gdy dojedziemy – otwarcie jutro o 08:00 …” (od 636: „Cel: otwarte do 20:00, przyjazd ok. 20:08 – już po zamknięciu …”) – czerwony',
+          (r['t']=='Cel: zamknięte, gdy dojedziemy – otwarcie jutro o 08:00 (godziny z OpenStreetMap)' or re.match(r'^Cel: otwarte do 20:00, przyjazd ok\. 20:0\d – już po zamknięciu \(godziny z OpenStreetMap\)$',r['t']) is not None) and r['c']=='off',r)
         await pg.screenshot(path=f'{OUT}/plan_{VER.split()[-1]}.png')
         await pg.evaluate("()=>{planRoute.dt=new Date('2027-01-12T07:00');renderAlts()}")
         r=await note(pg)
