@@ -2985,7 +2985,7 @@ body.night #histbox .chk.bad>i{background:#4a1f1d;color:#f28b82}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 630</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 631</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -4956,7 +4956,7 @@ async function loadPoi(R){
     const q='[out:json][timeout:25];(nwr(around:450,'+b[0]+','+b[1]+')[amenity=parking][access!~"private|customers|no"];'+(sample.length>=4?'nwr(around:140,'+L+')[amenity~"^(fuel|charging_station)$"];nwr(around:300,'+L+')[highway~"^(rest_area|services)$"];node(around:150,'+L+')[barrier=toll_booth];':'')+');out center tags 160;';
     const j=await fetchOverpass(q);
     if(route!==R)return;
-    window._poiR=R;poi=(j.elements||[]).map(e=>{const t=e.tags||{};return {id:e.id,kind:t.highway==='rest_area'||t.highway==='services'?'mop':t.barrier==='toll_booth'?'toll':t.amenity==='fuel'?'fuel':t.amenity==='charging_station'?'charge':'parking',svc:t.highway==='services',lat:e.lat??(e.center&&e.center.lat),lon:e.lon??(e.center&&e.center.lon),name:(t.name||t.brand)||'',fee:t.fee,cap:t.capacity,oh:t.opening_hours}}).filter(x=>x.lat!=null);   // 625: godziny otwarcia
+    window._poiR=R;poi=(j.elements||[]).map(e=>{const t=e.tags||{};return {id:e.id,kind:t.highway==='rest_area'||t.highway==='services'?'mop':t.barrier==='toll_booth'?'toll':t.amenity==='fuel'?'fuel':t.amenity==='charging_station'?'charge':'parking',svc:t.highway==='services',lat:e.lat??(e.center&&e.center.lat),lon:e.lon??(e.center&&e.center.lon),name:(t.name||t.brand)||'',fee:t.fee,cap:t.capacity,oh:t.opening_hours,ev:t.amenity==='charging_station'?evInfo(t):''}}).filter(x=>x.lat!=null);   // 625: godziny otwarcia
     poi=poi.filter(x=>x.kind!=='mop'||poiSide(R,x));   // Wersja 257: MOP tylko po naszej stronie drogi (na autostradzie ten z drugiej strony jest niedostępny)
     fuelPlan();
     const np=poi.filter(x=>x.kind==='parking').length;
@@ -8002,7 +8002,7 @@ function pdRender(){
     for(const it of c.l){
       const o=it.o,nm=o.name||c.one,r=document.createElement('div'),tx=document.createElement('div');tx.className='t';
       const sub=c.k==='parking'?Math.max(10,Math.round(it.goal/10)*10)+' m od celu'+(o.fee==='yes'?' · płatny':o.fee==='no'?' · bezpłatny':'')+(o.cap&&/^\d+$/.test(o.cap)?' · '+plN(+o.cap,'miejsce','miejsca','miejsc'):'')
-        :'za '+fmtD(it.d)+(it.off>=60?' · '+Math.round(it.off/10)*10+' m od trasy':'')+(c.k==='mop'&&o.svc?' · stacja':'');
+        :'za '+fmtD(it.d)+(it.off>=60?' · '+Math.round(it.off/10)*10+' m od trasy':'')+(c.k==='mop'&&o.svc?' · stacja':'')+(c.k==='charge'&&o.ev?' · '+o.ev:'');   // 631: złącza i moc
       const tb=document.createElement('b'),ts=document.createElement('small');tb.textContent=nm;ts.textContent=sub;tx.append(tb,ts);
       let oht='';if(o.oh){const e=xEtaS(route,c.k==='parking'?route.len:o.ra.al);if(e!=null)oht=ohMark(ts,o.oh,e*1000,1)}   // Wersja 625: godziny otwarcia, gdy tam dojedziemy
       tx.onclick=()=>{pdClose();placePick({title:nm,sub:sub+(oht?' · '+oht:''),label:nm,lat:o.lat,lon:o.lon,oh:o.oh})};
@@ -8183,6 +8183,16 @@ function ohDest(r){
     const x=document.createElement('span');x.textContent='Cel: '+t+' (godziny z OpenStreetMap)';el.append(x);
   }).catch(()=>{});
 }
+// ---- Wersja 631: ładowarka – złącza i największa moc z tagów OSM („CCS, Type 2 · do 150 kW”) ----
+const EV_S=[['type2_combo','CCS'],['tesla_supercharger_ccs','CCS'],['chademo','CHAdeMO'],['type2','Type 2'],['type2_cable','Type 2'],['tesla_supercharger','Tesla'],['tesla_destination','Tesla'],
+  ['type1_combo','CCS1'],['type1','Type 1'],['schuko','gniazdko 230 V'],['typee','gniazdko 230 V']];
+function evInfo(t){
+  if(!t)return '';const L=[];let kw=0;
+  const pw=x=>{for(const y of String(x||'').split(';')){const m=/^\s*(\d{1,4}(?:[.,]\d+)?)\s*kW\s*$/i.exec(y);if(m){const w=parseFloat(m[1].replace(',','.'));if(w>kw&&w<=1000)kw=w}}};
+  for(const[k,n]of EV_S){const v=t['socket:'+k];if(v==null||/^\s*(no|0)\s*$/i.test(String(v)))continue;if(!L.includes(n))L.push(n);pw(t['socket:'+k+':output'])}
+  if(!kw)pw(t['charging_station:output']);
+  return L.slice(0,3).join(', ')+(kw?(L.length?' · ':'')+'do '+String(Math.round(kw*10)/10).replace('.',',')+' kW':'');
+}
 // ---- Wersja 268: „W pobliżu” – bez trasy: stacje paliw, ładowarki i parkingi wokół auta ----
 const NB_CAT=[['fuel','Stacje paliw','fuel','Stacja paliw'],['charge','Ładowarki','bolt','Ładowarka'],['parking','Parkingi','park','Parking'],['pharm','Apteki','pill','Apteka']];   // 630: apteki
 var nbC=null;   // {lat, lon, at, L} – ostatnie wyniki
@@ -8191,7 +8201,7 @@ function nbLoad(p){
   const la=p.lat.toFixed(5),lo=p.lon.toFixed(5);
   const q='[out:json][timeout:20];(nwr(around:6000,'+la+','+lo+')[amenity~"^(fuel|charging_station)$"];nwr(around:1000,'+la+','+lo+')[amenity=parking][access!~"private|customers|no"];nwr(around:3000,'+la+','+lo+')[amenity=pharmacy];);out center tags;';   // 630: apteki
   nbLoad.busy=fetchOverpass(q).then(j=>{
-    const L=(j.elements||[]).map(e=>{const t=e.tags||{};return {id:e.id,kind:t.amenity==='fuel'?'fuel':t.amenity==='charging_station'?'charge':t.amenity==='pharmacy'?'pharm':'parking',lat:e.lat??(e.center&&e.center.lat),lon:e.lon??(e.center&&e.center.lon),name:(t.name||t.brand)||'',fee:t.fee,cap:t.capacity,oh:t.opening_hours}}).filter(x=>x.lat!=null);   // 624: godziny otwarcia
+    const L=(j.elements||[]).map(e=>{const t=e.tags||{};return {id:e.id,kind:t.amenity==='fuel'?'fuel':t.amenity==='charging_station'?'charge':t.amenity==='pharmacy'?'pharm':'parking',lat:e.lat??(e.center&&e.center.lat),lon:e.lon??(e.center&&e.center.lon),name:(t.name||t.brand)||'',fee:t.fee,cap:t.capacity,oh:t.opening_hours,ev:t.amenity==='charging_station'?evInfo(t):''}}).filter(x=>x.lat!=null);   // 624: godziny otwarcia
     nbC={lat:p.lat,lon:p.lon,at:Date.now(),L};
   }).finally(()=>{nbLoad.busy=null});
   return nbLoad.busy;
@@ -8233,7 +8243,7 @@ function nbRender(){
   const show=c=>{[...ch.children].forEach(x=>x.classList.toggle('on',x.dataset.k===c.k));ls.innerHTML='';
     for(const it of c.l){
       const o=it.o,nm=o.name||c.one,r=document.createElement('div'),tx=document.createElement('div');tx.className='t';
-      const sub=fmtD(it.d)+' stąd'+(c.k==='parking'?(o.fee==='yes'?' · płatny':o.fee==='no'?' · bezpłatny':'')+(o.cap&&/^\d+$/.test(o.cap)?' · '+plN(+o.cap,'miejsce','miejsca','miejsc'):''):'');
+      const sub=fmtD(it.d)+' stąd'+(c.k==='parking'?(o.fee==='yes'?' · płatny':o.fee==='no'?' · bezpłatny':'')+(o.cap&&/^\d+$/.test(o.cap)?' · '+plN(+o.cap,'miejsce','miejsca','miejsc'):''):'')+(c.k==='charge'&&o.ev?' · '+o.ev:'');   // 631: złącza i moc
       const tb=document.createElement('b'),ts=document.createElement('small');tb.textContent=nm;ts.textContent=sub;tx.append(tb,ts);
       const oht=ohMark(ts,o.oh,nowT()*1000);   // Wersja 624: godziny otwarcia teraz
       tx.onclick=()=>{pdClose();placePick({title:nm,sub:sub+(oht?' · '+oht:''),label:nm,lat:o.lat,lon:o.lon,oh:o.oh})};
