@@ -2681,6 +2681,17 @@ body.night #pick #altlist .alt .tg.sct{background:#173a27;color:#6fe3a0}
 body.night #srchAlong .ls .t small .oh.on{color:#6fe3a0}
 body.night #srchAlong .ls .t small .oh.off{color:#ff8f80}
 /* ===== END Wersja 624 ===== */
+/* ===== Wersja 627: godziny otwarcia w podglądzie miejsca ===== */
+#brwOh{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 264px);z-index:950;align-items:center;gap:6px;width:max-content;max-width:calc(100vw - 148px);box-sizing:border-box;
+  padding:7px 14px;border-radius:999px;font-weight:700;font-size:.92rem;line-height:1.25;text-align:left;pointer-events:none;box-shadow:0 0 0 1px var(--u-hair),var(--u-sh2)}
+#brwOh .ic{flex:none;width:16px;height:16px}
+#brwOh.on{background:#e6f4ea;color:#126b33}
+#brwOh.off{background:#fdecea;color:#a8231b}
+body.night #brwOh.on{background:#173a27;color:#6fe3a0}
+body.night #brwOh.off{background:#3d1a17;color:#ff8f80}
+body.ui1 #brwOh{zoom:1.15;max-width:calc((100vw - 148px)/1.15)}
+body.ui2 #brwOh{zoom:1.3;max-width:calc((100vw - 148px)/1.3)}
+/* ===== END Wersja 627 ===== */
 /* ===== Wersja 580: auto szare (lekko przezroczyste) przy utracie sygnału GPS – wyraźne także na niebieskiej linii trasy ===== */
 body.gpslost #carIcon{opacity:.8;filter:grayscale(1) drop-shadow(0 2px 2.5px rgba(0,0,0,.45))!important}
 body.gpslost #carTopW{opacity:.8;filter:grayscale(1)}
@@ -2922,6 +2933,7 @@ body.night #histbox .chk.bad>i{background:#4a1f1d;color:#f28b82}
 <button id="brwGo" type="button" data-ic="nav">Prowadź tutaj</button>
 <button id="brwFav" type="button" data-ic="star">Zapisz to miejsce</button>
 <button id="brwBack" type="button" data-ic="gps">Wróć do mojej pozycji (GPS)</button>
+<div id="brwOh" role="status" style="display:none"></div>
 <div id="pkMapBar"><button id="pkMapBack" type="button" aria-label="Wróć do planera">Wróć<span class="pkL"> do planera</span></button><button id="pkMapGo" type="button" data-ic="nav">Jedź</button></div>
 <button id="planfab" aria-label="Wyznacz trasę" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="18" r="2.4"/><circle cx="18" cy="6" r="2.4"/><path d="M8.4 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.6"/></svg></button>
 <button id="recenter" aria-label="Wyśrodkuj na samochodzie"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg></button>
@@ -2964,7 +2976,7 @@ body.night #histbox .chk.bad>i{background:#4a1f1d;color:#f28b82}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 626</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 627</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -5244,7 +5256,8 @@ async function geoPhoton(q,b){
     if(p.name&&p.street&&p.name!==p.street)title=p.street+(p.housenumber?' '+p.housenumber:'')+' – '+p.name;
     else if(p.housenumber)title+=' '+p.housenumber;
     const city=p.city||p.town||p.village||p.county||'';
-    return {lat:f.geometry.coordinates[1],lon:f.geometry.coordinates[0],title,sub:[city,p.postcode,p.state].filter(Boolean).join(', '),label:title+(city?', '+city:'')};
+    const osm=/^(amenity|shop|tourism|leisure|office|craft|healthcare)$/.test(p.osm_key||'')&&/^[NWR]$/.test(p.osm_type||'')&&/^\d{1,12}$/.test(String(p.osm_id||''))?p.osm_type+p.osm_id:undefined;   // Wersja 627: obiekt OSM (godziny otwarcia)
+    return {lat:f.geometry.coordinates[1],lon:f.geometry.coordinates[0],title,sub:[city,p.postcode,p.state].filter(Boolean).join(', '),label:title+(city?', '+city:''),osm};
   }).filter(x=>x.title);
 }
 function showSug(list,k){
@@ -5361,7 +5374,7 @@ async function planRouteRun(seq){
 window.preview=false;
 function exitPreview(smooth){   // smooth: kamera z widoku całej trasy leci do widoku jazdy (np. po „Jedź”), zamiast skoczyć
   const was=window.preview;
-  window.preview=false;window.browse=false;document.body.classList.remove('preview');clearInterval(window.pvT);clearInterval(window.brwT);const b=$('brwBack');if(b)b.style.display='none';const q=$('brwFav');if(q)q.style.display='none';const q2=$('brwGo');if(q2)q2.style.display='none';
+  window.preview=false;window.browse=false;document.body.classList.remove('preview');clearInterval(window.pvT);clearInterval(window.brwT);const b=$('brwBack');if(b)b.style.display='none';const q=$('brwFav');if(q)q.style.display='none';const q2=$('brwGo');if(q2)q2.style.display='none';const q3=$('brwOh');if(q3)q3.style.display='none';
   if(was){   // koniec podglądu: wracamy do zwykłego widoku jazdy (bez przesunięcia i zbliżenia z podglądu, z poprzednim nachyleniem)
     if(smooth&&vec&&vf&&freeCam&&!panGlide&&tiltOv==null&&ovw){   // kamera stoi w widoku całej trasy: dolatuje do auta tą samą krzywą co po przycisku „do auta” (nachylenie wraca razem z nią)
       ovwOff();zoomMul=1;rotOff=0;tgtRot=hdR();ovTilt=window.pvTilt!=null?window.pvTilt:null;window.pvTilt=null;
@@ -7639,12 +7652,12 @@ function placePick(it){
 // Wersja 617: przyciski podglądu jeden nad drugim, bez nachodzenia – według faktycznej wysokości (zawinięty napis, powiększony interfejs)
 function brwStack(){
   if(!window.browse)return;
-  const A=$('brwBack'),B=$('brwFav'),C=$('brwGo');if(!A||!B||!C)return;
-  B.style.bottom='';C.style.bottom='';   // najpierw położenie z arkusza stylów
+  const A=$('brwBack'),B=$('brwFav'),C=$('brwGo'),D=$('brwOh');if(!A||!B||!C)return;
+  B.style.bottom='';C.style.bottom='';if(D)D.style.bottom='';   // najpierw położenie z arkusza stylów
   const z=e=>{const v=parseFloat(getComputedStyle(e).zoom);return isFinite(v)&&v>0?v:1};
   const put=(lo,up)=>{if(getComputedStyle(lo).display==='none'||getComputedStyle(up).display==='none')return;
     const a=lo.getBoundingClientRect(),b=up.getBoundingClientRect();if(b.bottom>a.top-8)up.style.bottom=((innerHeight-a.top+10)/z(up))+'px'};
-  put(A,B);put(B,C);
+  put(A,B);put(B,C);if(D)put(C,D);   // 627: godziny otwarcia nad „Prowadź tutaj”
 }
 addEventListener('resize',()=>{if(window.browse)setTimeout(()=>{try{brwStack()}catch(e){}},120)});
 function enterBrowse(it){
@@ -7664,6 +7677,7 @@ function enterBrowse(it){
   bigSet(it.title);$('sub').textContent='Podgląd miejsca – bez GPS';
   $('brwBack').style.display='block';$('brwFav').style.display='block';$('brwGo').style.display='block';window.browseIt=it;
   try{sctPlace(it)}catch(e){}   // Wersja 616: miejsce w strefie czystego transportu
+  try{ohPlace(it)}catch(e){}   // Wersja 627: godziny otwarcia
   setTimeout(()=>{try{brwStack()}catch(e){}},420);   // Wersja 617: przyciski bez nachodzenia (po animacji wejścia – położenia bez przesunięcia)
   clearInterval(window.brwT);let tt=0;
   window.brwT=setInterval(()=>{
@@ -8126,6 +8140,26 @@ function ohShut(s,ms){if(!s)return false;let st=null;try{st=ohState(ohP(s),ms)}c
 function ohPick(L,ms){   // L – [{o}] od najbliższego, ms(it) – chwila dojazdu: pierwsze miejsce nie zamknięte (nieznane godziny – jak czynne); wszystkie zamknięte – pierwsze
   for(let i=0;i<L.length;i++)if(!ohShut(L[i].o&&L[i].o.oh,ms(L[i])))return {it:L[i],i,shut:false};
   return {it:L[0],i:0,shut:true};
+}
+// ---- Wersja 627: podgląd miejsca – godziny otwarcia (OpenStreetMap) nad „Prowadź tutaj” ----
+const OHF=new Map();
+function ohFetch(it){   // godziny otwarcia miejsca: z listy (it.oh) albo z OSM po numerze obiektu z wyszukiwarki (it.osm, np. „N123”); null – brak
+  if(!it)return Promise.resolve(null);if(it.oh)return Promise.resolve(it.oh);
+  const m=/^([NWR])(\d{1,12})$/.exec(it.osm||'');if(!m)return Promise.resolve(null);
+  if(OHF.has(it.osm))return OHF.get(it.osm);
+  const k=it.osm,q='[out:json][timeout:10];'+({N:'node',W:'way',R:'relation'})[m[1]]+'('+m[2]+');out tags;';
+  const p=fetchOverpass(q,9000).then(j=>{const e=((j&&j.elements)||[])[0];return (e&&e.tags&&typeof e.tags.opening_hours==='string'&&e.tags.opening_hours)||null}).catch(()=>{OHF.delete(k);return null});
+  OHF.set(k,p);if(OHF.size>100)OHF.delete(OHF.keys().next().value);return p;
+}
+function ohPlace(it){   // pigułka nad przyciskami podglądu: „Otwarte do 20:00” / „Zamknięte – otwarcie jutro o 08:00” / „Otwarte całą dobę”
+  const e=$('brwOh');if(!e)return;e.style.display='none';e.textContent='';
+  ohFetch(it).then(s=>{
+    if(!s||!window.browse||window.browseIt!==it||window.brwLive)return;
+    const ms=nowT()*1000;let st=null;try{st=ohState(ohP(s),ms)}catch(x){}
+    const t=ohTxt(st,ms);if(!t)return;
+    e.className=st.open?'on':'off';e.innerHTML=icoSvg('clock');e.append(t[0].toUpperCase()+t.slice(1));e.title='Godziny otwarcia z OpenStreetMap';
+    e.style.display='flex';try{brwStack()}catch(x){}
+  }).catch(()=>{});
 }
 // ---- Wersja 268: „W pobliżu” – bez trasy: stacje paliw, ładowarki i parkingi wokół auta ----
 const NB_CAT=[['fuel','Stacje paliw','fuel','Stacja paliw'],['charge','Ładowarki','bolt','Ładowarka'],['parking','Parkingi','park','Parking']];
