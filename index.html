@@ -3000,7 +3000,7 @@ body.night #histbox .chk.bad>i{background:#4a1f1d;color:#f28b82}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 641</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 642</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -5272,6 +5272,34 @@ async function geoTT(q,b){
   return (j.results||[]).filter(x=>x.position).map(x=>{const t=ttAddr(x.address,x.poi&&x.poi.name);
     return {lat:x.position.lat,lon:x.position.lon,title:t.title,sub:t.sub,label:t.title+(t.city&&t.city!==t.title?', '+t.city:'')}}).filter(x=>x.title);
 }
+// ---- Wersja 642: rodzaj miejsca z klucza OSM (Photon: osm_key, osm_value) po polsku – tylko najczęstsze; reszta bez opisu ----
+const OSM_CAT={'amenity=pharmacy':'apteka','amenity=fuel':'stacja paliw','amenity=charging_station':'ładowarka','amenity=parking':'parking','amenity=hospital':'szpital',
+  'amenity=clinic':'przychodnia','amenity=doctors':'lekarz','amenity=dentist':'dentysta','amenity=restaurant':'restauracja','amenity=fast_food':'bar szybkiej obsługi',
+  'amenity=cafe':'kawiarnia','amenity=bar':'bar','amenity=pub':'pub','amenity=bank':'bank','amenity=atm':'bankomat','amenity=post_office':'poczta','amenity=police':'policja',
+  'amenity=fire_station':'straż pożarna','amenity=school':'szkoła','amenity=kindergarten':'przedszkole','amenity=university':'uczelnia','amenity=library':'biblioteka',
+  'amenity=place_of_worship':'miejsce kultu','amenity=townhall':'urząd','amenity=courthouse':'sąd','amenity=cinema':'kino','amenity=theatre':'teatr',
+  'amenity=marketplace':'targowisko','amenity=car_wash':'myjnia','amenity=car_rental':'wypożyczalnia aut','amenity=toilets':'toaleta','amenity=veterinary':'weterynarz',
+  'amenity=bus_station':'dworzec autobusowy','amenity=ferry_terminal':'przeprawa promowa','amenity=community_centre':'dom kultury',
+  'shop=supermarket':'supermarket','shop=convenience':'sklep spożywczy','shop=bakery':'piekarnia','shop=butcher':'sklep mięsny','shop=car':'salon samochodowy',
+  'shop=car_repair':'warsztat samochodowy','shop=car_parts':'części samochodowe','shop=tyres':'opony','shop=doityourself':'market budowlany','shop=hardware':'sklep żelazny',
+  'shop=mall':'centrum handlowe','shop=department_store':'dom towarowy','shop=clothes':'odzież','shop=shoes':'obuwie','shop=electronics':'elektronika',
+  'shop=florist':'kwiaciarnia','shop=hairdresser':'fryzjer','shop=kiosk':'kiosk','shop=chemist':'drogeria','shop=furniture':'meble','shop=optician':'optyk',
+  'shop=alcohol':'sklep monopolowy','shop=books':'księgarnia','shop=pet':'sklep zoologiczny','shop=garden_centre':'centrum ogrodnicze','shop=sports':'sklep sportowy',
+  'shop=greengrocer':'warzywniak','shop=bicycle':'sklep rowerowy','shop=mobile_phone':'telefony',
+  'tourism=hotel':'hotel','tourism=motel':'motel','tourism=guest_house':'pensjonat','tourism=hostel':'hostel','tourism=apartment':'apartament','tourism=camp_site':'kemping',
+  'tourism=museum':'muzeum','tourism=attraction':'atrakcja','tourism=viewpoint':'punkt widokowy','tourism=zoo':'zoo','tourism=theme_park':'park rozrywki',
+  'tourism=information':'informacja turystyczna','leisure=park':'park','leisure=sports_centre':'centrum sportowe','leisure=swimming_pool':'basen','leisure=stadium':'stadion',
+  'leisure=fitness_centre':'siłownia','leisure=playground':'plac zabaw','leisure=water_park':'aquapark','leisure=ice_rink':'lodowisko',
+  'railway=station':'stacja kolejowa','railway=halt':'przystanek kolejowy','highway=bus_stop':'przystanek autobusowy','aeroway=aerodrome':'lotnisko',
+  'place=city':'miasto','place=town':'miasto','place=village':'wieś','place=hamlet':'osada','place=suburb':'dzielnica','place=quarter':'osiedle','place=neighbourhood':'osiedle'};
+const OSM_HW=/^(motorway|trunk|primary|secondary|tertiary|unclassified|residential|living_street|service|pedestrian|road)$/;
+function osmCat(k,v,ty){
+  k=String(k||'');v=String(v||'');if(!k)return '';
+  if(OSM_CAT[k+'='+v])return OSM_CAT[k+'='+v];
+  if(k==='highway'&&OSM_HW.test(v)&&ty!=='house')return 'ulica';
+  if(k==='shop'&&v&&v!=='yes')return 'sklep';
+  return '';
+}
 async function geoPhoton(q,b){
   const r=await fetchT('https://photon.komoot.io/api/?q='+encodeURIComponent(q)+'&limit=6&lat='+b.lat+'&lon='+b.lon,null,5000);
   if(!r.ok)throw new Error('HTTP '+r.status);
@@ -5282,7 +5310,8 @@ async function geoPhoton(q,b){
     else if(p.housenumber)title+=' '+p.housenumber;
     const city=p.city||p.town||p.village||p.county||'';
     const osm=/^(amenity|shop|tourism|leisure|office|craft|healthcare)$/.test(p.osm_key||'')&&/^[NWR]$/.test(p.osm_type||'')&&/^\d{1,12}$/.test(String(p.osm_id||''))?p.osm_type+p.osm_id:undefined;   // Wersja 627: obiekt OSM (godziny otwarcia)
-    return {lat:f.geometry.coordinates[1],lon:f.geometry.coordinates[0],title,sub:[city,p.postcode,p.state].filter(Boolean).join(', '),label:title+(city?', '+city:''),osm};
+    const cat=osmCat(p.osm_key,p.osm_value,p.type),adr=[city,p.postcode,p.state].filter(Boolean).join(', ');   // Wersja 642: rodzaj miejsca
+    return {lat:f.geometry.coordinates[1],lon:f.geometry.coordinates[0],title,sub:cat?cat+(adr?' · '+adr:''):adr,label:title+(city?', '+city:''),osm};
   }).filter(x=>x.title);
 }
 function showSug(list,k){
