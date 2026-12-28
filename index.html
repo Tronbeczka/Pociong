@@ -2985,7 +2985,7 @@ body.night #histbox .chk.bad>i{background:#4a1f1d;color:#f28b82}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 629</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 630</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -8184,14 +8184,14 @@ function ohDest(r){
   }).catch(()=>{});
 }
 // ---- Wersja 268: „W pobliżu” – bez trasy: stacje paliw, ładowarki i parkingi wokół auta ----
-const NB_CAT=[['fuel','Stacje paliw','fuel','Stacja paliw'],['charge','Ładowarki','bolt','Ładowarka'],['parking','Parkingi','park','Parking']];
+const NB_CAT=[['fuel','Stacje paliw','fuel','Stacja paliw'],['charge','Ładowarki','bolt','Ładowarka'],['parking','Parkingi','park','Parking'],['pharm','Apteki','pill','Apteka']];   // 630: apteki
 var nbC=null;   // {lat, lon, at, L} – ostatnie wyniki
 function nbLoad(p){
   if(nbLoad.busy)return nbLoad.busy;
   const la=p.lat.toFixed(5),lo=p.lon.toFixed(5);
-  const q='[out:json][timeout:20];(nwr(around:6000,'+la+','+lo+')[amenity~"^(fuel|charging_station)$"];nwr(around:1000,'+la+','+lo+')[amenity=parking][access!~"private|customers|no"];);out center tags;';
+  const q='[out:json][timeout:20];(nwr(around:6000,'+la+','+lo+')[amenity~"^(fuel|charging_station)$"];nwr(around:1000,'+la+','+lo+')[amenity=parking][access!~"private|customers|no"];nwr(around:3000,'+la+','+lo+')[amenity=pharmacy];);out center tags;';   // 630: apteki
   nbLoad.busy=fetchOverpass(q).then(j=>{
-    const L=(j.elements||[]).map(e=>{const t=e.tags||{};return {id:e.id,kind:t.amenity==='fuel'?'fuel':t.amenity==='charging_station'?'charge':'parking',lat:e.lat??(e.center&&e.center.lat),lon:e.lon??(e.center&&e.center.lon),name:(t.name||t.brand)||'',fee:t.fee,cap:t.capacity,oh:t.opening_hours}}).filter(x=>x.lat!=null);   // 624: godziny otwarcia
+    const L=(j.elements||[]).map(e=>{const t=e.tags||{};return {id:e.id,kind:t.amenity==='fuel'?'fuel':t.amenity==='charging_station'?'charge':t.amenity==='pharmacy'?'pharm':'parking',lat:e.lat??(e.center&&e.center.lat),lon:e.lon??(e.center&&e.center.lon),name:(t.name||t.brand)||'',fee:t.fee,cap:t.capacity,oh:t.opening_hours}}).filter(x=>x.lat!=null);   // 624: godziny otwarcia
     nbC={lat:p.lat,lon:p.lon,at:Date.now(),L};
   }).finally(()=>{nbLoad.busy=null});
   return nbLoad.busy;
@@ -8223,13 +8223,13 @@ function nbRender(){
   const ch=document.createElement('div');ch.className='ch';const ls=document.createElement('div');ls.className='ls';
   b.append(h,ch,ls);b.style.display=$('srchIn').value.trim()?'none':'block';
   if(!(nbC&&Date.now()-nbC.at<600000&&dist(nbC.lat,nbC.lon,p.lat,p.lon)<700)){
-    const w=document.createElement('small');w.className='wait';w.textContent='Szukam stacji, ładowarek i parkingów w pobliżu…';ls.append(w);
+    const w=document.createElement('small');w.className='wait';w.textContent='Szukam stacji, ładowarek, parkingów i aptek w pobliżu…';ls.append(w);
     nbLoad(p).then(()=>{if($('srchBox').style.display!=='none'&&!route&&b.contains(w))nbRender()})
       .catch(()=>{w.textContent='Nie udało się pobrać miejsc w pobliżu – sprawdź połączenie z internetem.'});
     return;
   }
   const cats=NB_CAT.map(([k,t,ic,one])=>({k,t,ic,one,l:nbC.L.filter(o=>o.kind===k).map(o=>({o,d:dist(p.lat,p.lon,o.lat,o.lon)})).sort((x,y)=>x.d-y.d).slice(0,8)})).filter(c=>c.l.length);
-  if(!cats.length){const w=document.createElement('small');w.className='wait';w.textContent='W pobliżu nie ma stacji, ładowarek ani parkingów na mapie.';ls.append(w);return}
+  if(!cats.length){const w=document.createElement('small');w.className='wait';w.textContent='W pobliżu nie ma stacji, ładowarek, parkingów ani aptek na mapie.';ls.append(w);return}
   const show=c=>{[...ch.children].forEach(x=>x.classList.toggle('on',x.dataset.k===c.k));ls.innerHTML='';
     for(const it of c.l){
       const o=it.o,nm=o.name||c.one,r=document.createElement('div'),tx=document.createElement('div');tx.className='t';
