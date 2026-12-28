@@ -2985,7 +2985,7 @@ body.night #histbox .chk.bad>i{background:#4a1f1d;color:#f28b82}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 634</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 635</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -7903,6 +7903,7 @@ window.mapTap=(x,y)=>{
   else if(xHit)showBoard(bc,xCtx(bc));   // Wersja 457
   else if(altTap(x,y)){}
   else if(sctTap(x,y)){}   // Wersja 620: napis strefy czystego transportu
+  else if(poiTap(x,y)){}   // Wersja 635: ikonka stacji, ładowarki, MOP-u, parkingu
   else $('xBoard').style.display='none';
 };
 // ================= Ulubione miejsca =================
@@ -8213,6 +8214,25 @@ function ohArrive(){
     try{say('ohArr'+R.sid,'Cel może być zamknięty, gdy dojedziemy.',[60])}catch(e){}
     try{bbEv('cel','zamknięty przy przyjeździe '+hmR(ea))}catch(e){}
   }).catch(()=>{});
+}
+// ---- Wersja 635: dotknięcie ikonki miejsca przy trasie na mapie ----
+function poiTap(x,y){
+  const R=route;if(!R||window.preview||window.browse||!R.pts||R.pts.length<2)return false;
+  let best=null,bd=1e9;
+  for(const it of drawSignsAll.po||[]){if(!it.o||it.kind==='toll'||!poi.includes(it.o))continue;const d=Math.hypot(it.x-x,it.y-y);if(d<Math.max(24,it.u*2.4)&&d<bd){bd=d;best=it}}
+  if(!best)return false;
+  const o=best.o,k=o.kind,one=k==='fuel'?'Stacja paliw':k==='charge'?'Ładowarka':k==='mop'?'MOP':'Parking',nm=o.name||one;
+  if(!o.ra||o.ra.sid!==R.sid){const m=projRoute(R,o.lat,o.lon,0,R.pts.length-2);o.ra={sid:R.sid,al:m.along,off:m.off}}
+  const P=[];let eta=null;
+  if(k==='parking'&&endPt){P.push(Math.max(10,Math.round(dist(o.lat,o.lon,endPt.lat,endPt.lon)/10)*10)+' m od celu');eta=xEtaS(R,R.len);
+    if(o.fee==='yes')P.push('płatny');else if(o.fee==='no')P.push('bezpłatny');if(o.cap&&/^\d+$/.test(o.cap))P.push(plN(+o.cap,'miejsce','miejsca','miejsc'))}
+  else{const d=o.ra.al-(R.along||0);if(d>20&&o.ra.off<300){P.push('za '+fmtD(d));eta=xEtaS(R,o.ra.al)}else{const c=last||{lat:o.lat,lon:o.lon};P.push(fmtD(dist(c.lat,c.lon,o.lat,o.lon))+' stąd');eta=nowT()}}
+  if(k==='charge'&&o.ev)P.push(o.ev);
+  if(k==='mop'&&o.svc)P.push('stacja');
+  const oh=o.oh&&eta!=null?ohStr(o.oh,eta*1000,eta>nowT()+60):'';if(oh)P.push(oh);
+  $('xBoard').style.display='none';
+  evToast({fuel:'⛽ ',charge:'🔌 ',mop:'🛣 ',parking:'🅿 '}[k]+nm,P.join(' · '),k==='parking'?[['Prowadź',()=>parkGo(o)],['OK',()=>{}]]:[['Dodaj przystanek',()=>pdAddStop(o,nm)],['OK',()=>{}]],12000);
+  return true;
 }
 // ---- Wersja 268: „W pobliżu” – bez trasy: stacje paliw, ładowarki i parkingi wokół auta ----
 const NB_CAT=[['fuel','Stacje paliw','fuel','Stacja paliw'],['charge','Ładowarki','bolt','Ładowarka'],['parking','Parkingi','park','Parking'],['pharm','Apteki','pill','Apteka']];   // 630: apteki
@@ -12329,7 +12349,7 @@ function drawSignsAll(){
   const CA=placeCams(),EV=placeEvents();
   for(const b of SGP.obs||[])sgOcc(b[0],b[1],b[2],b[3]);SGP.obs=null;   // znaki przejazdów, ich etykiety i szpilki (liczone w drawMarkers)
   for(const it of CA)if(it.lab){const w=camLabW(it.lab)/2+2.5;if(!sgFreeBox(it.x-w,it.y+it.u+2.5,it.x+w,it.y+it.u+16.5,null,0))it.lab=null}   // podpis fotoradaru tylko, gdy nie wchodzi na przejazd i jego etykietę
-  const R=placeRouteSigns(),PO=placePoi(),A=placeAreaSigns();
+  const R=placeRouteSigns(),PO=placePoi(),A=placeAreaSigns();drawSignsAll.po=PO;   // 635: ikonki miejsc do dotknięcia
   for(const it of A)sgPut(it.k,it.x,it.y,it.u);
   for(const it of PO)icPut(icSprite('poi:'+it.kind,it.u,poiGfx,it.kind),it.x,it.y);
   for(let i=R.length-1;i>=0;i--){const it=R[i];sgPut(it.k,it.x,it.y,it.u)}   // trasa nad okolicą
@@ -12391,7 +12411,7 @@ function placePoi(){   // parkingi i stacje przy trasie: najbliższe autu najpie
     if((o.kind==='mop'||o.kind==='toll')&&(d>3000||!featOn('mopOn')))continue;   // Wersja 257 (260: przełącznik)
     const q=proj(o.lat,o.lon);if(!q||q.x<-20||q.x>W+20||q.y<-20||q.y>H+20)continue;
     const u=Math.max(7,Math.min(10.5,8.5*q.k)),b=u*1.1+.6,bw=o.kind==='mop'?u*1.8+.6:b;
-    C.push({x:q.x,y:q.y,u,kind:o.kind,box:[q.x-bw,q.y-b,q.x+bw,q.y+b],key:'poi'+(o.id!=null?o.id:o.lat.toFixed(5)+','+o.lon.toFixed(5)),pr:d});
+    C.push({x:q.x,y:q.y,u,kind:o.kind,box:[q.x-bw,q.y-b,q.x+bw,q.y+b],key:'poi'+(o.id!=null?o.id:o.lat.toFixed(5)+','+o.lon.toFixed(5)),pr:d,o});   // 635: o – do dotknięcia
   }
   C.sort((a,b)=>a.pr-b.pr);return sgPlaceAll(C,sgGap());
 }
