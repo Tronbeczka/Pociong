@@ -2813,6 +2813,7 @@ body.night #histbox .chk.bad>i{background:#4a1f1d;color:#f28b82}
   <label style="font-size:.9rem"><input type="checkbox" id="mopOn" checked> MOP-y i bramki na trasie</label>
   <label style="font-size:.9rem"><input type="checkbox" id="pkOn" checked> Proponuj parking przy celu</label>
   <label style="font-size:.9rem"><input type="checkbox" id="sctOn" checked> Strefy czystego transportu na trasie</label>
+  <label style="font-size:.9rem"><input type="checkbox" id="sctWarn" checked> Przypominaj przed wjazdem do strefy</label>
   <label style="font-size:.9rem"><input type="checkbox" id="crOn" checked> Nazwa drogi nad paskiem dolnym</label>
   <label style="font-size:.9rem"><input type="checkbox" id="dmCb" checked> Widok kierowcy podczas trasy (szersze drogi, strzałki na trasie)</label>
   <label><input type="checkbox" id="laneCb"> Linie pasów na jezdni (dane z OpenStreetMap)</label>
@@ -2951,7 +2952,7 @@ body.night #histbox .chk.bad>i{background:#4a1f1d;color:#f28b82}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 618</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 619</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -7078,7 +7079,7 @@ var setCat;   // przełącza kategorię ustawień ('' = lista)
   mv('snd',['sndmode','vsel','vtest','atest','vhelp','vmode','vbose','sndsel','volTrain','volNav','volRoad','vcTrain','vcNav','vcRoad','xSumOn','sigsnd','alarmOn']);   // 450: xSumOn
   document.querySelectorAll('#cfg small').forEach(x=>{if(/^Samochód \(widok/.test(x.textContent))x.remove()});
   mv('car',['cars','carCols']);
-  mv('drive',['hudBtn','eco','cvOn','mopOn','pkOn','sctOn']);   // Wersja 260: ostrzeżenia i podpowiedzi z wersji 255–259
+  mv('drive',['hudBtn','eco','cvOn','mopOn','pkOn','sctOn','sctWarn']);   // Wersja 260: ostrzeżenia i podpowiedzi z wersji 255–259
   mv('diag',['liveDiag','liveChk','d3Diag','d3Chk','liveRelayIn','logon','fpsOn','fpsCopy','logdl','errBtn','errClr','logan','logFile','expSet','impSet','impFile']);
   mv('data',['hist','xstat','xwatch','share','sharePos','parkSave','parkShow','dlarea','dlroute','dlast','offAuto','wxMap','camShow']);
   mv('about',['about','pwaInst','report','bbList']);
@@ -8156,7 +8157,7 @@ const CAM_DLAT=.1,CAM_DLON=.15;
 // Wersja 260: przełączniki funkcji z wersji 250–259 (domyślnie włączone)
 [['cvOn',()=>{if(!$('cvOn').checked){cvLast=null;const s=$('sig');if(s&&/zakręt/.test($('sigt').textContent))s.classList.remove('on')}}],
  ['mopOn',()=>{}],['pkOn',()=>{}],['crOn',()=>{try{crVis()}catch(e){}}],['xSumOn',()=>{}],
- ['sctOn',()=>{try{renderAlts()}catch(e){}try{if(route)sctRouteSet(route)}catch(e){}}]].forEach(([id,f])=>{const e=$(id);if(!e)return;e.checked=LSget(id,true);e.onchange=()=>{LSput(id,e.checked);f()}});
+ ['sctOn',()=>{try{renderAlts()}catch(e){}try{if(route)sctRouteSet(route)}catch(e){}}],['sctWarn',()=>{}]].forEach(([id,f])=>{const e=$(id);if(!e)return;e.checked=LSget(id,true);e.onchange=()=>{LSput(id,e.checked);f()}});
 function featOn(id){const e=$(id);return !e||e.checked}
 // ================= Wersja 609: strefy czystego transportu (SCT) =================
 // Obrysy stref z OpenStreetMap (boundary=low_emission_zone) liczy co tydzień akcja GitHub (tools/sct_pl.py) do przejazdy/sct.json – obok bazy przejazdów
@@ -8256,17 +8257,17 @@ function sctPlace(it){
   if(SCT)setTimeout(go,700);else sctLoad().then(()=>setTimeout(go,300));
 }
 // ---- Wersja 610: komunikat przed wjazdem do strefy (trasa prowadzenia) – raz na strefę na pół godziny, także po przeliczeniu trasy ----
-const sctSaidAt={};
+const sctSaidAt=(()=>{const o=LSget('sctSaid',{});return o&&typeof o==='object'?o:{}})();   // Wersja 619: strefa → dzień ostatniego przypomnienia
 function sctAhead(al){
-  const R=route;if(!R||!R.sct||!nav||window.preview||window.browse||!featOn('sctOn'))return;
+  const R=route;if(!R||!R.sct||!nav||window.preview||window.browse||!featOn('sctOn')||!featOn('sctWarn'))return;
   for(const x of R.sct){
     const d=x.al-al;
     if(d<=0||sctFut(x.z))continue;   // strefa za nami albo start w niej; strefa zapowiedziana, jeszcze nie obowiązuje
     if(d>800)return;   // najbliższa strefa jeszcze daleko
-    if(Date.now()-(sctSaidAt[x.z.id]||0)<1800e3)continue;
+    if(sctSaidAt[x.z.id]===sctDay())continue;   // dziś już było (raz dziennie dla strefy)
     const on=id=>{const e=$(id);return !!e&&getComputedStyle(e).display!=='none'};
     if(on('alarm')||on('wait')||$('dlg').classList.contains('open')||/\bbad\b/.test($('banner').className)||($('evToast').style.display==='block'&&$('evB').children.length))return;   // ważniejsze na ekranie – spróbujemy przy następnym odczycie
-    sctSaidAt[x.z.id]=Date.now();
+    sctSaidAt[x.z.id]=sctDay();try{for(const k in sctSaidAt)if(sctSaidAt[k]!==sctDay())delete sctSaidAt[k];LSput('sctSaid',sctSaidAt)}catch(e){}
     const tx='wjadą tylko auta spełniające jej wymagania (normy emisji spalin).';
     evToast('🌿 Strefa czystego transportu za '+fmtD(d),x.z.city?x.z.city+' – '+tx:tx.charAt(0).toUpperCase()+tx.slice(1),null,9000);
     try{say('sct'+x.z.id,'Za '+sayDist(d)+' strefa czystego transportu.',[60],'Strefa czystego transportu za '+sayDist(d)+'.')}catch(e){}
@@ -18163,7 +18164,7 @@ function ortoLeaf(){   // tryb kafelków (Leaflet): zdjęcia nad mapą OSM (poza
 // ---- Wersja 443: kopia danych w pliku – przeniesienie ulubionych miejsc, domu i pracy, historii i ustawień na inny telefon ----
 {
   const sc=document.querySelector('#settings .sc[data-g="data"]');
-  const NOX=/^(ownTok|ownFail|errlog|lastpos|resume|tilePrune|seenVer|verAsk|pwaAsk|chkAsk)$/;   // bez kodu właściciela, dziennika błędów, stanu bieżącej jazdy i pamięci podręcznej
+  const NOX=/^(ownTok|ownFail|errlog|lastpos|resume|tilePrune|seenVer|verAsk|pwaAsk|chkAsk|sctSaid)$/;   // bez kodu właściciela, dziennika błędów, stanu bieżącej jazdy i pamięci podręcznej
   const mk=(id,txt)=>{const b=document.createElement('button');b.id=id;b.className='sec';b.type='button';b.textContent=txt;return b};   // jak „Adres domu” obok – bez ikony
   const bOut=mk('bkOut','Zapisz kopię danych (plik)'),bIn=mk('bkIn','Wczytaj kopię danych'),inp=document.createElement('input');
   inp.type='file';inp.accept='application/json,.json';inp.id='bkFile';inp.hidden=true;inp.setAttribute('aria-hidden','true');inp.tabIndex=-1;
