@@ -3005,7 +3005,7 @@ body.night #histbox .chk.bad>i{background:#4a1f1d;color:#f28b82}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 646</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 647</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -7736,7 +7736,9 @@ function brwStack(){
     for(const e of L){const r=e.getBoundingClientRect();e.style.transform='none';e.style.left=(x/z(e))+'px';e.style.bottom=((yb+(H-r.height)/2)/z(e))+'px';x+=r.width+10}};
   const yA=innerHeight-A.getBoundingClientRect().bottom;
   const above=(lo,up)=>{const L=lo.filter(vis);if(!L.length||!vis(up))return;const t=Math.min(...L.map(e=>e.getBoundingClientRect().top));up.style.bottom=((innerHeight-t+10)/z(up))+'px'};
-  if(vis(A)&&vis(B)&&rw([B,A])<=W-2*M){row([B,A],yA);above([A,B],C);if(D)above(vis(C)?[C]:[A,B],D)}   // „Zapisz” i „Wróć” obok siebie, „Prowadź tutaj” tuż nad nimi
+  if(vis(A)&&vis(B)&&rw([B,A])<=W-2*M){row([B,A],yA);above([A,B],C);if(D)above(vis(C)?[C]:[A,B],D)   // „Zapisz” i „Wróć” obok siebie, „Prowadź tutaj” tuż nad nimi
+    const lm=$('lim');if(vis(lm)){const q=lm.getBoundingClientRect(),a=B.getBoundingClientRect(),c=A.getBoundingClientRect(),y0=Math.min(a.top,c.top),y1=Math.max(a.bottom,c.bottom);   // Wersja 647: znak ograniczenia prędkości z lewej
+      const dx=q.right+8-a.left;if(q.width&&q.bottom>y0&&q.top<y1&&dx>0&&c.right+dx<=W-M){for(const e of [B,A]){const r=e.getBoundingClientRect();e.style.left=((r.left+dx)/z(e))+'px'}}}}
   if(D&&vis(D)&&topOf([D])<lim){   // godziny obok „Prowadź tutaj” albo wcale
     const c=C.getBoundingClientRect(),d=D.getBoundingClientRect();
     if(vis(C)&&c.right+10+d.width<=W-M&&c.top>=lim){D.style.transform='none';D.style.left=((c.right+10)/z(D))+'px';D.style.bottom=((innerHeight-c.bottom+(c.height-d.height)/2)/z(D))+'px'}
