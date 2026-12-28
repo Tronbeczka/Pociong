@@ -2716,6 +2716,11 @@ body.night #srchFavs>div>span small.oh.off{color:#ff8f80}
 body.night #srchRec>div>span small.oh.on{color:#6fe3a0}
 body.night #srchRec>div>span small.oh.off{color:#ff8f80}
 /* ===== END Wersja 640 ===== */
+/* ===== Wersja 643: odległość w podpowiedziach wyszukiwania ===== */
+#srchSug>div[data-dk],:is(body,body.night) #pick #sug>div[data-dk]{padding-right:78px}
+#srchSug>div[data-dk]::after,:is(body,body.night) #pick #sug>div[data-dk]::after{content:attr(data-dk);position:absolute;right:12px;top:50%;transform:translateY(-50%);
+  font-size:.84rem;font-weight:500;color:var(--u-ink2);font-variant-numeric:tabular-nums;white-space:nowrap;pointer-events:none}
+/* ===== END Wersja 643 ===== */
 /* ===== Wersja 580: auto szare (lekko przezroczyste) przy utracie sygnału GPS – wyraźne także na niebieskiej linii trasy ===== */
 body.gpslost #carIcon{opacity:.8;filter:grayscale(1) drop-shadow(0 2px 2.5px rgba(0,0,0,.45))!important}
 body.gpslost #carTopW{opacity:.8;filter:grayscale(1)}
@@ -3000,7 +3005,7 @@ body.night #histbox .chk.bad>i{background:#4a1f1d;color:#f28b82}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 642</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 643</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -5300,6 +5305,13 @@ function osmCat(k,v,ty){
   if(k==='shop'&&v&&v!=='yes')return 'sklep';
   return '';
 }
+// ---- Wersja 643: odległość od auta w podpowiedziach (z prawej strony wiersza) ----
+function rkFmt(m){return m<995?Math.max(10,Math.round(m/10)*10)+'\u00a0m':m<9950?(m/1000).toFixed(1).replace('.',',')+'\u00a0km':Math.round(m/1000)+'\u00a0km'}
+function sugDk(d,it){
+  let q=null;try{q=(typeof gpsOk!=='undefined'&&gpsOk)||last}catch(e){}
+  if(!q||!it||!isFinite(+it.lat)||!isFinite(+it.lon)||!isFinite(q.lat)||!isFinite(q.lon))return;
+  d.dataset.dk=rkFmt(dist(q.lat,q.lon,+it.lat,+it.lon));   // wyświetlana przez CSS (::after) – treść wiersza (nazwa i opis) bez zmian
+}
 async function geoPhoton(q,b){
   const r=await fetchT('https://photon.komoot.io/api/?q='+encodeURIComponent(q)+'&limit=6&lat='+b.lat+'&lon='+b.lon,null,5000);
   if(!r.ok)throw new Error('HTTP '+r.status);
@@ -5318,7 +5330,7 @@ function showSug(list,k){
   const box=$('sug');box.innerHTML='';box.dataset.k=k;   // Wersja 380: do którego pola należą podpowiedzi (Enter, strzałki)
   list.forEach(it=>{
     const d=document.createElement('div'),b=document.createElement('b'),s=document.createElement('small');
-    b.textContent=it.title;s.textContent=it.sub;d.appendChild(b);d.appendChild(s);if(it.lk)d.className='lk-'+it.lk;   // Wersja 387: własne miejsce – inna ikona
+    b.textContent=it.title;s.textContent=it.sub;d.appendChild(b);d.appendChild(s);if(it.lk)d.className='lk-'+it.lk;sugDk(d,it);   // Wersja 387: własne miejsce – inna ikona; 643: odległość
     d.onclick=()=>{clearTimeout(sugTimer);sugTok++;F[k].el.value=it.label;F[k].pt={lat:it.lat,lon:it.lon,label:it.label,osm:it.osm,oh:it.oh};box.innerHTML='';$('rinfo').textContent='';if(k==='to')renderChips();
       {const auto=!route||window.planPend;   // Wersja 407: bez jazdy z trasą wybór celu od razu wyznacza trasę (podgląd do „Jedź”)
        if(F.to.pt&&(k==='to'||k==='from')&&(auto||(F.from.pt&&F.to.pt))){planRoute();if(auto)window.planPend=true}
@@ -7660,7 +7672,7 @@ window.browse=false;
   $('srchX').onclick=close;
   inp.addEventListener('input',()=>{
     clearTimeout(tm);const q=inp.value.trim();if(q.length<3){sg.innerHTML='';return}
-    const row=it=>{const d=document.createElement('div'),b=document.createElement('b'),sm=document.createElement('small');b.textContent=it.title;sm.textContent=it.sub;d.appendChild(b);d.appendChild(sm);if(it.lk)d.className='lk-'+it.lk;d.onclick=()=>{close();placePick(it)};sg.appendChild(d)};
+    const row=it=>{const d=document.createElement('div'),b=document.createElement('b'),sm=document.createElement('small');b.textContent=it.title;sm.textContent=it.sub;d.appendChild(b);d.appendChild(sm);if(it.lk)d.className='lk-'+it.lk;sugDk(d,it);d.onclick=()=>{close();placePick(it)};sg.appendChild(d)};   /* 643: odległość */
     {const loc=locSug(q);if(loc.length){tok++;sg.innerHTML='';loc.forEach(row)}}   // Wersja 387: od razu własne miejsca (dom, praca, ulubione, ostatnie cele)
     tm=setTimeout(async()=>{const t=++tok;
       try{const l=sugMerge(locSug(q),await geocode(q));if(t!==tok)return;sg.innerHTML='';
