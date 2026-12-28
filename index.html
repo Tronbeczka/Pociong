@@ -3005,7 +3005,7 @@ body.night #histbox .chk.bad>i{background:#4a1f1d;color:#f28b82}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 645</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 646</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -7719,11 +7719,29 @@ function placePick(it){
 function brwStack(){
   if(!window.browse)return;
   const A=$('brwBack'),B=$('brwFav'),C=$('brwGo'),D=$('brwOh');if(!A||!B||!C)return;
-  B.style.bottom='';C.style.bottom='';if(D)D.style.bottom='';   // najpierw położenie z arkusza stylów
+  {const an=[A,B,C,D].filter(e=>e&&e.getAnimations).flatMap(e=>e.getAnimations()).filter(a=>{try{return a.playState!=='finished'&&a.playState!=='idle'&&isFinite(a.effect.getComputedTiming().endTime)}catch(x){return false}});
+   if(an.length){if(!brwStack.w){brwStack.w=1;const go=()=>{if(!brwStack.w)return;brwStack.w=0;try{brwStack()}catch(e){}};Promise.all(an.map(a=>a.finished.catch(()=>{}))).then(go);setTimeout(go,1200)}return}}   // 646: w trakcie animacji wejścia położenia są przesunięte – po niej (wolny telefon)
+  for(const e of [A,B,C,D])if(e){e.style.bottom='';e.style.left='';e.style.transform='';e.style.visibility=''}   // najpierw położenie z arkusza stylów (646: także wiersz)
   const z=e=>{const v=parseFloat(getComputedStyle(e).zoom);return isFinite(v)&&v>0?v:1};
-  const put=(lo,up)=>{if(getComputedStyle(lo).display==='none'||getComputedStyle(up).display==='none')return;
+  const vis=e=>!!e&&getComputedStyle(e).display!=='none';
+  const put=(lo,up)=>{if(!vis(lo)||!vis(up))return;
     const a=lo.getBoundingClientRect(),b=up.getBoundingClientRect();if(b.bottom>a.top-8)up.style.bottom=((innerHeight-a.top+10)/z(up))+'px'};
   put(A,B);put(B,C);if(D)put(C,D);   // 627: godziny otwarcia nad „Prowadź tutaj”
+  // Wersja 646: niski ekran – kolumna nie może wejść pod górny pasek (ani poza ekran)
+  const ban=$('banner'),bb=ban&&vis(ban)?ban.getBoundingClientRect():null,lim=Math.max(4,bb&&bb.height?bb.bottom+8:0);
+  const topOf=L=>Math.min(...L.filter(vis).map(e=>e.getBoundingClientRect().top));
+  if(topOf([A,B,C,D])>=lim)return;
+  const W=innerWidth,M=74,rw=L=>L.reduce((t,e)=>t+e.getBoundingClientRect().width,0)+10*(L.length-1);
+  const row=(L,yb)=>{let x=(W-rw(L))/2;const H=Math.max(...L.map(e=>e.getBoundingClientRect().height));   // wiersz: środki na jednej wysokości
+    for(const e of L){const r=e.getBoundingClientRect();e.style.transform='none';e.style.left=(x/z(e))+'px';e.style.bottom=((yb+(H-r.height)/2)/z(e))+'px';x+=r.width+10}};
+  const yA=innerHeight-A.getBoundingClientRect().bottom;
+  const above=(lo,up)=>{const L=lo.filter(vis);if(!L.length||!vis(up))return;const t=Math.min(...L.map(e=>e.getBoundingClientRect().top));up.style.bottom=((innerHeight-t+10)/z(up))+'px'};
+  if(vis(A)&&vis(B)&&rw([B,A])<=W-2*M){row([B,A],yA);above([A,B],C);if(D)above(vis(C)?[C]:[A,B],D)}   // „Zapisz” i „Wróć” obok siebie, „Prowadź tutaj” tuż nad nimi
+  if(D&&vis(D)&&topOf([D])<lim){   // godziny obok „Prowadź tutaj” albo wcale
+    const c=C.getBoundingClientRect(),d=D.getBoundingClientRect();
+    if(vis(C)&&c.right+10+d.width<=W-M&&c.top>=lim){D.style.transform='none';D.style.left=((c.right+10)/z(D))+'px';D.style.bottom=((innerHeight-c.bottom+(c.height-d.height)/2)/z(D))+'px'}
+    else D.style.visibility='hidden';
+  }
 }
 addEventListener('resize',()=>{if(window.browse)setTimeout(()=>{try{brwStack()}catch(e){}},120)});
 function enterBrowse(it){
@@ -8250,7 +8268,7 @@ function ohPlace(it){   // pigułka nad przyciskami podglądu: „Otwarte do 20:
       const t=ohTxt(st,ms);if(!t){e.style.display='none';return}
       const T=t[0].toUpperCase()+t.slice(1),c=st.open?'on':'off';if(e.style.display==='flex'&&e.className===c&&e.textContent===T)return;
       e.className=c;e.innerHTML=icoSvg('clock');e.append(T);e.title='Godziny otwarcia z OpenStreetMap';
-      if(e.style.display!=='flex'){e.style.display='flex';try{brwStack()}catch(x){}}};
+      e.style.display='flex';try{brwStack()}catch(x){}};   // 646: po każdej zmianie napisu – na nowo (inna szerokość)
     upd();ohPlace.upd=upd;ohPlace.tm=setInterval(upd,30000);
   }).catch(()=>{});
 }
