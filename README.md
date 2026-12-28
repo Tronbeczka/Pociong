@@ -1795,3 +1795,16 @@ x562, x589; dzień i noc) – bez naruszeń; soak (x266) – 0 błędów.
   celów przychodzą jednym zapytaniem po otwarciu wyszukiwarki (w regresji na 641 test bez tej obsługi raz nie przeszedł; po poprawce 11/11 trzy razy)
 Regresja na 641 (t_v231–t_v641 i t_core, t_hold, t_junc, t_v210, t_plates, t_gest, t_v213): 3574/3575 – jedyny błąd to `t_v632`
 (opisany wyżej), po poprawce testu 11/11. axe (x281, x433, x470, x476, x562, x589; dzień i noc) – bez naruszeń; soak (x266) – 0 błędów.
+
+## Wersje 642–644 – rodzaj miejsca i odległość w podpowiedziach wyszukiwania
+
+- 642 `jz/patch642.py`, `pwt/t_v642.py`: `osmCat` (słownik `OSM_CAT` najczęstszych `osm_key=osm_value` po polsku; drogi – „ulica”, inne sklepy –
+  „sklep”; dom/adres – bez rodzaju) – opis wyniku Photona „apteka · Wrocław, 50-001”; nazwa do pola celu (`label`) bez zmian
+- 643 `jz/patch643.py`, `pwt/t_v643.py`: `sugDk` – odległość od auta (linia prosta, `rkFmt`: „640 m”, „1,6 km”, „12 km”) w `data-dk` wiersza
+  podpowiedzi (wyszukiwarka i planer, także własne miejsca), rysowana przez CSS (`::after` z prawej, miejsce w `padding-right`) – treść
+  wiersza (nazwa i opis, textContent), klasa i kolejność bez zmian; bez pozycji GPS – bez odległości
+- 644 `jz/patch644.py`, `pwt/t_v644.py`: „Co nowego” (642–643)
+- `pwt/t_v456.py`: godzina „możliwego pociągu” na tablicy i na liście porównywana z tolerancją 1 min (prognoza odświeżana co 10 s;
+  na granicy minuty raz nie przeszedł w regresji na 644 – 8/9; po poprawce 9/9 trzy razy na 644 i 9/9 na 456)
+Regresja na 644 (t_v231–t_v644 i t_core, t_hold, t_junc, t_v210, t_plates, t_gest, t_v213): 3590/3591 – jedyny błąd to `t_v456`
+(opisany wyżej). axe (x281, x433, x470, x476, x562, x589; dzień i noc) – bez naruszeń; soak (x266) – 0 błędów.

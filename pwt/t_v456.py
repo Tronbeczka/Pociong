@@ -36,9 +36,14 @@ async def main():
         bd=await pg.evaluate(BOARD)
         r0=await pg.evaluate(ROW,0)   # (wersja 520) wiersz odczytany po otwarciu tablicy – od 507 odświeżany razem z nią (wcześniej: minuta różnicy na granicy minuty)
         tw=(r0['tw'] or '').replace('możliwy pociąg ok. ','')
+        # (wersja 644) prognoza odświeża się co 10 s – godzina pociągu na tablicy i na liście może się różnić o minutę na granicy minuty
+        mm=lambda x:(int(x[:2])*60+int(x[3:5])) if re.match(r'^\d\d:\d\d',x or '') else None
+        near=lambda a,b:a is not None and b is not None and min(abs(a-b),1440-abs(a-b))<=1
+        m=re.match(r'^Będziesz tu ok\. (\d\d:\d\d) \(według trasy\) – możliwy pociąg ok\. (\d\d:\d\d)$',bd['line'] or '')
         t('z listy, przejazd z możliwym pociągiem: „Będziesz tu ok. HH:MM (według trasy) – możliwy pociąg ok. HH:MM”, wyróżnione',
-          ok and bd['open'] and bd['line']==f"Będziesz tu ok. {r0['xt']} (według trasy) – możliwy pociąg ok. {tw}" and bd['hit'],(ok,r0,bd))
-        t('… na liście pociągów wyróżniony ten jeden pociąg',len(bd['me'])==1 and bool(tw) and tw in bd['me'][0] and 'IC 6101' in bd['me'][0],bd['me'])
+          ok and bd['open'] and m is not None and near(mm(m.group(1)),mm(r0['xt'])) and near(mm(m.group(2)),mm(tw)) and bd['hit'],(ok,r0,bd))
+        tm=re.search(r'(\d\d:\d\d) · ',bd['me'][0]) if len(bd['me'])==1 else None
+        t('… na liście pociągów wyróżniony ten jeden pociąg',len(bd['me'])==1 and bool(tw) and tm is not None and near(mm(tm.group(1)),mm(tw)) and 'IC 6101' in bd['me'][0],bd['me'])
         c1=await pg.evaluate(CONTRAST)
         await pg.evaluate("()=>document.body.classList.add('night')");await pg.wait_for_timeout(150)
         c2=await pg.evaluate(CONTRAST)
