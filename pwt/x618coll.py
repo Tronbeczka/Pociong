@@ -9,7 +9,7 @@ JS="""()=>{const sel='button,a[href],input:not([type=hidden]),select,[role=butto
   const V=[...document.querySelectorAll(sel)].filter(e=>{const s=getComputedStyle(e);if(s.display==='none'||s.visibility==='hidden'||+s.opacity<.05||e.offsetParent===null&&s.position!=='fixed')return false;
     const r=e.getBoundingClientRect();if(r.width<6||r.height<6||r.bottom<=0||r.right<=0||r.top>=innerHeight||r.left>=innerWidth)return false;
     const cx=Math.min(innerWidth-1,Math.max(0,r.left+r.width/2)),cy=Math.min(innerHeight-1,Math.max(0,r.top+r.height/2)),t=document.elementFromPoint(cx,cy);
-    return !!t&&(t===e||e.contains(t)||t.contains(e))});
+    return !!t&&(t===e||e.contains(t))});   // na wierzchu w swoim środku (przodek w tym miejscu = coś go przykrywa albo jest ukryty, np. zamknięte <details>)
   const nm=e=>(e.id?'#'+e.id:e.tagName.toLowerCase()+(e.className&&typeof e.className==='string'?'.'+e.className.split(' ')[0]:''))+' „'+(e.textContent||e.getAttribute('aria-label')||'').trim().slice(0,24)+'”';
   const out=[];
   for(let i=0;i<V.length;i++)for(let j=i+1;j<V.length;j++){const a=V[i],b=V[j];if(a.contains(b)||b.contains(a))continue;

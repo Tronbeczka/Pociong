@@ -1713,3 +1713,19 @@ x562, x589; dzień i noc) – bez naruszeń; soak (x266) – 0 błędów.
   chwilę później – na granicy minuty test raz nie przeszedł). `tools/sct_pl.py` jest tylko w gałęzi main (kopia w tej gałęzi usunięta).
 Regresja na 618 (t_v231–t_v618 i t_core, t_hold, t_junc, t_v210, t_plates, t_gest, t_v213): 3376/3377 – t_v457 (minuta różnicy, opisane
 wyżej; potem 10/10 trzy razy). axe (x281, x433, x470, x476, x562, x589; dzień i noc) – bez naruszeń; soak (x266) – 0 błędów.
+
+## Wersje 619–621 – przypomnienie o strefie raz dziennie, dotknięcie napisu strefy
+
+- 619 `jz/patch619.py`, `pwt/t_v619.py`: przypomnienie przed wjazdem do strefy – raz dziennie dla strefy (`sctSaidAt` = wpis `sctSaid`
+  w pamięci telefonu: strefa → dzień; zostaje tylko dzisiejszy; poza kopią danych – NOX), przełącznik `sctWarn` „Przypominaj przed
+  wjazdem do strefy” (Jazda i bateria) – bez niego informacja w planerze, granica na mapie i „Przed nami” zostają
+- 620 `jz/patch620.py`, `pwt/t_v620.py`: `sctTap(x,y)` w `mapTap` (po przejazdach, pociągach i trasach alternatywnych): dotknięcie
+  plakietki strefy (`drawSct.lab` z `h` i `z`) – „🌿 Strefa czystego transportu – Kraków”, („Obowiązuje od …”), wymaganie,
+  „Zasady” (window.open strony z OSM, noopener) i „OK”; bez strony – bez przycisków
+- 621 `jz/patch621.py`, `pwt/t_v621.py`: „Co nowego” (619–620)
+- `pwt/x618coll.py` (sonda): przyciski nachodzące na siebie w stanach aplikacji (mapa, trasa, przegląd trasy, „Przed nami”, planer,
+  podgląd miejsca) na 8 rozmiarach ekranu i przy powiększonym interfejsie; element jest „na wierzchu”, gdy elementFromPoint w jego
+  środku zwraca jego samego albo jego potomka. 618: poza przyciskami podglądu (naprawione w 617) tylko nakładanie o 4–6 px przycisków
+  w prawej kolumnie w poziomie (układ ściśnięty celowo) i przycisk „Jedź” nad przewijaną treścią planera (po przewinięciu wszystko widać)
+Regresja na 621 (t_v231–t_v621 i t_core, t_hold, t_junc, t_v210, t_plates, t_gest, t_v213): 3398/3398. axe (x281, x433, x470, x476,
+x562, x589; dzień i noc) – bez naruszeń; soak (x266) – 0 błędów.
