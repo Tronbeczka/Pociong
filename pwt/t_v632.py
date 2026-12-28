@@ -19,6 +19,11 @@ async def ovp(route,req):
     if m:
         Q.append(m.group(1)+m.group(2))
         return await route.fulfill(status=200,content_type='application/json',body=json.dumps({'elements':[{'type':m.group(1),'id':int(m.group(2)),'tags':{'opening_hours':'Mo-Fr 08:00-20:00; Sa 09:00-14:00'}}]}))
+    if 'out tags;' in q and '(id:' in q:   # od wersji 637/640: godziny wielu miejsc jednym zapytaniem
+        E=[]
+        for typ,ids in re.findall(r'\b(node|way|relation)\(id:([\d,]+)\);',q):
+            for i in ids.split(','):Q.append(typ+i);E.append({'type':typ,'id':int(i),'tags':{'opening_hours':'Mo-Fr 08:00-20:00; Sa 09:00-14:00'}})
+        return await route.fulfill(status=200,content_type='application/json',body=json.dumps({'elements':E}))
     await route.fallback()
 NOTE="()=>{const e=$('ohinfo');return e?e.textContent.replace(/\\u00a0/g,' '):null}"
 PILL="()=>{const e=$('brwOh');return e&&e.style.display!=='none'?e.textContent.replace(/\\u00a0/g,' '):''}"
@@ -84,7 +89,7 @@ async def main():
         await pg.evaluate("()=>{$('srchfab').click()}");await pg.wait_for_timeout(300)
         await pg.evaluate("()=>{const e=[...document.querySelectorAll('#srchFavs span')].find(x=>x.textContent.includes('Sklep Ulubiony'));e&&e.click()}")
         r=await until(pg,PILL)
-        t('ulubione → podgląd miejsca z pigułką „Otwarte do 20:00”',r=='Otwarte do 20:00' and Q[n0:]==['way777'],(r,Q))
+        t('ulubione → podgląd miejsca z pigułką „Otwarte do 20:00”',r=='Otwarte do 20:00' and 'way777' in Q[n0:],(r,Q))
         await pg.evaluate("()=>{$('brwBack').click()}");await pg.wait_for_timeout(400)
         # ostatni cel → podgląd z pigułką (zapytanie node(4243))
         await pg.evaluate("()=>{$('srchfab').click()}");await pg.wait_for_timeout(300)

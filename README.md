@@ -1774,3 +1774,24 @@ x562, x589; dzień i noc) – bez naruszeń; soak (x266) – 0 błędów.
 - `pwt/t_v628.py`: od wersji 636 przyjmuje też „Cel: otwarte do 20:00, przyjazd ok. 20:08 – już po zamknięciu …”
 Regresja na 634 (t_v231–t_v634 i t_core, t_hold, t_junc, t_v210, t_plates, t_gest, t_v213): 3524/3524. axe (x281, x433, x470, x476,
 x562, x589; dzień i noc) – bez naruszeń; soak (x266) – 0 błędów.
+
+## Wersje 635–641 – dotknięcie ikonki miejsca na mapie, „już po zamknięciu” w planerze, godziny przy ulubionych i ostatnich celach
+
+- 635 `jz/patch635.py`, `pwt/t_v635.py`: `poiTap` w `mapTap` (po przejazdach, pociągach, trasach alternatywnych i napisie strefy) – ikonki
+  stacji, ładowarek, MOP-ów i parkingów przy celu (`drawSignsAll.po` z `placePoi`, obiekt miejsca `o`); komunikat: nazwa, „za 900 m” albo
+  „… m od celu”, opłata i liczba miejsc (parking), złącza (ładowarka), godziny w chwili dojazdu; „Dodaj przystanek” / „Prowadź”, „OK”
+- 636 `jz/patch636.py`, `pwt/t_v636.py`: `ohDest` – cel otwarty przy wyjeździe, zamknięty przed przyjazdem: „Cel: otwarte do 20:00,
+  przyjazd ok. 20:08 – już po zamknięciu (godziny z OpenStreetMap)”; `t_v628` przyjmuje oba brzmienia
+- 637 `jz/patch637.py`, `pwt/t_v637.py`: `ohFetchMany` – godziny wielu obiektów jednym zapytaniem (`node(id:…);way(id:…);out tags;`,
+  wynik w tej samej pamięci co `ohFetch`); ulubione w wyszukiwarce: stan teraz pod nazwą (nazwa nadal z wielokropkiem)
+- 638 `jz/patch638.py`, `pwt/t_v638.py`: `ohArrive` – raz na cel przez 30 min (`ohArrive.k`, `ohArrive.t`), nie raz na trasę: nowa trasa
+  do tego samego celu (zjazd z trasy, objazd) bez powtórki; `t_v633` zeruje też `ohArrive.k`
+- 639 `jz/patch639.py`, `pwt/t_v639.py`: pigułka godzin w podglądzie miejsca odświeżana co 30 s (`ohPlace.upd`, `ohPlace.tm`; po wyjściu
+  z podglądu odświeżanie się kończy)
+- 640 `jz/patch640.py`, `pwt/t_v640.py`: ostatnie cele w wyszukiwarce – stan pod nazwą, nad miejscowością (zawija się, godzina nie ginie
+  za wielokropkiem; tak samo w ulubionych od 637); `ohWarm` – godziny ulubionych i ostatnich celów jednym zapytaniem
+- 641 `jz/patch641.py`, `pwt/t_v641.py`: „Co nowego” (635–640)
+- `pwt/t_v632.py`: zastępczy Overpass obsługuje też zapytania o wiele obiektów (`node(id:…)`) – od 637/640 godziny ulubionych i ostatnich
+  celów przychodzą jednym zapytaniem po otwarciu wyszukiwarki (w regresji na 641 test bez tej obsługi raz nie przeszedł; po poprawce 11/11 trzy razy)
+Regresja na 641 (t_v231–t_v641 i t_core, t_hold, t_junc, t_v210, t_plates, t_gest, t_v213): 3574/3575 – jedyny błąd to `t_v632`
+(opisany wyżej), po poprawce testu 11/11. axe (x281, x433, x470, x476, x562, x589; dzień i noc) – bez naruszeń; soak (x266) – 0 błędów.
