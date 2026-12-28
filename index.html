@@ -2952,7 +2952,7 @@ body.night #histbox .chk.bad>i{background:#4a1f1d;color:#f28b82}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 619</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 620</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -7866,6 +7866,7 @@ window.mapTap=(x,y)=>{
   if(bt&&(!xHit||btd-18<bcd))showTrainBoard(bt);
   else if(xHit)showBoard(bc,xCtx(bc));   // Wersja 457
   else if(altTap(x,y)){}
+  else if(sctTap(x,y)){}   // Wersja 620: napis strefy czystego transportu
   else $('xBoard').style.display='none';
 };
 // ================= Ulubione miejsca =================
@@ -8248,6 +8249,14 @@ function sctRouteSet(R){   // trasa prowadzenia: strefy na niej (dla komunikatu 
   if(SCT)go();else sctLoad().then(()=>{try{if(route===R)go()}catch(e){}});
 }
 setTimeout(()=>{try{if(featOn('sctOn'))sctLoad()}catch(e){}},6000);
+// ---- Wersja 620: dotknięcie napisu strefy na mapie – informacja i zasady miasta ----
+function sctTap(x,y){
+  const L=drawSct.lab;if(!L||!L.z||Math.abs(x-L.x)>L.w/2+6||Math.abs(y-L.y)>L.h/2+8)return false;
+  const z=L.z,tx='Wjadą tylko auta spełniające jej wymagania (normy emisji spalin).';
+  evToast('🌿 Strefa czystego transportu'+(z.city?' – '+z.city:''),(sctFut(z)?'Obowiązuje od '+sctDate(z.sd)+'. ':'')+tx,
+    z.web?[['Zasady',()=>{try{window.open(z.web,'_blank','noopener')}catch(e){}}],['OK',()=>{}]]:null,10000);
+  return true;
+}
 // ---- Wersja 616: podgląd miejsca w strefie – komunikat po otwarciu podglądu (dane wczytywane w razie potrzeby) ----
 function sctPlace(it){
   if(!it||!featOn('sctOn'))return;
@@ -15937,7 +15946,7 @@ function drawSct(){
     mx.fillStyle=fut?(dk?'#4b5563':'#6b7686'):(dk?'#17723f':'#1f8a4c');mx.fill();
     icoDraw(mx,'leaf',x+14,y+h/2,13,'#fff',2.2);
     mx.fillStyle='#fff';mx.textAlign='left';mx.textBaseline='middle';mx.fillText(t,x+24,y+h/2+.5);
-    drawSct.lab={x:x+w/2,y:y+h/2,w,t};
+    drawSct.lab={x:x+w/2,y:y+h/2,w,h,t,z:lab.z};
   }
   mx.restore();
 }
