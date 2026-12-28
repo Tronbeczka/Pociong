@@ -2964,7 +2964,7 @@ body.night #histbox .chk.bad>i{background:#4a1f1d;color:#f28b82}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 625</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 626</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -6860,12 +6860,12 @@ function fuelStations(){
   if(!route||!poi||!route.pts||route.pts.length<3)return[];const n=route.pts.length-2;
   return poi.filter(x=>x.kind===(fuel.ev?'charge':'fuel')&&x.lat!=null&&x.lon!=null).map(x=>{
     if(x._al==null||x._R!==route){const m=projRoute(route,x.lat,x.lon,0,n);x._al=m.along;x._off=m.off;x._R=route}
-    return {name:x.name,km:(x._al-route.along)/1000,off:x._off}}).filter(x=>x.off<250&&x.km>=0).sort((a,b)=>a.km-b.km);
+    return {name:x.name,km:(x._al-route.along)/1000,off:x._off,oh:x.oh,al:x._al}}).filter(x=>x.off<250&&x.km>=0).sort((a,b)=>a.km-b.km);   // 626: godziny otwarcia
 }
 function fuelAdvice(){   // {range, rem, short, best}
   const range=fuelRange();if(range==null)return null;
   const rem=route?Math.max(0,route.len-route.along)/1000:null,short=rem!=null&&range<rem+15;
-  let best=null;if(route&&(short||range<60)){const st=fuelStations().filter(x=>x.km<=Math.max(0,range-10));best=st[st.length-1]||null}
+  let best=null;if(route&&(short||range<60)){const st=fuelStations().filter(x=>x.km<=Math.max(0,range-10)),op=st.filter(x=>!ohShut(x.oh,(e=>e==null?nowT()*1000:e*1000)(xEtaS(route,x.al))));best=op[op.length-1]||st[st.length-1]||null}   // Wersja 626: najdalsza w zasięgu, która będzie czynna
   return {range,rem,short,best};
 }
 function fuelPlan(){
@@ -8121,6 +8121,12 @@ function ohMark(el,s,ms,arr){   // dopisuje do el „ · otwarte do 22:00” (zi
   const t=ohTxt(st,ms,arr);if(!t)return '';
   const sp=document.createElement('span');sp.className='oh '+(st.open?'on':'off');sp.textContent=t;el.append(' · ',sp);return t;
 }
+function ohStr(s,ms,arr){if(!s)return '';let st=null;try{st=ohState(ohP(s),ms)}catch(e){}return ohTxt(st,ms,arr)}   // Wersja 626: sam tekst stanu
+function ohShut(s,ms){if(!s)return false;let st=null;try{st=ohState(ohP(s),ms)}catch(e){}return !!(st&&!st.open)}   // wiadomo, że w chwili ms zamknięte
+function ohPick(L,ms){   // L – [{o}] od najbliższego, ms(it) – chwila dojazdu: pierwsze miejsce nie zamknięte (nieznane godziny – jak czynne); wszystkie zamknięte – pierwsze
+  for(let i=0;i<L.length;i++)if(!ohShut(L[i].o&&L[i].o.oh,ms(L[i])))return {it:L[i],i,shut:false};
+  return {it:L[0],i:0,shut:true};
+}
 // ---- Wersja 268: „W pobliżu” – bez trasy: stacje paliw, ładowarki i parkingi wokół auta ----
 const NB_CAT=[['fuel','Stacje paliw','fuel','Stacja paliw'],['charge','Ładowarki','bolt','Ładowarka'],['parking','Parkingi','park','Parking']];
 var nbC=null;   // {lat, lon, at, L} – ostatnie wyniki
@@ -8191,7 +8197,7 @@ function pdAddStop(o,nm){   // przystanek przed dalszymi przystankami na trasie;
   }).catch(()=>{const j=viaList.indexOf(s);if(j>=0)viaList.splice(j,1);viaPt=viaList[0]||null;try{viaToFields()}catch(e){}try{note('Nie mogę dodać przystanku','Brak połączenia z serwerem tras – prowadzę dalej jak dotąd')}catch{}}).finally(()=>{rerouting=false;if(route)navUpdate()});
 }
 // ---- Wersja 301: „stacja paliw po drodze” głosem – najbliższe miejsce na trasie (bez trasy: w pobliżu) z przyciskiem ----
-const PD_VO={fuel:['⛽ Stacja paliw','Najbliższa stacja paliw','stacji paliw'],charge:['🔌 Ładowarka','Najbliższa ładowarka','ładowarek'],mop:['🛣 MOP','Najbliższy MOP','MOP-ów'],parking:['🅿 Parking','Najbliższy parking','parkingów']};   // Wersja 310: parking
+const PD_VO={fuel:['⛽ Stacja paliw','Najbliższa stacja paliw','stacji paliw','Najbliższa czynna stacja paliw','Bliższe stacje','zamknięta'],charge:['🔌 Ładowarka','Najbliższa ładowarka','ładowarek','Najbliższa czynna ładowarka','Bliższe ładowarki','zamknięta'],mop:['🛣 MOP','Najbliższy MOP','MOP-ów','Najbliższy czynny MOP','Bliższe MOP-y','zamknięty'],parking:['🅿 Parking','Najbliższy parking','parkingów','Najbliższy czynny parking','Bliższe parkingi','zamknięty']};   // 626: „czynna” – gdy bliższe są zamknięte   // Wersja 310: parking
 function pdMore(k){$('srchfab').click();setTimeout(()=>{const b=[...$('srchAlong').querySelectorAll('.ch button')].find(x=>x.dataset.k===k);if(b)b.click()},60)}
 async function pdVoice(k){   // tekst odpowiedzi głosowej; na ekranie – podpowiedź z przyciskiem
   const V=PD_VO[k],one=PD_CAT.find(c=>c[0]===k)[3];
@@ -8199,45 +8205,48 @@ async function pdVoice(k){   // tekst odpowiedzi głosowej; na ekranie – podpo
     if(k==='parking'){   // Wersja 310: parking przy celu
       if(pkGoal)return 'Prowadzę już do parkingu przy celu.';
       const L=pdList(k);if(!L.length)return 'Przy celu nie ma parkingów na mapie.';
-      const it=L[0],o=it.o,nm=o.name||one,fee=o.fee==='yes'?'płatny':o.fee==='no'?'bezpłatny':'';
-      evToast(V[0]+' przy celu',nm+' · '+Math.max(10,Math.round(it.goal/10)*10)+' m od celu'+(fee?' · '+fee:''),[['Prowadź',()=>parkGo(o)],['Więcej',()=>pdMore(k)]],15000);
-      return (o.name?V[1]+' przy celu: '+o.name+', '+sayDist(it.goal)+' od celu':V[1]+' jest '+sayDist(it.goal)+' od celu')+(fee?', '+fee:'')+'.';
+      const ea=()=>{const e=xEtaS(route,route.len);return e==null?nowT()*1000:e*1000},pk=ohPick(L,ea),V1=pk.i?V[3]:V[1];   // Wersja 626: czynny w chwili przyjazdu
+      const it=pk.it,o=it.o,nm=o.name||one,fee=o.fee==='yes'?'płatny':o.fee==='no'?'bezpłatny':'',ohs=ohStr(o.oh,ea(),1);
+      evToast(V[0]+' przy celu',nm+' · '+Math.max(10,Math.round(it.goal/10)*10)+' m od celu'+(fee?' · '+fee:'')+(ohs?' · '+ohs:''),[['Prowadź',()=>parkGo(o)],['Więcej',()=>pdMore(k)]],15000);
+      return (o.name?V1+' przy celu: '+o.name+', '+sayDist(it.goal)+' od celu':V1+' jest '+sayDist(it.goal)+' od celu')+(fee?', '+fee:'')+'.'+(pk.shut?' Może być wtedy '+V[5]+'.':'');
     }
     const L=pdList(k);if(!L.length)return 'Na trasie przed nami nie ma '+V[2]+'.';
-    const it=L[0],nm=it.o.name||one;
-    evToast(V[0]+' po drodze',nm+' · za '+fmtD(it.d)+(it.off>=60?' · '+Math.round(it.off/10)*10+' m od trasy':''),[['Dodaj przystanek',()=>pdAddStop(it.o,nm)],['Więcej',()=>pdMore(k)]],15000);
-    return it.o.name?V[1]+' na trasie: '+nm+', za '+sayDist(it.d)+'.':V[1]+' na trasie jest za '+sayDist(it.d)+'.';
+    const eta=x=>{const e=xEtaS(route,x.o.ra.al);return e==null?nowT()*1000:e*1000},pk=ohPick(L,eta),V1=pk.i?V[3]:V[1];   // Wersja 626: czynne, gdy dojedziemy
+    const it=pk.it,nm=it.o.name||one,ohs=ohStr(it.o.oh,eta(it),1);
+    evToast(V[0]+' po drodze',nm+' · za '+fmtD(it.d)+(it.off>=60?' · '+Math.round(it.off/10)*10+' m od trasy':'')+(ohs?' · '+ohs:''),[['Dodaj przystanek',()=>pdAddStop(it.o,nm)],['Więcej',()=>pdMore(k)]],15000);
+    return (it.o.name?V1+' na trasie: '+nm+', za '+sayDist(it.d)+'.':V1+' na trasie jest za '+sayDist(it.d)+'.')+(pk.shut?' Może być wtedy '+V[5]+'.':'');
   }
   const p=last;if(!p)return 'Nie mam jeszcze pozycji GPS.';
   if(k==='mop')return 'Najbliższy MOP podpowiem po wyznaczeniu trasy.';
   if(!(nbC&&Date.now()-nbC.at<600000&&dist(nbC.lat,nbC.lon,p.lat,p.lon)<700)){try{await nbLoad(p)}catch(e){return 'Nie udało się pobrać miejsc w pobliżu. Sprawdź połączenie z internetem.'}}
   const L=(nbC?nbC.L:[]).filter(o=>o.kind===k).map(o=>({o,d:dist(p.lat,p.lon,o.lat,o.lon)})).sort((a,b)=>a.d-b.d);
   if(!L.length)return 'W pobliżu nie ma '+V[2]+' na mapie.';
-  const it=L[0],nm=it.o.name||one;
-  evToast(V[0]+' w pobliżu',nm+' · '+fmtD(it.d)+' stąd',[['Prowadź',()=>nbGo(it.o,nm)],['Więcej',()=>pdMore(k)]],15000);
-  return it.o.name?V[1]+': '+nm+', '+sayDist(it.d)+' stąd.':V[1]+' jest '+sayDist(it.d)+' stąd.';
+  const now=()=>nowT()*1000,pk=ohPick(L,now),V1=pk.i?V[3]:V[1],it=pk.it,nm=it.o.name||one,ohs=ohStr(it.o.oh,now());   // Wersja 626: czynne teraz
+  evToast(V[0]+' w pobliżu',nm+' · '+fmtD(it.d)+' stąd'+(ohs?' · '+ohs:''),[['Prowadź',()=>nbGo(it.o,nm)],['Więcej',()=>pdMore(k)]],15000);
+  return (it.o.name?V1+': '+nm+', '+sayDist(it.d)+' stąd.':V1+' jest '+sayDist(it.d)+' stąd.')+(pk.shut?' Teraz może być '+V[5]+'.':'');
 }
 // ---- Wersja 334: najbliższy szpital / apteka (OpenStreetMap, na żądanie) ----
 const NB2={hosp:{q:'nwr(around:30000,LA,LO)[amenity=hospital][emergency!=no];',one:'Szpital',v:['🏥 Szpital','Najbliższy szpital','szpitali']},
-  pharm:{q:'nwr(around:5000,LA,LO)[amenity=pharmacy];',one:'Apteka',v:['💊 Apteka','Najbliższa apteka','aptek']},
-  police:{q:'nwr(around:20000,LA,LO)[amenity=police];',one:'Komisariat policji',v:['🚓 Policja','Najbliższy komisariat policji','komisariatów policji']}};   /* Wersja 549 */
+  pharm:{q:'nwr(around:5000,LA,LO)[amenity=pharmacy];',one:'Apteka',v:['💊 Apteka','Najbliższa apteka','aptek','Najbliższa czynna apteka','Bliższe apteki','zamknięta'],oh:1},
+  police:{q:'nwr(around:20000,LA,LO)[amenity=police];',one:'Komisariat policji',v:['🚓 Policja','Najbliższy komisariat policji','komisariatów policji','Najbliższy czynny komisariat policji','Bliższe komisariaty','zamknięty'],oh:1}};   /* Wersja 549; 626: oh – wybór według godzin otwarcia (szpital – nie: godziny w OSM to zwykle przychodnia, nie SOR) */
 var nb2C={};
 async function nb2Voice(k,go){
   const D=NB2[k],p=(typeof gpsOk!=='undefined'&&gpsOk)||last;if(!p)return 'Nie mam jeszcze pozycji GPS.';
   let C=nb2C[k];
   if(!(C&&Date.now()-C.at<600000&&dist(C.lat,C.lon,p.lat,p.lon)<1000)){
     try{const j=await fetchOverpass('[out:json][timeout:20];('+D.q.replace('LA',p.lat.toFixed(5)).replace('LO',p.lon.toFixed(5))+');out center tags 60;');
-      C=nb2C[k]={lat:p.lat,lon:p.lon,at:Date.now(),L:(j.elements||[]).map(e=>{const t=e.tags||{};return {id:e.id,kind:k,lat:e.lat??(e.center&&e.center.lat),lon:e.lon??(e.center&&e.center.lon),name:t.name||''}}).filter(x=>x.lat!=null)}}
+      C=nb2C[k]={lat:p.lat,lon:p.lon,at:Date.now(),L:(j.elements||[]).map(e=>{const t=e.tags||{};return {id:e.id,kind:k,lat:e.lat??(e.center&&e.center.lat),lon:e.lon??(e.center&&e.center.lon),name:t.name||'',oh:D.oh?t.opening_hours:undefined}}).filter(x=>x.lat!=null)}}
     catch(e){return 'Nie udało się pobrać miejsc w pobliżu. Sprawdź połączenie z internetem.'}}
   const A=C.L.map(o=>({o,d:dist(p.lat,p.lon,o.lat,o.lon)})).sort((a,b)=>a.d-b.d);
   if(!A.length)return 'W pobliżu nie ma '+D.v[2]+' na mapie.';
-  const it=A[0],nm=it.o.name||D.one,drv=route&&!window.preview&&!window.browse;
+  const now=()=>nowT()*1000,pk=D.oh?ohPick(A,now):{it:A[0],i:0,shut:false},V1=pk.i?D.v[3]:D.v[1],ohs=D.oh?ohStr(pk.it.o.oh,now()):'',it=pk.it,nm=it.o.name||D.one,drv=route&&!window.preview&&!window.browse;   // Wersja 626: czynne teraz (szpital – zawsze najbliższy)
   if(go){
-    if(drv&&k==='pharm'){if(rerouting)return 'Chwileczkę, wyznaczam trasę.';pdAddStop(it.o,nm);return 'Dodaję przystanek: '+nm+', '+sayDist(it.d)+' stąd.'}
-    nbGo(it.o,nm);voiceGo(true);return 'Wyznaczam trasę: '+nm+', '+sayDist(it.d)+' stąd.';
+    const x=pk.i?' '+D.v[4]+' są teraz zamknięte.':pk.shut?' Teraz może być '+D.v[5]+'.':'';
+    if(drv&&k==='pharm'){if(rerouting)return 'Chwileczkę, wyznaczam trasę.';pdAddStop(it.o,nm);return 'Dodaję przystanek: '+nm+', '+sayDist(it.d)+' stąd.'+x}
+    nbGo(it.o,nm);voiceGo(true);return 'Wyznaczam trasę: '+nm+', '+sayDist(it.d)+' stąd.'+x;
   }
-  evToast(D.v[0]+' w pobliżu',nm+' · '+fmtD(it.d)+' stąd',drv?[['Dodaj przystanek',()=>pdAddStop(it.o,nm)],['Prowadź',()=>nbGo(it.o,nm)]]:[['Prowadź',()=>nbGo(it.o,nm)]],15000);
-  return (it.o.name?D.v[1]+': '+nm+', ':D.v[1]+' jest ')+sayDist(it.d)+' stąd.';
+  evToast(D.v[0]+' w pobliżu',nm+' · '+fmtD(it.d)+' stąd'+(ohs?' · '+ohs:''),drv?[['Dodaj przystanek',()=>pdAddStop(it.o,nm)],['Prowadź',()=>nbGo(it.o,nm)]]:[['Prowadź',()=>nbGo(it.o,nm)]],15000);
+  return (it.o.name?V1+': '+nm+', ':V1+' jest ')+sayDist(it.d)+' stąd.'+(pk.shut?' Teraz może być '+D.v[5]+'.':'');
 }
 async function pdGoVoice(k){   // Wersja 310: „jedź do najbliższej stacji paliw / ładowarki / parkingu / MOP-u” – od razu, bez dotykania ekranu
   const V=PD_VO[k],one=PD_CAT.find(c=>c[0]===k)[3];
@@ -8246,20 +8255,20 @@ async function pdGoVoice(k){   // Wersja 310: „jedź do najbliższej stacji pa
     if(k==='parking'){
       if(pkGoal)return 'Prowadzę już do parkingu przy celu.';
       const L=pdList(k);if(!L.length)return 'Przy celu nie ma parkingów na mapie.';
-      const it=L[0];parkGo(it.o);
-      return 'Prowadzę na parking'+(it.o.name?': '+it.o.name:'')+', '+sayDist(it.goal)+' od celu.';
+      const pk=ohPick(L,()=>{const e=xEtaS(route,route.len);return e==null?nowT()*1000:e*1000}),it=pk.it;parkGo(it.o);   // Wersja 626: czynny w chwili przyjazdu
+      return 'Prowadzę na parking'+(it.o.name?': '+it.o.name:'')+', '+sayDist(it.goal)+' od celu.'+(pk.i?' '+V[4]+' będą wtedy zamknięte.':pk.shut?' Może być wtedy '+V[5]+'.':'');
     }
     const L=pdList(k);if(!L.length)return 'Na trasie przed nami nie ma '+V[2]+'.';
-    const it=L[0],nm=it.o.name||one;pdAddStop(it.o,nm);
-    return 'Dodaję przystanek: '+nm+', za '+sayDist(it.d)+'.';
+    const pk=ohPick(L,x=>{const e=xEtaS(route,x.o.ra.al);return e==null?nowT()*1000:e*1000}),it=pk.it,nm=it.o.name||one;pdAddStop(it.o,nm);   // Wersja 626: czynne, gdy dojedziemy
+    return 'Dodaję przystanek: '+nm+', za '+sayDist(it.d)+'.'+(pk.i?' '+V[4]+' będą wtedy zamknięte.':pk.shut?' Może być wtedy '+V[5]+'.':'');
   }
   const p=last;if(!p)return 'Nie mam jeszcze pozycji GPS.';
   if(k==='mop')return 'Najbliższy MOP podpowiem po wyznaczeniu trasy.';
   if(!(nbC&&Date.now()-nbC.at<600000&&dist(nbC.lat,nbC.lon,p.lat,p.lon)<700)){try{await nbLoad(p)}catch(e){return 'Nie udało się pobrać miejsc w pobliżu. Sprawdź połączenie z internetem.'}}
   const L=(nbC?nbC.L:[]).filter(o=>o.kind===k).map(o=>({o,d:dist(p.lat,p.lon,o.lat,o.lon)})).sort((a,b)=>a.d-b.d);
   if(!L.length)return 'W pobliżu nie ma '+V[2]+' na mapie.';
-  const it=L[0],nm=it.o.name||one;nbGo(it.o,nm);voiceGo(true);   // Wersja 325: po wyznaczeniu trasy – odliczanie na „Jedź”
-  return 'Wyznaczam trasę: '+nm+', '+sayDist(it.d)+' stąd.';
+  const pk=ohPick(L,()=>nowT()*1000),it=pk.it,nm=it.o.name||one;nbGo(it.o,nm);voiceGo(true);   // Wersja 325: po wyznaczeniu trasy – odliczanie na „Jedź”; 626: czynne teraz
+  return 'Wyznaczam trasę: '+nm+', '+sayDist(it.d)+' stąd.'+(pk.i?' '+V[4]+' są teraz zamknięte.':pk.shut?' Teraz może być '+V[5]+'.':'');
 }
 // Wersja 392: pola przystanków w planerze = przystanki przed autem (nazwy z pól zostają; nowe – z nazwą przystanku)
 function viaToFields(){
