@@ -2985,7 +2985,7 @@ body.night #histbox .chk.bad>i{background:#4a1f1d;color:#f28b82}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 633</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 634</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -17848,6 +17848,10 @@ setInterval(()=>verCheck(false),3*3600e3);
 setInterval(verAsk,60e3);   // po zakończeniu nawigacji
 // ---- Wersja 280: „Co nowego” ----
 const NEWS=[   // [wersja, nowość] – na liście najnowsze pierwsze, najwyżej 7
+ [633,'W czasie jazdy: komunikat, gdy cel zamknie się, zanim dojedziemy (np. przez korek)'],
+ [632,'Ulubione, ostatnie cele i miejsca z list „W pobliżu” i „Po drodze” – godziny otwarcia w podglądzie miejsca i w planerze'],
+ [631,'Ładowarki na listach „W pobliżu” i „Po drodze”: złącza i moc, np. „CCS, Type 2 · do 150 kW”'],
+ [630,'„W pobliżu”: także apteki – z godzinami otwarcia i przyciskiem „Prowadź”'],
  [628,'Planer: godziny otwarcia celu w chwili przyjazdu – np. „Cel: zamknięte, gdy dojedziemy – otwarcie jutro o 08:00” (dane z OpenStreetMap)'],
  [627,'Podgląd miejsca z wyszukiwarki pokazuje godziny otwarcia – „Otwarte do 20:00” albo „Zamknięte – otwarcie o 08:00”'],
  [626,'„Najbliższa stacja paliw”, apteka, parking i podpowiedź „Zatankuj” omijają miejsca, które będą zamknięte, gdy dojedziemy'],
