@@ -3090,7 +3090,7 @@ body.night #histbox .chk.bad>i{background:#4a1f1d;color:#f28b82}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 665</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 666</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -6564,6 +6564,11 @@ function tripTick(p){
   if(wt){trip.xw+=dt;const o=trip.xwm[nx.id]||(trip.xwm[nx.id]={s:0,lat:nx.lat,lon:nx.lon});o.s+=dt;if(!trip.xwait)trip.xn++}
   trip.xwait=wt;
 }
+function tripFuel(tr){   // Wersja 666: [[„Paliwo (szacunkowo)”, „ok. 9,4 l · ok. 58 zł”]] – ze spalania (i ceny) z opcji paliwa; [] – brak danych albo krótka jazda
+  if(!(fuel.cons>0)||!(tr.dist>=500))return [];
+  const q=tr.dist/1000*fuel.cons/100,f=x=>x<10?x.toFixed(1).replace('.',','):String(Math.round(x));
+  return [[(fuel.ev?'Energia':'Paliwo')+' (szacunkowo)','ok. '+f(q)+(fuel.ev?' kWh':' l')+(fuel.price>0?' · ok. '+f(q*fuel.price)+' zł':'')]];
+}
 function showReport(tr,dur){
   const b=$('histbox'),mov=Math.max(1,dur-tr.stop);
   b.innerHTML='<h3>Jesteś u celu</h3>';
@@ -6571,7 +6576,7 @@ function showReport(tr,dur){
    [[fmtMin(dur/60),'czas'],[(tr.dist/1000).toFixed(1).replace('.',',')+' km','dystans'],[Math.round(tr.dist/mov*3.6)+' km/h','średnio w ruchu']].forEach(([v,l])=>{const d=document.createElement('div');d.innerHTML='<b></b><small></small>';d.firstChild.textContent=v;d.lastChild.textContent=l;g.appendChild(d)});b.appendChild(g)}
   [['Cel',tr.to],
    ['Maksymalna prędkość',Math.round(tr.max*3.6)+' km/h'],
-   ['Postoje i korki',Math.round(tr.stop/60)+' min'],['Przejazdy kolejowe',String(tr.xs.size)]].concat(tr.xw>=5?[['Czekanie na przejazdach',pl1(tr.xw/60)+' min ('+tr.xn+' '+(tr.xn===1?'raz':'razy')+')']]:[]).concat(tr.ds>=120?[['Spokojna jazda',Math.round(100*(tr.cs||0)/tr.ds)+'%'+(tr.hb?' · gwałtownych hamowań: '+tr.hb:'')]]:[]).forEach(([k,v])=>{
+   ['Postoje i korki',Math.round(tr.stop/60)+' min'],['Przejazdy kolejowe',String(tr.xs.size)]].concat(tripFuel(tr)).concat(tr.xw>=5?[['Czekanie na przejazdach',pl1(tr.xw/60)+' min ('+tr.xn+' '+(tr.xn===1?'raz':'razy')+')']]:[]).concat(tr.ds>=120?[['Spokojna jazda',Math.round(100*(tr.cs||0)/tr.ds)+'%'+(tr.hb?' · gwałtownych hamowań: '+tr.hb:'')]]:[]).forEach(([k,v])=>{
     const d=document.createElement('div');d.className='it';d.innerHTML='<small></small><br><b></b>';d.querySelector('small').textContent=k;d.querySelector('b').textContent=v;b.appendChild(d)});
   const c=document.createElement('button');c.textContent='Zamknij';c.onclick=()=>b.style.display='none';b.appendChild(c);b.style.display='block';
 }
