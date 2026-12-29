@@ -21,8 +21,8 @@ async def main():
             if n:break
             await pg.wait_for_timeout(500)
         ch=await pg.evaluate("()=>[...$('srchAlong').querySelectorAll('.ch button')].map(x=>x.textContent)")
-        t('po wczytaniu: przyciski kategorii z liczbą miejsc',len(ch)>=1 and all(re.match(r'^(Stacje paliw|Ładowarki|Parkingi) \d+$',x) for x in ch),ch)
-        await pg.evaluate("()=>$('srchAlong').querySelector('.ch button').click()")
+        t('po wczytaniu: przyciski kategorii z liczbą miejsc (od 672 stacje paliw i apteki także z liczbą 0)',len(ch)>=1 and all(re.match(r'^(Stacje paliw|Ładowarki|Parkingi|Apteki) \d+$',x) for x in ch) and any(not x.endswith(' 0') for x in ch),ch)
+        await pg.evaluate("()=>[...$('srchAlong').querySelectorAll('.ch button')].find(x=>!/ 0$/.test(x.textContent)).click()")
         rows=await pg.evaluate("()=>[...$('srchAlong').querySelectorAll('.ls>div')].map(r=>({b:r.querySelector('b').textContent,s:r.querySelector('small').textContent,a:r.querySelector('button').textContent}))")
         ds=[km(r['s'].split(' stąd')[0]) for r in rows]
         t('lista: najbliższe pierwsze, „… stąd”, przycisk „Prowadź”',rows and ds==sorted(ds) and all(r['a']=='Prowadź' and ' stąd' in r['s'] for r in rows),rows[:4])
@@ -32,7 +32,7 @@ async def main():
         q=await pg.evaluate("()=>({n:window.__fo,c:$('srchAlong').querySelectorAll('.ch button').length})")
         t('ponowne otwarcie: wyniki z pamięci (jedno zapytanie)',q['n']==1 and q['c']==len(ch),q)
         # „Prowadź” – plan trasy do pierwszego miejsca
-        await pg.evaluate("()=>$('srchAlong').querySelector('.ch button').click()")
+        await pg.evaluate("()=>[...$('srchAlong').querySelectorAll('.ch button')].find(x=>!/ 0$/.test(x.textContent)).click()")
         exp=await pg.evaluate("()=>{const r=$('srchAlong').querySelector('.ls>div');const nm=r.querySelector('b').textContent;r.querySelector('button').click();return nm}")
         for _ in range(40):
             if await pg.evaluate("()=>!!(planRoute.r||route)"):break

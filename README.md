@@ -1915,3 +1915,18 @@ Regresja na 667 (437 plików testów + 7 starszych): 3798/3798; axe (6 sond × d
 - sonda `pwt/x668drive.py` (zdjęcia ekranu jazdy: trasa, jazda, „Przed nami”, przegląd trasy; 7 rozmiarów) – bez usterek do poprawy
 
 Regresja na 671 (441 plików testów + 7 starszych): 3823/3823; axe (6 sond × dzień/noc): bez naruszeń; przegląd błędów na całej trasie: 0 błędów.
+
+## Wersje 672–674 – puste kategorie „W pobliżu” i skrócona pigułka godzin
+
+- 672 `jz/patch672.py`, `pwt/t_v672.py`: „W pobliżu” – stacje paliw i apteki (ładowarki przy aucie elektrycznym) mają kafelek także bez żadnego miejsca
+  w zasięgu („Apteki 0”, `nbKeep`); w nim „Brak aptek w promieniu 3 km.” i „Szukaj dalej – do 15 km” (bez włączania „Ukryj zamknięte”); po
+  szukaniu bez wyników – „Brak … w promieniu 20 km.”; gdy w pobliżu nie ma nic – dawny napis „W pobliżu nie ma …” i kafelki; skrót w wyszukiwarce
+  („apteka”) także przy pustej kategorii
+- 673 `jz/patch673.py`, `pwt/t_v673.py`: podgląd miejsca – pigułka godzin, która nie mieści się obok „Prowadź tutaj” (poziomo, największy
+  interfejs), zostaje jako sama ikonka zegara w kolorze stanu (`cmp`; pełny napis w `aria-label`); dotąd znikała
+- 674 `jz/patch674.py`, `pwt/t_v674.py`: „Co nowego” (672–673)
+- testy zmienione (672: kafelki „Stacje paliw 0” / „Apteki 0”): `pwt/t_v268.py` (dopuszcza „Apteki”, klika pierwszy niepusty kafelek), `pwt/t_v352.py`
+  (dopuszcza „Apteki”); obie przechodzą na 671 i 674
+- sondy `pwt/x672first.py` (pierwsze uruchomienie, czysta pamięć) i `pwt/x672set.py` (wszystkie działy ustawień, dzień/noc, 320×568) – bez usterek
+
+Regresja na 674 (444 pliki testów + 7 starszych): 3847/3847; axe (6 sond × dzień/noc): bez naruszeń; przegląd błędów na całej trasie: 0 błędów.

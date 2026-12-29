@@ -20,7 +20,7 @@ async def main():
                 await pg.wait_for_timeout(500)
             c=await pg.evaluate(CH)
             nm='noc' if night else 'dzień'
-            t(f'{nm}: przyciski kategorii – liczba w osobnym znaczku, treść „Nazwa N”',len(c)>=1 and all(x['n'] and re.match(r'^(Stacje paliw|Ładowarki|Parkingi) \d+$',x['txt']) and x['txt'].endswith(' '+x['n']) for x in c),c)
+            t(f'{nm}: przyciski kategorii – liczba w osobnym znaczku, treść „Nazwa N”',len(c)>=1 and all(x['n'] and re.match(r'^(Stacje paliw|Ładowarki|Parkingi|Apteki) \d+$',x['txt']) and x['txt'].endswith(' '+x['n']) for x in c),c)
             t(f'{nm}: znaczek odróżnia się od przycisku (inne tło), wysokość ok. 21 px',all(x['nbg']!=x['bbg'] and 19<=x['h']<=24 for x in c),c)
             await pg.evaluate("()=>$('srchAlong').querySelector('.ch button').click()");await pg.wait_for_timeout(200)
             c2=await pg.evaluate(CH);rows=await pg.evaluate("()=>$('srchAlong').querySelectorAll('.ls>div').length")
