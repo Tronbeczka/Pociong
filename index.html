@@ -3093,7 +3093,7 @@ body.night #histbox .chk.bad>i{background:#4a1f1d;color:#f28b82}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 671</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 672</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -8211,7 +8211,7 @@ function srchCatShow(q){
   const k=srchCatK(q);if(!k)return;
   const rt=!!route;
   if(rt?!PD_CAT.some(c=>c[0]===k):!NB_CAT.some(c=>c[0]===k))return;   // tej kategorii nie ma na liście (np. apteki w czasie jazdy)
-  if(rt?!pdList(k).length:(nbC&&Date.now()-nbC.at<600000&&last&&dist(nbC.lat,nbC.lon,last.lat,last.lon)<700&&!nbC.L.some(o=>o.kind===k)))return;   // wiadomo, że pusto
+  if(rt?!pdList(k).length:(nbC&&Date.now()-nbC.at<600000&&last&&dist(nbC.lat,nbC.lon,last.lat,last.lon)<700&&!nbC.L.some(o=>o.kind===k)&&!nbKeep(k)))return;   // wiadomo, że pusto (672: stacje i apteki – z „Szukaj dalej”)
   const T={pharm:['Apteki w pobliżu','najbliższe, z godzinami otwarcia','pill'],fuel:rt?['Stacje paliw po drodze','przed nami na trasie, z godzinami otwarcia','fuel']:['Stacje paliw w pobliżu','najbliższe, z godzinami otwarcia','fuel'],
     charge:rt?['Ładowarki po drodze','przed nami na trasie, ze złączami i mocą','bolt']:['Ładowarki w pobliżu','najbliższe, ze złączami i mocą','bolt'],
     parking:rt?['Parkingi przy celu','najbliżej celu, z opłatami','park']:['Parkingi w pobliżu','najbliższe, z opłatami i liczbą miejsc','park'],mop:['MOP-y po drodze','przed nami na trasie','mop']}[k];
@@ -8605,6 +8605,8 @@ function ohxPut(k,t){const ph=telOf(t);if(!k)return;if(OHX.size>600)OHX.delete(O
 function nbEl(e){const t=e.tags||{};ohxPut(osmId(e),t);return {id:e.id,kind:t.amenity==='fuel'?'fuel':t.amenity==='charging_station'?'charge':t.amenity==='pharmacy'?'pharm':'parking',lat:e.lat??(e.center&&e.center.lat),lon:e.lon??(e.center&&e.center.lon),name:(t.name||t.brand)||'',fee:t.fee,cap:t.capacity,oh:t.opening_hours,ev:t.amenity==='charging_station'?evInfo(t):'',osm:osmId(e)}}
 // ---- Wersja 656: „Szukaj dalej” – jedna kategoria w większym promieniu (dopisywana do wyników „W pobliżu”) ----
 const NB_FAR={fuel:20000,charge:20000,pharm:15000};
+const NB_R={fuel:6,charge:6,parking:1,pharm:3},NB_GEN={fuel:'stacji paliw',charge:'ładowarek',parking:'parkingów',pharm:'aptek'};   // Wersja 672: promień zapytania (km) i dopełniacz
+function nbKeep(k){return k==='fuel'||k==='pharm'||(k==='charge'&&!!fuel.ev)}   // kategoria widoczna także bez miejsc w zasięgu (z „Szukaj dalej”)
 function nbFar(k){
   const R=NB_FAR[k],C=nbC;if(!R||!C)return Promise.reject(new Error('brak'));
   const am={fuel:'fuel',charge:'charging_station',pharm:'pharmacy'}[k];
@@ -8660,12 +8662,15 @@ function nbRender(){
   }
   const nw=nowT()*1000,shut=it=>ohShut(it.o.oh,nw);   // Wersja 654: zamknięte teraz
   const cats=NB_CAT.map(([k,t,ic,one])=>{const A=nbC.L.filter(o=>o.kind===k).map(o=>({o,d:dist(p.lat,p.lon,o.lat,o.lon)})).sort((x,y)=>x.d-y.d);
-    return {k,t,ic,one,A,l:(pdHide?A.filter(it=>!shut(it)):A).slice(0,8),sh:A.slice(0,8).some(shut),hid:pdHide?A.filter(shut).length:0}}).filter(c=>c.A.length);   // 668: hid – ile ukryto
-  if(!cats.length){const w=document.createElement('small');w.className='wait';w.textContent='W pobliżu nie ma stacji, ładowarek, parkingów ani aptek na mapie.';ls.append(w);return}
+    return {k,t,ic,one,A,l:(pdHide?A.filter(it=>!shut(it)):A).slice(0,8),sh:A.slice(0,8).some(shut),hid:pdHide?A.filter(shut).length:0}}).filter(c=>c.A.length||nbKeep(c.k));   // 668: hid – ile ukryto; 672: puste kategorie stacji i aptek zostają
+  const nbNone=()=>{const w=document.createElement('small');w.className='wait';w.textContent='W pobliżu nie ma stacji, ładowarek, parkingów ani aptek na mapie.';return w};
+  if(!cats.length){ls.append(nbNone());return}
+  if(!cats.some(c=>c.A.length))ls.append(nbNone());   // 672: nic w pobliżu – napis jak dotąd, a pod kafelkami stacji i aptek – „Szukaj dalej”
   if(pdHide||cats.some(c=>c.sh))pdHideBtn(h,nbRender);   // 654
   const show=c=>{pdHideBtn.k=c.k;[...ch.children].forEach(x=>x.classList.toggle('on',x.dataset.k===c.k));ls.innerHTML='';
     const far=nbC.far&&nbC.far[c.k];   // 656: już szukane dalej
-    if(!c.l.length){const w=document.createElement('small');w.className='wait';w.textContent='Brak czynnych teraz – wszystkie '+(far?'do '+far/1000+' km':'w pobliżu')+' są zamknięte (godziny z OpenStreetMap).';ls.append(w)}   // 654
+    if(!c.A.length){const w=document.createElement('small');w.className='wait';w.textContent='Brak '+NB_GEN[c.k]+' w promieniu '+((far||NB_R[c.k]*1000)/1000)+' km.';ls.append(w)}   // Wersja 672: nic w zasięgu
+    else if(!c.l.length){const w=document.createElement('small');w.className='wait';w.textContent='Brak czynnych teraz – wszystkie '+(far?'do '+far/1000+' km':'w pobliżu')+' są zamknięte (godziny z OpenStreetMap).';ls.append(w)}   // 654
     for(const it of c.l){
       const o=it.o,nm=o.name||c.one,r=document.createElement('div'),tx=document.createElement('div');tx.className='t';
       const sub=fmtD(it.d)+' stąd'+(c.k==='parking'?(o.fee==='yes'?' · płatny':o.fee==='no'?' · bezpłatny':'')+(o.cap&&/^\d+$/.test(o.cap)?' · '+plN(+o.cap,'miejsce','miejsca','miejsc'):''):'')+(c.k==='charge'&&o.ev?' · '+o.ev:'');   // 631: złącza i moc
@@ -8676,7 +8681,7 @@ function nbRender(){
       r.append(tx,a);ls.append(r);
     }
     pdHidNote(ls,c);   // Wersja 668
-    if(pdHide&&c.l.length<3&&NB_FAR[c.k]&&!far){   // Wersja 656: mało czynnych – szukanie w większym promieniu
+    if(((pdHide&&c.l.length<3)||!c.A.length)&&NB_FAR[c.k]&&!far){   // Wersja 656: mało czynnych – szukanie w większym promieniu; 672: także nic w zasięgu
       const R=NB_FAR[c.k]/1000,x=document.createElement('button');x.type='button';x.className='far';x.innerHTML=icoSvg('search');x.append('Szukaj dalej – do '+R+' km');
       x.onclick=()=>{x.disabled=true;x.lastChild.textContent='Szukam do '+R+' km…';const k=c.k;
         nbFar(k).then(()=>{if($('srchBox').style.display==='none'||route)return;nbRender();const b=[...$('srchAlong').querySelectorAll('.ch button')].find(y=>y.dataset.k===k);if(b)b.click()})
