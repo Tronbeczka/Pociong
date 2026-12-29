@@ -3093,7 +3093,7 @@ body.night #histbox .chk.bad>i{background:#4a1f1d;color:#f28b82}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 668</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 669</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -7028,7 +7028,7 @@ fuelUI();
 ['fuelCap','fuelCons','fuelLvl','fuelPrice'].forEach(id=>$(id).onchange=()=>{
   const n=v=>{const x=parseFloat(String($(v).value).replace(',','.'));return isFinite(x)&&x>=0?x:0};
   fuel.cap=n('fuelCap');fuel.cons=n('fuelCons');if($('fuelLvl').value!=='')fuel.lvl=Math.min(100,n('fuelLvl'));fuel.price=Math.min(50,n('fuelPrice'));   // 665: cena (zł za litr / kWh)
-  fuelSave();fuelPlan();
+  fuelSave();fuelPlan();try{renderAlts()}catch(e){}   // 669: koszt przy trasach od razu
 });
 $('fuelFull').onclick=()=>{fuel.lvl=100;fuelSave();fuelUI();fuelPlan()};
 const kmTxt=k=>k<.975?Math.max(50,Math.round(k*20)*50)+' m':Math.max(1,Math.round(k))+' km';   // wersja 176: 0,98 km to „1 km”, nie „1000 m”
@@ -7050,6 +7050,9 @@ function fuelNeed(){   // {q – litry albo kWh, zl – koszt albo null}; null �
   const q=Math.max(0,route.len-(route.along||0))/1000*fuel.cons/100;if(!(q>0))return null;
   return {q,zl:fuel.price>0?q*fuel.price:null};
 }
+function altFuel(r){   // Wersja 669: „ · paliwo ok. 58 zł” przy trasie w planerze (długość trasy × spalanie × cena); '' – brak spalania albo ceny
+  if(!(fuel.cons>0&&fuel.price>0)||!r||!(r.distance>0))return '';const z=r.distance/1000*fuel.cons/100*fuel.price;
+  return ' · '+(fuel.ev?'prąd':'paliwo')+' ok. '+(z<10?z.toFixed(1).replace('.',','):String(Math.round(z)))+' zł'}
 function fuelNeedTxt(n){if(!n)return '';const f=x=>x<10?x.toFixed(1).replace('.',','):String(Math.round(x));return 'na trasę ok. '+f(n.q)+(fuel.ev?' kWh':' l')+(n.zl!=null?' (ok. '+f(n.zl)+' zł)':'')}
 function fuelPlan(){
   const el=$('fuelInfo'),a=fuelAdvice();if(!el)return;
@@ -9191,7 +9194,7 @@ function renderAlts(){try{pkMapUpd()}catch(e){}
     const mn=Math.round(r.duration/60),d=Math.round((r.duration-fast)/60),ev=altEvents(r),xs=r.xsN,nb=xs?xs.filter(x=>x.nb).length:0;
     const vr=viaRoad(r),vrH=String(vr).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);   // Wersja 411: nazwa jako tekst
     const km=(vr?(/^(A|S|DK|DW|E)\d/.test(vr)?'przez ':'przez: ')+vrH+' · ':'')+(r.distance/1000).toFixed(1).replace('.',',')+' km'+(r.delay>=180?' · korki +'+Math.round(r.delay/60)+' min':'')+
-      (isFinite(r.duration)?' · <span class="arr" data-dur="'+Math.round(r.duration)+'">przyjazd '+altArr(r.duration)+'</span>':'');   // Wersja 400; 411: odświeżana
+      (isFinite(r.duration)?' · <span class="arr" data-dur="'+Math.round(r.duration)+'">przyjazd '+altArr(r.duration)+'</span>':'')+altFuel(r);   // Wersja 400; 411: odświeżana; 669: koszt paliwa
     const tags=(multi?'<em class="tg'+(r===fastR?' fast':'')+'">'+(r===fastR?'Najszybsza':d<=0?'Podobny czas':'+'+d+' min')+'</em>':'')+(shortest===r&&r!==fastR?'<em class="tg">Najkrótsza</em>':'')+(fewest===r?'<em class="tg few">Mniej przejazdów</em>':'')+(r.tollKm>=1?'<em class="tg toll" title="Odcinki płatne: ok. '+Math.round(r.tollKm)+' km">Opłaty</em>':'')+(sctAv.includes(r)?'<em class="tg sct" title="Trasa omija strefę czystego transportu">'+icoSvg('leaf')+'Omija strefę</em>':'');   /* 552; 623 */
     b.innerHTML=(multi?'<span class="lt">'+(i+1)+'</span>':'<span class="lt one">'+icoSvg('route')+'</span>')+
       '<span class="rcm"><span class="rct"><b>'+fmtMin(mn)+'</b>'+tags+'</span>'+
@@ -9394,7 +9397,7 @@ function evUI(){
   $('fuelCap').setAttribute('aria-label',ev?'Pojemność baterii w kWh':'Pojemność baku w litrach');$('fuelCons').setAttribute('aria-label',ev?'Zużycie energii w kWh na 100 km':'Spalanie w litrach na 100 km');
   $('fuelLvl').setAttribute('aria-label',ev?'Stan baterii w procentach':'Stan baku w procentach');   // Wersja 477: nazwy dla czytnika ekranu
 }
-$('fuelType').onchange=()=>{fuel.ev=$('fuelType').value==='1';fuelSave();evUI();fuelPlan()};
+$('fuelType').onchange=()=>{fuel.ev=$('fuelType').value==='1';fuelSave();evUI();fuelPlan();try{renderAlts()}catch(e){}};   // 669
 evUI();
 
 // ================= Znajomi na mapie (grupa przez wspólną bazę) =================
