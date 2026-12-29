@@ -2801,6 +2801,11 @@ body.night #pick #ohvia>div.off{color:#ff8f80}
 #dlg a.tel .ic{width:18px;height:18px;color:var(--u-acc)}
 #dlg a.tel:active{filter:brightness(.95)}
 /* ===== END Wersja 663 ===== */
+/* ===== Wersja 664: okna większe przy większym rozmiarze interfejsu (zoom całej nakładki – okno mieści się w ekranie) ===== */
+body.ui1 #dlg{zoom:1.1}
+body.ui2 #dlg{zoom:1.2}
+@media (max-width:340px),(max-height:600px) and (orientation:portrait),(orientation:landscape) and (max-height:540px){body.ui1 #dlg{zoom:1.05}body.ui2 #dlg{zoom:1.1}}
+/* ===== END Wersja 664 ===== */
 /* ===== Wersja 580: auto szare (lekko przezroczyste) przy utracie sygnału GPS – wyraźne także na niebieskiej linii trasy ===== */
 body.gpslost #carIcon{opacity:.8;filter:grayscale(1) drop-shadow(0 2px 2.5px rgba(0,0,0,.45))!important}
 body.gpslost #carTopW{opacity:.8;filter:grayscale(1)}
@@ -3085,7 +3090,7 @@ body.night #histbox .chk.bad>i{background:#4a1f1d;color:#f28b82}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 663</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 664</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
