@@ -3055,7 +3055,7 @@ body.night #histbox .chk.bad>i{background:#4a1f1d;color:#f28b82}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 656</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 657</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -8408,7 +8408,8 @@ function ohDest(r){
     let t=ohTxt(st,arr,1),hu=false;
     if(!t){const hz=ohHolTxt(s,arr);if(hz){t='przyjazd w święto – '+hz;hu=true}}   // Wersja 655: święto bez reguły PH
     if(!t)return;
-    if(!hu&&!st.open&&s0&&s0.open&&!s0.all&&s0.at!=null&&s0.at<=arr)t=ohTxt(s0,dep)+', przyjazd ok. '+hmR(arr)+' – już po zamknięciu';   // Wersja 636: zamknięcie w czasie jazdy
+    if(!hu&&!st.open&&s0&&s0.open&&!s0.all&&s0.at!=null&&s0.at<=arr){t=ohTxt(s0,dep)+', przyjazd ok. '+hmR(arr)+' – już po zamknięciu';   // Wersja 636: zamknięcie w czasie jazdy
+      const ld=s0.at-r.duration*1000-6e5;if(ld>nowT()*1000+6e4)t+='; wyjazd do ok. '+hmR(ld)+', by zdążyć przed zamknięciem'}   // Wersja 657: najpóźniejszy wyjazd (10 min zapasu) – gdy jeszcze można
     el.className=hu?'unk':st.open?'on':'off';el.innerHTML=icoSvg('clock');
     const x=document.createElement('span');x.textContent='Cel: '+t+' (godziny z OpenStreetMap)';el.append(x);
     {   // Wersja 653: dotknięcie – godziny w całym tygodniu (dzień przyjazdu zaznaczony)
