@@ -2809,6 +2809,11 @@ body.ui2 #dlg{zoom:1.2}
 /* ===== Wersja 668: liczba ukrytych zamkniętych miejsc pod listą ===== */
 #srchAlong .ls small.hid{display:block;padding:8px 2px 2px;font-size:.84rem;color:var(--u-ink2)}
 /* ===== END Wersja 668 ===== */
+/* ===== Wersja 673: pigułka godzin – wersja skrócona (ikonka), gdy pełna się nie mieści ===== */
+#brwOh.cmp .tx{display:none}
+#brwOh.cmp{padding:8px 9px;gap:2px}
+#brwOh.cmp .ic{width:18px;height:18px}
+/* ===== END Wersja 673 ===== */
 /* ===== Wersja 580: auto szare (lekko przezroczyste) przy utracie sygnału GPS – wyraźne także na niebieskiej linii trasy ===== */
 body.gpslost #carIcon{opacity:.8;filter:grayscale(1) drop-shadow(0 2px 2.5px rgba(0,0,0,.45))!important}
 body.gpslost #carTopW{opacity:.8;filter:grayscale(1)}
@@ -3093,7 +3098,7 @@ body.night #histbox .chk.bad>i{background:#4a1f1d;color:#f28b82}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 672</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 673</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -7830,6 +7835,7 @@ function brwStack(){
   {const an=[A,B,C,D].filter(e=>e&&e.getAnimations).flatMap(e=>e.getAnimations()).filter(a=>{try{return a.playState!=='finished'&&a.playState!=='idle'&&isFinite(a.effect.getComputedTiming().endTime)}catch(x){return false}});
    if(an.length){if(!brwStack.w){brwStack.w=1;const go=()=>{if(!brwStack.w)return;brwStack.w=0;try{brwStack()}catch(e){}};Promise.all(an.map(a=>a.finished.catch(()=>{}))).then(go);setTimeout(go,1200)}return}}   // 646: w trakcie animacji wejścia położenia są przesunięte – po niej (wolny telefon)
   for(const e of [A,B,C,D])if(e){e.style.bottom='';e.style.left='';e.style.transform='';e.style.visibility=''}   // najpierw położenie z arkusza stylów (646: także wiersz)
+  if(D)D.classList.remove('cmp');   // 673: najpierw pełna pigułka
   const z=e=>{const v=parseFloat(getComputedStyle(e).zoom);return isFinite(v)&&v>0?v:1};
   const vis=e=>!!e&&getComputedStyle(e).display!=='none';
   const put=(lo,up)=>{if(!vis(lo)||!vis(up))return;
@@ -7849,8 +7855,9 @@ function brwStack(){
       const dx=q.right+8-a.left;if(q.width&&q.bottom>y0&&q.top<y1&&dx>0&&c.right+dx<=W-M){for(const e of [B,A]){const r=e.getBoundingClientRect();e.style.left=((r.left+dx)/z(e))+'px'}}}}
   if(D&&vis(D)&&topOf([D])<lim){   // godziny obok „Prowadź tutaj” albo wcale
     const c=C.getBoundingClientRect(),d=D.getBoundingClientRect();
-    if(vis(C)&&c.right+10+d.width<=W-M&&c.top>=lim){D.style.transform='none';D.style.left=((c.right+10)/z(D))+'px';D.style.bottom=((innerHeight-c.bottom+(c.height-d.height)/2)/z(D))+'px'}
-    else D.style.visibility='hidden';
+    const fit=d=>vis(C)&&c.right+10+d.width<=W-M&&c.top>=lim,place=d=>{D.style.transform='none';D.style.left=((c.right+10)/z(D))+'px';D.style.bottom=((innerHeight-c.bottom+(c.height-d.height)/2)/z(D))+'px'};
+    if(fit(d))place(d);
+    else{D.classList.add('cmp');const d2=D.getBoundingClientRect();if(fit(d2))place(d2);else{D.classList.remove('cmp');D.style.visibility='hidden'}}   // Wersja 673: sama ikonka, gdy pełna się nie mieści
   }
 }
 addEventListener('resize',()=>{if(window.browse)setTimeout(()=>{try{brwStack()}catch(e){}},120)});
@@ -8487,8 +8494,9 @@ function ohPlace(it){   // pigułka nad przyciskami podglądu: „Otwarte do 20:
       let t=ohTxt(st,ms),c=st&&st.open?'on':'off';
       if(!t){const hz=ohHolTxt(s,ms);if(hz){t='dziś święto – '+hz;c='unk'}}   // Wersja 655: święto bez reguły PH
       if(!t){e.style.display='none';return}
-      const T=t[0].toUpperCase()+t.slice(1);if(e.style.display==='flex'&&e.className===c&&e.textContent===T)return;
-      e.className=c;e.innerHTML=icoSvg('clock');e.append(T);e.insertAdjacentHTML('beforeend',icoSvg('chev','ch'));e.title='Godziny otwarcia z OpenStreetMap – dotknij, aby zobaczyć cały tydzień';
+      const T=t[0].toUpperCase()+t.slice(1);if(e.style.display==='flex'&&e.className.replace(/\s*\bcmp\b/,'')===c&&e.textContent===T)return;   // 673: wersja skrócona to ten sam stan
+      e.className=c;e.innerHTML=icoSvg('clock');{const tx=document.createElement('span');tx.className='tx';tx.textContent=T;e.append(tx)}e.insertAdjacentHTML('beforeend',icoSvg('chev','ch'));e.title='Godziny otwarcia z OpenStreetMap – dotknij, aby zobaczyć cały tydzień';
+      e.setAttribute('aria-label',T+' – godziny otwarcia w całym tygodniu');   // 673: także w wersji skróconej (sama ikonka)
       e.onclick=()=>{try{ohWeekDlg(s,it)}catch(x){}};   // Wersja 652: cały tydzień
       e.style.display='flex';try{brwStack()}catch(x){}};   // 646: po każdej zmianie napisu – na nowo (inna szerokość)
     upd();ohPlace.upd=upd;ohPlace.tm=setInterval(upd,30000);
