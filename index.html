@@ -3093,7 +3093,7 @@ body.night #histbox .chk.bad>i{background:#4a1f1d;color:#f28b82}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 670</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 671</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -18275,6 +18275,9 @@ setInterval(()=>verCheck(false),3*3600e3);
 setInterval(verAsk,60e3);   // po zakończeniu nawigacji
 // ---- Wersja 280: „Co nowego” ----
 const NEWS=[   // [wersja, nowość] – na liście najnowsze pierwsze, najwyżej 7
+ [670,'Po dojechaniu do celu napis „Na miejscu” mówi też, gdy cel jest teraz zamknięty albo zaraz się zamyka, np. „otwarte do 20:00”'],
+ [669,'Planer: przy każdej trasie – także alternatywnej – koszt paliwa, np. „paliwo ok. 58 zł” (gdy w opcjach paliwa jest spalanie i cena)'],
+ [668,'Listy „W pobliżu” i „Po drodze” z włączonym „Ukryj zamknięte” mówią, ile miejsc schowano, np. „Ukryto 5 zamkniętych miejsc”'],
  [666,'Po dojechaniu do celu podsumowanie podaje też paliwo (energię) i koszt przejazdu – szacunkowo, ze spalania i ceny z opcji paliwa'],
  [665,'Planer: paliwo (albo energia) na trasę i koszt – np. „na trasę ok. 9,0 l (ok. 56 zł)”; cenę wpisuje się w „Więcej opcji → Paliwo”'],
  [664,'Przy większym rozmiarze interfejsu (Ustawienia → Wygląd i mapa) okna z pytaniami, godzinami otwarcia i „Co nowego” też są większe'],
