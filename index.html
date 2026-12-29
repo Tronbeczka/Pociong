@@ -2795,6 +2795,12 @@ body.night #brwOh.unk{background:#2b303a;color:#d5dbe5}
 body.night #pick #ohvia>div.on{color:#6fe3a0}
 body.night #pick #ohvia>div.off{color:#ff8f80}
 /* ===== END Wersja 662 ===== */
+/* ===== Wersja 663: okno godzin – „Zadzwoń” ===== */
+#dlg a.tel{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;margin:12px 0 0;padding:9px 14px;border-radius:14px;background:var(--u-surf2);color:var(--u-ink);
+  font-weight:700;font-size:.95rem;text-decoration:none;font-variant-numeric:tabular-nums}
+#dlg a.tel .ic{width:18px;height:18px;color:var(--u-acc)}
+#dlg a.tel:active{filter:brightness(.95)}
+/* ===== END Wersja 663 ===== */
 /* ===== Wersja 580: auto szare (lekko przezroczyste) przy utracie sygnału GPS – wyraźne także na niebieskiej linii trasy ===== */
 body.gpslost #carIcon{opacity:.8;filter:grayscale(1) drop-shadow(0 2px 2.5px rgba(0,0,0,.45))!important}
 body.gpslost #carTopW{opacity:.8;filter:grayscale(1)}
@@ -3079,7 +3085,7 @@ body.night #histbox .chk.bad>i{background:#4a1f1d;color:#f28b82}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 662</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 663</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -5050,7 +5056,7 @@ async function loadPoi(R){
     const q='[out:json][timeout:25];(nwr(around:450,'+b[0]+','+b[1]+')[amenity=parking][access!~"private|customers|no"];'+(sample.length>=4?'nwr(around:140,'+L+')[amenity~"^(fuel|charging_station)$"];nwr(around:300,'+L+')[highway~"^(rest_area|services)$"];node(around:150,'+L+')[barrier=toll_booth];':'')+');out center tags 160;';
     const j=await fetchOverpass(q);
     if(route!==R)return;
-    window._poiR=R;poi=(j.elements||[]).map(e=>{const t=e.tags||{};return {id:e.id,kind:t.highway==='rest_area'||t.highway==='services'?'mop':t.barrier==='toll_booth'?'toll':t.amenity==='fuel'?'fuel':t.amenity==='charging_station'?'charge':'parking',svc:t.highway==='services',lat:e.lat??(e.center&&e.center.lat),lon:e.lon??(e.center&&e.center.lon),name:(t.name||t.brand)||'',fee:t.fee,cap:t.capacity,oh:t.opening_hours,ev:t.amenity==='charging_station'?evInfo(t):'',osm:osmId(e)}}).filter(x=>x.lat!=null);   // 625: godziny otwarcia
+    window._poiR=R;poi=(j.elements||[]).map(e=>{const t=e.tags||{};ohxPut(osmId(e),t);return {id:e.id,kind:t.highway==='rest_area'||t.highway==='services'?'mop':t.barrier==='toll_booth'?'toll':t.amenity==='fuel'?'fuel':t.amenity==='charging_station'?'charge':'parking',svc:t.highway==='services',lat:e.lat??(e.center&&e.center.lat),lon:e.lon??(e.center&&e.center.lon),name:(t.name||t.brand)||'',fee:t.fee,cap:t.capacity,oh:t.opening_hours,ev:t.amenity==='charging_station'?evInfo(t):'',osm:osmId(e)}}).filter(x=>x.lat!=null);   // 625: godziny otwarcia
     poi=poi.filter(x=>x.kind!=='mop'||poiSide(R,x));   // Wersja 257: MOP tylko po naszej stronie drogi (na autostradzie ten z drugiej strony jest niedostępny)
     fuelPlan();
     const np=poi.filter(x=>x.kind==='parking').length;
@@ -7789,7 +7795,7 @@ function placePick(it){
   const nm=String(it.title||it.label||'Miejsce').slice(0,60),lab=it.label||nm;
   if(dist(it.lat,it.lon,endPt.lat,endPt.lon)<100){evToast('📍 '+nm,'To jest cel obecnej trasy.',null,5000);return}
   evToast('📍 '+nm,'Teraz prowadzę do: '+String((F.to&&F.to.el&&F.to.el.value)||'celu').slice(0,50),[
-    ['Dodaj przystanek',()=>pdAddStop({lat:it.lat,lon:it.lon},lab)],
+    ['Dodaj przystanek',()=>pdAddStop({lat:it.lat,lon:it.lon,oh:it.oh,osm:it.osm},lab)],   // 663: z godzinami otwarcia
     ['Nowy cel',()=>{pickDest({label:lab,lat:it.lat,lon:it.lon,osm:it.osm,oh:it.oh});F.from.el.value='';F.from.pt=null;showPlanner();planRoute()}],
     ['Anuluj',()=>{}]],20000);
 }
@@ -8367,7 +8373,7 @@ function ohFetchMany(L){   // L – numery obiektów („N1”, „W2”); te, k
   if(need.length){
     const g={N:[],W:[],R:[]};need.forEach(k=>g[k[0]].push(k.slice(1)));
     const q='[out:json][timeout:15];('+(g.N.length?'node(id:'+g.N.join(',')+');':'')+(g.W.length?'way(id:'+g.W.join(',')+');':'')+(g.R.length?'relation(id:'+g.R.join(',')+');':'')+');out tags;';
-    const P=fetchOverpass(q,12000).then(j=>{const m=new Map();for(const e of (j&&j.elements)||[]){const k=osmId(e);if(k)m.set(k,(e.tags&&typeof e.tags.opening_hours==='string'&&e.tags.opening_hours)||null)}return m});
+    const P=fetchOverpass(q,12000).then(j=>{const m=new Map();for(const e of (j&&j.elements)||[]){const k=osmId(e);if(k){m.set(k,(e.tags&&typeof e.tags.opening_hours==='string'&&e.tags.opening_hours)||null);ohxPut(k,e.tags)}}return m});   // 663: telefon
     need.forEach(k=>OHF.set(k,P.then(m=>m.get(k)||null,()=>{OHF.delete(k);return null})));
   }
   return Promise.all(L.map(k=>OHF.get(k)||Promise.resolve(null)));
@@ -8429,7 +8435,9 @@ function ohWeekDlg(s,it,ar){
   const nm=it&&typeof it.title==='string'?it.title.trim():'',box=document.createElement('div');
   if(W.all){const p=document.createElement('p');p.className='ohall';p.textContent='Otwarte całą dobę, 7 dni w tygodniu.';box.append(p)}
   else box.append(ohWeekEl(W));
-  const q=document.createElement('p');q.className='src';q.textContent='Godziny z OpenStreetMap – mogą być nieaktualne.';box.append(q);
+  const x=it&&osmOk(it.osm)?OHX.get(it.osm):null,ph=x&&x.ph;   // Wersja 663: telefon z OSM
+  if(ph){const a=document.createElement('a');a.className='tel';a.href='tel:'+ph.replace(/[^\d+]/g,'');a.innerHTML=icoSvg('phone');a.append('Zadzwoń: '+ph);box.append(a)}
+  const q=document.createElement('p');q.className='src';q.textContent='Godziny'+(ph?' i telefon':'')+' z OpenStreetMap – mogą być nieaktualne.';box.append(q);
   dlg({ic:'clock',title:'Godziny otwarcia',text:nm,node:box,no:false,ok:'Zamknij'});
 }
 // ---- Wersja 627: podgląd miejsca – godziny otwarcia (OpenStreetMap) nad „Prowadź tutaj” ----
@@ -8439,7 +8447,7 @@ function ohFetch(it){   // godziny otwarcia miejsca: z listy (it.oh) albo z OSM 
   const m=/^([NWR])(\d{1,12})$/.exec(it.osm||'');if(!m)return Promise.resolve(null);
   if(OHF.has(it.osm))return OHF.get(it.osm);
   const k=it.osm,q='[out:json][timeout:10];'+({N:'node',W:'way',R:'relation'})[m[1]]+'('+m[2]+');out tags;';
-  const p=fetchOverpass(q,9000).then(j=>{const e=((j&&j.elements)||[])[0];return (e&&e.tags&&typeof e.tags.opening_hours==='string'&&e.tags.opening_hours)||null}).catch(()=>{OHF.delete(k);return null});
+  const p=fetchOverpass(q,9000).then(j=>{const e=((j&&j.elements)||[])[0];if(e)ohxPut(k,e.tags);return (e&&e.tags&&typeof e.tags.opening_hours==='string'&&e.tags.opening_hours)||null}).catch(()=>{OHF.delete(k);return null});   // 663: telefon
   OHF.set(k,p);if(OHF.size>100)OHF.delete(OHF.keys().next().value);return p;
 }
 function ohPlace(it){   // pigułka nad przyciskami podglądu: „Otwarte do 20:00” / „Zamknięte – otwarcie jutro o 08:00” / „Otwarte całą dobę”
@@ -8476,7 +8484,7 @@ function ohDest(r){
     const x=document.createElement('span');x.textContent='Cel: '+t+' (godziny z OpenStreetMap)';el.append(x);
     {   // Wersja 653: dotknięcie – godziny w całym tygodniu (dzień przyjazdu zaznaczony)
       el.insertAdjacentHTML('beforeend',icoSvg('chev','ch'));el.setAttribute('role','button');el.tabIndex=0;el.setAttribute('aria-haspopup','dialog');el.title='Godziny otwarcia celu w całym tygodniu';
-      el.onclick=()=>{try{ohWeekDlg(s,{title:String(pt.label||'').split(',')[0]},arr)}catch(e){}};
+      el.onclick=()=>{try{ohWeekDlg(s,{title:String(pt.label||'').split(',')[0],osm:pt.osm},arr)}catch(e){}};
       el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();el.click()}}}
   }).catch(()=>{});
 }
@@ -8493,7 +8501,7 @@ function ohVia(r){
     d.className=Ln.c;d.dataset.i=i;d.innerHTML=icoSvg('clock');
     const x=document.createElement('span');x.textContent='Przystanek'+(nm?' '+nm:'')+': '+Ln.t;d.append(x);d.insertAdjacentHTML('beforeend',icoSvg('chev','ch'));
     d.setAttribute('role','button');d.tabIndex=0;d.setAttribute('aria-haspopup','dialog');d.title='Godziny otwarcia przystanku w całym tygodniu';
-    d.onclick=()=>{try{ohWeekDlg(s,{title:nm||'Przystanek'},ea)}catch(e){}};
+    d.onclick=()=>{try{ohWeekDlg(s,{title:nm||'Przystanek',osm:v.osm},ea)}catch(e){}};
     d.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();d.click()}};
     if(box.querySelector('[data-i="'+i+'"]'))return;   // ten sam przystanek już jest (np. drugie wywołanie)
     const nx=[...box.children].find(c=>+c.dataset.i>i);box.insertBefore(d,nx||null);   // kolejność jak na trasie
@@ -8549,7 +8557,13 @@ function poiTap(x,y){
 // ---- Wersja 268: „W pobliżu” – bez trasy: stacje paliw, ładowarki i parkingi wokół auta ----
 const NB_CAT=[['fuel','Stacje paliw','fuel','Stacja paliw'],['charge','Ładowarki','bolt','Ładowarka'],['parking','Parkingi','park','Parking'],['pharm','Apteki','pill','Apteka']];   // 630: apteki
 var nbC=null;   // {lat, lon, at, L} – ostatnie wyniki
-function nbEl(e){const t=e.tags||{};return {id:e.id,kind:t.amenity==='fuel'?'fuel':t.amenity==='charging_station'?'charge':t.amenity==='pharmacy'?'pharm':'parking',lat:e.lat??(e.center&&e.center.lat),lon:e.lon??(e.center&&e.center.lon),name:(t.name||t.brand)||'',fee:t.fee,cap:t.capacity,oh:t.opening_hours,ev:t.amenity==='charging_station'?evInfo(t):'',osm:osmId(e)}}
+const OHX=new Map();   // Wersja 663: dodatkowe dane miejsc z OSM po numerze obiektu („N123” → {ph: telefon})
+function telOf(t){   // pierwszy numer z phone / contact:phone / contact:mobile; '' – brak albo coś, co nie wygląda na numer
+  const v=String((t&&(t.phone||t['contact:phone']||t['contact:mobile']))||'').split(/[;,]/)[0].trim(),d=v.replace(/\D/g,'');
+  return d.length>=9&&d.length<=13&&/^\+?[\d\s()\-./]+$/.test(v)?v:'';
+}
+function ohxPut(k,t){const ph=telOf(t);if(!k)return;if(OHX.size>600)OHX.delete(OHX.keys().next().value);if(ph)OHX.set(k,{ph});else OHX.delete(k)}
+function nbEl(e){const t=e.tags||{};ohxPut(osmId(e),t);return {id:e.id,kind:t.amenity==='fuel'?'fuel':t.amenity==='charging_station'?'charge':t.amenity==='pharmacy'?'pharm':'parking',lat:e.lat??(e.center&&e.center.lat),lon:e.lon??(e.center&&e.center.lon),name:(t.name||t.brand)||'',fee:t.fee,cap:t.capacity,oh:t.opening_hours,ev:t.amenity==='charging_station'?evInfo(t):'',osm:osmId(e)}}
 // ---- Wersja 656: „Szukaj dalej” – jedna kategoria w większym promieniu (dopisywana do wyników „W pobliżu”) ----
 const NB_FAR={fuel:20000,charge:20000,pharm:15000};
 function nbFar(k){
