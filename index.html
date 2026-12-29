@@ -2744,6 +2744,15 @@ body.night #dlg .ohwk li.off .h{color:#ff8f80}
 #dlg p.src{margin:12px 0 14px;font-size:.8rem;line-height:1.35}
 @media (max-height:420px){#dlg .ohwk{font-size:.9rem}#dlg .ohwk li{padding:5px 10px}#dlg p.src{margin:8px 0 10px}}   /* poziomo – więcej dni na raz */
 /* ===== END Wersja 652 ===== */
+/* ===== Wersja 653: planer – godziny celu w całym tygodniu (dotknięcie napisu), dzień przyjazdu zaznaczony ===== */
+#pick #ohinfo[role=button]{cursor:pointer;border-radius:8px;-webkit-tap-highlight-color:transparent}
+#pick #ohinfo[role=button]:active{opacity:.75}
+#pick #ohinfo .ic.ch{width:15px;height:15px;margin:2px 0 0 auto;opacity:.7}
+#dlg .ohwk li .tg.ar,#dlg .ohwk li.t .tg.ar{background:#1558b0;color:#fff}
+body.night #dlg .ohwk li .tg.ar,body.night #dlg .ohwk li.t .tg.ar{background:#6aa9ff;color:#0b1220}
+#dlg .ohwk li.ar:not(.t){box-shadow:inset 3px 0 0 #1558b0}
+body.night #dlg .ohwk li.ar:not(.t){box-shadow:inset 3px 0 0 #6aa9ff}
+/* ===== END Wersja 653 ===== */
 /* ===== Wersja 580: auto szare (lekko przezroczyste) przy utracie sygnału GPS – wyraźne także na niebieskiej linii trasy ===== */
 body.gpslost #carIcon{opacity:.8;filter:grayscale(1) drop-shadow(0 2px 2.5px rgba(0,0,0,.45))!important}
 body.gpslost #carTopW{opacity:.8;filter:grayscale(1)}
@@ -3028,7 +3037,7 @@ body.night #histbox .chk.bad>i{background:#4a1f1d;color:#f28b82}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 652</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 653</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -8281,7 +8290,7 @@ function ohWarm(){   // Wersja 640: godziny ulubionych i ostatnich celów – je
 // ---- Wersja 652: godziny otwarcia na cały tydzień (od dziś) – po dotknięciu napisu z godzinami ----
 const OH_DAYN=['niedziela','poniedziałek','wtorek','środa','czwartek','piątek','sobota'];
 function ohHHMM(m){m=m>1440?m-1440:m;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')}   // 1440 – „24:00”, po północy – godzina następnego dnia
-function ohWeek(s,ms){   // null – nie da się odczytać; {all:1} – całą dobę; {L:[{n: „Piątek”, dt: data święta („1 stycznia”), tg: [„dziś”, „święto”], h: [„08:00–12:00”, „13:00–17:00”] albo [„zamknięte”], off, nt: dopisek, k}]} – 7 dni od dnia ms
+function ohWeek(s,ms,ar){   // 653: ar – chwila przyjazdu (ten dzień z dopiskiem „przyjazd ok. 20:08”); null – nie da się odczytać; {all:1} – całą dobę; {L:[{n: „Piątek”, dt: data święta („1 stycznia”), tg: [„dziś”, „święto”], h: [„08:00–12:00”, „13:00–17:00”] albo [„zamknięte”], off, nt: dopisek, k}]} – 7 dni od dnia ms
   const P=ohP(s);if(!P)return null;
   if(P.all)return {all:1};
   const t=new Date(ms),L=[];
@@ -8295,7 +8304,9 @@ function ohWeek(s,ms){   // null – nie da się odczytać; {all:1} – całą d
     else if(x.unk&&G.length)nt='w święto może być inaczej';   // święto bez osobnej reguły (PH)
     let dt='';if(hol)try{dt=d.toLocaleDateString('pl-PL',{day:'numeric',month:'long'})}catch(e){}
     const n=OH_DAYN[d.getDay()];
-    L.push({n:n[0].toUpperCase()+n.slice(1),dt,tg:[k===0?'dziś':k===1?'jutro':'',hol?'święto':''].filter(Boolean),h,off,nt,k});
+    const tg=[k===0?'dziś':k===1?'jutro':'',hol?'święto':''].filter(Boolean);let a=0;
+    if(ar!=null&&isFinite(ar)){const q=new Date(Math.round(ar/60000)*60000);if(q.getFullYear()===d.getFullYear()&&q.getMonth()===d.getMonth()&&q.getDate()===d.getDate()){tg.push('przyjazd ok. '+hmR(ar));a=1}}   // dzień zgodny z wyświetlaną (zaokrągloną) godziną
+    L.push({n:n[0].toUpperCase()+n.slice(1),dt,tg,h,off,nt,k,ar:a});
   }
   return {L};
 }
@@ -8312,8 +8323,8 @@ function ohWeekEl(W){   // lista dni do okna: „Poniedziałek [dziś] … 08:00
   }
   return u;
 }
-function ohWeekDlg(s,it){
-  const W=ohWeek(s,nowT()*1000);if(!W)return;
+function ohWeekDlg(s,it,ar){
+  const W=ohWeek(s,nowT()*1000,ar);if(!W)return;
   const nm=it&&typeof it.title==='string'?it.title.trim():'',box=document.createElement('div');
   if(W.all){const p=document.createElement('p');p.className='ohall';p.textContent='Otwarte całą dobę, 7 dni w tygodniu.';box.append(p)}
   else box.append(ohWeekEl(W));
@@ -8347,6 +8358,7 @@ function ohPlace(it){   // pigułka nad przyciskami podglądu: „Otwarte do 20:
 // ---- Wersja 628: planer – godziny otwarcia celu w chwili przyjazdu ----
 function ohDest(r){
   const el=$('ohinfo');if(!el)return;el.textContent='';el.className='';
+  ['role','tabindex','aria-haspopup','title'].forEach(a=>el.removeAttribute(a));el.onclick=el.onkeydown=null;   // 653
   const pt=F.to&&F.to.pt;if(!pt||!r||!isFinite(r.duration)||(!pt.oh&&!pt.osm))return;
   ohFetch(pt).then(s=>{
     if(!s||F.to.pt!==pt||planRoute.r!==r||$('pick').style.display==='none')return;
@@ -8356,6 +8368,10 @@ function ohDest(r){
     if(!st.open&&s0&&s0.open&&!s0.all&&s0.at!=null&&s0.at<=arr)t=ohTxt(s0,dep)+', przyjazd ok. '+hmR(arr)+' – już po zamknięciu';   // Wersja 636: zamknięcie w czasie jazdy
     el.className=st.open?'on':'off';el.innerHTML=icoSvg('clock');
     const x=document.createElement('span');x.textContent='Cel: '+t+' (godziny z OpenStreetMap)';el.append(x);
+    {   // Wersja 653: dotknięcie – godziny w całym tygodniu (dzień przyjazdu zaznaczony)
+      el.insertAdjacentHTML('beforeend',icoSvg('chev','ch'));el.setAttribute('role','button');el.tabIndex=0;el.setAttribute('aria-haspopup','dialog');el.title='Godziny otwarcia celu w całym tygodniu';
+      el.onclick=()=>{try{ohWeekDlg(s,{title:String(pt.label||'').split(',')[0]},arr)}catch(e){}};
+      el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();el.click()}}}
   }).catch(()=>{});
 }
 // ---- Wersja 631: ładowarka – złącza i największa moc z tagów OSM („CCS, Type 2 · do 150 kW”) ----
