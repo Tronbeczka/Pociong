@@ -3093,7 +3093,7 @@ body.night #histbox .chk.bad>i{background:#4a1f1d;color:#f28b82}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 669</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 670</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -5136,7 +5136,7 @@ function routeUpdate(p){
     const cmp=finishTrip();say('n'+((route.steps&&route.steps.length)||1)+'z','Jesteśmy na parkingu. Do celu jest około '+w+' metrów pieszo.',[120],'Parking · do celu '+w+' m');
     arrivedAt=Date.now();arrivedSub='Parking – do celu ok. '+w+' m pieszo'+cmp;setBanner('ok','Na miejscu',arrivedSub);clearRoute();
     setTimeout(()=>{try{evToast('🅿️ Jesteś na parkingu','Zapisać miejsce parkowania?',[['Zapisz',saveParking],['Nie',()=>{}]],20000)}catch(e){}},2500);return}
-  if(rem<40&&nearR){const nm=arrName(F.to&&F.to.el&&F.to.el.value),cmp=finishTrip();try{arriveSay()}catch(e){}arrivedAt=Date.now();arrivedSub=(nm||'Jesteśmy u celu')+cmp;setBanner('ok','Na miejscu',arrivedSub);clearRoute();setTimeout(()=>{try{evToast('🅿️ Jesteś na miejscu','Zapisać miejsce parkowania?',[['Zapisz',saveParking],['Nie',()=>{}]],20000)}catch(e){}},2500);return}
+  if(rem<40&&nearR){const nm=arrName(F.to&&F.to.el&&F.to.el.value),cmp=finishTrip();try{arriveSay()}catch(e){}arrivedAt=Date.now();arrivedSub=(nm||'Jesteśmy u celu')+cmp;setBanner('ok','Na miejscu',arrivedSub);try{ohArrived(endPt)}catch(e){}clearRoute();setTimeout(()=>{try{evToast('🅿️ Jesteś na miejscu','Zapisać miejsce parkowania?',[['Zapisz',saveParking],['Nie',()=>{}]],20000)}catch(e){}},2500);return}
   // zjechanie z trasy (zły skręt): po ~3 s poza trasą liczymy nową, najszybszą od bieżącej pozycji
   // równoległa droga tuż obok trasy (do ~100 m) i jazda zgodnie z jej kierunkiem to nie zjechanie z trasy (błąd GPS, inny pas, dojazd do skrzyżowania)
   let along_ok=false;
@@ -8561,6 +8561,17 @@ function ohArrive(){
     evToast('⏰ Cel może być zamknięty, gdy dojedziemy',t.charAt(0).toUpperCase()+t.slice(1)+', przyjazd ok. '+hmR(ea)+' (godziny z OpenStreetMap).',null,10000);
     try{say('ohArr'+R.sid,'Cel może być zamknięty, gdy dojedziemy.',[60])}catch(e){}
     try{bbEv('cel','zamknięty przy przyjeździe '+hmR(ea))}catch(e){}
+  }).catch(()=>{});
+}
+// ---- Wersja 670: po dojechaniu – stan celu teraz na pasku „Na miejscu” (zamknięte albo zamyka się w ciągu godziny) ----
+function ohArrived(E){
+  if(!E||(!E.oh&&!osmOk(E.osm)))return;const t0=arrivedAt,sub0=arrivedSub;
+  ohFetch(E).then(s=>{
+    if(!s||arrivedAt!==t0||arrivedSub!==sub0||route||Date.now()-t0>11000)return;
+    const ms=nowT()*1000;let st=null;try{st=ohState(ohP(s),ms)}catch(e){}
+    if(!st||st.all||(st.open&&(st.at==null||st.at-ms>3600e3)))return;   // otwarte dłużej niż godzinę – bez dopisku
+    const t=ohTxt(st,ms);if(!t)return;
+    arrivedSub=sub0+' · '+(st.open?t:'teraz '+t);setBanner('ok','Na miejscu',arrivedSub);
   }).catch(()=>{});
 }
 // ---- Wersja 635: dotknięcie ikonki miejsca przy trasie na mapie ----
