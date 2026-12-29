@@ -1902,3 +1902,16 @@ axe (6 sond × dzień/noc): bez naruszeń; przegląd błędów na całej trasie:
 - przed regresją na 667: „małpa” (2 ziarna po 150 kroków, x379 – 200 kroków): bez błędów; nakładanie przycisków: te same 31 znanych
 
 Regresja na 667 (437 plików testów + 7 starszych): 3798/3798; axe (6 sond × dzień/noc): bez naruszeń; przegląd błędów na całej trasie: 0 błędów.
+
+## Wersje 668–671 – ukryte zamknięte miejsca, koszt paliwa przy trasach, stan celu po dojechaniu
+
+- 668 `jz/patch668.py`, `pwt/t_v668.py`: „W pobliżu” i „Po drodze” z włączonym „Ukryj zamknięte” – pod listą „Ukryto 5 zamkniętych miejsc”
+  (`pdHidNote`, liczba schowanych w kategorii, odmiana); pusta lista z komunikatem – bez napisu
+- 669 `jz/patch669.py`, `pwt/t_v669.py`: planer – przy każdej trasie „· paliwo ok. 58 zł” / „· prąd ok. 12 zł” (`altFuel`: długość × spalanie × cena);
+  zmiana spalania, ceny albo napędu od razu przelicza karty tras
+- 670 `jz/patch670.py`, `pwt/t_v670.py`: po dojechaniu – pasek „Na miejscu”: „… · teraz zamknięte – otwarcie jutro o 08:00” albo „… · otwarte do 20:00”
+  (zamyka się w ciągu godziny) – `ohArrived`, dopisek tylko, gdy napis „Na miejscu” wciąż ten sam (12 s)
+- 671 `jz/patch671.py`, `pwt/t_v671.py`: „Co nowego” (668–670)
+- sonda `pwt/x668drive.py` (zdjęcia ekranu jazdy: trasa, jazda, „Przed nami”, przegląd trasy; 7 rozmiarów) – bez usterek do poprawy
+
+Regresja na 671 (441 plików testów + 7 starszych): 3823/3823; axe (6 sond × dzień/noc): bez naruszeń; przegląd błędów na całej trasie: 0 błędów.
