@@ -2765,6 +2765,12 @@ body.night #dlg .ohwk li.ar:not(.t){box-shadow:inset 3px 0 0 #6aa9ff}
 body.night #brwOh.unk{background:#2b303a;color:#d5dbe5}
 #pick #ohinfo.unk{color:var(--u-ink2)}
 /* ===== END Wersja 655 ===== */
+/* ===== Wersja 656: „W pobliżu” – „Szukaj dalej”, gdy po ukryciu zamkniętych zostało mało miejsc ===== */
+#srchAlong .ls button.far{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:40px;margin:8px 0 2px;padding:9px 14px;border-radius:999px;
+  background:var(--u-surf2);color:var(--u-ink);border:1px solid var(--u-hair);font-weight:600;font-size:.9rem;box-shadow:none}
+#srchAlong .ls button.far .ic{width:16px;height:16px}
+#srchAlong .ls button.far:disabled{opacity:.75}
+/* ===== END Wersja 656 ===== */
 /* ===== Wersja 580: auto szare (lekko przezroczyste) przy utracie sygnału GPS – wyraźne także na niebieskiej linii trasy ===== */
 body.gpslost #carIcon{opacity:.8;filter:grayscale(1) drop-shadow(0 2px 2.5px rgba(0,0,0,.45))!important}
 body.gpslost #carTopW{opacity:.8;filter:grayscale(1)}
@@ -3049,7 +3055,7 @@ body.night #histbox .chk.bad>i{background:#4a1f1d;color:#f28b82}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 655</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 656</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -8461,12 +8467,26 @@ function poiTap(x,y){
 // ---- Wersja 268: „W pobliżu” – bez trasy: stacje paliw, ładowarki i parkingi wokół auta ----
 const NB_CAT=[['fuel','Stacje paliw','fuel','Stacja paliw'],['charge','Ładowarki','bolt','Ładowarka'],['parking','Parkingi','park','Parking'],['pharm','Apteki','pill','Apteka']];   // 630: apteki
 var nbC=null;   // {lat, lon, at, L} – ostatnie wyniki
+function nbEl(e){const t=e.tags||{};return {id:e.id,kind:t.amenity==='fuel'?'fuel':t.amenity==='charging_station'?'charge':t.amenity==='pharmacy'?'pharm':'parking',lat:e.lat??(e.center&&e.center.lat),lon:e.lon??(e.center&&e.center.lon),name:(t.name||t.brand)||'',fee:t.fee,cap:t.capacity,oh:t.opening_hours,ev:t.amenity==='charging_station'?evInfo(t):'',osm:osmId(e)}}
+// ---- Wersja 656: „Szukaj dalej” – jedna kategoria w większym promieniu (dopisywana do wyników „W pobliżu”) ----
+const NB_FAR={fuel:20000,charge:20000,pharm:15000};
+function nbFar(k){
+  const R=NB_FAR[k],C=nbC;if(!R||!C)return Promise.reject(new Error('brak'));
+  const am={fuel:'fuel',charge:'charging_station',pharm:'pharmacy'}[k];
+  const q='[out:json][timeout:25];nwr(around:'+R+','+C.lat.toFixed(5)+','+C.lon.toFixed(5)+')[amenity='+am+'];out center tags;';
+  return fetchOverpass(q).then(j=>{
+    if(nbC!==C)return;   // w międzyczasie nowe wyniki (np. inne miejsce) – bez dopisywania
+    const have=new Set(C.L.map(o=>o.osm||o.kind+o.id));
+    for(const e of j.elements||[]){const o=nbEl(e);if(o.lat==null||o.kind!==k)continue;const key=o.osm||o.kind+o.id;if(!have.has(key)){C.L.push(o);have.add(key)}}
+    C.far=Object.assign({},C.far,{[k]:R});
+  });
+}
 function nbLoad(p){
   if(nbLoad.busy)return nbLoad.busy;
   const la=p.lat.toFixed(5),lo=p.lon.toFixed(5);
   const q='[out:json][timeout:20];(nwr(around:6000,'+la+','+lo+')[amenity~"^(fuel|charging_station)$"];nwr(around:1000,'+la+','+lo+')[amenity=parking][access!~"private|customers|no"];nwr(around:3000,'+la+','+lo+')[amenity=pharmacy];);out center tags;';   // 630: apteki
   nbLoad.busy=fetchOverpass(q).then(j=>{
-    const L=(j.elements||[]).map(e=>{const t=e.tags||{};return {id:e.id,kind:t.amenity==='fuel'?'fuel':t.amenity==='charging_station'?'charge':t.amenity==='pharmacy'?'pharm':'parking',lat:e.lat??(e.center&&e.center.lat),lon:e.lon??(e.center&&e.center.lon),name:(t.name||t.brand)||'',fee:t.fee,cap:t.capacity,oh:t.opening_hours,ev:t.amenity==='charging_station'?evInfo(t):'',osm:osmId(e)}}).filter(x=>x.lat!=null);   // 624: godziny otwarcia
+    const L=(j.elements||[]).map(nbEl).filter(x=>x.lat!=null);   // 624: godziny otwarcia; 656: nbEl
     nbC={lat:p.lat,lon:p.lon,at:Date.now(),L};
   }).finally(()=>{nbLoad.busy=null});
   return nbLoad.busy;
@@ -8509,7 +8529,8 @@ function nbRender(){
   if(!cats.length){const w=document.createElement('small');w.className='wait';w.textContent='W pobliżu nie ma stacji, ładowarek, parkingów ani aptek na mapie.';ls.append(w);return}
   if(pdHide||cats.some(c=>c.sh))pdHideBtn(h,nbRender);   // 654
   const show=c=>{pdHideBtn.k=c.k;[...ch.children].forEach(x=>x.classList.toggle('on',x.dataset.k===c.k));ls.innerHTML='';
-    if(!c.l.length){const w=document.createElement('small');w.className='wait';w.textContent='Brak czynnych teraz – wszystkie w pobliżu są zamknięte (godziny z OpenStreetMap).';ls.append(w)}   // 654
+    const far=nbC.far&&nbC.far[c.k];   // 656: już szukane dalej
+    if(!c.l.length){const w=document.createElement('small');w.className='wait';w.textContent='Brak czynnych teraz – wszystkie '+(far?'do '+far/1000+' km':'w pobliżu')+' są zamknięte (godziny z OpenStreetMap).';ls.append(w)}   // 654
     for(const it of c.l){
       const o=it.o,nm=o.name||c.one,r=document.createElement('div'),tx=document.createElement('div');tx.className='t';
       const sub=fmtD(it.d)+' stąd'+(c.k==='parking'?(o.fee==='yes'?' · płatny':o.fee==='no'?' · bezpłatny':'')+(o.cap&&/^\d+$/.test(o.cap)?' · '+plN(+o.cap,'miejsce','miejsca','miejsc'):''):'')+(c.k==='charge'&&o.ev?' · '+o.ev:'');   // 631: złącza i moc
@@ -8518,7 +8539,14 @@ function nbRender(){
       tx.onclick=()=>{pdClose();placePick({title:nm,sub:sub+(oht?' · '+oht:''),label:nm,lat:o.lat,lon:o.lon,oh:o.oh,osm:o.osm})};
       const a=document.createElement('button');a.type='button';a.className='add';a.textContent='Prowadź';a.setAttribute('aria-label','Prowadź do: '+nm);a.onclick=()=>nbGo(o,nm);
       r.append(tx,a);ls.append(r);
-    }};
+    }
+    if(pdHide&&c.l.length<3&&NB_FAR[c.k]&&!far){   // Wersja 656: mało czynnych – szukanie w większym promieniu
+      const R=NB_FAR[c.k]/1000,x=document.createElement('button');x.type='button';x.className='far';x.innerHTML=icoSvg('search');x.append('Szukaj dalej – do '+R+' km');
+      x.onclick=()=>{x.disabled=true;x.lastChild.textContent='Szukam do '+R+' km…';const k=c.k;
+        nbFar(k).then(()=>{if($('srchBox').style.display==='none'||route)return;nbRender();const b=[...$('srchAlong').querySelectorAll('.ch button')].find(y=>y.dataset.k===k);if(b)b.click()})
+          .catch(()=>{x.disabled=false;x.lastChild.textContent='Nie udało się – spróbuj jeszcze raz'})};
+      ls.append(x)}
+  };
   cats.forEach(c=>{const x=document.createElement('button');x.type='button';x.dataset.k=c.k;x.innerHTML=icoSvg(c.ic);const n=document.createElement('span');n.className='n';n.textContent=c.l.length;x.append(c.t+' ',n);x.onclick=()=>show(c);ch.append(x)});   // Wersja 352: liczba jako znaczek
 }
 function pdAddStop(o,nm){   // przystanek przed dalszymi przystankami na trasie; nowa trasa przez niego (cel bez zmian)
