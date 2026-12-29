@@ -1874,3 +1874,31 @@ Regresja na 651 (421 plików testów + 7 starszych): 3634/3634; axe (6 sond × d
 
 Regresja na 659 (429 plików testów + 7 starszych): 3733/3734 – jedyny błąd t_v488 (błąd testu, opisany wyżej; po poprawce 12/12 trzy razy na 659 i na 488);
 axe (6 sond × dzień/noc): bez naruszeń; przegląd błędów na całej trasie: 0 błędów; nakładanie przycisków: te same 31 znanych co na 648 (bez pigułki godzin).
+
+## Wersje 660–667 – godziny otwarcia na listach w święta, przygaszone ikonki, przystanki w planerze, „Zadzwoń”; większe okna; koszt paliwa
+
+- 660 `jz/patch660.py`, `pwt/t_v660.py`: `ohLine` – stan do list; święto bez reguły PH: szary dopisek „święto – godziny niepewne”
+  („przyjazd w święto – godziny niepewne” na liście „Po drodze”) zamiast pustki – „W pobliżu”, „Po drodze”, ulubione, ostatnie cele, okienko
+  ikonki na mapie; z regułą PH i w zwykłe dni – bez zmian
+- 661 `jz/patch661.py`, `pwt/t_v661.py`: mapa – ikonka stacji / ładowarki / MOP-u / parkingu przy celu przygaszona (×0,42), gdy miejsce będzie
+  zamknięte w chwili dojazdu (`poiShut`, wynik pamiętany 30 s – rysowanie co klatkę bez liczenia godzin); w legendzie „Znaki na mapie” – opis
+- 662 `jz/patch662.py`, `pwt/t_v662.py`: planer – przystanek po drodze z godzinami: „Przystanek Stacja Testowa: zamknięte, gdy dojedziemy –
+  otwarcie jutro o 06:00” (stan w chwili dojazdu do przystanku: `projRoute` + `routeT`), dotknięcie – tydzień z godziną dojazdu; test z własnym
+  OSRM (dwa odcinki)
+- 663 `jz/patch663.py`, `pwt/t_v663.py`: okno „Godziny otwarcia” – „Zadzwoń: +48 71 123 45 67” (link `tel:`), gdy w OSM jest numer (`telOf`:
+  phone / contact:phone / contact:mobile, pierwszy z kilku, 9–13 cyfr); numery zbierane przy wczytywaniu list (`nbEl`, `loadPoi`) i razem z godzinami
+  (`ohFetch`, `ohFetchMany` → `OHX`); przystanek dodany z podglądu w czasie jazdy („Dodaj przystanek”) niesie godziny i numer obiektu
+- 664 `jz/patch664.py`, `pwt/t_v664.py`: okna (`#dlg`: pytania, godziny otwarcia, „Co nowego”) przy większym rozmiarze interfejsu – `zoom` całej
+  nakładki (jak wyszukiwarka – okno mieści się w ekranie): „większy” ×1,1, „największy” ×1,2; małe ekrany i poziomo ×1,05 / ×1,1; test: 9 rozmiarów
+  ekranu – okno w ekranie, przycisk widoczny, wiersze godzin w oknie
+- 665 `jz/patch665.py`, `pwt/t_v665.py`: planer – paliwo (energia) na resztę trasy i koszt (`fuelNeed`: długość × spalanie / 100, × cena):
+  „⛽ Zasięg ok. 667 km · do celu 20 km · na trasę ok. 1,5 l (ok. 9,3 zł)”; bez baku – „⛽ Na trasę ok. …”; nowe pole „Cena paliwa (zł/l)” /
+  „Cena energii (zł/kWh)” w opcjach paliwa (zapis w `fuel.price`)
+- 666 `jz/patch666.py`, `pwt/t_v666.py`: podsumowanie po dojechaniu do celu – „Paliwo (szacunkowo): ok. 9,4 l · ok. 58 zł” (`tripFuel`: przejechana
+  droga × spalanie, × cena; elektryczne – „Energia … kWh”); bez spalania albo poniżej 500 m – bez wiersza
+- 667 `jz/patch667.py`, `pwt/t_v667.py`: „Co nowego” (660–666)
+- testy: `pwt/ohdlg.py` – sprawdzenie układu okna uwzględnia powiększenie okna (664); sondy `pwt/x656prof.py` (profil jazdy przy procesorze 4× wolniejszym:
+  85% czasu to praca przeglądarki poza skryptem – rysowanie płótna bez karty graficznej w trybie testowym), `pwt/x661dbg.py` (położenie ikonek na ekranie)
+- przed regresją na 667: „małpa” (2 ziarna po 150 kroków, x379 – 200 kroków): bez błędów; nakładanie przycisków: te same 31 znanych
+
+Regresja na 667 (437 plików testów + 7 starszych): 3798/3798; axe (6 sond × dzień/noc): bez naruszeń; przegląd błędów na całej trasie: 0 błędów.
