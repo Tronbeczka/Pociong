@@ -2806,6 +2806,9 @@ body.ui1 #dlg{zoom:1.1}
 body.ui2 #dlg{zoom:1.2}
 @media (max-width:340px),(max-height:600px) and (orientation:portrait),(orientation:landscape) and (max-height:540px){body.ui1 #dlg{zoom:1.05}body.ui2 #dlg{zoom:1.1}}
 /* ===== END Wersja 664 ===== */
+/* ===== Wersja 668: liczba ukrytych zamkniętych miejsc pod listą ===== */
+#srchAlong .ls small.hid{display:block;padding:8px 2px 2px;font-size:.84rem;color:var(--u-ink2)}
+/* ===== END Wersja 668 ===== */
 /* ===== Wersja 580: auto szare (lekko przezroczyste) przy utracie sygnału GPS – wyraźne także na niebieskiej linii trasy ===== */
 body.gpslost #carIcon{opacity:.8;filter:grayscale(1) drop-shadow(0 2px 2.5px rgba(0,0,0,.45))!important}
 body.gpslost #carTopW{opacity:.8;filter:grayscale(1)}
@@ -3090,7 +3093,7 @@ body.night #histbox .chk.bad>i{background:#4a1f1d;color:#f28b82}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 667</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 668</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -8216,6 +8219,8 @@ function srchCatShow(q){
 }
 $('srchIn').addEventListener('input',()=>{try{srchCatShow($('srchIn').value.trim())}catch(e){}});
 $('srchfab').addEventListener('click',()=>{try{srchCatShow('')}catch(e){}});
+function pdHidNote(ls,c){   // Wersja 668: pod listą (gdy coś na niej jest) – ile zamkniętych schowano w tej kategorii
+  if(!pdHide||!c.hid||!c.l.length)return;const w=document.createElement('small');w.className='hid';w.textContent='Ukryto '+plN(c.hid,'zamknięte miejsce','zamknięte miejsca','zamkniętych miejsc');ls.append(w)}
 function pdClose(){$('srchBox').style.display='none';$('srchSug').innerHTML='';try{$('srchIn').blur()}catch(e){}}
 function pdRender(){
   const b=$('srchAlong');if(!b)return;b.innerHTML='';b.style.display='none';
@@ -8223,7 +8228,7 @@ function pdRender(){
   if(!route||window.preview||window.browse||!route.pts||route.pts.length<2)return;
   pdHideBtn.k=null;
   const shut=(k,it)=>{if(!it.o.oh)return false;const e=xEtaS(route,k==='parking'?route.len:it.o.ra.al);return e!=null&&ohShut(it.o.oh,e*1000)};   // Wersja 654: zamknięte, gdy dojedziemy
-  const cats=PD_CAT.map(([k,t,ic,one])=>{const A=pdList(k,40);return {k,t,ic,one,A,l:(pdHide?A.filter(it=>!shut(k,it)):A).slice(0,8),sh:A.slice(0,8).some(it=>shut(k,it))}}).filter(c=>c.A.length);
+  const cats=PD_CAT.map(([k,t,ic,one])=>{const A=pdList(k,40);return {k,t,ic,one,A,l:(pdHide?A.filter(it=>!shut(k,it)):A).slice(0,8),sh:A.slice(0,8).some(it=>shut(k,it)),hid:pdHide?A.filter(it=>shut(k,it)).length:0}}).filter(c=>c.A.length);   // 668: hid – ile ukryto
   if(!cats.length)return;
   const h=document.createElement('b');h.className='h';h.innerHTML=icoSvg('route');h.append('Po drodze');
   if(pdHide||cats.some(c=>c.sh))pdHideBtn(h,pdRender);
@@ -8242,7 +8247,9 @@ function pdRender(){
       if(c.k==='parking'){a.textContent='Prowadź';a.setAttribute('aria-label','Prowadź do parkingu: '+nm);a.onclick=()=>{pdClose();parkGo(o)}}
       else{a.innerHTML=icoSvg('plus');a.append('Przystanek');a.setAttribute('aria-label','Dodaj jako przystanek: '+nm);a.onclick=()=>{pdClose();pdAddStop(o,nm)}}
       r.append(tx,a);ls.append(r);
-    }};
+    }
+    pdHidNote(ls,c);   // Wersja 668
+  };
   cats.forEach(c=>{const x=document.createElement('button');x.type='button';x.dataset.k=c.k;x.innerHTML=icoSvg(c.ic);const n=document.createElement('span');n.className='n';n.textContent=c.l.length;x.append(c.t+' ',n);x.onclick=()=>show(c);ch.append(x)});   // Wersja 352: liczba jako znaczek
   pdWantGo(ch);   // Wersja 658: kategoria ze skrótu w wyszukiwarce
 }
@@ -8639,7 +8646,7 @@ function nbRender(){
   }
   const nw=nowT()*1000,shut=it=>ohShut(it.o.oh,nw);   // Wersja 654: zamknięte teraz
   const cats=NB_CAT.map(([k,t,ic,one])=>{const A=nbC.L.filter(o=>o.kind===k).map(o=>({o,d:dist(p.lat,p.lon,o.lat,o.lon)})).sort((x,y)=>x.d-y.d);
-    return {k,t,ic,one,A,l:(pdHide?A.filter(it=>!shut(it)):A).slice(0,8),sh:A.slice(0,8).some(shut)}}).filter(c=>c.A.length);
+    return {k,t,ic,one,A,l:(pdHide?A.filter(it=>!shut(it)):A).slice(0,8),sh:A.slice(0,8).some(shut),hid:pdHide?A.filter(shut).length:0}}).filter(c=>c.A.length);   // 668: hid – ile ukryto
   if(!cats.length){const w=document.createElement('small');w.className='wait';w.textContent='W pobliżu nie ma stacji, ładowarek, parkingów ani aptek na mapie.';ls.append(w);return}
   if(pdHide||cats.some(c=>c.sh))pdHideBtn(h,nbRender);   // 654
   const show=c=>{pdHideBtn.k=c.k;[...ch.children].forEach(x=>x.classList.toggle('on',x.dataset.k===c.k));ls.innerHTML='';
@@ -8654,6 +8661,7 @@ function nbRender(){
       const a=document.createElement('button');a.type='button';a.className='add';a.textContent='Prowadź';a.setAttribute('aria-label','Prowadź do: '+nm);a.onclick=()=>nbGo(o,nm);
       r.append(tx,a);ls.append(r);
     }
+    pdHidNote(ls,c);   // Wersja 668
     if(pdHide&&c.l.length<3&&NB_FAR[c.k]&&!far){   // Wersja 656: mało czynnych – szukanie w większym promieniu
       const R=NB_FAR[c.k]/1000,x=document.createElement('button');x.type='button';x.className='far';x.innerHTML=icoSvg('search');x.append('Szukaj dalej – do '+R+' km');
       x.onclick=()=>{x.disabled=true;x.lastChild.textContent='Szukam do '+R+' km…';const k=c.k;
