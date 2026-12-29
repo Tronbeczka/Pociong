@@ -3005,7 +3005,7 @@ body.night #histbox .chk.bad>i{background:#4a1f1d;color:#f28b82}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 649</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 650</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -5396,7 +5396,7 @@ async function planRouteRun(seq){
     for(const k of ['via','via2','via3'])if(F[k].el.value.trim()&&!F[k].pt)throw new Error('wybierz przystanek z podpowiedzi albo wyczyść pole');
     const a=F.from.pt||await gpsNow(), b=F.to.pt;
     if(old())return planRoute.cur;
-    {const rest=['via','via2','via3'].filter(k=>F[k].pt).map(k=>({lat:F[k].pt.lat,lon:F[k].pt.lon,label:F[k].pt.label})),ord=[];let cur=a;   // kolejność: zawsze najbliższy kolejny przystanek
+    {const rest=['via','via2','via3'].filter(k=>F[k].pt).map(k=>({lat:F[k].pt.lat,lon:F[k].pt.lon,label:F[k].pt.label,osm:F[k].pt.osm,oh:F[k].pt.oh})),ord=[];let cur=a;   // 650: godziny otwarcia przystanku   // kolejność: zawsze najbliższy kolejny przystanek
      while(rest.length){let bi=0;rest.forEach((q,i)=>{if(dist(cur.lat,cur.lon,q.lat,q.lon)<dist(cur.lat,cur.lon,rest[bi].lat,rest[bi].lon))bi=i});cur=rest.splice(bi,1)[0];ord.push(cur)}
      viaList=ord;viaPt=ord[0]||null}
     depTime=null;{const dv=$('dep').value;if(dv){const d=new Date(dv);if(d.getTime()>Date.now()+300000)depTime=d}}
@@ -5611,8 +5611,9 @@ function slArrUpd(a,xal){   // Wersja 290: przyjazd do celu / przystanku – tak
   const am=Math.round((Date.now()+Math.max(0,routeT(route,xal)-routeT(route,al))*1000)/60000)*60000;
   let gs='';if(a.dest){const gt=goalT();if(gt!=null){const d=Math.round((gt-am)/60000);gs=d>1?' · '+fmtMin(d)+' zapasu':d<-1?' · '+fmtMin(-d)+' po czasie':' · na styk'}}   // Wersja 512: godzina celu
   a.S.textContent='przyjazd ok. '+hmR(am)+gs;   // Wersja 510: jak dolny pasek (zaokrąglona do minuty)
-  if(a.dest&&endPt&&(endPt.oh||endPt.osm)){const E=endPt,S=a.S,tx=S.textContent,ea=nowT()*1000+Math.max(0,routeT(route,xal)-routeT(route,al))*1000;   // Wersja 649: cel zamknięty w chwili przyjazdu
-    ohFetch(E).then(z=>{if(!z||endPt!==E||!S.isConnected||S.textContent!==tx)return;let st=null;try{st=ohState(ohP(z),ea)}catch(e){}if(st&&!st.open)S.textContent=tx+' · zamknięte, gdy dojedziemy'}).catch(()=>{})}
+  const E=a.dest?endPt:a.v;   // 650: także przystanek po drodze
+  if(E&&(E.oh||E.osm)){const S=a.S,tx=S.textContent,ea=nowT()*1000+Math.max(0,routeT(route,xal)-routeT(route,al))*1000;   // Wersja 649: cel zamknięty w chwili przyjazdu
+    ohFetch(E).then(z=>{if(!z||(a.dest?endPt!==E:!viaList.includes(E))||!S.isConnected||S.textContent!==tx)return;let st=null;try{st=ohState(ohP(z),ea)}catch(e){}if(st&&!st.open)S.textContent=tx+' · zamknięte, gdy dojedziemy'}).catch(()=>{})}
 }
 function slXUpd(x,xal){const f=slXInfo(x.c,xal);x.S.textContent=x.kt+(f.eta?' · '+f.eta:'')+(x.of?' · bywa zamknięty o tej porze':'');x.W.textContent=f.w;x.W.style.display=f.w?'':'none'}
 function stepListOpen(){
@@ -5632,8 +5633,9 @@ function stepListOpen(){
     if(it.k==='m'){
       const n=navStep(it.st,true),via=it.st.type==='arrive'&&it.i<route.steps.length-1;if(nav&&it.i===nav.i)r.className='now';
       const sv=document.createElementNS('http://www.w3.org/2000/svg','svg');sv.setAttribute('viewBox','0 0 40 40');sv.setAttribute('aria-hidden','true');sv.innerHTML=navIcon(n.ic);I.append(sv);
-      const b=document.createElement('b');b.textContent=via?'Przystanek po drodze':n.vb;T.append(b);
-      if(it.st.type==='arrive'){const sm=document.createElement('small');T.append(sm);ar={S:sm,dest:!via};slArrUpd(ar,it.al)}   // Wersja 290: godzina przyjazdu; 512: dest – cel podróży
+      let vp=null;if(via){const p=routeAt(route,it.al);let bd=300;for(const q of viaList){const d=dist(p[0],p[1],q.lat,q.lon);if(d<bd){bd=d;vp=q}}}   // Wersja 650: który przystanek (najbliższy końcowi odcinka, do 300 m)
+      const b=document.createElement('b');b.textContent=via?(vp&&vp.label?'Przystanek: '+(String(vp.label).split(',')[0].trim()||vp.label):'Przystanek po drodze'):n.vb;T.append(b);
+      if(it.st.type==='arrive'){const sm=document.createElement('small');T.append(sm);ar={S:sm,dest:!via,v:vp};slArrUpd(ar,it.al)}   // Wersja 290: godzina przyjazdu; 512: dest – cel podróży
       if(!via&&((n.sh&&n.sh.length)||n.lb)){const sm=document.createElement('small');(n.sh||[]).forEach((q,j)=>{if(j)sm.append(' ');sm.append(mk('rsh '+refCls(q),q))});if(n.lb)sm.append(((n.sh||[]).length?' ':'')+n.lb);T.append(sm)}
     }else if(it.k==='c'){   // Wersja 267: fotoradar / odcinkowy pomiar prędkości
       const c=it.c;I.className='slI cam';I.innerHTML=icoSvg('cam');
@@ -8398,7 +8400,7 @@ function nbRender(){
 }
 function pdAddStop(o,nm){   // przystanek przed dalszymi przystankami na trasie; nowa trasa przez niego (cel bez zmian)
   const p=last;if(!route||!endPt||!p||rerouting)return;
-  const s={lat:o.lat,lon:o.lon,label:nm},al=o.ra&&o.ra.sid===route.sid?o.ra.al:projRoute(route,o.lat,o.lon,0,route.pts.length-2).along;
+  const s={lat:o.lat,lon:o.lon,label:nm,oh:o.oh,osm:o.osm},al=o.ra&&o.ra.sid===route.sid?o.ra.al:projRoute(route,o.lat,o.lon,0,route.pts.length-2).along;
   let k=0;while(k<viaList.length){const v=viaList[k],m=projRoute(route,v.lat,v.lon,0,route.pts.length-2);if(m.along>al)break;k++}
   viaList.splice(k,0,s);viaPt=viaList[0];try{viaToFields()}catch(e){}
   const old=route;old.lastRr=Date.now();rerouting=true;navUpdate();
