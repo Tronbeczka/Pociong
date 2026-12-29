@@ -3079,7 +3079,7 @@ body.night #histbox .chk.bad>i{background:#4a1f1d;color:#f28b82}
     <div class="lbl">Paliwo (zasięg i ostrzeżenia o tankowaniu)</div>
     <div class="fld"><span data-ic="car"></span><select id="fuelType" aria-label="Rodzaj napędu"><option value="0">Silnik spalinowy (paliwo)</option><option value="1">Auto elektryczne (bateria)</option></select></div>
     <div class="fld"><span id="fuelIc" data-ic="fuel"></span><input id="fuelCap" type="number" inputmode="decimal" min="0" placeholder="Bak (litry), np. 55"></div>
-    <div class="fld"><span>L</span><input id="fuelCons" type="number" inputmode="decimal" min="0" placeholder="Spalanie (l/100 km), np. 7,5"></div>
+    <div class="fld"><span>L</span><input id="fuelCons" type="number" inputmode="decimal" min="0" placeholder="Spalanie (l/100 km), np. 7,5"></div><div class="fld"><span>zł</span><input id="fuelPrice" type="number" inputmode="decimal" min="0" step="0.01" placeholder="Cena paliwa (zł/l), np. 6,20" aria-label="Cena paliwa w złotych za litr"></div>
     <div class="fld"><span>%</span><input id="fuelLvl" type="number" inputmode="decimal" min="0" max="100" placeholder="Stan baku (%)"><button id="fuelFull" class="sec" type="button">Zatankowano</button></div>
     <div class="lbl">Najlepsza godzina wyjazdu</div>
     <button id="cmpdep" class="sec" type="button">Porównaj godziny wyjazdu (teraz, +20, +40, +60, +90, +120 min)</button>
@@ -3090,7 +3090,7 @@ body.night #histbox .chk.bad>i{background:#4a1f1d;color:#f28b82}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 664</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 665</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -7015,11 +7015,11 @@ setInterval(()=>{if(route&&vecData&&route.snapFor!==vecData)snapRoute(route)},40
 const fuel=Object.assign({cap:0,cons:0,lvl:100,ev:false},LSget('fuel',{}));
 const fuelSave=()=>LSput('fuel',fuel);
 function fuelRange(){return fuel.cap>0&&fuel.cons>0?fuel.cap*Math.max(0,fuel.lvl)/100/fuel.cons*100:null}
-function fuelUI(){$('fuelCap').value=fuel.cap||'';$('fuelCons').value=fuel.cons||'';$('fuelLvl').value=fuel.cap&&fuel.cons?Math.round(fuel.lvl):''}
+function fuelUI(){$('fuelCap').value=fuel.cap||'';$('fuelCons').value=fuel.cons||'';$('fuelLvl').value=fuel.cap&&fuel.cons?Math.round(fuel.lvl):'';$('fuelPrice').value=fuel.price||''}   // 665: cena
 fuelUI();
-['fuelCap','fuelCons','fuelLvl'].forEach(id=>$(id).onchange=()=>{
+['fuelCap','fuelCons','fuelLvl','fuelPrice'].forEach(id=>$(id).onchange=()=>{
   const n=v=>{const x=parseFloat(String($(v).value).replace(',','.'));return isFinite(x)&&x>=0?x:0};
-  fuel.cap=n('fuelCap');fuel.cons=n('fuelCons');if($('fuelLvl').value!=='')fuel.lvl=Math.min(100,n('fuelLvl'));
+  fuel.cap=n('fuelCap');fuel.cons=n('fuelCons');if($('fuelLvl').value!=='')fuel.lvl=Math.min(100,n('fuelLvl'));fuel.price=Math.min(50,n('fuelPrice'));   // 665: cena (zł za litr / kWh)
   fuelSave();fuelPlan();
 });
 $('fuelFull').onclick=()=>{fuel.lvl=100;fuelSave();fuelUI();fuelPlan()};
@@ -7036,10 +7036,18 @@ function fuelAdvice(){   // {range, rem, short, best}
   let best=null;if(route&&(short||range<60)){const st=fuelStations().filter(x=>x.km<=Math.max(0,range-10)),op=st.filter(x=>!ohShut(x.oh,(e=>e==null?nowT()*1000:e*1000)(xEtaS(route,x.al))));best=op[op.length-1]||st[st.length-1]||null}   // Wersja 626: najdalsza w zasięgu, która będzie czynna
   return {range,rem,short,best};
 }
+// ---- Wersja 665: paliwo (energia) na resztę trasy i jego koszt ----
+function fuelNeed(){   // {q – litry albo kWh, zl – koszt albo null}; null – brak spalania albo trasy
+  if(!(fuel.cons>0)||!route||!isFinite(route.len))return null;
+  const q=Math.max(0,route.len-(route.along||0))/1000*fuel.cons/100;if(!(q>0))return null;
+  return {q,zl:fuel.price>0?q*fuel.price:null};
+}
+function fuelNeedTxt(n){if(!n)return '';const f=x=>x<10?x.toFixed(1).replace('.',','):String(Math.round(x));return 'na trasę ok. '+f(n.q)+(fuel.ev?' kWh':' l')+(n.zl!=null?' (ok. '+f(n.zl)+' zł)':'')}
 function fuelPlan(){
   const el=$('fuelInfo'),a=fuelAdvice();if(!el)return;
-  if(!a){el.textContent='';el.className='';return}
-  const ev=!!fuel.ev;let t=(ev?'🔋':'⛽')+' Zasięg ok. '+Math.round(a.range)+' km'+(a.rem!=null?' · do celu '+a.rem.toFixed(0)+' km':'');
+  const nd=fuelNeedTxt(fuelNeed());   // 665
+  if(!a){el.textContent=nd?(fuel.ev?'🔋 ':'⛽ ')+nd[0].toUpperCase()+nd.slice(1):'';el.className='';return}
+  const ev=!!fuel.ev;let t=(ev?'🔋':'⛽')+' Zasięg ok. '+Math.round(a.range)+' km'+(a.rem!=null?' · do celu '+a.rem.toFixed(0)+' km':'')+(nd?' · '+nd:'');
   if(a.short)t+=(ev?' — energii może nie wystarczyć':' — paliwa może nie wystarczyć')+(a.best?'. '+(ev?'Naładuj: ':'Zatankuj: ')+(a.best.name||(ev?'ładowarka':'stacja'))+' za '+kmTxt(a.best.km):(ev?'. Brak znanej ładowarki w zasięgu na początku trasy':'. Brak znanej stacji w zasięgu na początku trasy'));
   el.textContent=t;el.className=a.short||a.range<50?'warn':'';
 }
@@ -9368,6 +9376,7 @@ function evUI(){
   const ev=!!fuel.ev;$('fuelType').value=ev?'1':'0';$('fuelIc').innerHTML=icoSvg(ev?'bolt':'fuel');
   $('fuelCap').placeholder=ev?'Bateria (kWh), np. 60':'Bak (litry), np. 55';
   $('fuelCons').placeholder=ev?'Zużycie (kWh/100 km), np. 18':'Spalanie (l/100 km), np. 7,5';
+  $('fuelPrice').placeholder=ev?'Cena energii (zł/kWh), np. 1,20':'Cena paliwa (zł/l), np. 6,20';$('fuelPrice').setAttribute('aria-label',ev?'Cena energii w złotych za kWh':'Cena paliwa w złotych za litr');   // 665
   $('fuelLvl').placeholder=ev?'Stan baterii (%)':'Stan baku (%)';$('fuelFull').textContent=ev?'Naładowano':'Zatankowano';
   $('fuelCap').setAttribute('aria-label',ev?'Pojemność baterii w kWh':'Pojemność baku w litrach');$('fuelCons').setAttribute('aria-label',ev?'Zużycie energii w kWh na 100 km':'Spalanie w litrach na 100 km');
   $('fuelLvl').setAttribute('aria-label',ev?'Stan baterii w procentach':'Stan baku w procentach');   // Wersja 477: nazwy dla czytnika ekranu
