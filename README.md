@@ -1828,3 +1828,16 @@ Regresja na 644 (t_v231–t_v644 i t_core, t_hold, t_junc, t_v210, t_plates, t_g
   kompasu w przeglądzie trasy to chwilowe powiększenie kompasu (po 2,5 s – 4 px)
 Regresja na 648 (t_v231–t_v648 i t_core, t_hold, t_junc, t_v210, t_plates, t_gest, t_v213): 3618/3618. axe (x281, x433, x470, x476,
 x562, x589; dzień i noc) – bez naruszeń; soak (x266) – 0 błędów.
+
+## Wersje 649–651 – godziny otwarcia celu i przystanków na liście „Przed nami”
+
+- 649 `jz/patch649.py`, `pwt/t_v649.py`: `slArrUpd` – przy celu z godzinami (`endPt.oh`/`osm`): zamknięty w chwili przyjazdu (`nowT` + czas jazdy) –
+  „przyjazd ok. HH:MM · zamknięte, gdy dojedziemy” (dopisek po `ohFetch`, tylko gdy napis się w międzyczasie nie zmienił)
+- 650 `jz/patch650.py`, `pwt/t_v650.py`: przystanek po drodze w „Przed nami” z nazwą („Przystanek: Orlen”, pierwszy człon etykiety) – przystanek
+  z `viaList` najbliższy końcowi odcinka (do 300 m), z dopiskiem o zamknięciu jak przy celu; przystanki z planera (`planRoute`) i z `pdAddStop`
+  niosą `osm`/`oh`; test z własnym OSRM (dwa odcinki: start → przystanek → cel)
+- 651 `jz/patch651.py`, `pwt/t_v651.py`: „Co nowego” (649–650)
+- `pwt/x648slow.py` (sonda): nakładanie przycisków przy procesorze 6× wolniejszym (CDP) i czekaniu ×4 – na 648 te same 31 nakładań co przy
+  zwykłej prędkości (prawa kolumna w poziomie o 4 px, „Jedź” nad przewijaną treścią planera)
+
+Regresja na 651 (421 plików testów + 7 starszych): 3634/3634; axe (6 sond × dzień/noc): bez naruszeń; przegląd błędów na całej trasie: 0 błędów.
