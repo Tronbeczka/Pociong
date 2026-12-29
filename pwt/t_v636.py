@@ -56,7 +56,7 @@ async def main():
         t('wyjazd 07:00 (zamknięte już przy wyjeździe) – bez zmian: „Cel: zamknięte, gdy dojedziemy – otwarcie o 08:00 …”',r['t']=='Cel: zamknięte, gdy dojedziemy – otwarcie o 08:00 (godziny z OpenStreetMap)',r)
         await pg.evaluate("()=>{planRoute.dt=new Date('2027-01-12T19:50');renderAlts()}")
         r=await note(pg)
-        t('wyjazd jutro 19:50 – „Cel: otwarte do 20:00, przyjazd ok. 20:18 – już po zamknięciu …”',re.match(r'^Cel: otwarte do 20:00, przyjazd ok\. 20:1\d – już po zamknięciu \(godziny z OpenStreetMap\)$',r['t']) is not None,r)
+        t('wyjazd jutro 19:50 – „Cel: otwarte do 20:00, przyjazd ok. 20:18 – już po zamknięciu …” (od 657 z „; wyjazd do ok. 19:2x, by zdążyć przed zamknięciem”)',re.match(r'^Cel: otwarte do 20:00, przyjazd ok\. 20:1\d – już po zamknięciu(; wyjazd do ok\. 19:2\d, by zdążyć przed zamknięciem)? \(godziny z OpenStreetMap\)$',r['t']) is not None,r)
         await pg.evaluate("()=>{planRoute.dt=null;F.to.pt.osm=undefined;F.to.pt.oh='24/7';renderAlts()}")
         r=await note(pg)
         t('całą dobę – „Cel: otwarte całą dobę (godziny z OpenStreetMap)”',r['t']=='Cel: otwarte całą dobę (godziny z OpenStreetMap)',r)

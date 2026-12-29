@@ -1841,3 +1841,36 @@ x562, x589; dzień i noc) – bez naruszeń; soak (x266) – 0 błędów.
   zwykłej prędkości (prawa kolumna w poziomie o 4 px, „Jedź” nad przewijaną treścią planera)
 
 Regresja na 651 (421 plików testów + 7 starszych): 3634/3634; axe (6 sond × dzień/noc): bez naruszeń; przegląd błędów na całej trasie: 0 błędów.
+
+## Wersje 652–659 – godziny otwarcia: cały tydzień, święta, „Ukryj zamknięte”, „Szukaj dalej”, wyjazd na czas; skróty w wyszukiwarce
+
+- 652 `jz/patch652.py`, `pwt/t_v652.py` (+ `pwt/ohdlg.py` – wspólne dla testów okna): pigułka z godzinami w podglądzie miejsca (`#brwOh`)
+  to przycisk (`aria-live`, strzałka); dotknięcie (albo Enter) – okno „Godziny otwarcia”: nazwa miejsca i lista 7 dni od dziś (`ohWeek`,
+  `ohWeekEl`: dzień ze znaczkami „dziś”/„jutro”/„święto”, święta z datą – „Piątek, 1 stycznia”, godziny przy prawej krawędzi, kilka
+  przedziałów – w osobnych wierszach, zamknięte – czerwone, dopiski „w święto może być inaczej” (święto bez reguły PH) i „niepewne”
+  (komentarz w OSM), „brak danych”, 24/7 – „Otwarte całą dobę, 7 dni w tygodniu.”); `dlg` przyjmuje `node` (dodatkowa treść w `#dlgX`);
+  `ohDay` zwraca też `ru` (niepewność z samych reguł); sprawdzenie w Node: 730 wartości z korpusu Wrocławia × 3 daty – bez wyjątków
+- 653 `jz/patch653.py`, `pwt/t_v653.py`: planer – napis „Cel: …” (`#ohinfo`) z rolą przycisku (Tab, Enter, spacja) i strzałką; w oknie
+  tygodnia dzień przyjazdu ze znaczkiem „przyjazd ok. HH:MM” (także przy wyjeździe za kilka dni); treść napisu bez zmian
+- 654 `jz/patch654.py`, `pwt/t_v654.py`: „W pobliżu” i „Po drodze” – przełącznik „Ukryj zamknięte” w nagłówku (gdy coś z 8 najbliższych
+  jest zamknięte – teraz albo w chwili dojazdu); miejsca bez godzin zostają, lista dopełniana dalszymi (`pdList(k,40)`), liczby na
+  kategoriach, wybrana kategoria i fokus zostają; wszystkie zamknięte – komunikat; stan do zamknięcia aplikacji
+- 655 `jz/patch655.py`, `pwt/t_v655.py`: święto, a w godzinach z OSM nie ma reguły na święta (PH) – dotąd stan „nie wiadomo” (nic); teraz
+  szara pigułka „Dziś święto – w inne piątki 08:00–20:00” (`ohHolTxt`: zwykłe godziny tego dnia tygodnia; dotknięcie – tydzień) i w planerze
+  „Cel: przyjazd w święto – w inne piątki 08:00–20:00 (godziny z OpenStreetMap)”; z regułą PH, przy komentarzu i w zwykłe dni – bez zmian
+- 656 `jz/patch656.py`, `pwt/t_v656.py`: „W pobliżu” z włączonym „Ukryj zamknięte” – gdy w kategorii zostało mniej niż 3 miejsca: przycisk
+  „Szukaj dalej – do 15 km” (apteki) / „do 20 km” (stacje, ładowarki) – jedno zapytanie Overpass (`nbFar`), wyniki dopisane do listy
+  (bez powtórzeń, `nbEl` – wspólne z `nbLoad`), ta sama kategoria wybrana; komunikat „wszystkie do 15 km są zamknięte”; błąd – „spróbuj jeszcze raz”
+- 657 `jz/patch657.py`, `pwt/t_v657.py`: planer z zaplanowaną godziną wyjazdu – cel zamknie się przed przyjazdem (napis z 636): dopisek
+  „; wyjazd do ok. 19:22, by zdążyć przed zamknięciem” (zamknięcie − czas jazdy − 10 min), tylko gdy ta godzina jeszcze nie minęła
+- 658 `jz/patch658.py`, `pwt/t_v658.py`: wyszukiwarka – wpisane „apteka”, „stacja (paliw)”, „tankowanie”, „ładowarka”, „parking”, „MOP” (`srchCatK`:
+  początki słów, bez „stacja kolejowa”, „ul. …”) → nad podpowiedziami (osobny `#srchCat`, podpowiedzi bez zmian) skrót „Apteki w pobliżu” /
+  „Stacje paliw po drodze”…; dotknięcie – pole puste, lista z wybraną kategorią (`pdWant`, także po wczytaniu „W pobliżu”); bez skrótu, gdy
+  kategorii nie ma na liście albo wiadomo, że jest pusta
+- 659 `jz/patch659.py`, `pwt/t_v659.py`: „Co nowego” (652–658)
+- testy zmienione: `pwt/t_v636.py` (od 657 napis może mieć dopisek „; wyjazd do ok. …”), `pwt/t_v488.py` (data „1.01” – miesiąc dwucyfrowo; test
+  zakładał „1.1” i zawodził, gdy sprawdzany dzień wypadał w styczniu–wrześniu); sondy `pwt/x656coll.py` (nakładanie przycisków z pigułką godzin),
+  `pwt/x657shots.py` (zdjęcia ekranów), `pwt/x659land.py` (okno godzin poziomo)
+
+Regresja na 659 (429 plików testów + 7 starszych): 3733/3734 – jedyny błąd t_v488 (błąd testu, opisany wyżej; po poprawce 12/12 trzy razy na 659 i na 488);
+axe (6 sond × dzień/noc): bez naruszeń; przegląd błędów na całej trasie: 0 błędów; nakładanie przycisków: te same 31 znanych co na 648 (bez pigułki godzin).

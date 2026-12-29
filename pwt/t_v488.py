@@ -28,7 +28,7 @@ async def main():
             n=datetime.datetime.now()
             if (d-n).total_seconds()<6*3600 or d.date()==n.date():return ''
             if d.date()==(n+datetime.timedelta(days=1)).date():return 'jutro '
-            return f'{d.day}.{d.month} '
+            return f'{d.day}.{d.month:02d} '   # pl-PL: miesiąc dwucyfrowo („1.01”) – dotąd test zakładał „1.1” i zawodził w styczniu–wrześniu
         cases=[now+datetime.timedelta(hours=1),now+datetime.timedelta(hours=7),now+datetime.timedelta(hours=30),now+datetime.timedelta(days=3)]
         got=await pg.evaluate("(L)=>L.map(s=>{const d=new Date(s);return [dayPfx(d),dayPfx(d,1)]})",[c.strftime('%Y-%m-%dT%H:%M:%S') for c in cases])
         want=[exp(c) for c in cases]
