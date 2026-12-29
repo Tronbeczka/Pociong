@@ -2760,6 +2760,11 @@ body.night #dlg .ohwk li.ar:not(.t){box-shadow:inset 3px 0 0 #6aa9ff}
 #srchAlong b.h .hs .ic{width:14px;height:14px;margin:0;vertical-align:0}
 #srchAlong b.h .hs[aria-pressed=true]{background:var(--u-accSoft);border-color:var(--u-acc)}
 /* ===== END Wersja 654 ===== */
+/* ===== Wersja 655: święto bez godzin na święta – szara pigułka i szary napis w planerze ===== */
+#brwOh.unk{background:#eef1f5;color:#3c4656}
+body.night #brwOh.unk{background:#2b303a;color:#d5dbe5}
+#pick #ohinfo.unk{color:var(--u-ink2)}
+/* ===== END Wersja 655 ===== */
 /* ===== Wersja 580: auto szare (lekko przezroczyste) przy utracie sygnału GPS – wyraźne także na niebieskiej linii trasy ===== */
 body.gpslost #carIcon{opacity:.8;filter:grayscale(1) drop-shadow(0 2px 2.5px rgba(0,0,0,.45))!important}
 body.gpslost #carTopW{opacity:.8;filter:grayscale(1)}
@@ -3044,7 +3049,7 @@ body.night #histbox .chk.bad>i{background:#4a1f1d;color:#f28b82}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 654</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 655</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -8331,6 +8336,13 @@ function ohWeek(s,ms,ar){   // 653: ar – chwila przyjazdu (ten dzień z dopisk
   }
   return {L};
 }
+const OH_DAYP=['niedziele','poniedziałki','wtorki','środy','czwartki','piątki','soboty'];
+function ohHolTxt(s,ms){   // Wersja 655: w chwili ms święto, a w godzinach z OSM nie ma reguły na święta (PH) – „w inne piątki 08:00–20:00” (zwykłe godziny tego dnia tygodnia); '' – nie dotyczy
+  const P=ohP(s);if(!P||P.all||P.ph)return '';
+  const d=new Date(ms),x=ohDay(P,d.getFullYear(),d.getMonth(),d.getDate());
+  if(x.ru||!plHol(d.getFullYear()).has((d.getMonth()+1)*100+d.getDate()))return '';
+  const W=ohWeek(s,ms),r=W&&W.L&&W.L[0];return r?'w inne '+OH_DAYP[d.getDay()]+' '+r.h.join(', '):'';
+}
 function ohWeekEl(W){   // lista dni do okna: „Poniedziałek [dziś] … 08:00–20:00”
   const u=document.createElement('ul');u.className='ohwk';
   for(const r of W.L){
@@ -8368,8 +8380,10 @@ function ohPlace(it){   // pigułka nad przyciskami podglądu: „Otwarte do 20:
     if(!s||!window.browse||window.browseIt!==it||window.brwLive)return;
     const upd=()=>{if(!window.browse||window.browseIt!==it){clearInterval(ohPlace.tm);return}   // Wersja 639: odświeżanie co 30 s
       const ms=nowT()*1000;let st=null;try{st=ohState(ohP(s),ms)}catch(x){}
-      const t=ohTxt(st,ms);if(!t){e.style.display='none';return}
-      const T=t[0].toUpperCase()+t.slice(1),c=st.open?'on':'off';if(e.style.display==='flex'&&e.className===c&&e.textContent===T)return;
+      let t=ohTxt(st,ms),c=st&&st.open?'on':'off';
+      if(!t){const hz=ohHolTxt(s,ms);if(hz){t='dziś święto – '+hz;c='unk'}}   // Wersja 655: święto bez reguły PH
+      if(!t){e.style.display='none';return}
+      const T=t[0].toUpperCase()+t.slice(1);if(e.style.display==='flex'&&e.className===c&&e.textContent===T)return;
       e.className=c;e.innerHTML=icoSvg('clock');e.append(T);e.insertAdjacentHTML('beforeend',icoSvg('chev','ch'));e.title='Godziny otwarcia z OpenStreetMap – dotknij, aby zobaczyć cały tydzień';
       e.onclick=()=>{try{ohWeekDlg(s,it)}catch(x){}};   // Wersja 652: cały tydzień
       e.style.display='flex';try{brwStack()}catch(x){}};   // 646: po każdej zmianie napisu – na nowo (inna szerokość)
@@ -8385,9 +8399,11 @@ function ohDest(r){
     if(!s||F.to.pt!==pt||planRoute.r!==r||$('pick').style.display==='none')return;
     const dep=planRoute.dt instanceof Date?planRoute.dt.getTime():nowT()*1000,arr=dep+r.duration*1000;
     let st=null,s0=null;try{const P=ohP(s);st=ohState(P,arr);s0=ohState(P,dep)}catch(e){}
-    let t=ohTxt(st,arr,1);if(!t)return;
-    if(!st.open&&s0&&s0.open&&!s0.all&&s0.at!=null&&s0.at<=arr)t=ohTxt(s0,dep)+', przyjazd ok. '+hmR(arr)+' – już po zamknięciu';   // Wersja 636: zamknięcie w czasie jazdy
-    el.className=st.open?'on':'off';el.innerHTML=icoSvg('clock');
+    let t=ohTxt(st,arr,1),hu=false;
+    if(!t){const hz=ohHolTxt(s,arr);if(hz){t='przyjazd w święto – '+hz;hu=true}}   // Wersja 655: święto bez reguły PH
+    if(!t)return;
+    if(!hu&&!st.open&&s0&&s0.open&&!s0.all&&s0.at!=null&&s0.at<=arr)t=ohTxt(s0,dep)+', przyjazd ok. '+hmR(arr)+' – już po zamknięciu';   // Wersja 636: zamknięcie w czasie jazdy
+    el.className=hu?'unk':st.open?'on':'off';el.innerHTML=icoSvg('clock');
     const x=document.createElement('span');x.textContent='Cel: '+t+' (godziny z OpenStreetMap)';el.append(x);
     {   // Wersja 653: dotknięcie – godziny w całym tygodniu (dzień przyjazdu zaznaczony)
       el.insertAdjacentHTML('beforeend',icoSvg('chev','ch'));el.setAttribute('role','button');el.tabIndex=0;el.setAttribute('aria-haspopup','dialog');el.title='Godziny otwarcia celu w całym tygodniu';
