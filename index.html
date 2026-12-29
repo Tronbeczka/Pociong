@@ -3067,7 +3067,7 @@ body.night #histbox .chk.bad>i{background:#4a1f1d;color:#f28b82}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 660</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 661</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -5955,9 +5955,9 @@ function lgRender(){
     hd('Zgłoszenia kierowców')];
   for(const k in EV_TYPES){const T=EV_TYPES[k];if(T.hid)continue;L.push(row(T.n,'',at(1.15,22,22,c=>evGfx(c,14,k))))}
   L.push(hd('Przy trasie'),
-    row('Parking','Przy celu podróży.',at(1.6,22,22,c=>poiGfx(c,8.5,'parking'))),
-    row('Stacja paliw','',at(1.6,22,22,c=>poiGfx(c,8.5,'fuel'))),
-    row('Ładowarka do aut elektrycznych','',at(1.6,22,22,c=>poiGfx(c,8.5,'charge'))),
+    row('Parking','Przy celu podróży. Przygaszony – zamknięty, gdy dojedziemy.',at(1.6,22,22,c=>poiGfx(c,8.5,'parking'))),
+    row('Stacja paliw','Przygaszona – zamknięta, gdy dojedziemy (godziny z OpenStreetMap).',at(1.6,22,22,c=>poiGfx(c,8.5,'fuel'))),
+    row('Ładowarka do aut elektrycznych','Przygaszona – zamknięta, gdy dojedziemy.',at(1.6,22,22,c=>poiGfx(c,8.5,'charge'))),
     row('MOP – miejsce obsługi podróżnych','',at(1.2,22,22,c=>poiGfx(c,8.5,'mop'))),
     row('Bramki – punkt poboru opłat','',at(1.6,22,22,c=>poiGfx(c,8.5,'toll'))),
     hd('Trasa'),
@@ -12659,7 +12659,7 @@ function drawSignsAll(){
   for(const it of CA)if(it.lab){const w=camLabW(it.lab)/2+2.5;if(!sgFreeBox(it.x-w,it.y+it.u+2.5,it.x+w,it.y+it.u+16.5,null,0))it.lab=null}   // podpis fotoradaru tylko, gdy nie wchodzi na przejazd i jego etykietę
   const R=placeRouteSigns(),PO=placePoi(),A=placeAreaSigns();drawSignsAll.po=PO;   // 635: ikonki miejsc do dotknięcia
   for(const it of A)sgPut(it.k,it.x,it.y,it.u);
-  for(const it of PO)icPut(icSprite('poi:'+it.kind,it.u,poiGfx,it.kind),it.x,it.y);
+  for(const it of PO){const sh=poiShut(it.o),ga=mx.globalAlpha;if(sh)mx.globalAlpha=ga*.42;icPut(icSprite('poi:'+it.kind,it.u,poiGfx,it.kind),it.x,it.y);if(sh)mx.globalAlpha=ga}   // 661: zamknięte – przygaszone
   for(let i=R.length-1;i>=0;i--){const it=R[i];sgPut(it.k,it.x,it.y,it.u)}   // trasa nad okolicą
   for(const it of EV)icPut(icSprite('ev:'+it.ty,it.u,evGfx,it.ty),it.x,it.y);
   for(const it of CA){icPut(icSprite(it.avg?'cam:a':'cam:f',it.u,camGfx,it.avg),it.x,it.y);if(it.lab)camLab(it)}
@@ -12696,6 +12696,16 @@ function placeEvents(){
     C.push({x:q.x,y:q.y,u,ty:e.ty,box:[q.x-b,q.y-b,q.x+b,q.y+b],key:'ev'+e.id,pr:d});
   }
   C.sort((a,b)=>a.pr-b.pr);return sgPlaceAll(C,3);
+}
+function poiShut(o){   // Wersja 661: stacja, ładowarka, MOP albo parking zamknięte w chwili dojazdu (parking – przy celu); wynik pamiętany 30 s; bez godzin – nie
+  if(!o||!o.oh||!route||!route.pts||route.pts.length<2)return false;
+  const now=Date.now(),c=o.ohS;if(c&&c.sid===route.sid&&now-c.t<30000)return c.v;
+  let v=false;
+  try{let al;
+    if(o.kind==='parking')al=route.len;
+    else{if(!o.ra||o.ra.sid!==route.sid){const m=projRoute(route,o.lat,o.lon,0,route.pts.length-2);o.ra={sid:route.sid,al:m.along,off:m.off}}al=o.ra.al}
+    const e=xEtaS(route,al);v=e!=null&&ohShut(o.oh,e*1000)}catch(e){}
+  o.ohS={sid:route.sid,t:now,v};return v;
 }
 function poiGfx(c,u,kind){
   if(kind==='mop'){   // Wersja 257: niebieska tabliczka „MOP”
