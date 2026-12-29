@@ -3064,7 +3064,7 @@ body.night #histbox .chk.bad>i{background:#4a1f1d;color:#f28b82}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 658</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 659</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -18170,6 +18170,13 @@ setInterval(()=>verCheck(false),3*3600e3);
 setInterval(verAsk,60e3);   // po zakończeniu nawigacji
 // ---- Wersja 280: „Co nowego” ----
 const NEWS=[   // [wersja, nowość] – na liście najnowsze pierwsze, najwyżej 7
+ [658,'Wyszukiwarka: po wpisaniu „apteka”, „stacja”, „ładowarka”, „parking” albo „MOP” – na górze skrót do listy „W pobliżu” albo „Po drodze”'],
+ [657,'Planer z godziną wyjazdu: gdy cel zamknie się przed przyjazdem – podpowiedź „wyjazd do ok. 19:22, by zdążyć przed zamknięciem”'],
+ [656,'„W pobliżu” z włączonym „Ukryj zamknięte”: gdy zostało mało czynnych miejsc – „Szukaj dalej” (apteki do 15 km, stacje i ładowarki do 20 km)'],
+ [655,'W święto, gdy w OpenStreetMap nie ma godzin na święta: „Dziś święto – w inne piątki 08:00–20:00” w podglądzie miejsca i podobnie w planerze'],
+ [654,'Listy „W pobliżu” i „Po drodze”: przełącznik „Ukryj zamknięte” – zostają miejsca czynne i te bez podanych godzin'],
+ [653,'Planer: dotknięcie napisu „Cel: otwarte do …” pokazuje godziny celu w całym tygodniu, z dniem i godziną przyjazdu'],
+ [652,'Podgląd miejsca: dotknięcie napisu z godzinami otwarcia pokazuje godziny na cały tydzień, także w święta'],
  [650,'Lista „Przed nami”: przystanek z nazwą, np. „Przystanek: Orlen”, i z dopiskiem, gdy będzie zamknięty, zanim dojedziemy'],
  [649,'Lista „Przed nami”: przy celu „zamknięte, gdy dojedziemy”, jeśli zamknie się przed przyjazdem'],
  [647,'Podgląd miejsca w poziomie: przyciski nie zasłaniają znaku ograniczenia prędkości'],
