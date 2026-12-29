@@ -2721,6 +2721,29 @@ body.night #srchRec>div>span small.oh.off{color:#ff8f80}
 #srchSug>div[data-dk]::after,:is(body,body.night) #pick #sug>div[data-dk]::after{content:attr(data-dk);position:absolute;right:12px;top:50%;transform:translateY(-50%);
   font-size:.84rem;font-weight:500;color:var(--u-ink2);font-variant-numeric:tabular-nums;white-space:nowrap;pointer-events:none}
 /* ===== END Wersja 643 ===== */
+/* ===== Wersja 652: godziny otwarcia na cały tydzień – pigułka w podglądzie miejsca to przycisk; w oknie lista dni ===== */
+#brwOh{pointer-events:auto;cursor:pointer;border:0;font-family:inherit;-webkit-tap-highlight-color:transparent}
+#brwOh .ic.ch{width:14px;height:14px;margin:0 -5px 0 -2px;opacity:.7}
+#brwOh:active{filter:brightness(.93)}
+#dlgX:empty{display:none}
+#dlg .ohwk{list-style:none;margin:0;padding:0;text-align:left;font-size:.95rem;line-height:1.35}
+#dlg .ohwk li{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:8px 10px;margin:0 -10px;border-top:1px solid var(--u-hair)}
+#dlg .ohwk li:first-child,#dlg .ohwk li.t,#dlg .ohwk li.t+li{border-top-color:transparent}
+#dlg .ohwk li.t{background:var(--u-accSoft);border-radius:12px}
+#dlg .ohwk .d{min-width:0;color:var(--u-ink)}
+#dlg .ohwk .d b{display:inline;font-size:inherit;font-weight:600;line-height:inherit;margin:0}
+#dlg .ohwk li.t .d b{font-weight:800}
+#dlg .ohwk .tg{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;background:var(--u-surf2);color:var(--u-ink2);font-size:.72rem;font-weight:700;line-height:1.4;vertical-align:1px;white-space:nowrap}
+#dlg .ohwk li.t .tg{background:var(--u-surf)}
+#dlg .ohwk .h{flex:none;text-align:right;font-variant-numeric:tabular-nums;color:var(--u-ink);font-weight:600}
+#dlg .ohwk .h span{display:block;white-space:nowrap}
+#dlg .ohwk li.off .h{color:#b3261e}
+body.night #dlg .ohwk li.off .h{color:#ff8f80}
+#dlg .ohwk .nt{display:block;max-width:150px;margin-top:1px;font-size:.76rem;font-weight:500;line-height:1.3;color:var(--u-ink2);white-space:normal}
+#dlg p.ohall{margin:0;font-weight:700;color:var(--u-ink)}
+#dlg p.src{margin:12px 0 14px;font-size:.8rem;line-height:1.35}
+@media (max-height:420px){#dlg .ohwk{font-size:.9rem}#dlg .ohwk li{padding:5px 10px}#dlg p.src{margin:8px 0 10px}}   /* poziomo – więcej dni na raz */
+/* ===== END Wersja 652 ===== */
 /* ===== Wersja 580: auto szare (lekko przezroczyste) przy utracie sygnału GPS – wyraźne także na niebieskiej linii trasy ===== */
 body.gpslost #carIcon{opacity:.8;filter:grayscale(1) drop-shadow(0 2px 2.5px rgba(0,0,0,.45))!important}
 body.gpslost #carTopW{opacity:.8;filter:grayscale(1)}
@@ -2950,7 +2973,7 @@ body.night #histbox .chk.bad>i{background:#4a1f1d;color:#f28b82}
 <button id="mic" aria-label="Polecenia głosowe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.5M8.5 21.5h7"/></svg></button><div id="micTo"></div>
 <div id="zoomb"><button id="zin" aria-label="Przybliż"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button id="zout" aria-label="Oddal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/></svg></button></div>
 <div id="repSheet"><button id="repX" type="button" aria-label="Zamknij"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3>Zgłoś zdarzenie</h3><p id="repSub">Zgłoszenie dotyczy Twojej obecnej pozycji.</p><div id="repGrid"></div><button id="repSos" type="button"></button><button id="repBug" type="button">Problem w aplikacji (trasa, znaki, komunikaty)</button><button id="repCancel" type="button">Anuluj</button></div>
-<div id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgT"><div class="dlgc"><i id="dlgI" aria-hidden="true"></i><b id="dlgT"></b><p id="dlgP"></p><input id="dlgIn" type="text" autocomplete="off" maxlength="60"><div class="dlgb"><button type="button" id="dlgNo"></button><button type="button" id="dlgOk"></button></div></div></div>
+<div id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgT"><div class="dlgc"><i id="dlgI" aria-hidden="true"></i><b id="dlgT"></b><p id="dlgP"></p><div id="dlgX"></div><input id="dlgIn" type="text" autocomplete="off" maxlength="60"><div class="dlgb"><button type="button" id="dlgNo"></button><button type="button" id="dlgOk"></button></div></div></div>
 <div id="qs" role="dialog" aria-label="Szybkie ustawienia"><button type="button" data-q="voice"></button><button type="button" data-q="night"></button><button type="button" data-q="dm"></button><button type="button" data-q="set"></button></div>
 <div id="srLive" class="srOnly" role="status" aria-live="polite"></div><div id="evToast"><div class="evh"><i id="evIc" aria-hidden="true"></i><div class="evx"><b id="evT1"></b><span id="evT2"></span></div></div><div class="evb" id="evB"></div><em id="evTm" aria-hidden="true"></em></div>
 <button id="srchfab" aria-label="Szukaj miejsca" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button>
@@ -2962,7 +2985,7 @@ body.night #histbox .chk.bad>i{background:#4a1f1d;color:#f28b82}
 <button id="brwGo" type="button" data-ic="nav">Prowadź tutaj</button>
 <button id="brwFav" type="button" data-ic="star">Zapisz to miejsce</button>
 <button id="brwBack" type="button" data-ic="gps">Wróć do mojej pozycji (GPS)</button>
-<div id="brwOh" role="status" style="display:none"></div>
+<button id="brwOh" type="button" aria-live="polite" aria-haspopup="dialog" style="display:none"></button>
 <div id="pkMapBar"><button id="pkMapBack" type="button" aria-label="Wróć do planera">Wróć<span class="pkL"> do planera</span></button><button id="pkMapGo" type="button" data-ic="nav">Jedź</button></div>
 <button id="planfab" aria-label="Wyznacz trasę" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="18" r="2.4"/><circle cx="18" cy="6" r="2.4"/><path d="M8.4 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.6"/></svg></button>
 <button id="recenter" aria-label="Wyśrodkuj na samochodzie"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg></button>
@@ -3005,7 +3028,7 @@ body.night #histbox .chk.bad>i{background:#4a1f1d;color:#f28b82}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 651</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 652</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -5440,7 +5463,7 @@ async function planRouteRun(seq){
 window.preview=false;
 function exitPreview(smooth){   // smooth: kamera z widoku całej trasy leci do widoku jazdy (np. po „Jedź”), zamiast skoczyć
   const was=window.preview;
-  window.preview=false;window.browse=false;document.body.classList.remove('preview');clearInterval(window.pvT);clearInterval(window.brwT);const b=$('brwBack');if(b)b.style.display='none';const q=$('brwFav');if(q)q.style.display='none';const q2=$('brwGo');if(q2)q2.style.display='none';const q3=$('brwOh');if(q3)q3.style.display='none';
+  window.preview=false;window.browse=false;document.body.classList.remove('preview');clearInterval(window.pvT);clearInterval(window.brwT);const b=$('brwBack');if(b)b.style.display='none';const q=$('brwFav');if(q)q.style.display='none';const q2=$('brwGo');if(q2)q2.style.display='none';const q3=$('brwOh');if(q3){q3.style.display='none';q3.onclick=null}
   if(was){   // koniec podglądu: wracamy do zwykłego widoku jazdy (bez przesunięcia i zbliżenia z podglądu, z poprzednim nachyleniem)
     if(smooth&&vec&&vf&&freeCam&&!panGlide&&tiltOv==null&&ovw){   // kamera stoi w widoku całej trasy: dolatuje do auta tą samą krzywą co po przycisku „do auta” (nachylenie wraca razem z nią)
       ovwOff();zoomMul=1;rotOff=0;tgtRot=hdR();ovTilt=window.pvTilt!=null?window.pvTilt:null;window.pvTilt=null;
@@ -7534,7 +7557,7 @@ function note(t1,t2){try{evToast(t1,t2||'',[],5200)}catch(e){alert(t1+(t2?'\n'+t
 function dlg(o){
   return new Promise(res=>{
     const d=$('dlg'),inp=$('dlgIn');if(!d){res(o.input!=null?null:false);return}
-    $('dlgI').innerHTML=icoSvg(o.ic||'info');$('dlgT').textContent=o.title||'';$('dlgP').textContent=o.text||'';$('dlgP').style.display=o.text?'':'none';$('dlgP').style.textAlign=o.left?'left':'';$('dlgP').style.whiteSpace=o.left?'pre-line':'';
+    $('dlgI').innerHTML=icoSvg(o.ic||'info');$('dlgT').textContent=o.title||'';$('dlgP').textContent=o.text||'';$('dlgP').style.display=o.text?'':'none';$('dlgP').style.textAlign=o.left?'left':'';$('dlgP').style.whiteSpace=o.left?'pre-line':'';{const X=$('dlgX');if(X){X.textContent='';if(o.node)X.append(o.node)}}   /* 652: o.node – dodatkowa treść (np. lista dni) */
     d.classList.toggle('warn',!!o.warn);inp.style.display=o.input!=null?'block':'none';inp.value=o.input||'';inp.placeholder=o.ph||'';inp.readOnly=!!o.ro;
     const no=$('dlgNo'),ok=$('dlgOk');no.textContent=o.no||'Anuluj';ok.textContent=o.ok||'OK';no.style.display=o.no===false?'none':'';
     const done=v=>{d.classList.remove('open');document.removeEventListener('keydown',kd,true);no.onclick=ok.onclick=null;res(v)};
@@ -8192,8 +8215,8 @@ function ohDay(P,y,m,d){   // godziny otwarcia dnia (m: 0–11): {iv:[[od, do] w
       if(!r.add)unk=!!r.cm;else unk=unk||!!r.cm;continue}
     if(!r.add){iv=t;unk=r.st==='unk'||!!r.cm}else{iv=iv.concat(t);unk=unk||r.st==='unk'||!!r.cm}
   }
-  if(hol&&!P.ph)unk=true;
-  return {iv,unk};
+  const ru=unk;if(hol&&!P.ph)unk=true;   // 652: ru – niepewne z samych reguł (komentarz, „unknown”), nie z powodu święta
+  return {iv,unk,ru};
 }
 function ohState(P,ms){   // stan w chwili ms: null (nie wiadomo) albo {open, at: chwila zmiany (ms) albo null, all: otwarte bez przerwy}
   if(!P)return null;if(P.all)return {open:true,at:null,all:true};
@@ -8255,6 +8278,48 @@ function ohFetchMany(L){   // L – numery obiektów („N1”, „W2”); te, k
 function ohWarm(){   // Wersja 640: godziny ulubionych i ostatnich celów – jedno wspólne zapytanie (kolejne wywołania – z pamięci)
   const ids=favs.map(f=>osmOk(f.osm)).concat((places.recent||[]).map(r=>r&&osmOk(r.osm))).filter(Boolean);if(ids.length)ohFetchMany(ids);
 }
+// ---- Wersja 652: godziny otwarcia na cały tydzień (od dziś) – po dotknięciu napisu z godzinami ----
+const OH_DAYN=['niedziela','poniedziałek','wtorek','środa','czwartek','piątek','sobota'];
+function ohHHMM(m){m=m>1440?m-1440:m;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')}   // 1440 – „24:00”, po północy – godzina następnego dnia
+function ohWeek(s,ms){   // null – nie da się odczytać; {all:1} – całą dobę; {L:[{n: „Piątek”, dt: data święta („1 stycznia”), tg: [„dziś”, „święto”], h: [„08:00–12:00”, „13:00–17:00”] albo [„zamknięte”], off, nt: dopisek, k}]} – 7 dni od dnia ms
+  const P=ohP(s);if(!P)return null;
+  if(P.all)return {all:1};
+  const t=new Date(ms),L=[];
+  for(let k=0;k<7;k++){
+    const d=new Date(t.getFullYear(),t.getMonth(),t.getDate()+k),x=ohDay(P,d.getFullYear(),d.getMonth(),d.getDate()),
+      hol=plHol(d.getFullYear()).has((d.getMonth()+1)*100+d.getDate()),G=[];
+    for(const v of x.iv.slice().sort((a,b)=>a[0]-b[0])){const g=G[G.length-1];if(g&&v[0]<=g[1])g[1]=Math.max(g[1],v[1]);else G.push(v.slice())}   // reguły dodawane („,”) – przedziały scalone
+    const full=G.length===1&&G[0][0]<=0&&G[0][1]>=1440;
+    let h=!G.length?['zamknięte']:full?['całą dobę']:G.map(([a,b])=>ohHHMM(a)+'–'+ohHHMM(b)),off=!G.length,nt='';
+    if(x.ru){if(full)h=['brak danych'];else nt='niepewne'}   // komentarz albo „unknown” w OSM
+    else if(x.unk&&G.length)nt='w święto może być inaczej';   // święto bez osobnej reguły (PH)
+    let dt='';if(hol)try{dt=d.toLocaleDateString('pl-PL',{day:'numeric',month:'long'})}catch(e){}
+    const n=OH_DAYN[d.getDay()];
+    L.push({n:n[0].toUpperCase()+n.slice(1),dt,tg:[k===0?'dziś':k===1?'jutro':'',hol?'święto':''].filter(Boolean),h,off,nt,k});
+  }
+  return {L};
+}
+function ohWeekEl(W){   // lista dni do okna: „Poniedziałek [dziś] … 08:00–20:00”
+  const u=document.createElement('ul');u.className='ohwk';
+  for(const r of W.L){
+    const li=document.createElement('li');li.className=(r.k===0?'t':'')+(r.off?' off':'')+(r.ar?' ar':'');
+    const d=document.createElement('span'),b=document.createElement('b'),h=document.createElement('span');d.className='d';h.className='h';
+    b.textContent=r.n+(r.dt?', '+r.dt:'');d.append(b);
+    for(const g of r.tg){const x=document.createElement('small');x.className='tg'+(/^przyjazd/.test(g)?' ar':'');x.textContent=g;d.append(' ',x)}
+    for(const v of r.h){const x=document.createElement('span');x.textContent=v;h.append(x)}
+    if(r.nt){const x=document.createElement('small');x.className='nt';x.textContent=r.nt;h.append(x)}
+    li.append(d,' ',h);u.append(li);
+  }
+  return u;
+}
+function ohWeekDlg(s,it){
+  const W=ohWeek(s,nowT()*1000);if(!W)return;
+  const nm=it&&typeof it.title==='string'?it.title.trim():'',box=document.createElement('div');
+  if(W.all){const p=document.createElement('p');p.className='ohall';p.textContent='Otwarte całą dobę, 7 dni w tygodniu.';box.append(p)}
+  else box.append(ohWeekEl(W));
+  const q=document.createElement('p');q.className='src';q.textContent='Godziny z OpenStreetMap – mogą być nieaktualne.';box.append(q);
+  dlg({ic:'clock',title:'Godziny otwarcia',text:nm,node:box,no:false,ok:'Zamknij'});
+}
 // ---- Wersja 627: podgląd miejsca – godziny otwarcia (OpenStreetMap) nad „Prowadź tutaj” ----
 const OHF=new Map();
 function ohFetch(it){   // godziny otwarcia miejsca: z listy (it.oh) albo z OSM po numerze obiektu z wyszukiwarki (it.osm, np. „N123”); null – brak
@@ -8266,14 +8331,15 @@ function ohFetch(it){   // godziny otwarcia miejsca: z listy (it.oh) albo z OSM 
   OHF.set(k,p);if(OHF.size>100)OHF.delete(OHF.keys().next().value);return p;
 }
 function ohPlace(it){   // pigułka nad przyciskami podglądu: „Otwarte do 20:00” / „Zamknięte – otwarcie jutro o 08:00” / „Otwarte całą dobę”
-  const e=$('brwOh');if(!e)return;e.style.display='none';e.textContent='';clearInterval(ohPlace.tm);ohPlace.upd=null;
+  const e=$('brwOh');if(!e)return;e.style.display='none';e.textContent='';e.onclick=null;clearInterval(ohPlace.tm);ohPlace.upd=null;
   ohFetch(it).then(s=>{
     if(!s||!window.browse||window.browseIt!==it||window.brwLive)return;
     const upd=()=>{if(!window.browse||window.browseIt!==it){clearInterval(ohPlace.tm);return}   // Wersja 639: odświeżanie co 30 s
       const ms=nowT()*1000;let st=null;try{st=ohState(ohP(s),ms)}catch(x){}
       const t=ohTxt(st,ms);if(!t){e.style.display='none';return}
       const T=t[0].toUpperCase()+t.slice(1),c=st.open?'on':'off';if(e.style.display==='flex'&&e.className===c&&e.textContent===T)return;
-      e.className=c;e.innerHTML=icoSvg('clock');e.append(T);e.title='Godziny otwarcia z OpenStreetMap';
+      e.className=c;e.innerHTML=icoSvg('clock');e.append(T);e.insertAdjacentHTML('beforeend',icoSvg('chev','ch'));e.title='Godziny otwarcia z OpenStreetMap – dotknij, aby zobaczyć cały tydzień';
+      e.onclick=()=>{try{ohWeekDlg(s,it)}catch(x){}};   // Wersja 652: cały tydzień
       e.style.display='flex';try{brwStack()}catch(x){}};   // 646: po każdej zmianie napisu – na nowo (inna szerokość)
     upd();ohPlace.upd=upd;ohPlace.tm=setInterval(upd,30000);
   }).catch(()=>{});
