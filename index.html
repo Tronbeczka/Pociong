@@ -2753,6 +2753,13 @@ body.night #dlg .ohwk li .tg.ar,body.night #dlg .ohwk li.t .tg.ar{background:#6a
 #dlg .ohwk li.ar:not(.t){box-shadow:inset 3px 0 0 #1558b0}
 body.night #dlg .ohwk li.ar:not(.t){box-shadow:inset 3px 0 0 #6aa9ff}
 /* ===== END Wersja 653 ===== */
+/* ===== Wersja 654: „W pobliżu” / „Po drodze” – przełącznik „Ukryj zamknięte” w nagłówku listy ===== */
+#srchAlong b.h.hsw{display:flex;align-items:center}
+#srchAlong b.h .hs{margin-left:auto;display:inline-flex;align-items:center;gap:5px;min-height:32px;padding:5px 11px 5px 9px;border-radius:999px;background:var(--u-surf2);color:var(--u-ink);
+  border:1px solid var(--u-hair);font-size:.8rem;font-weight:600;line-height:1.2;box-shadow:none;white-space:nowrap}
+#srchAlong b.h .hs .ic{width:14px;height:14px;margin:0;vertical-align:0}
+#srchAlong b.h .hs[aria-pressed=true]{background:var(--u-accSoft);border-color:var(--u-acc)}
+/* ===== END Wersja 654 ===== */
 /* ===== Wersja 580: auto szare (lekko przezroczyste) przy utracie sygnału GPS – wyraźne także na niebieskiej linii trasy ===== */
 body.gpslost #carIcon{opacity:.8;filter:grayscale(1) drop-shadow(0 2px 2.5px rgba(0,0,0,.45))!important}
 body.gpslost #carTopW{opacity:.8;filter:grayscale(1)}
@@ -3037,7 +3044,7 @@ body.night #histbox .chk.bad>i{background:#4a1f1d;color:#f28b82}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 653</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 654</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -8095,7 +8102,7 @@ function favMatch(q){
 }
 // ---- Wersja 262: po drodze – stacje, ładowarki, MOP-y przed autem i parkingi przy celu ----
 const PD_CAT=[['fuel','Stacje paliw','fuel','Stacja paliw'],['charge','Ładowarki','bolt','Ładowarka'],['mop','MOP-y','mop','MOP'],['parking','Parkingi przy celu','park','Parking']];
-function pdList(kind){   // [{o, d – droga po trasie, off – odległość od trasy, goal – parking: odległość od celu}]
+function pdList(kind,lim){   // [{o, d – droga po trasie, off – odległość od trasy, goal – parking: odległość od celu}]; lim – ile najwyżej (domyślnie 8)
   if(!route||!route.pts||route.pts.length<2||!poi.length)return [];
   if((kind==='mop')&&!featOn('mopOn'))return [];
   const out=[];
@@ -8106,19 +8113,33 @@ function pdList(kind){   // [{o, d – droga po trasie, off – odległość od 
     out.push({o,d,off:o.ra.off});
   }
   out.sort(kind==='parking'?(a,b)=>a.goal-b.goal:(a,b)=>a.d-b.d);
-  return out.slice(0,8);
+  return out.slice(0,lim||8);
+}
+// ---- Wersja 654: przełącznik „Ukryj zamknięte” – ukrywa miejsca zamknięte według godzin z OpenStreetMap (bez godzin – zostają); do zamknięcia aplikacji ----
+var pdHide=false;
+function pdHideBtn(h,re){   // h – nagłówek listy, re – ponowne rysowanie listy
+  const x=document.createElement('button');x.type='button';x.className='hs';x.setAttribute('aria-pressed',pdHide?'true':'false');
+  x.innerHTML=icoSvg(pdHide?'check':'eyeoff');x.append('Ukryj zamknięte');x.title='Według godzin otwarcia z OpenStreetMap – miejsca bez godzin zostają';
+  x.onclick=()=>{const k=pdHideBtn.k;pdHide=!pdHide;re();const b=$('srchAlong');if(!b)return;
+    const c=k&&[...b.querySelectorAll('.ch button')].find(y=>y.dataset.k===k);if(c)c.click();   // ta sama kategoria co przed przełączeniem
+    const y=b.querySelector('button.hs');if(y)try{y.focus({preventScroll:true})}catch(e){}};
+  h.classList.add('hsw');h.append(x);
 }
 function pdClose(){$('srchBox').style.display='none';$('srchSug').innerHTML='';try{$('srchIn').blur()}catch(e){}}
 function pdRender(){
   const b=$('srchAlong');if(!b)return;b.innerHTML='';b.style.display='none';
   if(!route&&!window.preview&&!window.browse){nbRender();return}   // Wersja 268: bez trasy – „W pobliżu”
   if(!route||window.preview||window.browse||!route.pts||route.pts.length<2)return;
-  const cats=PD_CAT.map(([k,t,ic,one])=>({k,t,ic,one,l:pdList(k)})).filter(c=>c.l.length);
+  pdHideBtn.k=null;
+  const shut=(k,it)=>{if(!it.o.oh)return false;const e=xEtaS(route,k==='parking'?route.len:it.o.ra.al);return e!=null&&ohShut(it.o.oh,e*1000)};   // Wersja 654: zamknięte, gdy dojedziemy
+  const cats=PD_CAT.map(([k,t,ic,one])=>{const A=pdList(k,40);return {k,t,ic,one,A,l:(pdHide?A.filter(it=>!shut(k,it)):A).slice(0,8),sh:A.slice(0,8).some(it=>shut(k,it))}}).filter(c=>c.A.length);
   if(!cats.length)return;
   const h=document.createElement('b');h.className='h';h.innerHTML=icoSvg('route');h.append('Po drodze');
+  if(pdHide||cats.some(c=>c.sh))pdHideBtn(h,pdRender);
   const ch=document.createElement('div');ch.className='ch';const ls=document.createElement('div');ls.className='ls';
   b.append(h,ch,ls);b.style.display=$('srchIn').value.trim()?'none':'block';
-  const show=c=>{[...ch.children].forEach(x=>x.classList.toggle('on',x.dataset.k===c.k));ls.innerHTML='';
+  const show=c=>{pdHideBtn.k=c.k;[...ch.children].forEach(x=>x.classList.toggle('on',x.dataset.k===c.k));ls.innerHTML='';
+    if(!c.l.length){const w=document.createElement('small');w.className='wait';w.textContent='Brak czynnych w chwili przyjazdu – wszystkie będą zamknięte (godziny z OpenStreetMap).';ls.append(w)}   // 654
     for(const it of c.l){
       const o=it.o,nm=o.name||c.one,r=document.createElement('div'),tx=document.createElement('div');tx.className='t';
       const sub=c.k==='parking'?Math.max(10,Math.round(it.goal/10)*10)+' m od celu'+(o.fee==='yes'?' · płatny':o.fee==='no'?' · bezpłatny':'')+(o.cap&&/^\d+$/.test(o.cap)?' · '+plN(+o.cap,'miejsce','miejsca','miejsc'):'')
@@ -8455,7 +8476,7 @@ function nbGo(o,nm){   // jak „Prowadź tutaj” w podglądzie miejsca: plan t
   pdClose();window.browseIt={title:nm,sub:'',label:nm,lat:o.lat,lon:o.lon,oh:o.oh,osm:o.osm};$('brwGo').onclick();   // 632: godziny otwarcia celu
 }
 function nbRender(){
-  const b=$('srchAlong'),p=last;if(!b)return;b.innerHTML='';b.style.display='none';
+  const b=$('srchAlong'),p=last;if(!b)return;b.innerHTML='';b.style.display='none';pdHideBtn.k=null;
   if(!p||route||window.preview||window.browse)return;
   const h=document.createElement('b');h.className='h';h.innerHTML=icoSvg('pin');h.append('W pobliżu');
   const ch=document.createElement('div');ch.className='ch';const ls=document.createElement('div');ls.className='ls';
@@ -8466,9 +8487,13 @@ function nbRender(){
       .catch(()=>{w.textContent='Nie udało się pobrać miejsc w pobliżu – sprawdź połączenie z internetem.'});
     return;
   }
-  const cats=NB_CAT.map(([k,t,ic,one])=>({k,t,ic,one,l:nbC.L.filter(o=>o.kind===k).map(o=>({o,d:dist(p.lat,p.lon,o.lat,o.lon)})).sort((x,y)=>x.d-y.d).slice(0,8)})).filter(c=>c.l.length);
+  const nw=nowT()*1000,shut=it=>ohShut(it.o.oh,nw);   // Wersja 654: zamknięte teraz
+  const cats=NB_CAT.map(([k,t,ic,one])=>{const A=nbC.L.filter(o=>o.kind===k).map(o=>({o,d:dist(p.lat,p.lon,o.lat,o.lon)})).sort((x,y)=>x.d-y.d);
+    return {k,t,ic,one,A,l:(pdHide?A.filter(it=>!shut(it)):A).slice(0,8),sh:A.slice(0,8).some(shut)}}).filter(c=>c.A.length);
   if(!cats.length){const w=document.createElement('small');w.className='wait';w.textContent='W pobliżu nie ma stacji, ładowarek, parkingów ani aptek na mapie.';ls.append(w);return}
-  const show=c=>{[...ch.children].forEach(x=>x.classList.toggle('on',x.dataset.k===c.k));ls.innerHTML='';
+  if(pdHide||cats.some(c=>c.sh))pdHideBtn(h,nbRender);   // 654
+  const show=c=>{pdHideBtn.k=c.k;[...ch.children].forEach(x=>x.classList.toggle('on',x.dataset.k===c.k));ls.innerHTML='';
+    if(!c.l.length){const w=document.createElement('small');w.className='wait';w.textContent='Brak czynnych teraz – wszystkie w pobliżu są zamknięte (godziny z OpenStreetMap).';ls.append(w)}   // 654
     for(const it of c.l){
       const o=it.o,nm=o.name||c.one,r=document.createElement('div'),tx=document.createElement('div');tx.className='t';
       const sub=fmtD(it.d)+' stąd'+(c.k==='parking'?(o.fee==='yes'?' · płatny':o.fee==='no'?' · bezpłatny':'')+(o.cap&&/^\d+$/.test(o.cap)?' · '+plN(+o.cap,'miejsce','miejsca','miejsc'):''):'')+(c.k==='charge'&&o.ev?' · '+o.ev:'');   // 631: złącza i moc
