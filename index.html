@@ -2814,6 +2814,14 @@ body.ui2 #dlg{zoom:1.2}
 #brwOh.cmp{padding:8px 9px;gap:2px}
 #brwOh.cmp .ic{width:18px;height:18px}
 /* ===== END Wersja 673 ===== */
+/* ===== Wersja 675: planer – czynna wtedy apteka / stacja zamiast zamkniętego celu ===== */
+#pick #ohalt:empty{display:none}
+#pick #ohalt{display:flex;align-items:center;gap:10px;margin:8px 2px 0;padding:8px 8px 8px 12px;border-radius:14px;background:var(--u-surf2);color:var(--u-ink);font-size:.88rem;line-height:1.35}
+#pick #ohalt span{flex:1;min-width:0}
+#pick #ohalt span b{font-weight:700}
+#pick #ohalt button{flex:none;min-height:38px;padding:8px 13px;border-radius:999px;font-size:.86rem;font-weight:700;background:var(--u-acc);color:#fff;box-shadow:none}
+body.night #pick #ohalt button{color:#0b1220}
+/* ===== END Wersja 675 ===== */
 /* ===== Wersja 580: auto szare (lekko przezroczyste) przy utracie sygnału GPS – wyraźne także na niebieskiej linii trasy ===== */
 body.gpslost #carIcon{opacity:.8;filter:grayscale(1) drop-shadow(0 2px 2.5px rgba(0,0,0,.45))!important}
 body.gpslost #carTopW{opacity:.8;filter:grayscale(1)}
@@ -3093,12 +3101,12 @@ body.night #histbox .chk.bad>i{background:#4a1f1d;color:#f28b82}
     <button id="cmpdep" class="sec" type="button">Porównaj godziny wyjazdu (teraz, +20, +40, +60, +90, +120 min)</button>
     <div id="depcmp"></div>
     </details>
-    </div><div id="rtR"><div id="rinfo" role="status" aria-live="polite"></div><div id="altlist"></div><button id="pkMap" class="sec" type="button" data-ic="map" style="display:none">Pokaż trasę na mapie</button><div id="sctinfo"></div><div id="ohinfo"></div><div id="ohvia"></div><div id="fuelInfo"></div><div id="rxinfo"></div><div id="rxList"></div><div id="relev"></div><div id="evinfo"></div><div id="wxinfo"></div>
+    </div><div id="rtR"><div id="rinfo" role="status" aria-live="polite"></div><div id="altlist"></div><button id="pkMap" class="sec" type="button" data-ic="map" style="display:none">Pokaż trasę na mapie</button><div id="sctinfo"></div><div id="ohinfo"></div><div id="ohalt"></div><div id="ohvia"></div><div id="fuelInfo"></div><div id="rxinfo"></div><div id="rxList"></div><div id="relev"></div><div id="evinfo"></div><div id="wxinfo"></div>
     <button id="dlmap" class="sec" style="display:none;margin-top:6px" data-ic="down">Pobierz mapę trasy (offline)</button><small id="dlst"></small></div>
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 674</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 675</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -8506,6 +8514,7 @@ function ohPlace(it){   // pigułka nad przyciskami podglądu: „Otwarte do 20:
 function ohDest(r){
   const el=$('ohinfo');if(!el)return;el.textContent='';el.className='';
   ['role','tabindex','aria-haspopup','title'].forEach(a=>el.removeAttribute(a));el.onclick=el.onkeydown=null;   // 653
+  {const al=$('ohalt');if(al)al.textContent=''}   // 675
   const pt=F.to&&F.to.pt;if(!pt||!r||!isFinite(r.duration)||(!pt.oh&&!pt.osm))return;
   ohFetch(pt).then(s=>{
     if(!s||F.to.pt!==pt||planRoute.r!==r||$('pick').style.display==='none')return;
@@ -8516,12 +8525,38 @@ function ohDest(r){
     if(!t)return;
     if(!hu&&!st.open&&s0&&s0.open&&!s0.all&&s0.at!=null&&s0.at<=arr){t=ohTxt(s0,dep)+', przyjazd ok. '+hmR(arr)+' – już po zamknięciu';   // Wersja 636: zamknięcie w czasie jazdy
       const ld=s0.at-r.duration*1000-6e5;if(ld>nowT()*1000+6e4)t+='; wyjazd do ok. '+hmR(ld)+', by zdążyć przed zamknięciem'}   // Wersja 657: najpóźniejszy wyjazd (10 min zapasu) – gdy jeszcze można
+    if(!hu&&!st.open)try{ohAlt(pt,arr,r)}catch(e){}   // Wersja 675: czynna wtedy w pobliżu celu
     el.className=hu?'unk':st.open?'on':'off';el.innerHTML=icoSvg('clock');
     const x=document.createElement('span');x.textContent='Cel: '+t+' (godziny z OpenStreetMap)';el.append(x);
     {   // Wersja 653: dotknięcie – godziny w całym tygodniu (dzień przyjazdu zaznaczony)
       el.insertAdjacentHTML('beforeend',icoSvg('chev','ch'));el.setAttribute('role','button');el.tabIndex=0;el.setAttribute('aria-haspopup','dialog');el.title='Godziny otwarcia celu w całym tygodniu';
       el.onclick=()=>{try{ohWeekDlg(s,{title:String(pt.label||'').split(',')[0],osm:pt.osm},arr)}catch(e){}};
       el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();el.click()}}}
+  }).catch(()=>{});
+}
+// ---- Wersja 675: cel zamknięty w chwili przyjazdu – najbliższa celu apteka / stacja paliw czynna wtedy (co najmniej 20 min) ----
+const OH_ALT={pharmacy:['Apteka','apteka'],fuel:['Stacja paliw','stacja']};
+function ohAlt(pt,arr,r){
+  const box=$('ohalt');if(!box)return;box.textContent='';
+  const x=osmOk(pt.osm)?OHX.get(pt.osm):null,am=x&&x.am,K=OH_ALT[am];if(!K||!isFinite(pt.lat)||!isFinite(pt.lon))return;
+  const key=pt.osm+'|'+(+pt.lat).toFixed(4)+','+(+pt.lon).toFixed(4)+'|'+am,C=ohAlt.c||(ohAlt.c=new Map());   // miejsca wokół celu – jedno zapytanie na cel (planer odświeża się co minutę)
+  let P=C.get(key);
+  if(!P){const q='[out:json][timeout:20];nwr(around:6000,'+(+pt.lat).toFixed(5)+','+(+pt.lon).toFixed(5)+')[amenity='+am+'][opening_hours];out center tags;';
+    P=fetchOverpass(q,15000).then(j=>((j&&j.elements)||[]).map(e=>({t:e.tags||{},la:e.lat??(e.center&&e.center.lat),lo:e.lon??(e.center&&e.center.lon),k:osmId(e)})).filter(o=>o.la!=null&&o.lo!=null&&!(o.k&&o.k===pt.osm)));
+    P.catch(()=>C.delete(key));if(C.size>20)C.delete(C.keys().next().value);C.set(key,P)}
+  P.then(L=>{
+    if(F.to.pt!==pt||planRoute.r!==r||$('pick').style.display==='none')return;
+    let best=null,bd=1e9;
+    for(const o of L){let st=null;try{st=ohState(ohP(o.t.opening_hours),arr)}catch(er){}
+      if(!st||!st.open||(st.at!=null&&st.at-arr<12e5))continue;   // czynna w chwili przyjazdu jeszcze co najmniej 20 min
+      const d=dist(pt.lat,pt.lon,o.la,o.lo);if(d<bd){bd=d;best=o}}
+    if(!best)return;
+    const nm=String(best.t.name||best.t.brand||K[0]).slice(0,60),sp=document.createElement('span'),b=document.createElement('b'),g=document.createElement('button');
+    sp.append('Czynna wtedy '+K[1]+': ',b,' – '+fmtD(bd)+' od celu');b.textContent=nm;
+    g.type='button';g.textContent='Prowadź tam';g.setAttribute('aria-label','Prowadź do: '+nm);
+    g.onclick=()=>{const it={lat:best.la,lon:best.lo,label:nm,osm:best.k,oh:best.t.opening_hours},auto=!route||window.planPend;   // jak wybór celu z podpowiedzi
+      F.to.el.value=it.label;F.to.pt=it;$('rinfo').textContent='';try{renderChips()}catch(er){}planRoute();if(auto)window.planPend=true};   // podgląd trasy do „Jedź” (zamknięcie planera go porzuca)
+    box.textContent='';box.append(sp,g);
   }).catch(()=>{});
 }
 // ---- Wersja 662: planer – przystanki z godzinami otwarcia (stan w chwili dojazdu do każdego; dotknięcie – cały tydzień) ----
@@ -8609,7 +8644,7 @@ function telOf(t){   // pierwszy numer z phone / contact:phone / contact:mobile;
   const v=String((t&&(t.phone||t['contact:phone']||t['contact:mobile']))||'').split(/[;,]/)[0].trim(),d=v.replace(/\D/g,'');
   return d.length>=9&&d.length<=13&&/^\+?[\d\s()\-./]+$/.test(v)?v:'';
 }
-function ohxPut(k,t){const ph=telOf(t);if(!k)return;if(OHX.size>600)OHX.delete(OHX.keys().next().value);if(ph)OHX.set(k,{ph});else OHX.delete(k)}
+function ohxPut(k,t){if(!k||!t)return;const ph=telOf(t),am=typeof t.amenity==='string'?t.amenity:'';if(OHX.size>600&&!OHX.has(k))OHX.delete(OHX.keys().next().value);OHX.set(k,{ph,am})}   // 675: także rodzaj (amenity)
 function nbEl(e){const t=e.tags||{};ohxPut(osmId(e),t);return {id:e.id,kind:t.amenity==='fuel'?'fuel':t.amenity==='charging_station'?'charge':t.amenity==='pharmacy'?'pharm':'parking',lat:e.lat??(e.center&&e.center.lat),lon:e.lon??(e.center&&e.center.lon),name:(t.name||t.brand)||'',fee:t.fee,cap:t.capacity,oh:t.opening_hours,ev:t.amenity==='charging_station'?evInfo(t):'',osm:osmId(e)}}
 // ---- Wersja 656: „Szukaj dalej” – jedna kategoria w większym promieniu (dopisywana do wyników „W pobliżu”) ----
 const NB_FAR={fuel:20000,charge:20000,pharm:15000};
