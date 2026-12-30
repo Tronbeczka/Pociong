@@ -2852,6 +2852,10 @@ body.night #pick #vginfo .vgAv{color:#0b1220}
 #pick #vginfo a{color:#1558b0}
 body.night #pick #vginfo a{color:var(--u-acc)}
 /* ===== END Wersja 685 ===== */
+/* ===== Wersja 689: „Przed nami” – wkrótce zamknięcie celu ===== */
+#stepList .oh[data-soon]{color:#a15c00;font-weight:600}
+body.night #stepList .oh[data-soon]{color:#f5b14c}
+/* ===== END Wersja 689 ===== */
 /* ===== Wersja 580: auto szare (lekko przezroczyste) przy utracie sygnału GPS – wyraźne także na niebieskiej linii trasy ===== */
 body.gpslost #carIcon{opacity:.8;filter:grayscale(1) drop-shadow(0 2px 2.5px rgba(0,0,0,.45))!important}
 body.gpslost #carTopW{opacity:.8;filter:grayscale(1)}
@@ -3136,7 +3140,7 @@ body.night #histbox .chk.bad>i{background:#4a1f1d;color:#f28b82}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 688</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 689</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -5760,7 +5764,8 @@ function slArrUpd(a,xal){   // Wersja 290: przyjazd do celu / przystanku – tak
   a.S.textContent='przyjazd ok. '+hmR(am)+gs;   // Wersja 510: jak dolny pasek (zaokrąglona do minuty)
   const E=a.dest?endPt:a.v;   // 650: także przystanek po drodze
   if(E&&(E.oh||E.osm)){const S=a.S,tx=S.textContent,ea=nowT()*1000+Math.max(0,routeT(route,xal)-routeT(route,al))*1000;   // Wersja 649: cel zamknięty w chwili przyjazdu
-    ohFetch(E).then(z=>{if(!z||(a.dest?endPt!==E:!viaList.includes(E))||!S.isConnected||S.textContent!==tx)return;let st=null;try{st=ohState(ohP(z),ea)}catch(e){}if(st&&!st.open)S.textContent=tx+' · zamknięte, gdy dojedziemy'}).catch(()=>{})}
+    ohFetch(E).then(z=>{if(!z||(a.dest?endPt!==E:!viaList.includes(E))||!S.isConnected||S.textContent!==tx)return;let st=null;try{st=ohState(ohP(z),ea)}catch(e){}if(st&&!st.open)S.textContent=tx+' · zamknięte, gdy dojedziemy';
+      else if(ohSoon(st,ea)){const t2=ohTxt(st,ea,1);if(t2){const sp=document.createElement('span');sp.className='oh on';sp.dataset.soon='1';sp.textContent=t2;S.append(' · ',sp)}}}).catch(()=>{})}   // Wersja 689: zamknięcie w ciągu godziny od przyjazdu
 }
 function slXUpd(x,xal){const f=slXInfo(x.c,xal);x.S.textContent=x.kt+(f.eta?' · '+f.eta:'')+(x.of?' · bywa zamknięty o tej porze':'');x.W.textContent=f.w;x.W.style.display=f.w?'':'none'}
 function stepListOpen(){
