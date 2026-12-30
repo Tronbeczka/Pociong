@@ -2826,6 +2826,13 @@ body.night #pick #ohalt button{color:#0b1220}
 :is(body,body.night) #pick #altlist .alt .tg.shut{background:#fdecea;color:#a8231b}
 body.night #pick #altlist .alt .tg.shut{background:#3d1a17;color:#ff8f80}
 /* ===== END Wersja 678 ===== */
+/* ===== Wersja 679: wyniki wyszukiwania – godziny otwarcia ===== */
+#srchSug>div small.oh,:is(body,body.night) #pick #sug>div small.oh{font-weight:600;font-size:.82rem;line-height:1.3}
+#srchSug>div small.oh.on,:is(body,body.night) #pick #sug>div small.oh.on{color:#14803c}
+#srchSug>div small.oh.off,:is(body,body.night) #pick #sug>div small.oh.off{color:#b3261e}
+body.night #srchSug>div small.oh.on,body.night #pick #sug>div small.oh.on{color:#6fe3a0}
+body.night #srchSug>div small.oh.off,body.night #pick #sug>div small.oh.off{color:#ff8f80}
+/* ===== END Wersja 679 ===== */
 /* ===== Wersja 580: auto szare (lekko przezroczyste) przy utracie sygnału GPS – wyraźne także na niebieskiej linii trasy ===== */
 body.gpslost #carIcon{opacity:.8;filter:grayscale(1) drop-shadow(0 2px 2.5px rgba(0,0,0,.45))!important}
 body.gpslost #carTopW{opacity:.8;filter:grayscale(1)}
@@ -3110,7 +3117,7 @@ body.night #histbox .chk.bad>i{background:#4a1f1d;color:#f28b82}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 678</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 679</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -5440,9 +5447,22 @@ function showSug(list,k){
       {const auto=!route||window.planPend;   // Wersja 407: bez jazdy z trasą wybór celu od razu wyznacza trasę (podgląd do „Jedź”)
        if(F.to.pt&&(k==='to'||k==='from')&&(auto||(F.from.pt&&F.to.pt))){planRoute();if(auto)window.planPend=true}
        else if(/^via/.test(k)&&window.viaReplan)window.viaReplan()}};   // Wersja 379: przystanek – trasa od nowa
+    d._oi=osmOk(it.osm);d._oh=typeof it.oh==='string'?it.oh:'';   // Wersja 679: godziny otwarcia
     box.appendChild(d);
   });
   if(!list.length){const d=document.createElement('div');d.textContent='Brak wyników';box.appendChild(d)}
+  try{sugOh(box)}catch(e){}   // Wersja 679
+}
+// ---- Wersja 679: wyniki wyszukiwania – stan godzin otwarcia teraz pod nazwą miejsca (jak w ostatnich celach) ----
+function sugOh(box){   // wiersze z numerem obiektu OSM (d._oi) albo godzinami (d._oh); gdy wyniki stoją 0,7 s – jedno wspólne zapytanie (kolejne – z pamięci)
+  clearTimeout(box._ohT);
+  box._ohT=setTimeout(()=>{
+    const R=[...box.children].filter(d=>(d._oi||d._oh)&&!d.querySelector('small.oh'));if(!R.length)return;
+    const ids=R.filter(d=>!d._oh).map(d=>d._oi);if(ids.length)ohFetchMany(ids).catch(()=>{});
+    R.forEach(d=>(d._oh?Promise.resolve(d._oh):ohFetch({osm:d._oi})).then(z=>{
+      if(!z||!d.isConnected||d.querySelector('small.oh'))return;const L=ohLine(z,nowT()*1000),b=d.querySelector('b');if(!L||!b)return;
+      const m=document.createElement('small');m.className='oh '+L.c;m.textContent=L.t;b.after(m)}).catch(()=>{}));
+  },700);
 }
 ['from','via','via2','via3','to'].forEach(k=>F[k].el.addEventListener('input',()=>{
   F[k].pt=null;if(k==='to')renderChips();clearTimeout(sugTimer);
@@ -7797,7 +7817,7 @@ window.browse=false;
   $('srchX').onclick=close;
   inp.addEventListener('input',()=>{
     clearTimeout(tm);const q=inp.value.trim();if(q.length<3){sg.innerHTML='';return}
-    const row=it=>{const d=document.createElement('div'),b=document.createElement('b'),sm=document.createElement('small');b.textContent=it.title;sm.textContent=it.sub;d.appendChild(b);d.appendChild(sm);if(it.lk)d.className='lk-'+it.lk;sugDk(d,it);d.onclick=()=>{close();placePick(it)};sg.appendChild(d)};   /* 643: odległość */
+    const row=it=>{const d=document.createElement('div'),b=document.createElement('b'),sm=document.createElement('small');b.textContent=it.title;sm.textContent=it.sub;d.appendChild(b);d.appendChild(sm);if(it.lk)d.className='lk-'+it.lk;sugDk(d,it);d.onclick=()=>{close();placePick(it)};d._oi=osmOk(it.osm);d._oh=typeof it.oh==='string'?it.oh:'';sg.appendChild(d);try{sugOh(sg)}catch(e){}};   /* 643: odległość; 679: godziny otwarcia */
     {const loc=locSug(q);if(loc.length){tok++;sg.innerHTML='';loc.forEach(row)}}   // Wersja 387: od razu własne miejsca (dom, praca, ulubione, ostatnie cele)
     tm=setTimeout(async()=>{const t=++tok;
       try{const l=sugMerge(locSug(q),await geocode(q));if(t!==tok)return;sg.innerHTML='';
