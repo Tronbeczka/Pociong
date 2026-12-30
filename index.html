@@ -2839,6 +2839,12 @@ body.night #srchAlong .ls .t small .oh.on[data-soon],body.night #srchFavs>div>sp
 #brwOh.on[data-soon]{background:#fdf0dc;color:#8a4b00}
 body.night #brwOh.on[data-soon]{background:#3a2c12;color:#f5c26b}
 /* ===== END Wersja 681 ===== */
+/* ===== Wersja 682: e-winieta – notatka w planerze ===== */
+#pick #vginfo{margin:10px 2px 0;font-size:.88rem;line-height:1.38;color:var(--u-ink2)}
+#pick #vginfo:empty{display:none}
+#pick #vginfo b{color:var(--u-ink);font-weight:700}
+#pick #vginfo a{color:var(--u-acc);font-weight:600}
+/* ===== END Wersja 682 ===== */
 /* ===== Wersja 580: auto szare (lekko przezroczyste) przy utracie sygnału GPS – wyraźne także na niebieskiej linii trasy ===== */
 body.gpslost #carIcon{opacity:.8;filter:grayscale(1) drop-shadow(0 2px 2.5px rgba(0,0,0,.45))!important}
 body.gpslost #carTopW{opacity:.8;filter:grayscale(1)}
@@ -3118,12 +3124,12 @@ body.night #histbox .chk.bad>i{background:#4a1f1d;color:#f28b82}
     <button id="cmpdep" class="sec" type="button">Porównaj godziny wyjazdu (teraz, +20, +40, +60, +90, +120 min)</button>
     <div id="depcmp"></div>
     </details>
-    </div><div id="rtR"><div id="rinfo" role="status" aria-live="polite"></div><div id="altlist"></div><button id="pkMap" class="sec" type="button" data-ic="map" style="display:none">Pokaż trasę na mapie</button><div id="sctinfo"></div><div id="ohinfo"></div><div id="ohalt"></div><div id="ohvia"></div><div id="fuelInfo"></div><div id="rxinfo"></div><div id="rxList"></div><div id="relev"></div><div id="evinfo"></div><div id="wxinfo"></div>
+    </div><div id="rtR"><div id="rinfo" role="status" aria-live="polite"></div><div id="altlist"></div><button id="pkMap" class="sec" type="button" data-ic="map" style="display:none">Pokaż trasę na mapie</button><div id="sctinfo"></div><div id="vginfo"></div><div id="ohinfo"></div><div id="ohalt"></div><div id="ohvia"></div><div id="fuelInfo"></div><div id="rxinfo"></div><div id="rxList"></div><div id="relev"></div><div id="evinfo"></div><div id="wxinfo"></div>
     <button id="dlmap" class="sec" style="display:none;margin-top:6px" data-ic="down">Pobierz mapę trasy (offline)</button><small id="dlst"></small></div>
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 681</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 682</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -9004,6 +9010,22 @@ function sctRow(r){   // wiersz na karcie trasy
   const t='Strefa czystego transportu: '+zs.map(x=>sctNm(x.z)+(sctFut(x.z)?' (od '+sctDate(x.z.sd)+')':'')).join(', ');
   return '<span class="rcz">'+icoSvg('leaf')+'<span>'+t.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c])+'</span></span>';
 }
+// ---- Wersja 682: e-winieta – płatne (toll w OSM) drogi w Czechach i na Słowacji (D…, R…) oraz na Węgrzech (M…) ----
+function vigOf(r){   // {cs: [„D1”, …], hu: [„M1”, …]} albo null; tylko odcinki płatne (klasa „toll” z serwera tras)
+  const st=r&&r.steps;if(!Array.isArray(st))return null;const cs=new Set(),hu=new Set();
+  for(const x of st){if(!x||!(x.tl>0)||!x.ref)continue;
+    for(const f of String(x.ref).split(/\s*[;,]\s*/)){const g=f.replace(/\s+/g,'').toUpperCase();if(/^[DR]\d{1,2}$/.test(g))cs.add(g);else if(/^M\d{1,2}$/.test(g))hu.add(g)}}
+  if(hu.size){const co=r.geometry&&r.geometry.coordinates;if(!Array.isArray(co)||!co.some(p=>p&&p[1]>45.7&&p[1]<48.6&&p[0]>16.1&&p[0]<22.9))hu.clear()}   // „M” – tylko na Węgrzech (np. płatna M1 na Białorusi – nie)
+  return cs.size||hu.size?{cs:[...cs].slice(0,4),hu:[...hu].slice(0,4)}:null;
+}
+function vgNote(r){   // notatka pod kartami (wybrana trasa)
+  const el=$('vginfo');if(!el)return;el.textContent='';const v=vigOf(r);if(!v)return;
+  const lst=L=>L.length>1?L.slice(0,-1).join(', ')+' i '+L[L.length-1]:L[0],B=t=>{const b=document.createElement('b');b.textContent=t;return b},
+    A=(h,t)=>{const a=document.createElement('a');a.href=h;a.target='_blank';a.rel='noopener';a.textContent=t;return a};
+  if(v.cs.length)el.append('Trasa prowadzi płatn'+(v.cs.length>1?'ymi drogami ':'ą drogą ')+lst(v.cs)+' za granicą – w Czechach i na Słowacji potrzebna jest ',B('e‑winieta'),
+    ', kupiona przed wjazdem na płatny odcinek. Oficjalne sklepy: ',A('https://edalnice.cz/','edalnice.cz'),' (Czechy), ',A('https://eznamka.sk/','eznamka.sk'),' (Słowacja).');
+  if(v.hu.length)el.append((v.cs.length?' ':'')+'Na Węgrzech (autostrad'+(v.hu.length>1?'y ':'a ')+lst(v.hu)+') potrzebna jest ',B('e‑winieta'),' (e‑matrica), kupiona przed wjazdem na autostradę.');
+}
 function sctNote(r){   // notatka pod kartami (wybrana trasa): wymagania i link do zasad miasta
   const el=$('sctinfo');if(!el)return;el.textContent='';const zs=sctOf(r);if(!zs)return;
   el.append(document.createTextNode('Do strefy czystego transportu wjadą tylko auta spełniające jej wymagania (normy emisji spalin) – sprawdź, czy Twoje auto może wjechać.'));
@@ -9329,6 +9351,7 @@ function renderAlts(){try{pkMapUpd()}catch(e){}
     if(multi&&r.xsN===undefined){r.xsN=null;xsForCoords(r.geometry.coordinates).then(x=>{r.xsN=x;if(planRoute.alts===L)renderAlts()}).catch(()=>{r.xsN=undefined})}
   });
   try{sctNote(sel)}catch(e){}   // Wersja 609
+  try{vgNote(sel)}catch(e){}   // Wersja 682: e-winieta
   try{ohDest(sel)}catch(e){}   // Wersja 628: godziny otwarcia celu w chwili przyjazdu
   try{ohVia(sel)}catch(e){}   // Wersja 662: godziny otwarcia przystanków
   // zgłoszenia na wybranej trasie
