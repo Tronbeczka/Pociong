@@ -3145,7 +3145,7 @@ body.night #histbox .chk.bad>i{background:#4a1f1d;color:#f28b82}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 693</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 694</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -5009,9 +5009,10 @@ function limDefault(p){
     for(const kk of ['mw','mwl','pr','sc','tr','rs']){c.lineWidth=(VC[kk].m+4);if(P[kk]&&c.isPointInStroke(P[kk],x,y)){k=kk==='mwl'?'mw':kk;break}}
     c.restore()}catch(e){}
   if(!k)return null;
-  if(k==='mw'){limDefV=120;return limDefV}
+  const cc=ctryAt(p.lat,p.lon);   // 694: kraj
+  if(k==='mw'){limDefV=limDefCtry(cc,'mw',false);return limDefV}
   let nb=0;if(D.B)for(const b of D.B){if(Math.abs(b.cx-x)<110&&Math.abs(b.cy-y)<110&&++nb>=6)break}
-  limDefV=nb>=6?50:(k==='rs'?50:90);return limDefV;
+  limDefV=limDefCtry(cc,k,nb>=6);return limDefV;   // 694: poza zabudową – według kraju
 }
 // ---- Pogoda na trasie (Open-Meteo, bez klucza) ----
 var wxTxt='';
@@ -10846,9 +10847,20 @@ function parseMax(v){
 }
 const HW={motorway:'mw',trunk:'mw',motorway_link:'mw',trunk_link:'mw',primary:'pr',primary_link:'pr',secondary:'sc',secondary_link:'sc',tertiary:'tr',tertiary_link:'tr',unclassified:'rs',residential:'rs',living_street:'rs',service:'sv'};
 // droga do ustalania limitu prędkości: także bez tagu maxspeed (v=null → limit domyślny), żeby limit sąsiedniej drogi nie „przeciekał” na naszą; kierunkowe maxspeed:forward/backward
-function spEntry(t,pts){
+function limMw(cc,ref){   // Wersja 694: domyślny limit autostrady bez tagu maxspeed według kraju (0 – bez ograniczenia); kraj nieznany – oznaczenie D…/M… → 130, inaczej 140
+  if(cc==='DE')return 0;if(cc==='CH')return 120;
+  if(cc==='LT'){const m=new Date().getMonth();return m>=10||m<=2?110:130}
+  if(cc==='CZ'||cc==='SK'||cc==='AT'||cc==='HU'||cc==='SI')return 130;if(cc==='PL')return 140;
+  return /^(D|M)\s?\d{1,2}\b/.test(ref||'')?130:140;
+}
+function limDefCtry(cc,k,urb){   // Wersja 694: limit domyślny (szary znak) według kraju, klasy drogi z mapy (mw – szybkiego ruchu) i zabudowy; null – bez znaku
+  if(k==='mw')return !cc||cc==='PL'?120:null;   // za granicą: autostrada czy droga ekspresowa – różne limity, bez zgadywania
+  if(urb||k==='rs')return 50;
+  return cc==='DE'||cc==='AT'?100:cc==='CH'?80:90;
+}
+function spEntry(t,pts,cc){   // 694: cc – kraj drogi (domyślny limit autostrady)
   if(!t||!t.highway||pts.length<2||/^(footway|path|cycleway|steps|pedestrian|bridleway|construction|proposed|corridor|elevator|track|raceway|platform|busway)$/.test(t.highway))return null;
-  const mv=t.maxspeed?parseMaxL(t.maxspeed):(t.highway==='motorway'?(/^(D|M)\s?\d{1,2}\b/.test(t.ref||'')?130:140):null);   // 687: bez ograniczenia → 0; autostrady D… (Czechy, Słowacja) i M… (Węgry) – 130
+  const mv=t.maxspeed?parseMaxL(t.maxspeed):(t.highway==='motorway'?limMw(cc,t.ref):null);   // 694: według kraju   // 687: bez ograniczenia → 0; autostrady D… (Czechy, Słowacja) i M… (Węgry) – 130
   if(mv==null&&t.highway==='service')return null;
   const f=t['maxspeed:forward'],b=t['maxspeed:backward'];
   return {nm:t.name||'',ref:t.ref||'',jn:(t.junction==='roundabout'||t.junction==='circular')?1:0,p:pts,v:mv,vf:f?parseMaxL(f):null,vb:b?parseMaxL(b):null,ow:(t.oneway==='-1'||t.oneway==='reverse')?-1:(t.oneway==='yes'||t.oneway==='1'||t.junction==='roundabout'||t.highway==='motorway')?1:0};
@@ -11523,7 +11535,8 @@ function buildSP(j,lat,lon){
   const kx=111195*Math.cos(rad(lat)),SP=[];
   for(const w of j.elements||[]){
     if(!w.geometry||w.geometry.length<2)continue;const t=w.tags||{};
-    const e=spEntry(t,w.geometry.map(g=>[(g.lon-lon)*kx,(g.lat-lat)*111195]));if(e)SP.push(e);
+    const gm=w.geometry[w.geometry.length>>1],cc=t.highway==='motorway'&&!t.maxspeed?ctryAt(gm.lat,gm.lon):null;   // 694: kraj – tylko gdy potrzebny (autostrada bez tagu)
+    const e=spEntry(t,w.geometry.map(g=>[(g.lon-lon)*kx,(g.lat-lat)*111195]),cc);if(e)SP.push(e);
   }
   return SP;
 }
