@@ -2822,6 +2822,10 @@ body.ui2 #dlg{zoom:1.2}
 #pick #ohalt button{flex:none;min-height:38px;padding:8px 13px;border-radius:999px;font-size:.86rem;font-weight:700;background:var(--u-acc);color:#fff;box-shadow:none}
 body.night #pick #ohalt button{color:#0b1220}
 /* ===== END Wersja 675 ===== */
+/* ===== Wersja 678: karta trasy – „Cel zamknięty” ===== */
+:is(body,body.night) #pick #altlist .alt .tg.shut{background:#fdecea;color:#a8231b}
+body.night #pick #altlist .alt .tg.shut{background:#3d1a17;color:#ff8f80}
+/* ===== END Wersja 678 ===== */
 /* ===== Wersja 580: auto szare (lekko przezroczyste) przy utracie sygnału GPS – wyraźne także na niebieskiej linii trasy ===== */
 body.gpslost #carIcon{opacity:.8;filter:grayscale(1) drop-shadow(0 2px 2.5px rgba(0,0,0,.45))!important}
 body.gpslost #carTopW{opacity:.8;filter:grayscale(1)}
@@ -3106,7 +3110,7 @@ body.night #histbox .chk.bad>i{background:#4a1f1d;color:#f28b82}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 677</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 678</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -8526,6 +8530,7 @@ function ohDest(r){
     if(!hu&&!st.open&&s0&&s0.open&&!s0.all&&s0.at!=null&&s0.at<=arr){t=ohTxt(s0,dep)+', przyjazd ok. '+hmR(arr)+' – już po zamknięciu';   // Wersja 636: zamknięcie w czasie jazdy
       const ld=s0.at-r.duration*1000-6e5;if(ld>nowT()*1000+6e4)t+='; wyjazd do ok. '+hmR(ld)+', by zdążyć przed zamknięciem'}   // Wersja 657: najpóźniejszy wyjazd (10 min zapasu) – gdy jeszcze można
     if(!hu&&!st.open)try{ohAlt(pt,arr,r)}catch(e){}   // Wersja 675: czynna wtedy w pobliżu celu
+    try{ohAltTags(s,dep)}catch(e){}   // Wersja 678: znaczki „Cel zamknięty” na kartach tras
     el.className=hu?'unk':st.open?'on':'off';el.innerHTML=icoSvg('clock');
     const x=document.createElement('span');x.textContent='Cel: '+t+' (godziny z OpenStreetMap)';el.append(x);
     {   // Wersja 653: dotknięcie – godziny w całym tygodniu (dzień przyjazdu zaznaczony)
@@ -8552,6 +8557,15 @@ function ohAltFind(pt,arr){   // Wersja 677: najbliższa celu apteka / stacja cz
       const d=dist(pt.lat,pt.lon,o.la,o.lo);if(d<bd){bd=d;best=o}}
     return best?{nm:String(best.t.name||best.t.brand||K[0]).slice(0,60),la:best.la,lo:best.lo,k:best.k,oh:best.t.opening_hours,d:bd,w:K[1]}:null;
   });
+}
+function ohAltTags(s,dep){   // Wersja 678: karty tras – „Cel zamknięty” przy trasie, którą dojedziemy już po zamknięciu, gdy inna – wcześniej – zdąży (nie przed otwarciem: wtedy wystarczy chwilę poczekać)
+  const L=planRoute.alts,box=$('altlist');if(!box||!L||L.length<2)return;
+  const P=ohP(s);if(!P)return;
+  const A=L.map(r=>r&&isFinite(r.duration)?dep+r.duration*1000:NaN),
+    sh=A.map(a=>{if(!isFinite(a))return null;let st=null;try{st=ohState(P,a)}catch(e){}return st?!st.open:null});
+  [...box.querySelectorAll('.alt')].forEach((c,i)=>{if(sh[i]!==true||!sh.some((x,j)=>x===false&&A[j]<A[i])||c.querySelector('.tg.shut'))return;
+    const rt=c.querySelector('.rct');if(!rt)return;
+    const e=document.createElement('em');e.className='tg shut';e.textContent='Cel zamknięty';e.title='Tą trasą dojedziemy już po zamknięciu celu';rt.append(e)});
 }
 function ohAlt(pt,arr,r){
   const box=$('ohalt');if(!box)return;box.textContent='';
