@@ -3145,7 +3145,7 @@ body.night #histbox .chk.bad>i{background:#4a1f1d;color:#f28b82}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 694</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 695</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -18554,6 +18554,11 @@ setInterval(()=>verCheck(false),3*3600e3);
 setInterval(verAsk,60e3);   // po zakończeniu nawigacji
 // ---- Wersja 280: „Co nowego” ----
 const NEWS=[   // [wersja, nowość] – na liście najnowsze pierwsze, najwyżej 7
+ [694,'Za granicą znak ograniczenia prędkości z limitami danego kraju (np. autostrada w Czechach 130, w Niemczech bez limitu), gdy mapa nie podaje własnego'],
+ [693,'Lista „Przed nami”: granice państw na trasie – np. „Wjazd do Czech”'],
+ [692,'Winiety także w Austrii, Słowenii i Szwajcarii – informacja w planerze z oficjalnym sklepem, znaczek na karcie trasy i przypomnienie w czasie jazdy'],
+ [690,'Przypomnienie o e-winiecie można wyłączyć (Ustawienia → Jazda i bateria), np. przy rocznej e-winiecie'],
+ [689,'Lista „Przed nami”: gdy cel zamyka się niedługo po przyjeździe – „otwarte do 20:00” na pomarańczowo'],
  [687,'Ograniczenia prędkości za granicą: znak z prawidłowym limitem także tam, gdzie mapa podaje go jako „obszar zabudowany” czy „autostrada” danego kraju; na niemieckiej autostradzie bez limitu – bez znaku'],
  [686,'Karty tras w planerze: znaczek „E-winieta” przy trasie z płatną drogą w Czechach, na Słowacji albo na Węgrzech; „Opłaty” – za inne płatne odcinki'],
  [685,'Informacja o e-winiecie ma przycisk „Trasa bez dróg płatnych” – jednym dotknięciem trasa omijająca płatne drogi'],
