@@ -2845,6 +2845,13 @@ body.night #brwOh.on[data-soon]{background:#3a2c12;color:#f5c26b}
 #pick #vginfo b{color:var(--u-ink);font-weight:700}
 #pick #vginfo a{color:var(--u-acc);font-weight:600}
 /* ===== END Wersja 682 ===== */
+/* ===== Wersja 685: e-winieta – ramka z przyciskiem ===== */
+#pick #vginfo{padding:10px 12px;border-radius:14px;background:var(--u-surf2);color:var(--u-ink)}
+#pick #vginfo .vgAv{display:flex;align-items:center;justify-content:center;margin-top:9px;min-height:40px;padding:8px 14px;border-radius:999px;font-size:.88rem;font-weight:700;background:var(--u-acc);color:#fff;box-shadow:none}
+body.night #pick #vginfo .vgAv{color:#0b1220}
+#pick #vginfo a{color:#1558b0}
+body.night #pick #vginfo a{color:var(--u-acc)}
+/* ===== END Wersja 685 ===== */
 /* ===== Wersja 580: auto szare (lekko przezroczyste) przy utracie sygnału GPS – wyraźne także na niebieskiej linii trasy ===== */
 body.gpslost #carIcon{opacity:.8;filter:grayscale(1) drop-shadow(0 2px 2.5px rgba(0,0,0,.45))!important}
 body.gpslost #carTopW{opacity:.8;filter:grayscale(1)}
@@ -3129,7 +3136,7 @@ body.night #histbox .chk.bad>i{background:#4a1f1d;color:#f28b82}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 684</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 685</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -9058,6 +9065,8 @@ function vgNote(r){   // notatka pod kartami (wybrana trasa)
   if(v.cs.length)el.append('Trasa prowadzi płatn'+(v.cs.length>1?'ymi drogami ':'ą drogą ')+lst(v.cs)+' za granicą – w Czechach i na Słowacji potrzebna jest ',B('e‑winieta'),
     ', kupiona przed wjazdem na płatny odcinek. Oficjalne sklepy: ',A('https://edalnice.cz/','edalnice.cz'),' (Czechy), ',A('https://eznamka.sk/','eznamka.sk'),' (Słowacja).');
   if(v.hu.length)el.append((v.cs.length?' ':'')+'Na Węgrzech (autostrad'+(v.hu.length>1?'y ':'a ')+lst(v.hu)+') potrzebna jest ',B('e‑winieta'),' (e‑matrica), kupiona przed wjazdem na autostradę.');
+  const av=$('avToll');if(av&&!av.checked){const b=document.createElement('button');b.type='button';b.className='vgAv';b.textContent='Trasa bez dróg płatnych';   // Wersja 685
+    b.onclick=()=>{av.checked=true;try{av.onchange()}catch(e){}};el.append(b)}
 }
 function sctNote(r){   // notatka pod kartami (wybrana trasa): wymagania i link do zasad miasta
   const el=$('sctinfo');if(!el)return;el.textContent='';const zs=sctOf(r);if(!zs)return;
