@@ -40,7 +40,8 @@ async def main():
         t('droga z maxspeed=none (np. niemiecka autostrada) – bez znaku (dotąd domyślne 120), bez zapowiedzi zmiany limitu',not s['vis'] and a is None,(s,a))
         await setway(pg,{'highway':'motorway','ref':'D1'})
         await fix(pg,LA+0.0004,LO,0,20);await pg.wait_for_timeout(300);s=await pg.evaluate(SIGN)
-        t('autostrada D1 bez tagu – „130”',s['vis'] and s['v']=='130' and not s['imp'],s)
+        k694=await pg.evaluate("()=>typeof limMw==='function'")   # od 694 kraj drogi ważniejszy od oznaczenia: „D1” w Polsce (tu – Wrocław) → polskie 140
+        t('autostrada D1 bez tagu – „130” (od 694: droga w Polsce – „140”)',s['vis'] and s['v']==('140' if k694 else '130') and not s['imp'],(s,k694))
         await setway(pg,{'highway':'motorway','ref':'A4'})
         await fix(pg,LA+0.0006,LO,0,20);await pg.wait_for_timeout(300);s=await pg.evaluate(SIGN)
         t('autostrada A4 bez tagu – „140” (jak dotąd)',s['vis'] and s['v']=='140' and not s['imp'],s)

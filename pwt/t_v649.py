@@ -28,7 +28,7 @@ async def main():
         ok=await start(pg,'Mo-Su 08:00-20:00')
         await pg.evaluate("()=>{$('evToast').style.display='none'}")
         r=await row(pg)
-        t('o 19:20 (przyjazd przed 20:00): „przyjazd ok. HH:MM” bez dopisku',ok and r is not None and re.match(r'^przyjazd ok\. \d\d:\d\d$',r) is not None,(ok,r))
+        t('o 19:20 (przyjazd przed 20:00): „przyjazd ok. HH:MM” bez „zamknięte” (od 689 – „· otwarte do 20:00”, bo zamknięcie w ciągu godziny)',ok and r is not None and re.match(r'^przyjazd ok\. \d\d:\d\d( · otwarte do 20:00)?$',r) is not None,(ok,r))
         await at(pg,'2027-01-11T19:40')
         r=await row(pg)
         t('o 19:40 (przyjazd po 20:00): „przyjazd ok. HH:MM · zamknięte, gdy dojedziemy”',r is not None and re.match(r'^przyjazd ok\. \d\d:\d\d · zamknięte, gdy dojedziemy$',r) is not None,r)

@@ -2000,3 +2000,30 @@ przegląd błędów na całej trasie (x266soak): 0 błędów.
 
 Regresja na 688 (465 plików): 3957/3957; axe (6 sond × dzień/noc): bez uwag; przegląd błędów na całej trasie (x266soak): 0 błędów.
 
+
+## Wersje 689–695 – kraje: winiety w Austrii, Słowenii i Szwajcarii, granice na trasie, limity prędkości według kraju; „Przed nami”: wkrótce zamknięcie celu
+
+- 689 `jz/patch689.py`, `pwt/t_v689.py`: lista „Przed nami” – cel albo przystanek zamykany w ciągu godziny od przyjazdu: „przyjazd ok. 19:45 ·
+  otwarte do 20:00” (dopisek na pomarańczowo, jak 681); przyjazd ponad godzinę przed zamknięciem – bez dopisku; po zamknięciu – jak dotąd
+- 690 `jz/patch690.py`, `pwt/t_v690.py`: Ustawienia → Jazda i bateria: „Przypominaj o e-winiecie przed płatną drogą za granicą” (domyślnie
+  włączone, zapamiętywane); wyłączone – bez przypomnienia na ekranie i głosem, pozycja na liście „Przed nami” i informacja w planerze zostają
+- 691 `jz/patch691.py`, `pwt/t_v691.py`: kraje – obrysy PL, DE, CZ, SK, AT, HU, SI, CH, LT (Natural Earth 1:10m, domena publiczna; uproszczone do
+  ok. 300 m w shapely, zakodowane jak „encoded polyline” z dokładnością 0,001°, ok. 17 kB): `ctryAt`, `ctryBd` (odległość od granicy), `ctrySure`
+  (kraj tylko ≥ 1,5 km od granicy – obrysy mają dokładność ok. 1 km); 42 miejsca testowe (miasta, przejścia graniczne po obu stronach, morze,
+  kraje spoza obsługiwanych), 20 000 zapytań ok. 50 ms; sprawdzone też poza przeglądarką (Node, `pwt/x691node/`)
+- 692 `jz/patch692.py`, `pwt/t_v692.py`: winiety także w Austrii (A…, S…), Słowenii (A…, H…) i Szwajcarii (A…, N…) – kraj z obrysów w połowie
+  (albo ćwierci) kroku trasy, tylko odcinki płatne według OSM; planer: „W Austrii (A1) potrzebna jest winieta… Oficjalny sklep: shop.asfinag.at.
+  Uwaga: roczna i dwumiesięczna kupione przez internet są ważne dopiero od 18. dnia.” (Słowenia – evinjeta.dars.si, Szwajcaria – e-vignette.ch;
+  sklepy sprawdzone w źródłach urzędowych), znaczek „E-winieta”; w czasie jazdy – przypomnienie i „Przed nami” („winieta – Austria”)
+- 693 `jz/patch693.py`, `pwt/t_v693.py`: lista „Przed nami” – granice państw: „Wjazd do Czech” · „granica: Polska – Czechy” (`slBorders`: próbki
+  co 500 m, miejsce przejścia połowieniem do ok. 50 m; „tam i z powrotem” w odstępie < 2 km – pomijane; kraje spoza obsługiwanych – bez pozycji);
+  słownie „granica, wjazd do Czech”
+- 694 `jz/patch694.py`, `pwt/t_v694.py`: limity prędkości według kraju – autostrada bez tagu (`limMw`): PL 140, CZ/SK/AT/HU/SI 130, CH 120, LT 130
+  (XI–III 110), DE bez ograniczenia; szary znak domyślny (`limDefCtry`): poza zabudową DE/AT 100, CH 80, reszta 90; drogi szybkiego ruchu bez tagu
+  za granicą – bez znaku; poza obsługiwanymi krajami – jak dotąd
+- 695 `jz/patch695.py`, `pwt/t_v695.py`: „Co nowego” (689–694)
+- Zmiana testu `pwt/t_v649.py`: przy przyjeździe mniej niż godzinę przed zamknięciem dopuszcza dopisek z 689 („· otwarte do 20:00”)
+- Zmiana testu `pwt/t_v687.py`: od 694 autostrada „D1” bez tagu położona w Polsce (test we Wrocławiu) dostaje polskie 140 – kraj drogi ważniejszy od oznaczenia (na 687 i 695 – 9/9)
+- Zmiana testu `pwt/t_v689.py`: godzina „przyjazd ok.” pochodzi z zegara telefonu, a godziny otwarcia – z czasu testu, więc test nie porównuje godziny
+
+Wynik regresji na 695: 4003/4003 (473 testy, ok. 3 h); axe dzień i noc – bez uwag (6 sprawdzeń × 2); próba 26 km (x266soak) – 0 błędów (jak zwykle jeden złapany brak adresu z Photon).
