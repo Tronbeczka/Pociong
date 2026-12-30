@@ -3136,7 +3136,7 @@ body.night #histbox .chk.bad>i{background:#4a1f1d;color:#f28b82}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 686</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 687</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -4978,6 +4978,7 @@ function updLimit(p){
     v=spPick(D,x,y,hd,22);if(v===undefined)v=null;
   }
   let imp=false;
+  if(v===0){limV=null;limShow=0;limImp=false;overSince=0;$('lim').style.display='none';$('lim').classList.remove('imp');$('speed').classList.remove('over');return}   // Wersja 687: droga bez ograniczenia (np. niemiecka autostrada) – bez znaku
   if(v==null){const dv=limDefault(p);if(dv!=null){v=dv;imp=true}}   // brak tagu maxspeed: przepisy domyślne (zabudowa 50, poza nią 90)
   const now=Date.now();
   if(v!=null){limV=v;limShow=now;limImp=imp}
@@ -6806,7 +6807,7 @@ function showWait(th,s,nTr,ago){
 function limAt(lat,lon,hd){
   const D=vecData;if(!D||!D.SP||!D.SP.length)return null;
   const kx=111195*Math.cos(rad(D.lat)),x=(lon-D.lon)*kx,y=(lat-D.lat)*111195;
-  const v=spPick(D,x,y,hd,16);return v==null?null:v;   // droga bez tagu: nie zapowiadamy zmiany limitu
+  const v=spPick(D,x,y,hd,16);return v==null||v===0?null:v;   // droga bez tagu: nie zapowiadamy zmiany limitu; 687: bez ograniczenia – też nie
 }
 let limAheadAt=0,limAheadSaid={},limNext=null;
 function limitAhead(p){
@@ -10750,21 +10751,30 @@ const PAL={
  day:{tun:'#b9b3a2',bg:'#ebe8df',water:'#a9d4f0',waterEdge:'#8dbde0',park:'#cfe7b9',parkEdge:'#bcd9a4',farm:'#eeebd6',grass:'#d6eac2',wood:'#bcdaa8',wet:'#cfe4d6',sand:'#efe4c2',resi:'#e6e2d7',ind:'#dfdfe4',inst:'#ebe2d2',sport:'#d4e8c4',cem:'#cfe0c6',rland:'#dedcdc',bld:'#dcd7cb',bldEdge:'#c6bfaf',bldSh:'#00000016',casing:'#b4af9f',csSc:'#cda84f',csMw:'#d9722f',csPr:'#d1a038',sv:'#fbfaf8',rs:'#ffffff',tr:'#ffffff',sc:'#fff1c2',pr:'#ffe08a',mw:'#ffb066',mwIn:'#f58f3a',rail:'#aaa59b',railDash:'#f7f5f0',lbl:'#3c4043',lblMw:'#7a4a14',halo:'#fffffff0',plbl:'#4b5058',wnl:'#3f7fb3',route:'#4285f4',routeEdge:'#f5a623',rcase:'#173f8f',rhalo:'#ffffff',rcaseD:'#0a1226'},
  night:{tun:'#3d4866',bg:'#141926',water:'#173a57',waterEdge:'#21507a',park:'#1f3d2e',parkEdge:'#285040',farm:'#18202b',grass:'#1c3528',wood:'#173226',wet:'#1a2f31',sand:'#212633',resi:'#191f2f',ind:'#1b1e2f',inst:'#1c2234',sport:'#1d3829',cem:'#1b2f24',rland:'#1b202c',bld:'#273046',bldEdge:'#34405c',bldSh:'#00000030',casing:'#080b11',csSc:'#6b5a30',csMw:'#9a5f2e',csPr:'#7d6a38',sv:'#444e6b',rs:'#546082',tr:'#5f6c91',sc:'#6f6d98',pr:'#7f779c',mw:'#b98259',mwIn:'#cf9569',rail:'#76819a',railDash:'#1a2030',lbl:'#c8d0e2',lblMw:'#e2b992',halo:'#1a2030ee',plbl:'#aab3c8',wnl:'#6fa4d6',route:'#5b94f7',routeEdge:'#c98a2b',rcase:'#07102b',rhalo:'#7f97e6',rcaseD:'#03060f'}};
 // VEC-PURE-START
+function parseMaxL(v){   // Wersja 687: limit drogi – jak parseMax, ale „none” i „DE:motorway” (bez ograniczenia) → 0
+  const s=String(v).trim().toLowerCase();return s==='none'||s==='de:motorway'?0:parseMax(v);
+}
 function parseMax(v){
   v=String(v).trim().toLowerCase().replace(/\s*km\/h$/,'');let m;
   if(/^\d+$/.test(v))return +v>=5&&+v<=140?+v:null;
   if(m=v.match(/^(\d+)\s*mph$/))return Math.round(m[1]*1.609/5)*5;
-  const d={'pl:urban':50,'pl:rural':90,'pl:expressway':120,'pl:motorway':140,'urban':50,'rural':90,'walk':20,'living_street':20};
+  const d={'pl:urban':50,'pl:rural':90,'pl:expressway':120,'pl:motorway':140,'urban':50,'rural':90,'walk':20,'living_street':20,
+    // Wersja 687: domyślne limity krajów sąsiednich (wiki OSM „Default speed limits”)
+    'cz:urban':50,'cz:rural':90,'cz:living_street':20,'cz:pedestrian_zone':20,'cz:urban_motorway':80,'cz:urban_trunk':80,'cz:trunk':110,'cz:motorroad':110,'cz:motorway':130,
+    'sk:urban':50,'sk:rural':90,'sk:living_street':20,'sk:trunk':90,'sk:motorway':130,'sk:motorway_urban':90,
+    'de:urban':50,'de:rural':100,'de:bicycle_road':30,'at:urban':50,'at:rural':100,'at:motorway':130,
+    'hu:urban':50,'hu:rural':90,'hu:living_street':20,'hu:trunk':110,'hu:motorway':130,'lt:urban':50,'lt:rural':90,
+    'si:urban':50,'si:rural':90,'si:trunk':110,'si:motorway':130};
   return d[v]||null;
 }
 const HW={motorway:'mw',trunk:'mw',motorway_link:'mw',trunk_link:'mw',primary:'pr',primary_link:'pr',secondary:'sc',secondary_link:'sc',tertiary:'tr',tertiary_link:'tr',unclassified:'rs',residential:'rs',living_street:'rs',service:'sv'};
 // droga do ustalania limitu prędkości: także bez tagu maxspeed (v=null → limit domyślny), żeby limit sąsiedniej drogi nie „przeciekał” na naszą; kierunkowe maxspeed:forward/backward
 function spEntry(t,pts){
   if(!t||!t.highway||pts.length<2||/^(footway|path|cycleway|steps|pedestrian|bridleway|construction|proposed|corridor|elevator|track|raceway|platform|busway)$/.test(t.highway))return null;
-  const mv=t.maxspeed?parseMax(t.maxspeed):(t.highway==='motorway'?140:null);
+  const mv=t.maxspeed?parseMaxL(t.maxspeed):(t.highway==='motorway'?(/^(D|M)\s?\d{1,2}\b/.test(t.ref||'')?130:140):null);   // 687: bez ograniczenia → 0; autostrady D… (Czechy, Słowacja) i M… (Węgry) – 130
   if(mv==null&&t.highway==='service')return null;
   const f=t['maxspeed:forward'],b=t['maxspeed:backward'];
-  return {nm:t.name||'',ref:t.ref||'',jn:(t.junction==='roundabout'||t.junction==='circular')?1:0,p:pts,v:mv,vf:f?parseMax(f):null,vb:b?parseMax(b):null,ow:(t.oneway==='-1'||t.oneway==='reverse')?-1:(t.oneway==='yes'||t.oneway==='1'||t.junction==='roundabout'||t.highway==='motorway')?1:0};
+  return {nm:t.name||'',ref:t.ref||'',jn:(t.junction==='roundabout'||t.junction==='circular')?1:0,p:pts,v:mv,vf:f?parseMaxL(f):null,vb:b?parseMaxL(b):null,ow:(t.oneway==='-1'||t.oneway==='reverse')?-1:(t.oneway==='yes'||t.oneway==='1'||t.junction==='roundabout'||t.highway==='motorway')?1:0};
 }
 function buildVec(j,lat,lon){
   const kx=111195*Math.cos(rad(lat)),ky=111195,P={},LB=[],SP=[];
