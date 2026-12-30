@@ -3129,7 +3129,7 @@ body.night #histbox .chk.bad>i{background:#4a1f1d;color:#f28b82}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 683</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 684</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -18444,6 +18444,13 @@ setInterval(()=>verCheck(false),3*3600e3);
 setInterval(verAsk,60e3);   // po zakończeniu nawigacji
 // ---- Wersja 280: „Co nowego” ----
 const NEWS=[   // [wersja, nowość] – na liście najnowsze pierwsze, najwyżej 7
+ [683,'W czasie jazdy do Czech, na Słowację albo na Węgry: przypomnienie ok. 20 km przed płatną drogą z e-winietą i pozycja „Płatna droga D1” na liście „Przed nami”'],
+ [682,'Planer: gdy trasa prowadzi płatną drogą w Czechach, na Słowacji albo na Węgrzech – informacja, że potrzebna jest e-winieta, z oficjalnymi sklepami'],
+ [681,'Miejsce, które zamyka się w ciągu godziny, ma godziny otwarcia na pomarańczowo – na listach, w wynikach wyszukiwania, w podglądzie i w planerze'],
+ [680,'Godziny otwarcia widać przy większej liczbie miejsc – także przy sklepach otwartych tylko w wybrane niedziele, np. w ostatnią niedzielę miesiąca'],
+ [679,'Wyszukiwarka i pole celu w planerze: pod nazwą sklepu, apteki czy stacji – czy jest teraz otwarte, np. „otwarte do 20:00”'],
+ [678,'Planer z kilkoma trasami: znaczek „Cel zamknięty” przy trasie, którą dojedziemy już po zamknięciu, gdy inna zdąży'],
+ [677,'W czasie jazdy: gdy apteka albo stacja paliw zamknie się, zanim dojedziemy – podpowiedź czynnej w pobliżu i przycisk „Nowy cel”'],
  [675,'Planer: gdy apteka albo stacja paliw będzie zamknięta, zanim dojedziemy – podpowiedź „Czynna wtedy apteka: … – 1,5 km od celu” z przyciskiem „Prowadź tam”'],
  [673,'Podgląd miejsca poziomo przy największym interfejsie: godziny otwarcia jako ikonka zegara obok „Prowadź tutaj” (dotąd nie było ich widać)'],
  [672,'„W pobliżu”: gdy w okolicy nie ma apteki albo stacji paliw – „Brak aptek w promieniu 3 km” i od razu „Szukaj dalej”'],
