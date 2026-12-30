@@ -2856,6 +2856,10 @@ body.night #pick #vginfo a{color:var(--u-acc)}
 #stepList .oh[data-soon]{color:#a15c00;font-weight:600}
 body.night #stepList .oh[data-soon]{color:#f5b14c}
 /* ===== END Wersja 689 ===== */
+/* ===== Wersja 693: „Przed nami” – granica państwa ===== */
+#stepList .slI.g{background:#3c5a99}
+#stepList .slI.g .ic{width:22px;height:22px;color:#fff}
+/* ===== END Wersja 693 ===== */
 /* ===== Wersja 580: auto szare (lekko przezroczyste) przy utracie sygnału GPS – wyraźne także na niebieskiej linii trasy ===== */
 body.gpslost #carIcon{opacity:.8;filter:grayscale(1) drop-shadow(0 2px 2.5px rgba(0,0,0,.45))!important}
 body.gpslost #carTopW{opacity:.8;filter:grayscale(1)}
@@ -3141,7 +3145,7 @@ body.night #histbox .chk.bad>i{background:#4a1f1d;color:#f28b82}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 692</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 693</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -5690,6 +5694,7 @@ function stepsAhead(){   // manewry od bieżącego do celu i przejazdy kolejowe 
   for(const c of slCams(route))out.push({k:'c',al:c.al,c});for(const o of slTolls(route))out.push({k:'t',al:o.al,o});   // Wersja 267
   if(route.sct&&featOn('sctOn'))for(const x of route.sct)if(x.al>al+10&&!sctFut(x.z))out.push({k:'z',al:x.al,z:x.z});   // Wersja 612: wjazd do strefy czystego transportu
   for(const v of slVig(route))out.push({k:'v',al:v.al,v});   // Wersja 683: płatna droga z e-winietą
+  for(const g of slBorders(route))out.push({k:'g',al:g.al,g});   // Wersja 693: granica państwa
   out.sort((a,b)=>a.al-b.al);return out.slice(0,60);
 }
 // ---- Wersja 266: przy przejeździe – kiedy tam będziemy i czy według rozkładu może wtedy jechać pociąg; korki na trasie ----
@@ -5799,6 +5804,10 @@ function stepListOpen(){
       I.className='slI toll';I.innerHTML=icoSvg('toll');
       const b=document.createElement('b');b.textContent='Punkt poboru opłat';T.append(b);
       const sm=document.createElement('small');sm.textContent=it.o.name||'bramki';T.append(sm);
+    }else if(it.k==='g'){   // Wersja 693: granica państwa
+      I.className='slI g';I.innerHTML=icoSvg('flag');
+      const b=document.createElement('b');b.textContent='Wjazd do '+(CTRY_GEN[it.g.to]||it.g.to);T.append(b);
+      const sm=document.createElement('small');sm.textContent='granica: '+(CTRY_NM[it.g.from]||it.g.from)+' – '+(CTRY_NM[it.g.to]||it.g.to);T.append(sm);
     }else if(it.k==='v'){   // Wersja 683: płatna droga z e-winietą
       I.className='slI toll';I.innerHTML=icoSvg('toll');
       const b=document.createElement('b');b.textContent='Płatna droga '+it.v.ref;T.append(b);
@@ -5853,6 +5862,7 @@ function aheadSay(n){
     else if(it.k==='c')x=it.c.avg?'odcinkowy pomiar prędkości':'fotoradar';
     else if(it.k==='t')x='punkt poboru opłat';
     else if(it.k==='z')x='strefa czystego transportu';   // Wersja 612
+    else if(it.k==='g')x='granica, wjazd do '+(CTRY_GEN[it.g.to]||it.g.to);   // Wersja 693
     else if(it.k==='v')x='płatna droga '+it.v.ref+', potrzebna '+(VIG_C[it.v.c]?VIG_C[it.v.c].w:'e-winieta');   // Wersja 683
     if(x)out.push(w+' '+x);if(out.length>=n)break;
   }
@@ -9102,6 +9112,16 @@ function slVig(R){   // Wersja 683: początki odcinków z e-winietą przed autem
       if(s.tl>0&&s.ref)for(const f of [0,.5,.25,.75]){const p=routeAt(R,Math.min(R.len,s.off+(f?(s.dist||0)*f:Math.min(s.dist||0,400))));g=vigRef(s,p[0],p[1]);if(g)break}   // 692: kraj w głębi kroku
       if(g&&!(prev&&prev.ref===g.ref))R._vg.push({al:s.off,ref:g.ref,hu:g.hu,c:g.c});prev=g}}
   const al=R.along||0;return R._vg.filter(x=>x.al>al+10).slice(0,3);
+}
+function slBorders(R){   // Wersja 693: przejścia granic na trasie [{al, from, to}] – wyliczone raz na trasę; tylko między obsługiwanymi krajami
+  if(!R||!R.pts||!(R.len>0))return [];
+  if(!R._bd){const B=[],cAt=d=>{const p=routeAt(R,d);return ctryAt(p[0],p[1])},N=Math.min(4000,Math.max(2,Math.ceil(R.len/500)));let lk=null,ld=0;
+    for(let i=0;i<=N;i++){const d=R.len*i/N,c=cAt(d);if(!c)continue;   // morze, kraje spoza obsługiwanych, szczeliny między obrysami – pomijamy
+      if(lk&&c!==lk&&d-ld<5000){let a=ld,b=d;while(b-a>50){const m=(a+b)/2;if(cAt(m)===lk)a=m;else b=m}B.push({al:(a+b)/2,from:lk,to:c})}   // dłuższa przerwa (nieznany kraj między) – bez pozycji
+      lk=c;ld=d}
+    const O=[];for(let i=0;i<B.length;i++){if(i+1<B.length&&B[i+1].al-B[i].al<2000&&B[i].from===B[i+1].to){i++;continue}O.push(B[i])}   // tam i z powrotem w odstępie < 2 km (droga wzdłuż granicy) – pomijamy
+    R._bd=O}
+  const al=R.along||0;return R._bd.filter(x=>x.al>al+10).slice(0,3);
 }
 function vgAhead(al){   // Wersja 683: ok. 20 km przed płatną drogą z e-winietą – przypomnienie (raz na trasę; ta sama droga – nie częściej niż co 3 h)
   const R=route;if(!R||!nav||window.preview||window.browse||R.vgSaid||!featOn('vigWarn'))return;   // 690: można wyłączyć w ustawieniach
