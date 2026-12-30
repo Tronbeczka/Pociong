@@ -3141,7 +3141,7 @@ body.night #histbox .chk.bad>i{background:#4a1f1d;color:#f28b82}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 691</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 692</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -5802,7 +5802,7 @@ function stepListOpen(){
     }else if(it.k==='v'){   // Wersja 683: płatna droga z e-winietą
       I.className='slI toll';I.innerHTML=icoSvg('toll');
       const b=document.createElement('b');b.textContent='Płatna droga '+it.v.ref;T.append(b);
-      const sm=document.createElement('small');sm.textContent=it.v.hu?'e‑winieta (e‑matrica) – Węgry':'e‑winieta – Czechy, Słowacja';T.append(sm);
+      const sm=document.createElement('small');sm.textContent=VIG_C[it.v.c]?VIG_C[it.v.c].nm:it.v.hu?'e‑winieta (e‑matrica) – Węgry':'e‑winieta – Czechy, Słowacja';T.append(sm);
     }else if(it.k==='z'){   // Wersja 612: wjazd do strefy czystego transportu
       I.className='slI z';I.innerHTML=icoSvg('leaf');
       const b=document.createElement('b');b.textContent='Strefa czystego transportu';T.append(b);
@@ -5853,7 +5853,7 @@ function aheadSay(n){
     else if(it.k==='c')x=it.c.avg?'odcinkowy pomiar prędkości':'fotoradar';
     else if(it.k==='t')x='punkt poboru opłat';
     else if(it.k==='z')x='strefa czystego transportu';   // Wersja 612
-    else if(it.k==='v')x='płatna droga '+it.v.ref+', potrzebna e-winieta';   // Wersja 683
+    else if(it.k==='v')x='płatna droga '+it.v.ref+', potrzebna '+(VIG_C[it.v.c]?VIG_C[it.v.c].w:'e-winieta');   // Wersja 683
     if(x)out.push(w+' '+x);if(out.length>=n)break;
   }
   return out.length?out.join('. ')+'.':'';
@@ -9063,38 +9063,55 @@ function ctryBd(la,lo){   // odległość (m) do najbliższej granicy lub brzegu
 function ctrySure(la,lo){   // kraj tylko wtedy, gdy punkt jest co najmniej 1,5 km od granicy (dokładność obrysów ok. 1 km); inaczej null
   const k=ctryAt(la,lo);return k&&ctryBd(la,lo)>=1500?k:null;
 }
-function vigOf(r){   // {cs: [„D1”, …], hu: [„M1”, …], km} albo null; tylko odcinki płatne (klasa „toll” z serwera tras); 686: km – długość tych odcinków
-  const st=r&&r.steps;if(!Array.isArray(st))return null;const cs=new Set(),hu=new Set();let kc=0,kh=0;
-  for(const x of st){if(!x||!(x.tl>0)||!x.ref)continue;let c=0,h=0;
-    for(const f of String(x.ref).split(/\s*[;,]\s*/)){const g=f.replace(/\s+/g,'').toUpperCase();if(/^[DR]\d{1,2}$/.test(g)){cs.add(g);c=1}else if(/^M\d{1,2}$/.test(g)){hu.add(g);h=1}}
-    const k=x.tl*(x.dist||0);if(c)kc+=k;else if(h)kh+=k}
-  if(hu.size){const co=r.geometry&&r.geometry.coordinates;if(!Array.isArray(co)||!co.some(p=>p&&p[1]>45.7&&p[1]<48.6&&p[0]>16.1&&p[0]<22.9)){hu.clear();kh=0}}   // „M” – tylko na Węgrzech (np. płatna M1 na Białorusi – nie)
-  return cs.size||hu.size?{cs:[...cs].slice(0,4),hu:[...hu].slice(0,4),km:(kc+kh)/1000}:null;
+const VIG_C={   // Wersja 692: kraje z winietą rozpoznawane po obrysach: oznaczenia dróg, opis w „Przed nami”, przypomnienie
+  at:{re:/^[AS]\d{1,2}$/,nm:'winieta – Austria',w:'winieta',tx:'W Austrii potrzebna jest winieta, kupiona przed wjazdem na autostradę (shop.asfinag.at).'},
+  si:{re:/^[AH]\d{1,2}$/,nm:'e‑winieta – Słowenia',w:'e-winieta',tx:'W Słowenii potrzebna jest e‑winieta, kupiona przed wjazdem na autostradę (evinjeta.dars.si).'},
+  ch:{re:/^[AN]\d{1,2}$/,nm:'winieta – Szwajcaria',w:'winieta',tx:'W Szwajcarii potrzebna jest winieta, kupiona przed wjazdem na autostradę (e-vignette.ch).'}};
+const VIG_K=k=>k==='AT'?'at':k==='SI'?'si':k==='CH'?'ch':'';
+function stepAtFn(r){   // Wersja 692: trasa z planera (OSRM) – punkt [lat, lon] w odległości od startu liczonej sumą długości kroków
+  const co=r&&r.geometry&&r.geometry.coordinates;if(!Array.isArray(co)||co.length<2||!Array.isArray(r.steps))return null;
+  if(!r._cum){const c=[0];for(let i=1;i<co.length;i++)c.push(c[i-1]+dist(co[i-1][1],co[i-1][0],co[i][1],co[i][0]));r._cum=c}
+  const C=r._cum,G=C[C.length-1],S=r.steps.reduce((a,x)=>a+((x&&x.dist)||0),0)||1;
+  return o=>{const d=Math.max(0,Math.min(G,o/S*G));let lo=0,hi=C.length-1;while(hi-lo>1){const m=(lo+hi)>>1;if(C[m]<d)lo=m;else hi=m}
+    const f=C[hi]>C[lo]?(d-C[lo])/(C[hi]-C[lo]):0;return [co[lo][1]+(co[hi][1]-co[lo][1])*f,co[lo][0]+(co[hi][0]-co[lo][0])*f]};
 }
-function vigRef(s,la,lo){   // Wersja 683: płatny krok trasy na drodze z e-winietą → {ref, hu} albo null (M… – tylko w granicach Węgier)
-  if(!s||!(s.tl>0)||!s.ref)return null;
+function vigOf(r){   // {cs: [„D1”, …], hu: [„M1”, …], at, si, ch, km} albo null; tylko odcinki płatne (klasa „toll” z serwera tras); 686: km – długość tych odcinków; 692: Austria, Słowenia, Szwajcaria
+  const st=r&&r.steps;if(!Array.isArray(st))return null;const cs=new Set(),hu=new Set(),O={at:new Set(),si:new Set(),ch:new Set()};let kc=0,kh=0,ko=0,off=0,pos=null;
+  for(const x of st){const o0=off;off+=(x&&x.dist)||0;if(!x||!(x.tl>0)||!x.ref)continue;let c=0,h=0,oc=0;
+    for(const f of String(x.ref).split(/\s*[;,]\s*/)){const g=f.replace(/\s+/g,'').toUpperCase();
+      if(/^[DR]\d{1,2}$/.test(g)){cs.add(g);c=1}else if(/^M\d{1,2}$/.test(g)){hu.add(g);h=1}
+      else if(/^[ASHN]\d{1,2}$/.test(g)){if(pos===null)pos=stepAtFn(r)||false;let K='';   // 692: kraj w głębi (≥ 1,5 km od granicy) – w połowie, ćwierci albo trzech ćwierciach kroku
+        if(pos)for(const q of [.5,.25,.75]){const p=pos(o0+(x.dist||0)*q),k=ctrySure(p[0],p[1]);if(k){K=VIG_K(k);break}}
+        if(K&&VIG_C[K].re.test(g)){O[K].add(g);oc=1}}}
+    const k=x.tl*(x.dist||0);if(c)kc+=k;else if(h)kh+=k;else if(oc)ko+=k}
+  if(hu.size){const co=r.geometry&&r.geometry.coordinates;if(!Array.isArray(co)||!co.some(p=>p&&p[1]>45.7&&p[1]<48.6&&p[0]>16.1&&p[0]<22.9)){hu.clear();kh=0}}   // „M” – tylko na Węgrzech (np. płatna M1 na Białorusi – nie)
+  return cs.size||hu.size||O.at.size||O.si.size||O.ch.size?{cs:[...cs].slice(0,4),hu:[...hu].slice(0,4),at:[...O.at].slice(0,4),si:[...O.si].slice(0,4),ch:[...O.ch].slice(0,4),km:(kc+kh+ko)/1000}:null;
+}
+function vigRef(s,la,lo){   // Wersja 683: płatny krok trasy na drodze z e-winietą → {ref, hu, c} albo null (M… – tylko w granicach Węgier); 692: c – 'cs', 'hu', 'at', 'si', 'ch'
+  if(!s||!(s.tl>0)||!s.ref)return null;let K;
   for(const f of String(s.ref).split(/\s*[;,]\s*/)){const g=f.replace(/\s+/g,'').toUpperCase();
-    if(/^[DR]\d{1,2}$/.test(g))return {ref:g,hu:false};
-    if(/^M\d{1,2}$/.test(g)&&la>45.7&&la<48.6&&lo>16.1&&lo<22.9)return {ref:g,hu:true}}
+    if(/^[DR]\d{1,2}$/.test(g))return {ref:g,hu:false,c:'cs'};
+    if(/^M\d{1,2}$/.test(g)&&la>45.7&&la<48.6&&lo>16.1&&lo<22.9)return {ref:g,hu:true,c:'hu'};
+    if(/^[ASHN]\d{1,2}$/.test(g)){if(K===undefined)K=VIG_K(ctrySure(la,lo));if(K&&VIG_C[K].re.test(g))return {ref:g,hu:false,c:K}}}   // 692: Austria, Słowenia, Szwajcaria
   return null;
 }
 function slVig(R){   // Wersja 683: początki odcinków z e-winietą przed autem [{al, ref, hu}] (wyliczone raz na trasę)
   if(!R||!Array.isArray(R.steps)||!R.pts||!(R.len>0))return [];
   if(!R._vg){R._vg=[];let prev=null;
     for(const s of R.steps){if(!s||s.off==null)continue;let g=null;
-      if(s.tl>0&&s.ref){const p=routeAt(R,Math.min(R.len,s.off+Math.min(s.dist||0,400)));g=vigRef(s,p[0],p[1])}
-      if(g&&!(prev&&prev.ref===g.ref))R._vg.push({al:s.off,ref:g.ref,hu:g.hu});prev=g}}
+      if(s.tl>0&&s.ref)for(const f of [0,.5,.25,.75]){const p=routeAt(R,Math.min(R.len,s.off+(f?(s.dist||0)*f:Math.min(s.dist||0,400))));g=vigRef(s,p[0],p[1]);if(g)break}   // 692: kraj w głębi kroku
+      if(g&&!(prev&&prev.ref===g.ref))R._vg.push({al:s.off,ref:g.ref,hu:g.hu,c:g.c});prev=g}}
   const al=R.along||0;return R._vg.filter(x=>x.al>al+10).slice(0,3);
 }
 function vgAhead(al){   // Wersja 683: ok. 20 km przed płatną drogą z e-winietą – przypomnienie (raz na trasę; ta sama droga – nie częściej niż co 3 h)
   const R=route;if(!R||!nav||window.preview||window.browse||R.vgSaid||!featOn('vigWarn'))return;   // 690: można wyłączyć w ustawieniach
   const x=slVig(R)[0];if(!x)return;const d=x.al-al;if(d>20000)return;
-  const k=x.ref+(x.hu?'H':'');if(vgAhead.k===k&&Date.now()-vgAhead.t<108e5){R.vgSaid=1;return}
+  const k=x.ref+(x.c||(x.hu?'hu':''));if(vgAhead.k===k&&Date.now()-vgAhead.t<108e5){R.vgSaid=1;return}
   const on=id=>{const e=$(id);return !!e&&getComputedStyle(e).display!=='none'};
   if(on('alarm')||on('wait')||$('dlg').classList.contains('open')||/\bbad\b/.test($('banner').className)||($('evToast').style.display==='block'&&$('evB').children.length))return;   // ważniejsze na ekranie – przy następnym odczycie
   R.vgSaid=1;vgAhead.k=k;vgAhead.t=Date.now();
-  evToast('🎫 Płatna droga '+x.ref+' za '+fmtD(d),x.hu?'Na Węgrzech potrzebna jest e‑winieta (e‑matrica), kupiona przed wjazdem na autostradę.':'W Czechach i na Słowacji potrzebna jest e‑winieta, kupiona przed wjazdem na płatny odcinek (edalnice.cz, eznamka.sk).',null,10000);
-  try{say('vig'+R.sid,'Za '+sayDist(d)+' płatna droga – potrzebna e-winieta.',[60],'Płatna droga '+x.ref+' za '+sayDist(d)+'.')}catch(e){}
+  evToast('🎫 Płatna droga '+x.ref+' za '+fmtD(d),VIG_C[x.c]?VIG_C[x.c].tx:x.hu?'Na Węgrzech potrzebna jest e‑winieta (e‑matrica), kupiona przed wjazdem na autostradę.':'W Czechach i na Słowacji potrzebna jest e‑winieta, kupiona przed wjazdem na płatny odcinek (edalnice.cz, eznamka.sk).',null,10000);
+  try{say('vig'+R.sid,'Za '+sayDist(d)+' płatna droga – potrzebna '+(VIG_C[x.c]?VIG_C[x.c].w:'e-winieta')+'.',[60],'Płatna droga '+x.ref+' za '+sayDist(d)+'.')}catch(e){}
   try{bbEv('vig',x.ref+' za '+Math.round(d)+' m')}catch(e){}
 }
 function vgNote(r){   // notatka pod kartami (wybrana trasa)
@@ -9104,6 +9121,9 @@ function vgNote(r){   // notatka pod kartami (wybrana trasa)
   if(v.cs.length)el.append('Trasa prowadzi płatn'+(v.cs.length>1?'ymi drogami ':'ą drogą ')+lst(v.cs)+' za granicą – w Czechach i na Słowacji potrzebna jest ',B('e‑winieta'),
     ', kupiona przed wjazdem na płatny odcinek. Oficjalne sklepy: ',A('https://edalnice.cz/','edalnice.cz'),' (Czechy), ',A('https://eznamka.sk/','eznamka.sk'),' (Słowacja).');
   if(v.hu.length)el.append((v.cs.length?' ':'')+'Na Węgrzech (autostrad'+(v.hu.length>1?'y ':'a ')+lst(v.hu)+') potrzebna jest ',B('e‑winieta'),' (e‑matrica), kupiona przed wjazdem na autostradę.');
+  for(const [k,kr,h,ht,ex] of [['at','W Austrii','https://shop.asfinag.at/','shop.asfinag.at',' Uwaga: roczna i dwumiesięczna kupione przez internet są ważne dopiero od 18. dnia.'],   // Wersja 692
+    ['si','W Słowenii','https://evinjeta.dars.si/','evinjeta.dars.si',''],['ch','W Szwajcarii','https://www.e-vignette.ch/','e-vignette.ch','']])
+    if(v[k]&&v[k].length)el.append((el.childNodes.length?' ':'')+kr+' ('+lst(v[k])+') potrzebna jest ',B(k==='si'?'e‑winieta':'winieta'),', kupiona przed wjazdem na autostradę. Oficjalny sklep: ',A(h,ht),'.'+ex);
   const av=$('avToll');if(av&&!av.checked){const b=document.createElement('button');b.type='button';b.className='vgAv';b.textContent='Trasa bez dróg płatnych';   // Wersja 685
     b.onclick=()=>{av.checked=true;try{av.onchange()}catch(e){}};el.append(b)}
 }
@@ -9422,7 +9442,7 @@ function renderAlts(){try{pkMapUpd()}catch(e){}
     const vr=viaRoad(r),vrH=String(vr).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);   // Wersja 411: nazwa jako tekst
     const km=(vr?(/^(A|S|DK|DW|E)\d/.test(vr)?'przez ':'przez: ')+vrH+' · ':'')+(r.distance/1000).toFixed(1).replace('.',',')+' km'+(r.delay>=180?' · korki +'+Math.round(r.delay/60)+' min':'')+
       (isFinite(r.duration)?' · <span class="arr" data-dur="'+Math.round(r.duration)+'">przyjazd '+altArr(r.duration)+'</span>':'')+altFuel(r);   // Wersja 400; 411: odświeżana; 669: koszt paliwa
-    const tags=(multi?'<em class="tg'+(r===fastR?' fast':'')+'">'+(r===fastR?'Najszybsza':d<=0?'Podobny czas':'+'+d+' min')+'</em>':'')+(shortest===r&&r!==fastR?'<em class="tg">Najkrótsza</em>':'')+(fewest===r?'<em class="tg few">Mniej przejazdów</em>':'')+(vgT=>((r.tollKm||0)-(vgT?vgT.km:0)>=1?'<em class="tg toll" title="Odcinki płatne: ok. '+Math.round((r.tollKm||0)-(vgT?vgT.km:0))+' km">Opłaty</em>':'')+(vgT?'<em class="tg toll" title="Płatne drogi z e-winietą: '+vgT.cs.concat(vgT.hu).join(', ')+'">E-winieta</em>':''))(vigOf(r))+(sctAv.includes(r)?'<em class="tg sct" title="Trasa omija strefę czystego transportu">'+icoSvg('leaf')+'Omija strefę</em>':'');   /* 552; 623 */
+    const tags=(multi?'<em class="tg'+(r===fastR?' fast':'')+'">'+(r===fastR?'Najszybsza':d<=0?'Podobny czas':'+'+d+' min')+'</em>':'')+(shortest===r&&r!==fastR?'<em class="tg">Najkrótsza</em>':'')+(fewest===r?'<em class="tg few">Mniej przejazdów</em>':'')+(vgT=>((r.tollKm||0)-(vgT?vgT.km:0)>=1?'<em class="tg toll" title="Odcinki płatne: ok. '+Math.round((r.tollKm||0)-(vgT?vgT.km:0))+' km">Opłaty</em>':'')+(vgT?'<em class="tg toll" title="Płatne drogi z e-winietą: '+vgT.cs.concat(vgT.hu,vgT.at||[],vgT.si||[],vgT.ch||[]).join(', ')+'">E-winieta</em>':''))(vigOf(r))+(sctAv.includes(r)?'<em class="tg sct" title="Trasa omija strefę czystego transportu">'+icoSvg('leaf')+'Omija strefę</em>':'');   /* 552; 623 */
     b.innerHTML=(multi?'<span class="lt">'+(i+1)+'</span>':'<span class="lt one">'+icoSvg('route')+'</span>')+
       '<span class="rcm"><span class="rct"><b>'+fmtMin(mn)+'</b>'+tags+'</span>'+
       '<span class="rcs"><span>'+km+'</span>'+(ev?'<span class="rcw">'+icoSvg('warn')+'zgłoszenia kierowców: '+ev+'</span>':'')+'</span>'+
