@@ -1945,3 +1945,38 @@ Regresja na 674 (444 pliki testów + 7 starszych): 3847/3847; axe (6 sond × dzi
 Regresja na 676 (446 plików): 3857/3860 – jedyne 3 niepowodzenia to opisany wyżej fałszywy błąd `t_v508` (po poprawce 7/7 trzy razy z rzędu na 676);
 axe (6 sond × dzień/noc): bez uwag; przegląd błędów na całej trasie (x266soak): 0 błędów.
 
+
+## Wersje 677–684 – czynna wtedy apteka w czasie jazdy, „Cel zamknięty” na kartach tras, godziny otwarcia w wynikach wyszukiwania, „Su[-1]”, „wkrótce zamknięcie”, e-winieta
+
+- 677 `jz/patch677.py`, `pwt/t_v677.py`: w czasie jazdy komunikat „Cel może być zamknięty, gdy dojedziemy” (633) dla apteki albo stacji paliw – po chwili
+  z dopiskiem „Czynna wtedy apteka: Apteka Całodobowa – 1,5 km od celu.” i przyciskami „Nowy cel” / „OK” („Nowy cel” – jak z podglądu miejsca w
+  czasie jazdy: planer z nowym celem i trasą); wyszukiwanie wspólne z planerem (`ohAltFind`, jedno zapytanie na cel); gdy rodzaj celu nie jest jeszcze
+  znany (cel z godzinami z listy, np. po ponownym uruchomieniu) – najpierw dane celu z OSM; gdy odpowiedź przyjdzie już po zniknięciu komunikatu
+  (do minuty) – ten sam komunikat jeszcze raz, z podpowiedzią (chyba że na ekranie jest coś ważniejszego); głos bez zmian
+- 678 `jz/patch678.py`, `pwt/t_v678.py`: planer z kilkoma trasami – gdy jedna dojedzie przed zamknięciem celu, a inna (później) po nim: przy tej drugiej
+  znaczek „Cel zamknięty” (`ohAltTags`); obie zdążą, obie nie albo szybsza przyjedzie przed otwarciem – bez znaczków
+- 679 `jz/patch679.py`, `pwt/t_v679.py`: wyniki wyszukiwania (wyszukiwarka na mapie i pole celu w planerze) – pod nazwą miejsca stan godzin otwarcia
+  teraz („otwarte do 20:00”, „zamknięte – otwarcie jutro o 08:00”), jak w ostatnich celach (`sugOh`); jedno wspólne zapytanie dla wszystkich wyników,
+  dopiero gdy wyniki stoją 0,7 s; kolejne wyszukiwania tych samych miejsc – z pamięci
+- 680 `jz/patch680.py`, `pwt/t_v680.py`: parser godzin otwarcia (`ohParse`) – n-ty dzień tygodnia w miesiącu („Su[-1]” – ostatnia niedziela, „Sa[1,3]”,
+  „Su[1-2]”, także z miesiącami, np. „Jan,Apr,Jun,Aug Su[-1] 10:00-16:00” – niedziele handlowe; `ohNth`) i dwukropek po dniach tygodnia („Mo-Fr: 08:00-16:00”);
+  dotąd takie wpisy nie dawały żadnych godzin; zapisy z przesunięciem („Su[-1] -1 day”), zakresem dni z „[n]” i „[6]” – nadal bez godzin.
+  Parser sprawdzony też poza przeglądarką (Node): 22 przypadki z `t_v624` i 22 nowe, 200 000 losowych zapisów bez wyjątku
+- 681 `jz/patch681.py`, `pwt/t_v681.py`: „wkrótce zamknięcie” – miejsce otwarte, które zamyka się w ciągu godziny (od teraz albo od chwili przyjazdu),
+  ma stan na pomarańczowo (#a15c00, w nocy #f5b14c; pigułka #fdf0dc/#8a4b00): listy „W pobliżu” i „Po drodze”, ulubione, ostatnie cele, wyniki
+  wyszukiwania, pigułka w podglądzie miejsca, „Cel: …” w planerze (`ohSoon`, atrybut `data-soon` – tekst i klasy bez zmian); opis pigułki dla
+  czytnika ekranu z minutami do zamknięcia, odświeżany bez przebudowy (bez ponownego odczytu co minutę)
+- 682 `jz/patch682.py`, `pwt/t_v682.py`: e-winieta w planerze – gdy wybrana trasa prowadzi płatną (klasa „toll” z serwera tras, `toll=yes` w OSM) drogą
+  D… / R… (Czechy, Słowacja) albo M… w granicach Węgier – notatka „potrzebna jest e-winieta, kupiona przed wjazdem na płatny odcinek” z oficjalnymi
+  sklepami (edalnice.cz, eznamka.sk) (`vigOf`, `vgNote`, `#vginfo`); polskie odcinki płatne (A…, S…), płatna M1 poza Węgrami i drogi bez opłat
+  (np. chorwackie D…) – bez notatki
+- 683 `jz/patch683.py`, `pwt/t_v683.py`: e-winieta w czasie jazdy – lista „Przed nami”: „Płatna droga D1 · e-winieta – Czechy, Słowacja” (`slVig`,
+  `vigRef`), „co przed nami” słownie; ok. 20 km wcześniej jednorazowe przypomnienie na ekranie i krótko głosem (`vgAhead`; ta sama droga – nie
+  częściej niż co 3 h)
+- 684 `jz/patch684.py`, `pwt/t_v684.py`: „Co nowego” (677–683)
+- Poprawka testu `pwt/t_v677.py`: przypadek „cel innego rodzaju (piekarnia)” sprawdza zapis wszystkich komunikatów zamiast tego, co akurat widać
+  na ekranie (pod obciążeniem komunikat potrafił zniknąć, zanim test zajrzał – fałszywy błąd w regresji); po poprawce 8/8 trzy razy z rzędu na 684
+
+Regresja na 684 (461 plików): 3930/3931 – jedyne niepowodzenie to opisany wyżej fałszywy błąd `t_v677`; axe (6 sond × dzień/noc): bez uwag;
+przegląd błędów na całej trasie (x266soak): 0 błędów.
+
