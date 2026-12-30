@@ -1930,3 +1930,18 @@ Regresja na 671 (441 plików testów + 7 starszych): 3823/3823; axe (6 sond × d
 - sondy `pwt/x672first.py` (pierwsze uruchomienie, czysta pamięć) i `pwt/x672set.py` (wszystkie działy ustawień, dzień/noc, 320×568) – bez usterek
 
 Regresja na 674 (444 pliki testów + 7 starszych): 3847/3847; axe (6 sond × dzień/noc): bez naruszeń; przegląd błędów na całej trasie: 0 błędów.
+
+## Wersje 675–676 – czynna wtedy apteka / stacja zamiast zamkniętego celu
+
+- 675 `jz/patch675.py`, `pwt/t_v675.py`: planer – cel z rodzajem z OSM apteka albo stacja paliw (`OHX` zapamiętuje teraz `amenity` obok telefonu),
+  zamknięty w chwili przyjazdu: „Czynna wtedy apteka: Apteka Całodobowa – 1,5 km od celu” z przyciskiem „Prowadź tam” (`ohAlt`: Overpass
+  `around:6000` z `opening_hours`, najbliższa celu czynna jeszcze co najmniej 20 min po przyjeździe; jedno zapytanie na cel – planer odświeża się
+  co minutę); „Prowadź tam” działa jak wybór celu z podpowiedzi (trasa zostaje podglądem do „Jedź” – test pilnuje `planPend`, bez tego kolejny
+  wybór celu w planerze nie wyznaczał trasy)
+- 676 `jz/patch676.py`, `pwt/t_v676.py`: „Co nowego” (675)
+- Poprawka testu `pwt/t_v508.py`: po podmianie godziny przyjazdu w zapisie „Wznowić trasę?” test wyłącza zapis na stronie przed odświeżeniem
+  (co 15 s `arrChk` mógł nadpisać podmienioną godzinę godziną z pola „Przyjazd o”, gdy odświeżenie trwało dłużej – rzadki fałszywy błąd w regresji)
+
+Regresja na 676 (446 plików): 3857/3860 – jedyne 3 niepowodzenia to opisany wyżej fałszywy błąd `t_v508` (po poprawce 7/7 trzy razy z rzędu na 676);
+axe (6 sond × dzień/noc): bez uwag; przegląd błędów na całej trasie (x266soak): 0 błędów.
+

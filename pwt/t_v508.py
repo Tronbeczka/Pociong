@@ -30,7 +30,7 @@ async def main():
         await pg.evaluate("()=>{window.arrGoal=null;const p=x=>String(x).padStart(2,'0'),d=new Date(Date.now()+70*60000);$('arrBy').value=d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'T'+p(d.getHours())+':'+p(d.getMinutes());saveResume()}")
         r2=await pg.evaluate("()=>JSON.parse(localStorage.getItem('resume')||'null')")
         t('… także z „Przyjazd na godzinę” (zanim sprawdzi ją ostrzeganie)',bool(r2) and bool(r2.get('goal')) and r2['goal']['t']>int(G.timestamp()*1000),r2)
-        await pg.evaluate("(x)=>{const r=JSON.parse(localStorage.getItem('resume'));r.goal.t=x;localStorage.setItem('resume',JSON.stringify(r))}",int(G.timestamp()*1000))
+        await pg.evaluate("(x)=>{const r=JSON.parse(localStorage.getItem('resume'));r.goal.t=x;localStorage.setItem('resume',JSON.stringify(r));saveResume=()=>{}}",int(G.timestamp()*1000))   # spóźnione wyznaczenie trasy (np. po „Jedź” przy obciążonym komputerze) nie nadpisze już zapisu przed odświeżeniem
         # odświeżenie strony – „Wznowić trasę?” z godziną
         await pg.evaluate("()=>{window.__ts=[]}")
         await pg.goto(ORIGIN,wait_until='load');await ready(pg)
