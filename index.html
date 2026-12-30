@@ -3001,6 +3001,7 @@ body.night #histbox .chk.bad>i{background:#4a1f1d;color:#f28b82}
   <label style="font-size:.9rem"><input type="checkbox" id="pkOn" checked> Proponuj parking przy celu</label>
   <label style="font-size:.9rem"><input type="checkbox" id="sctOn" checked> Strefy czystego transportu na trasie</label>
   <label style="font-size:.9rem"><input type="checkbox" id="sctWarn" checked> Przypominaj przed wjazdem do strefy</label>
+  <label style="font-size:.9rem"><input type="checkbox" id="vigWarn" checked> Przypominaj o e-winiecie przed płatną drogą za granicą</label>
   <label style="font-size:.9rem"><input type="checkbox" id="crOn" checked> Nazwa drogi nad paskiem dolnym</label>
   <label style="font-size:.9rem"><input type="checkbox" id="dmCb" checked> Widok kierowcy podczas trasy (szersze drogi, strzałki na trasie)</label>
   <label><input type="checkbox" id="laneCb"> Linie pasów na jezdni (dane z OpenStreetMap)</label>
@@ -3140,7 +3141,7 @@ body.night #histbox .chk.bad>i{background:#4a1f1d;color:#f28b82}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 689</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 690</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -7347,7 +7348,7 @@ var setCat;   // przełącza kategorię ustawień ('' = lista)
   mv('snd',['sndmode','vsel','vtest','atest','vhelp','vmode','vbose','sndsel','volTrain','volNav','volRoad','vcTrain','vcNav','vcRoad','xSumOn','sigsnd','alarmOn']);   // 450: xSumOn
   document.querySelectorAll('#cfg small').forEach(x=>{if(/^Samochód \(widok/.test(x.textContent))x.remove()});
   mv('car',['cars','carCols']);
-  mv('drive',['hudBtn','eco','cvOn','mopOn','pkOn','sctOn','sctWarn']);   // Wersja 260: ostrzeżenia i podpowiedzi z wersji 255–259
+  mv('drive',['hudBtn','eco','cvOn','mopOn','pkOn','sctOn','sctWarn','vigWarn']);   /* 690: e-winieta */   // Wersja 260: ostrzeżenia i podpowiedzi z wersji 255–259
   mv('diag',['liveDiag','liveChk','d3Diag','d3Chk','liveRelayIn','logon','fpsOn','fpsCopy','logdl','errBtn','errClr','logan','logFile','expSet','impSet','impFile']);
   mv('data',['hist','xstat','xwatch','share','sharePos','parkSave','parkShow','dlarea','dlroute','dlast','offAuto','wxMap','camShow']);
   mv('about',['about','pwaInst','report','bbList']);
@@ -8951,7 +8952,7 @@ const CAM_DLAT=.1,CAM_DLON=.15;
 // Wersja 260: przełączniki funkcji z wersji 250–259 (domyślnie włączone)
 [['cvOn',()=>{if(!$('cvOn').checked){cvLast=null;const s=$('sig');if(s&&/zakręt/.test($('sigt').textContent))s.classList.remove('on')}}],
  ['mopOn',()=>{}],['pkOn',()=>{}],['crOn',()=>{try{crVis()}catch(e){}}],['xSumOn',()=>{}],
- ['sctOn',()=>{try{renderAlts()}catch(e){}try{if(route)sctRouteSet(route)}catch(e){}}],['sctWarn',()=>{}]].forEach(([id,f])=>{const e=$(id);if(!e)return;e.checked=LSget(id,true);e.onchange=()=>{LSput(id,e.checked);f()}});
+ ['sctOn',()=>{try{renderAlts()}catch(e){}try{if(route)sctRouteSet(route)}catch(e){}}],['sctWarn',()=>{}],['vigWarn',()=>{}]].forEach(([id,f])=>{const e=$(id);if(!e)return;e.checked=LSget(id,true);e.onchange=()=>{LSput(id,e.checked);f()}});
 function featOn(id){const e=$(id);return !e||e.checked}
 // ================= Wersja 609: strefy czystego transportu (SCT) =================
 // Obrysy stref z OpenStreetMap (boundary=low_emission_zone) liczy co tydzień akcja GitHub (tools/sct_pl.py) do przejazdy/sct.json – obok bazy przejazdów
@@ -9055,7 +9056,7 @@ function slVig(R){   // Wersja 683: początki odcinków z e-winietą przed autem
   const al=R.along||0;return R._vg.filter(x=>x.al>al+10).slice(0,3);
 }
 function vgAhead(al){   // Wersja 683: ok. 20 km przed płatną drogą z e-winietą – przypomnienie (raz na trasę; ta sama droga – nie częściej niż co 3 h)
-  const R=route;if(!R||!nav||window.preview||window.browse||R.vgSaid)return;
+  const R=route;if(!R||!nav||window.preview||window.browse||R.vgSaid||!featOn('vigWarn'))return;   // 690: można wyłączyć w ustawieniach
   const x=slVig(R)[0];if(!x)return;const d=x.al-al;if(d>20000)return;
   const k=x.ref+(x.hu?'H':'');if(vgAhead.k===k&&Date.now()-vgAhead.t<108e5){R.vgSaid=1;return}
   const on=id=>{const e=$(id);return !!e&&getComputedStyle(e).display!=='none'};
