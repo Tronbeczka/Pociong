@@ -1980,3 +1980,23 @@ axe (6 sond × dzień/noc): bez uwag; przegląd błędów na całej trasie (x266
 Regresja na 684 (461 plików): 3930/3931 – jedyne niepowodzenie to opisany wyżej fałszywy błąd `t_v677`; axe (6 sond × dzień/noc): bez uwag;
 przegląd błędów na całej trasie (x266soak): 0 błędów.
 
+
+## Wersje 685–688 – e-winieta: „Trasa bez dróg płatnych” i znaczek na kartach tras; ograniczenia prędkości za granicą
+
+- 685 `jz/patch685.py`, `pwt/t_v685.py`: notatka o e-winiecie w planerze jako ramka z przyciskiem „Trasa bez dróg płatnych” (włącza „Bez dróg
+  płatnych” – opcja zapisana – i od razu liczy trasę od nowa z wykluczeniem dróg płatnych, jak przełącznik w „Więcej opcji”); gdy opcja jest już
+  włączona, a trasa wciąż prowadzi drogą z e-winietą – sama notatka; linki w ramce w dzień ciemniejsze (#1558b0 – test kontrastu wykrył
+  3,98 przy kolorze akcentu na szarym tle)
+- 686 `jz/patch686.py`, `pwt/t_v686.py`: karty tras – znaczek „E-winieta” (opis: „Płatne drogi z e-winietą: D1”) przy trasie z płatną drogą
+  z e-winietą; „Opłaty” tylko za inne odcinki płatne (`vigOf` liczy też km odcinków z e-winietą)
+- 687 `jz/patch687.py`, `pwt/t_v687.py`: ograniczenia prędkości za granicą – `parseMax` zna domyślne limity krajów sąsiednich zapisane w OSM
+  (CZ:urban 50, CZ:rural 90, CZ:trunk 110, CZ:motorway 130, SK:trunk 90, SK:motorway 130, DE:urban 50, DE:rural 100, HU:trunk 110, HU:motorway 130,
+  AT:rural 100, AT:motorway 130, LT:rural 90, SI:trunk 110… – wartości z wiki OSM „Default speed limits”); `parseMaxL` – „none” i „DE:motorway”
+  (bez ograniczenia) → bez znaku i bez zapowiedzi zmiany limitu (dotąd domyślne 120); autostrada bez tagu z oznaczeniem D… / M… – 130 (polskie
+  A… – 140 jak dotąd); limity przy fotoradarach bez zmian
+- 688 `jz/patch688.py`, `pwt/t_v688.py`: „Co nowego” (685–687)
+- `pwt/x687shots.py`: zdjęcia planera z e-winietą na 320×568, 390×844 i 844×390, w dzień i w nocy (bez wychodzenia poza ramkę)
+- Zmiana testu `pwt/t_v682.py`: tekst notatki porównywany bez przycisku z 685 (na 682 i 688 – 9/9)
+
+Regresja na 688 (465 plików): 3957/3957; axe (6 sond × dzień/noc): bez uwag; przegląd błędów na całej trasie (x266soak): 0 błędów.
+

@@ -43,7 +43,7 @@ async def main():
                 if await pg.evaluate("(x)=>!!(planRoute.r&&F.to.pt&&Math.abs(F.to.pt.lat-x[0])<1e-6&&$('rinfo').textContent.includes('Trasa'))",list(bb)):ok=True;break
                 await pg.wait_for_timeout(250)
             await pg.wait_for_timeout(300)
-            v=await pg.evaluate("()=>{const e=$('vginfo');return e?{t:e.textContent,a:[...e.querySelectorAll('a')].map(x=>[x.textContent,x.href,x.target,x.rel]),vis:getComputedStyle(e).display!=='none'}:null}")
+            v=await pg.evaluate("()=>{const e=$('vginfo');return e?{t:[...e.childNodes].filter(n=>!(n.nodeType===1&&n.tagName==='BUTTON')).map(n=>n.textContent).join(''),a:[...e.querySelectorAll('a')].map(x=>[x.textContent,x.href,x.target,x.rel]),vis:getComputedStyle(e).display!=='none'}:null}")   # bez przycisku z 685
             ri=await pg.evaluate("()=>$('rinfo').textContent")
             if first and not (v and v['t']==exp):
                 t(f'{nm}: notatka o e-winiecie',False,(ok,v,ri));await b.close();t.end();return
