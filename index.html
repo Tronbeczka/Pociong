@@ -3159,7 +3159,7 @@ body.night #histbox .chk.bad>i{background:#4a1f1d;color:#f28b82}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 699</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 700</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -9079,6 +9079,13 @@ function xAbrK(c){   // Wersja 699: '' – przejazd w Polsce (albo nie wiadomo),
 }
 function xAbr(c){return !!xAbrK(c)}   // Wersja 699: za granicą albo przy niej – „brak pociągów” byłoby niepewne
 function xAbrTx(c,live){const k=xAbrK(c);return k==='ab'?(live?'za granicą – bez danych o pociągach':'za granicą – bez rozkładu jazdy'):k==='bd'?(live?'przy granicy – dane o pociągach mogą być niepełne':'przy granicy – rozkład może być niepełny'):''}
+const CAM_BAN={DE:'w Niemczech',CH:'w Szwajcarii'};   // Wersja 700: kraje, w których kierowcy nie wolno korzystać z ostrzeżeń o fotoradarach
+function camBanAt(la,lo){let k=null;try{k=ctryAt(la,lo)}catch(e){}return CAM_BAN[k]?k:''}   // Wersja 700: „DE”, „CH” albo ''
+function camBan(c){   // Wersja 700: fotoradar w kraju z zakazem ostrzeżeń (zapamiętane przy fotoradarze)
+  if(!c||!isFinite(c.lat)||!isFinite(c.lon))return '';
+  if(c._bn===undefined||c._bnK!==c.lat+','+c.lon){c._bn=camBanAt(c.lat,c.lon);c._bnK=c.lat+','+c.lon}
+  return c._bn;
+}
 function ctryLoad(){   // obrysy – dekodowane przy pierwszym użyciu
   if(ctryLoad.c)return ctryLoad.c;const L=[];
   for(const k in CTRY_D)for(const s of CTRY_D[k]){const P=[];let i=0,a=0,o=0;
@@ -9167,7 +9174,7 @@ function bdAhead(al){   // Wersja 696: ok. 3 km przed granicą – przypomnienie
   const on=id=>{const e=$(id);return !!e&&getComputedStyle(e).display!=='none'};
   if(on('alarm')||on('wait')||$('dlg').classList.contains('open')||/\bbad\b/.test($('banner').className)||$('evToast').style.display==='block')return;   // ważniejsze na ekranie albo inny komunikat (np. o e-winiecie) – przy następnym odczycie
   R.bdSaid[k]=1;
-  evToast('🏁 Za '+fmtD(d)+': '+(CTRY_NM[x.to]||x.to),'Limity prędkości: '+CTRY_LIM[x.to]+'.',null,9000);
+  evToast('🏁 Za '+fmtD(d)+': '+(CTRY_NM[x.to]||x.to),'Limity prędkości: '+CTRY_LIM[x.to]+'.'+(CAM_BAN[x.to]?' Fotoradarów aplikacja tu nie pokazuje – '+CAM_BAN[x.to]+' korzystanie z ostrzeżeń o nich jest zakazane.':''),null,9000);   // 700: zakaz ostrzeżeń o fotoradarach
   try{say('bd'+R.sid+'.'+k,'Za '+sayDist(d)+' wjazd do '+(CTRY_GEN[x.to]||'')+'.',[40],'Wjazd do '+(CTRY_GEN[x.to]||'')+' za '+sayDist(d)+'.')}catch(e){}
   try{bbEv('granica',(x.from||'?')+'→'+x.to+' za '+Math.round(d)+' m')}catch(e){}
 }
@@ -9210,6 +9217,7 @@ function zgNote(r,d){   // Wersja 698: ramka „Przepisy za granicą” pod kart
   let w=false;const lab=(t,x)=>{const s=document.createElement('span'),e=document.createElement('em');e.textContent=t;s.append(e,' '+x);return s};   // „Limity prędkości:” wytłuszczone
   for(const k of L){const C=document.createElement('div');C.className='zgC';const b=document.createElement('b');b.textContent=CTRY_NM[k];C.append(b);
     const s1=lab('Limity prędkości:',CTRY_LIM[k]+'.');C.append(s1);
+    if(CAM_BAN[k]){const s3=lab('Fotoradary:','korzystanie z ostrzeżeń o nich jest tu zakazane – aplikacja ich nie pokazuje.');s3.className='cb';C.append(s3)}   // Wersja 700
     if(wtIn(k,d)){w=true;const s2=lab('Opony zimowe:',WT_C[k][2]);s2.className='wt';C.append(s2)}
     dt.append(C)}
   dt.open=w;el.append(dt);   // zimą rozwinięta (zasady o oponach), poza zimą zwinięta – same limity
@@ -9326,7 +9334,7 @@ function camSay(avg,dm,lim){   // pełna i krótka zapowiedź (wersja 294)
 }
 function camRebuild(){
   const m=new Map();for(const c of camCells.values())for(const x of c.list)if(!m.has(x.id))m.set(x.id,x);
-  cams=[...m.values()];
+  cams=[...m.values()].filter(c=>!camBan(c));   // Wersja 700: bez fotoradarów w Niemczech i Szwajcarii (zakaz ostrzeżeń)
   oppRels=new Map();for(const c of camCells.values())for(const r of (c.list&&c.list.rels)||[])oppRels.set(r.id,r);   // Wersja 253
 }
 async function camCell(ix,iy,k){
@@ -10653,6 +10661,7 @@ function signCheck(p){
   if(!best&&signs&&signs.haz&&(p.speed||0)>(HZ.crossing.min)){
     const h=lastH,v=p.speed||0;
     for(const sg of signs.haz){
+      if(sg.kind==='camera'&&(!$('camShow').checked||camBan(sg)))continue;   // Wersja 700: fotoradary wyłączone w ustawieniach albo kraj z zakazem ostrzeżeń
       const z=HZ[sg.kind],Dw=Math.min(z.max,Math.max(z.minD,v*z.k));
       const d=dist(p.lat,p.lon,sg.lat,sg.lon);if(d>Dw||d<4||v<z.min)continue;
       const da=angDiff(bear(p.lat,p.lon,sg.lat,sg.lon),h);
@@ -11818,6 +11827,7 @@ function jamVoice(){   // Wersja 337: „czy są korki?”
 }
 function camVoice(){   // Wersja 337: „czy są fotoradary?”
   if(!$('camShow').checked)return 'Fotoradary są wyłączone w ustawieniach mapy.';
+  {const p=(typeof gpsOk!=='undefined'&&gpsOk)||last,k=p?camBanAt(p.lat,p.lon):'';if(k){const w=CAM_BAN[k];return w.charAt(0).toUpperCase()+w.slice(1)+' korzystanie z ostrzeżeń o fotoradarach jest zakazane – aplikacja ich tu nie pokazuje.'}}   // Wersja 700
   const nm=c=>c.avg?'Odcinkowy pomiar prędkości':'Fotoradar',lim=v=>v?', ograniczenie '+v+' '+kmhW(v)+' na godzinę':'';
   if(route&&!window.preview&&!window.browse){
     const L=slCams(route),al=route.along||0;if(!L.length)return 'Na trasie przed nami nie ma fotoradarów.';
