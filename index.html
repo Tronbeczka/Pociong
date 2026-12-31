@@ -3159,7 +3159,7 @@ body.night #histbox .chk.bad>i{background:#4a1f1d;color:#f28b82}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 701</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 702</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -9205,6 +9205,19 @@ const WT_C={   // Wersja 698: opony zimowe – [od, do] (miesiąc·100 + dzień:
   SK:[1101,415,'obowiązkowe, gdy na drodze leży warstwa śniegu, lód lub szron.'],
   SI:[1115,315,'od 15 listopada do 15 marca obowiązkowe (co najmniej 3 mm bieżnika) – albo opony letnie i łańcuchy w aucie.'],
   LT:[1110,331,'od 10 listopada do 31 marca obowiązkowe, niezależnie od pogody.']};
+const ALC_C={   // Wersja 702: dopuszczalne stężenie alkoholu we krwi kierowcy (dla początkujących – niżej)
+  CZ:'0,0 ‰ – nie wolno prowadzić po jakimkolwiek alkoholu.',SK:'0,0 ‰ – nie wolno prowadzić po jakimkolwiek alkoholu.',HU:'0,0 ‰ – nie wolno prowadzić po jakimkolwiek alkoholu.',
+  DE:'limit 0,5 ‰ (kierowcy do 21 lat i w okresie próbnym – 0,0 ‰).',AT:'limit 0,5 ‰ (początkujący – 0,1 ‰).',SI:'limit 0,5 ‰ (początkujący – 0,0 ‰).',
+  CH:'limit 0,5 ‰ (początkujący – 0,1 ‰).',LT:'limit 0,4 ‰ (początkujący – 0,0 ‰).'};
+const CTRY_TZ={LT:'Europe/Vilnius'};   // Wersja 702: kraje ze strefą czasową inną niż w Polsce
+function tzMin(z,d){   // przesunięcie strefy z względem UTC (min) w chwili d; null – przeglądarka nie zna strefy
+  try{const p={};for(const x of new Intl.DateTimeFormat('en-GB',{timeZone:z,hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}).formatToParts(d))p[x.type]=x.value;
+    const v=(Date.UTC(+p.year,+p.month-1,+p.day,+p.hour%24,+p.minute)-Math.floor(d.getTime()/60000)*60000)/60000;return isFinite(v)?v:null}catch(e){return null}
+}
+function tzTx(k,d){   // Wersja 702: „o godzinę później niż w Polsce” albo ''
+  const z=CTRY_TZ[k];if(!z||!(d instanceof Date))return '';const a=tzMin(z,d),b=tzMin('Europe/Warsaw',d);if(a==null||b==null)return '';
+  const h=Math.round((a-b)/60);return !h?'':(h===1?'o godzinę później':h===-1?'o godzinę wcześniej':'o '+Math.abs(h)+' godz. '+(h>0?'później':'wcześniej'))+' niż w Polsce';
+}
 function wtIn(k,d){   // Wersja 698: czy data mieści się w okresie zasady zimowej kraju
   const c=WT_C[k];if(!c||!(d instanceof Date)||isNaN(d.getTime()))return false;const x=(d.getMonth()+1)*100+d.getDate();
   return c[0]<=c[1]?x>=c[0]&&x<=c[1]:x>=c[0]||x<=c[1];
@@ -9218,7 +9231,9 @@ function zgNote(r,d){   // Wersja 698: ramka „Przepisy za granicą” pod kart
   for(const k of L){const C=document.createElement('div');C.className='zgC';const b=document.createElement('b');b.textContent=CTRY_NM[k];C.append(b);
     const s1=lab('Limity prędkości:',CTRY_LIM[k]+'.');C.append(s1);
     if(CAM_BAN[k]){const s3=lab('Fotoradary:','korzystanie z ostrzeżeń o nich jest tu zakazane – aplikacja ich nie pokazuje.');s3.className='cb';C.append(s3)}   // Wersja 700
+    if(ALC_C[k]){const s4=lab('Alkohol:',ALC_C[k]);s4.className='al';C.append(s4)}   // Wersja 702
     if(wtIn(k,d)){w=true;const s2=lab('Opony zimowe:',WT_C[k][2]);s2.className='wt';C.append(s2)}
+    {const tz=tzTx(k,d);if(tz){const s5=lab('Czas:',tz+'.');s5.className='tz';C.append(s5)}}   // Wersja 702
     dt.append(C)}
   dt.open=w;el.append(dt);   // zimą rozwinięta (zasady o oponach), poza zimą zwinięta – same limity
 }
