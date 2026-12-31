@@ -53,7 +53,7 @@ async def main():
         await pg.evaluate("()=>{sctAhead(route.sct[0].al-500)}")
         q=await pg.evaluate("()=>{showPlanner();return {n:window.__ts.filter(x=>/Strefa czystego/.test(x[0]||'')).length,row:(document.querySelector('#altlist .rcz')||{}).textContent||'',z:stepsAhead().some(i=>i.k==='z')}}")
         t('przypomnienia wyłączone – bez komunikatu; informacja w planerze i na liście „Przed nami” zostaje',q['n']==0 and q['row']=='Strefa czystego transportu: Wrocław' and q['z'],q)
-        nox=await pg.evaluate("()=>/chkAsk\\|sctSaid\\)/.test(String(document.documentElement.innerHTML))")
+        nox=await pg.evaluate("()=>/const NOX=\\/\\^\\((?:\\w+\\|)*sctSaid(?:\\|\\w+)*\\)\\$\\//.test(String(document.documentElement.innerHTML))")   # 714: lista kluczy może rosnąć (712: dtSaid)
         t('stan przypomnień (sctSaid) poza kopią danych',nox)
         err=[l for l in logs if 'pageerror' in l];t('bez błędów strony',not err,err[:3])
         await b.close()

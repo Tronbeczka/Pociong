@@ -2129,3 +2129,17 @@ Wynik regresji na 706: 4100/4100 (483 testy, ok. 3 h); wcześniej podzbiór 24 t
 - `pwt/x691node/limity.js` – od 707 i 710 dołącza `spCond` i `lanesDir` (wołane przez `spEntry`)
 
 Wynik regresji na 711: 4152/4153 (488 testów, ok. 3,3 h) – jedyny błąd: t_v243 (jedna klatka animacji przy oddalaniu w 3D+ pokazała 8 px nieba), po powtórzeniu dwa razy 31/31 – zmiany 707–711 nie dotyczą rysowania mapy; wcześniej podzbiór 41 testów – 389/389; axe dzień i noc – bez uwag (7 sprawdzeń × 2); próba 26 km (x266soak) – 0 błędów.
+
+## Wersje 712–714
+
+- 712 `jz/patch712.py`, `pwt/t_v712.py`: terminy auta – w ustawieniach (Samochód) pola daty „Koniec OC” i „Termin przeglądu” (`dtOC`, `dtPrz`);
+  `dtCheck`: od 14 dni przed terminem do 30 dni po nim raz dziennie okienko „📅 Koniec OC za 5 dni” / „jutro” / „dziś” / „OC – termin minął wczoraj”
+  (przegląd tak samo), z datą („Termin: 12 stycznia 2027.”); nie w czasie jazdy (> 3 m/s), nie przy otwartych ustawieniach, oknach i innych okienkach
+  (wtedy przy następnym sprawdzeniu); sprawdzenie od 20 s po starcie co 5 s przez 10 min, potem co 10 min; jedno okienko naraz; zmiana daty kasuje stan
+  przypomnienia (`dtSaid`), który nie trafia do kopii danych (daty – tak)
+- 713 `jz/patch713.py`, `pwt/t_v713.py`: ramka „Przepisy za granicą” – adresy w wierszu „Strefy w miastach:” jako linki (`LEZ_URL`):
+  certificat-air.gouv.fr (jedyna oficjalna strona naklejek Crit’Air – service-public.gouv.fr) i miljoezoner.dk/en; kolor jak linki w ramce e-winiety
+  (685), test liczy kontrast na tle ramki (dzień i noc)
+- 714 `jz/patch714.py`, `pwt/t_v714.py`: „Co nowego” (712–713)
+
+- Regresja na v714: 491 testów, 4167/4169 sprawdzeń. Dwa niepowodzenia z winy testów: t_v619 – sprawdzał dokładny koniec listy kluczy pomijanych w kopii danych (712 dopisał dtSaid), t_v609 – wyścig z pobieraniem danych o strefach przy starcie strony (gdy start trwał ponad 6 s); oba testy poprawione, na v714: 8/8 i 17/17. axe (dzień i noc) – bez uwag; długa jazda – 0 błędów (1 złapany błąd sieci Photon).

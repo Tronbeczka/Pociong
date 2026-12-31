@@ -31,7 +31,8 @@ async def main():
         b,pg,logs=await launch(p,w=390,h=844,dpr=1,app=APP,ls={'wxMap':'false'})
         t('wersja',await pg.evaluate("()=>$('ver').textContent")==VER)
         # (w testach adres raw.githubusercontent.com z nazwą właściciela jak w repozytorium – tak podaje go h.py; strona z github.io ma nazwę małymi literami)
-        r=await pg.evaluate("async()=>{if(typeof sctLoad!=='function')return null;window.__xsRaw='https://raw.githubusercontent.com/Tronbeczka/Pociong/main/przejazdy/';SCT=null;sctNext=0;await sctLoad();return SCT&&SCT.z.map(z=>[sctNm(z),z.web,z.sd,z.o.length])}")
+        # (714: gdy start strony trwał ponad 6 s, aplikacja zaczynała już własne pobieranie – z adresem małymi literami, którego h.py nie podaje – i test dołączał do niego; teraz test czeka na nie i pobiera od nowa)
+        r=await pg.evaluate("async()=>{if(typeof sctLoad!=='function')return null;window.__xsRaw='https://raw.githubusercontent.com/Tronbeczka/Pociong/main/przejazdy/';try{if(sctP)await sctP}catch(e){}SCT=null;sctNext=0;sctP=null;await sctLoad();return SCT&&SCT.z.map(z=>[sctNm(z),z.web,z.sd,z.o.length])}")
         t('dane o strefach: Warszawa, Kraków, Szczecin, Katowice – ze stronami z zasadami i datami',bool(r) and [x[0] for x in r]==['Warszawa','Kraków','Szczecin','Katowice'] and all(x[1].startswith('https://') and x[2] for x in r),r)
         if not r:
             await b.close();t.end();return
