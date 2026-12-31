@@ -2866,6 +2866,11 @@ body.night #pick #vginfo a{color:var(--u-acc)}
 #pick #zginfo .zgC em{font-style:normal;font-weight:600;color:var(--u-ink)}
 @media (prefers-reduced-motion:reduce){#pick #zginfo summary::after{transition:none}}
 /* ===== END Wersja 698 ===== */
+/* ===== Wersja 712: terminy OC i przeglądu – pola daty w ustawieniach ===== */
+#settings label>input[type=date]{flex:0 0 auto;width:158px;max-width:54%;min-height:40px;padding:6px 8px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--tx);font:inherit;font-size:.95rem;color-scheme:light}
+body.night #settings label>input[type=date]{color-scheme:dark}
+#settings #dtInfo{padding:0 0 12px}
+/* ===== END Wersja 712 ===== */
 /* ===== Wersja 689: „Przed nami” – wkrótce zamknięcie celu ===== */
 #stepList .oh[data-soon]{color:#a15c00;font-weight:600}
 body.night #stepList .oh[data-soon]{color:#f5b14c}
@@ -2979,6 +2984,9 @@ body.night #histbox .chk.bad>i{background:#4a1f1d;color:#f28b82}
 <small id="radStat" style="display:block;color:var(--mut);padding:4px 0 10px"></small>
 </div></section>
 <section><h3><i>🚗</i>Samochód</h3><div class="sc" data-g="car"><label><span>Tablica rejestracyjna na aucie</span><input id="plate" maxlength="8" placeholder="np. DW 1234" autocomplete="off" style="width:120px;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--tx);font:inherit;text-transform:uppercase;text-align:center"></label>
+<label><span>Koniec OC</span><input id="dtOC" type="date" autocomplete="off"></label>
+<label><span>Termin przeglądu</span><input id="dtPrz" type="date" autocomplete="off"></label>
+<div class="sInfo" id="dtInfo">Przypomnienie 14 dni przed terminem, potem raz dziennie – nie w czasie jazdy.</div>
 <label><span>Ślad za autem</span><select id="trailSel"></select></label>
 <label><span>Wygląd pociągów na mapie</span><select id="trainSel"></select></label></div></section>
 <section><h3><i>🔋</i>Jazda i bateria</h3><div class="sc" data-g="drive"></div></section>
@@ -3160,7 +3168,7 @@ body.night #histbox .chk.bad>i{background:#4a1f1d;color:#f28b82}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 711</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 712</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -19058,6 +19066,34 @@ function newsShow(seen){   // seen – ostatnio widziana wersja (0 – wszystko)
   },3000);
 })();
 $('newsOpen').onclick=()=>newsShow(0);
+// Wersja 712: terminy auta – koniec OC i termin przeglądu (z ustawień); przypomnienie od 14 dni przed do 30 dni po terminie, raz dziennie dla każdej daty
+const DT_K=[['dtOC','OC','Koniec OC','OC – termin minął'],['dtPrz','przegląd','Przegląd techniczny','Termin przeglądu minął']];
+function dtDays(v){   // 'RRRR-MM-DD' → ile dni od dziś (0 – dziś, −1 – wczoraj); null – brak albo zła data
+  const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v||'');if(!m)return null;
+  const d=new Date(+m[1],+m[2]-1,+m[3]);if(isNaN(d.getTime())||d.getMonth()!==+m[2]-1)return null;
+  const t=new Date();t.setHours(0,0,0,0);return Math.round((d-t)/864e5);
+}
+function dtTitle(k,n){   // „📅 Koniec OC za 5 dni”, „… jutro”, „… dziś”, „📅 OC – termin minął wczoraj”, „… 3 dni temu”
+  const K=DT_K.find(x=>x[0]===k);if(!K)return '';
+  return '📅 '+(n>=0?K[2]+(n===0?' dziś':n===1?' jutro':' za '+n+' dni'):K[3]+(n===-1?' wczoraj':' '+(-n)+' dni temu'));
+}
+function dtCheck(){   // raz dziennie dla każdej daty; nie w czasie jazdy i nie na innych okienkach (spróbuje przy następnym sprawdzeniu)
+  if(window.preview||window.browse||document.hidden)return false;
+  if(gpsOk&&Date.now()-gpsOk.t<20000&&(gpsOk.speed||0)>3)return false;
+  if(uiBusy()||$('dlg').classList.contains('open')||$('evToast').style.display==='block')return false;
+  const t=new Date(),day=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0'),said=LSget('dtSaid',{});
+  for(const K of DT_K){const v=LSget(K[0],''),n=dtDays(v);if(n==null||n>14||n<-30)continue;
+    if(said[K[0]]===day+'|'+v)continue;
+    said[K[0]]=day+'|'+v;LSput('dtSaid',said);
+    evToast(dtTitle(K[0],n),'Termin: '+sctDate(v)+'. Datę zmienisz w ustawieniach (Samochód).',null,12000);
+    try{bbEv('termin',K[1]+' '+n)}catch(e){}
+    return true}   // jedno okienko naraz – drugie przy następnym sprawdzeniu
+  return false;
+}
+{for(const [id] of DT_K){const e=$(id);if(!e)continue;const v=LSget(id,'');e.value=typeof v==='string'?v:'';
+  e.onchange=()=>{const x=/^\d{4}-\d{2}-\d{2}$/.test(e.value)?e.value:'';LSput(id,x);const s=LSget('dtSaid',{});delete s[id];LSput('dtSaid',s)}}   // nowa data – przypomnienie może przyjść jeszcze dziś
+ let n=0;const iv=setInterval(()=>{n++;if(n<4)return;try{dtCheck()}catch(e){}if(n>120)clearInterval(iv)},5000);   // od 20 s po starcie co 5 s przez 10 min
+ setInterval(()=>{try{dtCheck()}catch(e){}},600000)}   // potem co 10 min (np. aplikacja otwarta przez noc)
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){verCheck(false);setTimeout(verAsk,1500)}});
 
 
@@ -19420,7 +19456,7 @@ function ortoLeaf(){   // tryb kafelków (Leaflet): zdjęcia nad mapą OSM (poza
 // ---- Wersja 443: kopia danych w pliku – przeniesienie ulubionych miejsc, domu i pracy, historii i ustawień na inny telefon ----
 {
   const sc=document.querySelector('#settings .sc[data-g="data"]');
-  const NOX=/^(ownTok|ownFail|errlog|lastpos|resume|tilePrune|seenVer|verAsk|pwaAsk|chkAsk|sctSaid)$/;   // bez kodu właściciela, dziennika błędów, stanu bieżącej jazdy i pamięci podręcznej
+  const NOX=/^(ownTok|ownFail|errlog|lastpos|resume|tilePrune|seenVer|verAsk|pwaAsk|chkAsk|sctSaid|dtSaid)$/;   /* 712: stan przypomnień o terminach */   // bez kodu właściciela, dziennika błędów, stanu bieżącej jazdy i pamięci podręcznej
   const mk=(id,txt)=>{const b=document.createElement('button');b.id=id;b.className='sec';b.type='button';b.textContent=txt;return b};   // jak „Adres domu” obok – bez ikony
   const bOut=mk('bkOut','Zapisz kopię danych (plik)'),bIn=mk('bkIn','Wczytaj kopię danych'),inp=document.createElement('input');
   inp.type='file';inp.accept='application/json,.json';inp.id='bkFile';inp.hidden=true;inp.setAttribute('aria-hidden','true');inp.tabIndex=-1;
