@@ -3159,7 +3159,7 @@ body.night #histbox .chk.bad>i{background:#4a1f1d;color:#f28b82}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 704</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 705</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -9172,6 +9172,14 @@ const CTRY_LIM={PL:'50 w zabudowie, 90 poza, 120 na drogach ekspresowych, 140 na
   HR:'50 w zabudowie, 90 poza, 110 na drogach ekspresowych, 130 na autostradach',IT:'50 w zabudowie, 90 poza, 110 na drogach ekspresowych, 130 na autostradach (w deszczu 110)',   // 703
   BA:'50 w zabudowie, 80 poza, 100 na drogach ekspresowych, 130 na autostradach',RS:'50 w zabudowie, 80 poza, 100 na drogach ekspresowych, 130 na autostradach',
   RO:'50 w zabudowie, 90 poza, 100 na drogach europejskich (E), 120 na drogach ekspresowych, 130 na autostradach',BG:'50 w zabudowie, 90 poza, 120 na drogach ekspresowych, 140 na autostradach'};
+const CTRY_LIM_T={PL:'50 w zabudowie, 90 poza, 140 na autostradach',CZ:'50 w zabudowie, 90 poza, 130 na autostradach',SK:'50 w zabudowie, 90 poza, 130 na autostradach',   // Wersja 705: limity do przypomnienia przed granicą
+  DE:'50 w zabudowie, 100 poza, autostrady zwykle bez limitu',AT:'50 w zabudowie, 100 poza, 130 na autostradach',HU:'50 w zabudowie, 90 poza, 130 na autostradach',
+  SI:'50 w zabudowie, 90 poza, 130 na autostradach',CH:'50 w zabudowie, 80 poza, 120 na autostradach',LT:'50 w zabudowie, 90 poza, 130 na autostradach (zimą 110)',
+  HR:'50 w zabudowie, 90 poza, 130 na autostradach',IT:'50 w zabudowie, 90 poza, 130 na autostradach (w deszczu 110)',BA:'50 w zabudowie, 80 poza, 130 na autostradach',
+  RS:'50 w zabudowie, 80 poza, 130 na autostradach',RO:'50 w zabudowie, 90 poza, 130 na autostradach',BG:'50 w zabudowie, 90 poza, 140 na autostradach'};
+function bdTx(k){   // Wersja 705: drugi wiersz przypomnienia przed granicą – limity i (Rumunia, Bułgaria) e-winieta albo (Niemcy, Szwajcaria) fotoradary
+  return 'Limity: '+(CTRY_LIM_T[k]||CTRY_LIM[k]||'')+'.'+(VIG_RB[k]?' Potrzebna e‑winieta'+VIG_RB[k].ex+'.':'')+(CAM_BAN[k]?' Fotoradary: bez ostrzeżeń (zakaz).':'');   // szczegóły – w planerze
+}
 function bdAhead(al){   // Wersja 696: ok. 3 km przed granicą – przypomnienie z limitami prędkości kraju (raz na każde przejście na trasie)
   const R=route;if(!R||!nav||window.preview||window.browse)return;
   const x=slBorders(R)[0];if(!x||!CTRY_LIM[x.to])return;const d=x.al-al;if(d>3000||d<150)return;
@@ -9179,7 +9187,7 @@ function bdAhead(al){   // Wersja 696: ok. 3 km przed granicą – przypomnienie
   const on=id=>{const e=$(id);return !!e&&getComputedStyle(e).display!=='none'};
   if(on('alarm')||on('wait')||$('dlg').classList.contains('open')||/\bbad\b/.test($('banner').className)||$('evToast').style.display==='block')return;   // ważniejsze na ekranie albo inny komunikat (np. o e-winiecie) – przy następnym odczycie
   R.bdSaid[k]=1;
-  evToast('🏁 Za '+fmtD(d)+': '+(CTRY_NM[x.to]||x.to),'Limity prędkości: '+CTRY_LIM[x.to]+'.'+(VIG_RB[x.to]?' '+VIG_RB[x.to].dr.charAt(0).toUpperCase()+VIG_RB[x.to].dr.slice(1)+' potrzebna jest e‑winieta'+VIG_RB[x.to].ex+'.':'')+(CAM_BAN[x.to]?' Fotoradarów aplikacja tu nie pokazuje – '+CAM_BAN[x.to]+' korzystanie z ostrzeżeń o nich jest zakazane.':''),null,9000);   // 700: zakaz ostrzeżeń o fotoradarach
+  evToast('🏁 Za '+fmtD(d)+': '+(CTRY_NM[x.to]||x.to),bdTx(x.to),null,9000);   // 705: krótszy tekst (mieści się w 4 liniach)   // 700: zakaz ostrzeżeń o fotoradarach
   try{say('bd'+R.sid+'.'+k,'Za '+sayDist(d)+' wjazd do '+(CTRY_GEN[x.to]||'')+'.',[40],'Wjazd do '+(CTRY_GEN[x.to]||'')+' za '+sayDist(d)+'.')}catch(e){}
   try{bbEv('granica',(x.from||'?')+'→'+x.to+' za '+Math.round(d)+' m')}catch(e){}
 }
