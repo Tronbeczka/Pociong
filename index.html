@@ -3020,6 +3020,7 @@ body.night #histbox .chk.bad>i{background:#4a1f1d;color:#f28b82}
   <label style="font-size:.9rem"><input type="checkbox" id="sctOn" checked> Strefy czystego transportu na trasie</label>
   <label style="font-size:.9rem"><input type="checkbox" id="sctWarn" checked> Przypominaj przed wjazdem do strefy</label>
   <label style="font-size:.9rem"><input type="checkbox" id="vigWarn" checked> Przypominaj o e-winiecie przed płatną drogą za granicą</label>
+  <label style="font-size:.9rem"><input type="checkbox" id="rgWarn" checked> Przypominaj o korytarzu życia w korku na autostradzie</label>
   <label style="font-size:.9rem"><input type="checkbox" id="crOn" checked> Nazwa drogi nad paskiem dolnym</label>
   <label style="font-size:.9rem"><input type="checkbox" id="dmCb" checked> Widok kierowcy podczas trasy (szersze drogi, strzałki na trasie)</label>
   <label><input type="checkbox" id="laneCb"> Linie pasów na jezdni (dane z OpenStreetMap)</label>
@@ -3159,7 +3160,7 @@ body.night #histbox .chk.bad>i{background:#4a1f1d;color:#f28b82}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 709</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 710</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -4426,6 +4427,7 @@ function follow(p){
    if(!follow.popped){follow.popped=true;ci.classList.add('pop');setTimeout(()=>ci.classList.remove('pop'),800)}}
   const kmh=Math.round((p.speed||0)*3.6);$('spd').textContent=kmh;if(window.preview)$('bsub').textContent=window.pvTxt||'';else barTrip();
   updLimit(p);
+  try{rgCheck(p)}catch(e){}   // Wersja 710: korytarz życia w korku
   scaleBase=(kmh>110?.85:kmh>80?1.1:kmh>50?1.5:kmh>25?2.05:2.8)*zoomPref;if(nav&&nav.i>0&&nav.d<170&&nav.d>5)scaleBase*=1.25;   // Wersja 241: × wybrane bazowe przybliżenie   // przed skrętem kamera zbliża się do skrzyżowania
   dmSp=kmh;dmTurn=!!(nav&&nav.i>0&&nav.d<170&&nav.d>5);   // dane dla widoku kierowcy (nachylenie kamery)
   if(ovw)zoomMul=ovw.s/scaleBase;   // widok całej trasy ma stałą skalę – nie zmienia się z prędkością auta
@@ -7378,7 +7380,7 @@ var setCat;   // przełącza kategorię ustawień ('' = lista)
   mv('snd',['sndmode','vsel','vtest','atest','vhelp','vmode','vbose','sndsel','volTrain','volNav','volRoad','vcTrain','vcNav','vcRoad','xSumOn','sigsnd','alarmOn']);   // 450: xSumOn
   document.querySelectorAll('#cfg small').forEach(x=>{if(/^Samochód \(widok/.test(x.textContent))x.remove()});
   mv('car',['cars','carCols']);
-  mv('drive',['hudBtn','eco','cvOn','mopOn','pkOn','sctOn','sctWarn','vigWarn']);   /* 690: e-winieta */   // Wersja 260: ostrzeżenia i podpowiedzi z wersji 255–259
+  mv('drive',['hudBtn','eco','cvOn','mopOn','pkOn','sctOn','sctWarn','vigWarn','rgWarn']);   /* 690: e-winieta */   /* 710: korytarz życia */   // Wersja 260: ostrzeżenia i podpowiedzi z wersji 255–259
   mv('diag',['liveDiag','liveChk','d3Diag','d3Chk','liveRelayIn','logon','fpsOn','fpsCopy','logdl','errBtn','errClr','logan','logFile','expSet','impSet','impFile']);
   mv('data',['hist','xstat','xwatch','share','sharePos','parkSave','parkShow','dlarea','dlroute','dlast','offAuto','wxMap','camShow']);
   mv('about',['about','pwaInst','report','bbList']);
@@ -7721,7 +7723,7 @@ function evActive(){
   return out;
 }
 // rodzaj powiadomienia wynika z emoji na początku tytułu (tak wołają je wszystkie wywołania) – na ekranie zamiast niego jest ikona SVG w kolorowej plakietce
-const EVK=[['📡','gpsoff','warn'],['💡','bulb','info'],['🅿','park','info'],['🧭','nav','info'],['📍','pin','info'],['🚆','train','info'],['★','star','warn'],['📋','copy','info'],['🔒','lock','mute'],['🏆','trophy','gold'],['🎯','target','ok'],['📅','cal','info'],['🪫','bat','warn'],['⛽','fuel','info'],['🔌','bolt','info'],['🛣','mop','info'],['🏥','hosp','info'],['💊','pill','info'],['📲','down','info'],['🕘','hist','info'],['⏰','clock','warn'],['🌿','leaf','ok'],['🎫','toll','warn'],['🏁','flag','info']];   /* 696: granica państwa */   /* 683: płatna droga z e-winietą */   // 489: spóźnienie (przyjazd na godzinę)
+const EVK=[['📡','gpsoff','warn'],['💡','bulb','info'],['🅿','park','info'],['🧭','nav','info'],['📍','pin','info'],['🚆','train','info'],['★','star','warn'],['📋','copy','info'],['🔒','lock','mute'],['🏆','trophy','gold'],['🎯','target','ok'],['📅','cal','info'],['🪫','bat','warn'],['⛽','fuel','info'],['🔌','bolt','info'],['🛣','mop','info'],['🏥','hosp','info'],['💊','pill','info'],['📲','down','info'],['🕘','hist','info'],['⏰','clock','warn'],['🌿','leaf','ok'],['🎫','toll','warn'],['🏁','flag','info'],['🚑','hosp','warn']];   /* 710: korytarz życia */   /* 696: granica państwa */   /* 683: płatna droga z e-winietą */   // 489: spóźnienie (przyjazd na godzinę)
 const EVC={info:['#2f7be5','#fff'],warn:['#f5a524','#2a1b00'],ok:['#1fa25a','#fff'],mute:['#6b7686','#fff'],gold:['#e0a100','#2a1b00']};
 function evKind(t1){
   const s=String(t1==null?'':t1).replace(/\uFE0F/g,''),cut=(i,n)=>(s.slice(0,i)+s.slice(i+n)).replace(/\s{2,}/g,' ').trim();
@@ -8985,7 +8987,7 @@ const CAM_DLAT=.1,CAM_DLON=.15;
 // Wersja 260: przełączniki funkcji z wersji 250–259 (domyślnie włączone)
 [['cvOn',()=>{if(!$('cvOn').checked){cvLast=null;const s=$('sig');if(s&&/zakręt/.test($('sigt').textContent))s.classList.remove('on')}}],
  ['mopOn',()=>{}],['pkOn',()=>{}],['crOn',()=>{try{crVis()}catch(e){}}],['xSumOn',()=>{}],
- ['sctOn',()=>{try{renderAlts()}catch(e){}try{if(route)sctRouteSet(route)}catch(e){}}],['sctWarn',()=>{}],['vigWarn',()=>{}]].forEach(([id,f])=>{const e=$(id);if(!e)return;e.checked=LSget(id,true);e.onchange=()=>{LSput(id,e.checked);f()}});
+ ['sctOn',()=>{try{renderAlts()}catch(e){}try{if(route)sctRouteSet(route)}catch(e){}}],['sctWarn',()=>{}],['vigWarn',()=>{}],['rgWarn',()=>{}]].forEach(([id,f])=>{const e=$(id);if(!e)return;e.checked=LSget(id,true);e.onchange=()=>{LSput(id,e.checked);f()}});
 function featOn(id){const e=$(id);return !e||e.checked}
 // ================= Wersja 609: strefy czystego transportu (SCT) =================
 // Obrysy stref z OpenStreetMap (boundary=low_emission_zone) liczy co tydzień akcja GitHub (tools/sct_pl.py) do przejazdy/sct.json – obok bazy przejazdów
@@ -9187,6 +9189,27 @@ const CTRY_LIM_T={PL:'50 w zabudowie, 90 poza, 140 na autostradach',CZ:'50 w zab
   LU:'50 w zabudowie, 90 poza, 130 na autostradach (w deszczu 110)',DK:'50 w zabudowie, 80 poza, 130 na autostradach',FR:'50 w zabudowie, 80 poza, 130 na autostradach (w deszczu 110)'};
 function bdTx(k){   // Wersja 705: drugi wiersz przypomnienia przed granicą – limity i (Rumunia, Bułgaria) e-winieta albo (Niemcy, Szwajcaria) fotoradary
   return 'Limity: '+(CTRY_LIM_T[k]||CTRY_LIM[k]||'')+'.'+(VIG_RB[k]?' Potrzebna e‑winieta'+VIG_RB[k].ex+'.':'')+(CAM_BAN[k]?' Fotoradary: bez ostrzeżeń (zakaz).':'');   // szczegóły – w planerze
+}
+const RG_C={PL:1,DE:1,AT:1,SI:1,SK:1,HU:1,LU:1};   // Wersja 710: kraje z obowiązkiem korytarza życia: lewy pas – do lewej, pozostałe – do prawej (w Czechach, Szwajcarii, Chorwacji i Belgii źródła się różnią – bez okienka)
+function rgCheck(p){   // Wersja 710: korek na autostradzie albo drodze ekspresowej z ≥ 2 pasami w naszym kierunku – przypomnienie o korytarzu życia (nie częściej niż co 20 min)
+  if(window.preview||window.browse||demo||!p)return;
+  const now=Date.now(),v=(p.speed||0)*3.6,S=rgCheck.s||(rgCheck.s={fast:0,slow:0,said:0});
+  if(v>=50){S.fast=now;S.slow=0;return}
+  if(v>15){S.slow=0;return}
+  if(!S.fast||now-S.fast>180000){S.slow=0;return}   // korek po szybkiej jeździe (ostatnie 3 min) – nie światła w mieście
+  if(!S.slow){S.slow=now;return}
+  if(now-S.slow<12000||now-S.said<12e5||!featOn('rgWarn'))return;
+  const D=vecData;if(!D||!D.SP||!D.SP.length)return;
+  const kx=111195*Math.cos(rad(D.lat)),m=spMatch(D,(p.lon-D.lon)*kx,(p.lat-D.lat)*111195,lastH,22);
+  if(!m||!m.w||!m.w.mw||!(m.w.ln>=2))return;
+  let cc=null;try{cc=ctryAt(p.lat,p.lon)}catch(e){}if(!RG_C[cc])return;
+  if(poi.some(x=>x&&x.kind==='toll'&&dist(p.lat,p.lon,x.lat,x.lon)<1500))return;   // kolejka do bramek (punkty na trasie) – to nie korek
+  const on=id=>{const e=$(id);return !!e&&getComputedStyle(e).display!=='none'};
+  if(on('alarm')||on('wait')||$('dlg').classList.contains('open')||/\bbad\b/.test($('banner').className)||($('evToast').style.display==='block'&&$('evB').children.length))return;   // ważniejsze na ekranie – przy następnym odczycie
+  S.said=now;S.fast=0;S.slow=0;
+  evToast('🚑 Korek – korytarz życia','Pojazdy na lewym pasie – do lewej krawędzi, na pozostałych – do prawej.',null,12000);
+  try{say('rg','Korek. Zostaw korytarz życia.',[50])}catch(e){}
+  try{bbEv('rg',cc+' '+Math.round(v)+' km/h')}catch(e){}
 }
 function bdAhead(al){   // Wersja 696: ok. 3 km przed granicą – przypomnienie z limitami prędkości kraju (raz na każde przejście na trasie)
   const R=route;if(!R||!nav||window.preview||window.browse)return;
@@ -11044,12 +11067,18 @@ function spCondV(w){   // Wersja 707: limit z warunku czasowego, gdy teraz obowi
   for(const r of w.vc){if(!r._t||Math.abs(n-r._t)>30000){let st=null;try{st=ohState(r.P,n)}catch(e){}r._o=!!(st&&st.open);r._t=n}if(r._o)return r.v}
   return undefined;
 }
+function lanesDir(t){   // Wersja 710: pasy w kierunku jazdy (jezdnia jednokierunkowa – wszystkie; dwukierunkowa – mniejsza z liczb w obu kierunkach); null – nie wiadomo
+  const n=x=>{const v=parseInt(x,10);return v>0&&v<10?v:null};
+  if(t.oneway==='yes'||t.oneway==='1'||t.oneway==='-1'||t.highway==='motorway'||t.junction==='roundabout'){const l=n(t.lanes);return l!=null?l:t.highway==='motorway'?2:null}   // autostrada bez tagu – 2 (domyślnie w OSM)
+  const f=n(t['lanes:forward']),b=n(t['lanes:backward']);if(f!=null&&b!=null)return Math.min(f,b);
+  const l=n(t.lanes);return l!=null&&l>=4?Math.floor(l/2):null;
+}
 function spEntry(t,pts,cc){   // 694: cc – kraj drogi (domyślny limit autostrady)
   if(!t||!t.highway||pts.length<2||/^(footway|path|cycleway|steps|pedestrian|bridleway|construction|proposed|corridor|elevator|track|raceway|platform|busway)$/.test(t.highway))return null;
   const mv=t.maxspeed?parseMaxL(t.maxspeed):(t.highway==='motorway'?limMw(cc,t.ref):null);   // 694: według kraju   // 687: bez ograniczenia → 0; autostrady D… (Czechy, Słowacja) i M… (Węgry) – 130
   if(mv==null&&t.highway==='service')return null;
   const f=t['maxspeed:forward'],b=t['maxspeed:backward'];
-  return {nm:t.name||'',ref:t.ref||'',jn:(t.junction==='roundabout'||t.junction==='circular')?1:0,p:pts,v:mv,vf:f?parseMaxL(f):null,vb:b?parseMaxL(b):null,vc:spCond(t['maxspeed:conditional']),ow:(t.oneway==='-1'||t.oneway==='reverse')?-1:(t.oneway==='yes'||t.oneway==='1'||t.junction==='roundabout'||t.highway==='motorway')?1:0};
+  return {nm:t.name||'',ref:t.ref||'',jn:(t.junction==='roundabout'||t.junction==='circular')?1:0,p:pts,v:mv,mw:t.highway==='motorway'||(t.highway==='trunk'&&t.motorroad==='yes')?1:0,ln:lanesDir(t),vf:f?parseMaxL(f):null,vb:b?parseMaxL(b):null,vc:spCond(t['maxspeed:conditional']),ow:(t.oneway==='-1'||t.oneway==='reverse')?-1:(t.oneway==='yes'||t.oneway==='1'||t.junction==='roundabout'||t.highway==='motorway')?1:0};
 }
 function buildVec(j,lat,lon){
   const kx=111195*Math.cos(rad(lat)),ky=111195,P={},LB=[],SP=[];
