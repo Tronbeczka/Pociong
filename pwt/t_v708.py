@@ -18,7 +18,7 @@ PTS=[['Amsterdam',52.368,4.904,'NL'],['Rotterdam',51.924,4.478,'NL'],['Groningen
      ['Liège',50.633,5.580,'BE'],['Luksemburg',49.612,6.132,'LU'],['Kopenhaga (nad morzem)',55.676,12.568,'DK'],['Esbjerg (nad morzem)',55.477,8.459,'DK'],['Rønne (Bornholm)',55.101,14.706,'DK'],
      ['Paryż',48.857,2.352,'FR'],['Lyon',45.764,4.836,'FR'],['Calais (nad morzem)',50.951,1.859,'FR'],['Brest (nad morzem)',48.390,-4.486,'FR'],['Ajaccio (Korsyka)',41.919,8.739,'FR'],
      ['Strasburg',48.573,7.752,'FR'],['Akwizgran (DE)',50.775,6.084,'DE'],['Flensburg (DE)',54.794,9.447,'DE'],['Genewa (CH)',46.204,6.143,'CH'],
-     ['Londyn (poza obsługiwanymi)',51.507,-0.128,None],['Malmö (poza)',55.605,13.004,None],['Barcelona (poza)',41.385,2.173,None],['kanał La Manche',50.5,0.5,None],['Morze Północne',54.5,5.5,None]]
+     ['Londyn (poza obsługiwanymi)',51.507,-0.128,None],['Malmö (poza; od 715 – Szwecja)',55.605,13.004,'SE' if VER.split()[-1].isdigit() and int(VER.split()[-1])>=715 else None],['Barcelona (poza)',41.385,2.173,None],['kanał La Manche',50.5,0.5,None],['Morze Północne',54.5,5.5,None]]
 AMS=[(51.10,17.03),(52.52,13.40),(52.37,4.90)]
 PAR=[(50.11,8.68),(49.75,6.64),(49.61,6.13),(49.12,6.18),(48.86,2.35)]
 CB='Fotoradary: korzystanie z ostrzeżeń o nich jest tu zakazane – aplikacja ich nie pokazuje.'

@@ -1,7 +1,7 @@
 const fs=require('fs');const L=fs.readFileSync(process.argv[2],'utf8').split('\n');
 const grab=(start)=>{const a=L.findIndex(l=>l.startsWith(start));let depth=0,b=a;for(;b<L.length;b++){for(const ch of L[b]){if(ch==='{')depth++;else if(ch==='}')depth--}if(depth===0)break}return L.slice(a,b+1).join('\n')};
 const a=L.findIndex(l=>l.startsWith('const CTRY_D=')),b=L.findIndex(l=>l.startsWith('function vigOf('));
-const code='const rad=x=>x*Math.PI/180;\n'+grab('function dist(')+'\n'+L.slice(a,b).join('\n')+'\n'+grab('function ctryList(')+'\n'+grab('function ctryVia(')+'\nmodule.exports={ctryVia,ctryAt,ctrySure,ctryBd,dist};';
+const code='const rad=x=>x*Math.PI/180;\n'+grab('function dist(')+'\n'+L.slice(a,b).join('\n')+'\n'+grab('function ctryList(')+(L.some(l=>l.startsWith('function ferOf('))?'\n'+grab('function ferOf('):'')+'\n'+grab('function ctryVia(')+'\nmodule.exports={ctryVia,ctryAt,ctrySure,ctryBd,dist};';
 fs.writeFileSync('/tmp/via_m2.js',code);const V=require('/tmp/via_m2.js');
 // granica Kudowa–Náchod
 let A=[50.443,16.244],B=[50.416,16.163];console.log('A',V.ctryAt(...A),'B',V.ctryAt(...B));

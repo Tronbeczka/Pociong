@@ -2143,3 +2143,21 @@ Wynik regresji na 711: 4152/4153 (488 testów, ok. 3,3 h) – jedyny błąd: t_v
 - 714 `jz/patch714.py`, `pwt/t_v714.py`: „Co nowego” (712–713)
 
 - Regresja na v714: 491 testów, 4167/4169 sprawdzeń. Dwa niepowodzenia z winy testów: t_v619 – sprawdzał dokładny koniec listy kluczy pomijanych w kopii danych (712 dopisał dtSaid), t_v609 – wyścig z pobieraniem danych o strefach przy starcie strony (gdy start trwał ponad 6 s); oba testy poprawione, na v714: 8/8 i 17/17. axe (dzień i noc) – bez uwag; długa jazda – 0 błędów (1 złapany błąd sieci Photon).
+
+## Wersje 715–719
+
+- 715 `jz/patch715.py`, `pwt/t_v715.py`: Łotwa, Estonia, Finlandia, Szwecja, Norwegia – obrysy (Natural Earth 1:10m, pas morza, Norwegia bez Svalbardu;
+  Wyspy Alandzkie – własne przepisy, poza obsługiwanymi), korytarze mostów i tuneli przez Wielki Bełt i Sund (granica 5,3 km od brzegu Szwecji);
+  nazwy, limity (Your Europe, Transpordiamet, LVC: Estonia latem 100–120 na drogach z rozdzielonymi jezdniami, Łotwa 100–110 i 120 na drodze szybkiego
+  ruchu), alkohol, opony zimowe (Traficom: Finlandia 1 XI–31 III, 3PMSF), czas (LV, EE, FI +1 h); autostrada bez tagu – tylko Szwecja 110;
+  wyraźnie poza obsługiwanymi krajami (> 3 km od obrysów) – bez szarego znaku z polskimi limitami; node: `pwt/x691node/kraje4.js`
+- 716 `jz/patch716.py`, `pwt/t_v716.py`: wiersz „Opłaty drogowe:” (`TOLL_C`) – Norwegia (AutoPASS, rejestracja na epass24.com bez opłaty za ustalenie
+  właściciela – autopass.no) i Szwecja (opłata kongestyjna, mosty w Motali, Sundsvall, Skurubron – rachunek z EPASS24); link jak w 713
+- 717 `jz/patch717.py`, `pwt/t_v717.py`: limity sezonowe – `maxspeed:conditional` „@ winter” (Finlandia od 1 XI, znaki zmienne od 1 XII, do 31 III
+  – Väylävirasto; gdzie indziej XII–II), dawny `maxspeed:seasonal:winter`, okresy w roku („Nov-Mar”); tylko niższy od zwykłego; przełom pór roku
+  – szary znak bez upomnień i bez zapowiedzi (`spUnc`)
+- 718 `jz/patch718.py`, `pwt/t_v718.py`: promy (OSRM `mode: ferry`) – kroki „ferry” / „ferry_out”, „ · prom 10 h 30 min” na karcie trasy, paliwo bez
+  rejsu, „kraje” bez „nieznanego kraju” na morzu pod promem, bez przeliczania trasy w czasie rejsu (do 20 km od linii promu); node: `pwt/x691node/prom.js`
+- 719 `jz/patch719.py`, `pwt/t_v719.py`: „Co nowego” (715–718)
+
+- Regresja na v719: 496 testów, 4243/4243 sprawdzeń (wcześniej podzbiór 39 testów 413/413); axe (dzień i noc) – bez uwag; długa jazda – 0 błędów (1 złapany błąd sieci Photon).

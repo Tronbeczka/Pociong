@@ -2,7 +2,7 @@
 const fs=require('fs');const L=fs.readFileSync(process.argv[2],'utf8').split('\n');
 const grab=(start)=>{const a=L.findIndex(l=>l.startsWith(start));if(a<0)throw new Error('brak '+start);let depth=0,b=a;for(;b<L.length;b++){for(const ch of L[b]){if(ch==='{')depth++;else if(ch==='}')depth--}if(depth===0)break}return L.slice(a,b+1).join('\n')};
 const a=L.findIndex(l=>l.startsWith('const CTRY_D=')),b=L.findIndex(l=>l.startsWith('function vigOf('));
-const code='const rad=x=>x*Math.PI/180;\n'+grab('function dist(')+'\n'+L.slice(a,b).join('\n')+'\n'+grab('function ctryList(')+'\n'+grab('const WT_C=')+'\n'+grab('function wtIn(')+'\nmodule.exports={ctryList,wtIn,WT_C};';
+const code='const rad=x=>x*Math.PI/180;\n'+grab('function dist(')+'\n'+L.slice(a,b).join('\n')+'\n'+grab('function ctryList(')+(L.some(l=>l.startsWith('function ferOf('))?'\n'+grab('function ferOf('):'')+'\n'+grab('const WT_C=')+'\n'+grab('function wtIn(')+'\nmodule.exports={ctryList,wtIn,WT_C};';
 fs.writeFileSync('/tmp/zima_m.js',code);const V=require('/tmp/zima_m.js');
 let bad=0;const ok=(n,c)=>{if(!c){bad++;console.log('BŁĄD',n)}};
 const D=(s)=>new Date(s+'T12:00:00');

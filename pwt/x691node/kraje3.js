@@ -1,10 +1,11 @@
 // Wersja 708: Holandia, Belgia, Luksemburg, Dania, Francja – miasta, wybrzeża, miejsca przy granicach, trasy po prostej, limity, alkohol, zima, fotoradary
 global.dist=(a,b,c,d)=>{const R=6371000,r=x=>x*Math.PI/180,dl=r(c-a),dn=r(d-b);const x=Math.sin(dl/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(x))};
 const fs=require('fs');const L=fs.readFileSync(process.argv[2],'utf8').split('\n');
+const N715=L.some(l=>l.includes("SE:'Szwecja'"));   // od 715 – Szwecja i Norwegia w obrysach
 const grab=(start)=>{const a=L.findIndex(l=>l.startsWith(start));if(a<0)throw new Error('brak '+start);let depth=0,b=a;for(;b<L.length;b++){for(const ch of L[b]){if(ch==='{')depth++;else if(ch==='}')depth--}if(depth===0)break}return L.slice(a,b+1).join('\n')};
 const a=L.findIndex(l=>l.startsWith('const CTRY_D=')),b=L.findIndex(l=>l.startsWith('function vigOf('));
-fs.writeFileSync('/tmp/nodect/kraje3_m.js',L.slice(a,b).join('\n')+'\n'+grab('function ctryList(')+'\n'+grab('function ctryVia(')+'\n'+grab('function limMw(')+'\n'+grab('function limDefCtry(')+'\n'+grab('function parseMax(')+'\n'+grab('function parseMaxL(')+'\n'+
-  grab('const CTRY_LIM=')+'\n'+grab('const CTRY_LIM_T=')+'\n'+grab('const ALC_C=')+'\n'+grab('const WT_C=')+'\n'+grab('const VIG_RB=')+'\n'+grab('function wtIn(')+'\n'+grab('function bdTx(')+'\n'+L.find(l=>l.startsWith('const CTRY_TZ='))+'\n'+grab('function tzMin(')+'\n'+grab('function tzTx(')+
+fs.writeFileSync('/tmp/nodect/kraje3_m.js',L.slice(a,b).join('\n')+'\n'+grab('function ctryList(')+(L.some(l=>l.startsWith('function ferOf('))?'\n'+grab('function ferOf('):'')+'\n'+grab('function ctryVia(')+'\n'+grab('function limMw(')+'\n'+grab('function limDefCtry(')+'\n'+grab('function parseMax(')+'\n'+grab('function parseMaxL(')+'\n'+
+  grab('const CTRY_LIM=')+'\n'+grab('const CTRY_LIM_T=')+'\n'+grab('const ALC_C=')+'\n'+grab('const WT_C=')+'\n'+grab('const VIG_RB=')+'\n'+grab('function wtIn(')+'\n'+grab('function bdTx(')+(L.some(l=>l.startsWith('const GC_C='))?'\n'+grab('const GC_C='):'')+'\n'+L.find(l=>l.startsWith('const CTRY_TZ='))+'\n'+grab('function tzMin(')+'\n'+grab('function tzTx(')+
   '\nmodule.exports={ctryAt,ctrySure,ctryBd,ctryList,ctryVia,limMw,limDefCtry,parseMax,parseMaxL,CTRY_LIM,CTRY_LIM_T,CTRY_NM,CTRY_GEN,ALC_C,WT_C,CAM_BAN,camBanAt,xAbrK,wtIn,bdTx,tzTx};');
 const C=require('/tmp/nodect/kraje3_m.js');let bad=0;const ok=(c,m)=>{if(!c)bad++;console.log((c?'OK   ':'BŁĄD ')+m)};
 const P=[['Amsterdam',52.368,4.904,'NL'],['Rotterdam',51.924,4.478,'NL'],['Haga',52.071,4.301,'NL'],['Utrecht',52.091,5.121,'NL'],['Eindhoven',51.442,5.470,'NL'],['Groningen',53.219,6.567,'NL'],
@@ -19,7 +20,7 @@ const P=[['Amsterdam',52.368,4.904,'NL'],['Rotterdam',51.924,4.478,'NL'],['Haga'
  ['Akwizgran DE',50.775,6.084,'DE'],['Flensburg DE',54.794,9.447,'DE'],['Saarbrücken DE',49.240,6.997,'DE'],['Trewir DE',49.750,6.637,'DE'],['Fryburg DE',47.999,7.842,'DE'],['Kolonia DE',50.938,6.960,'DE'],
  ['Genewa CH',46.204,6.143,'CH'],['Bazylea CH',47.560,7.589,'CH'],['Ventimiglia IT',43.791,7.608,'IT'],['Turyn IT',45.070,7.687,'IT'],
  ['Londyn',51.507,-0.128,null],['Dover',51.128,1.313,null],['Kanał La Manche',50.5,0.5,null],['Morze Północne',54.5,5.5,null],['Barcelona',41.385,2.173,null],['San Sebastián',43.318,-1.981,null],
- ['Malmö',55.605,13.004,null],['Helsingborg',56.046,12.695,null],['Göteborg',57.709,11.975,null],['Oslo',59.914,10.752,null]];
+ ['Malmö',55.605,13.004,N715?'SE':null],['Helsingborg',56.046,12.695,N715?'SE':null],['Göteborg',57.709,11.975,N715?'SE':null],['Oslo',59.914,10.752,N715?'NO':null]];   // od 715 – Szwecja i Norwegia w obrysach
 for(const [n,la,lo,exp] of P){const k=C.ctryAt(la,lo);ok(k===exp,n.padEnd(22)+' '+JSON.stringify(k)+' oczekiwane '+JSON.stringify(exp)+' pewny: '+JSON.stringify(C.ctrySure(la,lo)))}
 // miejsca tuż przy granicy (do ok. 2 km) – tylko informacyjnie: obrysy mają dokładność ok. 1 km
 for(const [n,la,lo,exp] of [['Esch-sur-Alzette LU',49.496,5.981,'LU'],['Padborg DK',54.827,9.362,'DK'],['Kehl DE',48.573,7.815,'DE'],['Saint-Louis FR',47.590,7.560,'FR'],['Menton FR',43.775,7.498,'FR'],
