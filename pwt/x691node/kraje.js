@@ -11,6 +11,7 @@ const T=[['Görlitz DE',51.1466,14.9766,'DE'],['Zgorzelec PL',51.1520,15.0164,'P
  ['Wiedeń AT',48.2082,16.3738,'AT'],['Budapeszt HU',47.4979,19.0402,'HU'],['Berlin DE',52.52,13.405,'DE'],['Lublana SI',46.0569,14.5058,'SI'],['Zurych CH',47.3769,8.5417,'CH'],
  ['Wilno LT',54.6872,25.2797,'LT'],['Lwów UA',49.84,24.03,null],['Brześć BY',52.097,23.734,null],['Zagrzeb HR',45.815,15.9819,null],['Morze Bałtyckie',55.0,17.0,null],
  ['Szpindlerowy Młyn CZ',50.7260,15.6090,'CZ'],['Zakopane PL',49.2992,19.9496,'PL'],['Szczyrbskie Jezioro SK',49.1180,20.0560,'SK']];
+{const m=fs.readFileSync(process.argv[2],'utf8').match(/id="ver">wersja (\d+)</);if(m&&+m[1]>=703)for(const x of T){if(x[0]==='Vipiteno IT')x[3]='IT';if(x[0]==='Zagrzeb HR')x[3]='HR'}}   // od 703: Włochy i Chorwacja w obrysach
 let bad=0;for(const [n,la,lo,e] of T){const k=C.ctryAt(la,lo);if(k!==e){bad++;console.log('ZŁE',n,k,e)}}
 console.log('punktów',T.length,'złych',bad);
 console.log('bd Wrocław',Math.round(C.ctryBd(51.1079,17.0385)),'bd Gorzyczki',Math.round(C.ctryBd(49.9306,18.3929)),'sure Gorzyczki',C.ctrySure(49.9306,18.3929),'sure Praga',C.ctrySure(50.0755,14.4378));

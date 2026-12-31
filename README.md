@@ -2027,3 +2027,40 @@ Regresja na 688 (465 plików): 3957/3957; axe (6 sond × dzień/noc): bez uwag; 
 - Zmiana testu `pwt/t_v689.py`: godzina „przyjazd ok.” pochodzi z zegara telefonu, a godziny otwarcia – z czasu testu, więc test nie porównuje godziny
 
 Wynik regresji na 695: 4003/4003 (473 testy, ok. 3 h); axe dzień i noc – bez uwag (6 sprawdzeń × 2); próba 26 km (x266soak) – 0 błędów (jak zwykle jeden złapany brak adresu z Photon).
+
+## Wersje 696–701 – za granicą: limity przed granicą, kraje na trasie, przepisy (limity, opony zimowe), przejazdy bez polskiego rozkładu, fotoradary w Niemczech i Szwajcarii
+
+- 696 `jz/patch696.py`, `pwt/t_v696.py`: ok. 3 km przed granicą państwa (granice z 693) – jednorazowe przypomnienie „Za 2,9 km: Czechy” ·
+  „Limity prędkości: 50 w zabudowie, 90 poza, 130 na autostradach.” (wartości domyślne z wiki OSM „Default speed limits”, jak w 694; Niemcy –
+  „na autostradach zwykle bez limitu (zalecane 130)”, Litwa – „od listopada do marca 110”) i krótko głosem „Za … wjazd do Czech.”; nie zasłania
+  innego komunikatu (np. o e-winiecie) – czeka na następny odczyt
+- 697 `jz/patch697.py`, `pwt/t_v697.py`: planer – przy trasie przez granicę w opisie trasy „ · kraje: Polska → Czechy → Austria” (po kolei, także po wyborze innej trasy; obrysy z 691,
+  próbki co 1 km; kraj liczy się od ok. 2 km drogi, kraj celu – także krócej, gdy cel leży ponad 1,5 km od granicy; dłuższy odcinek poza znanymi
+  krajami, np. przez Włochy czy Białoruś – bez listy, bo byłaby niepełna); sprawdzenie bez przeglądarki: `pwt/x691node/via.js`, `dip.js`
+- 698 `jz/patch698.py`, `pwt/t_v698.py`: planer – przy trasie za granicę rozwijana ramka „Przepisy za granicą: Czechy, Austria” (kraje po kolei, bez
+  Polski); dla każdego kraju limity prędkości (jak przed granicą, 696), a od listopada do połowy kwietnia zasady jazdy na oponach zimowych (Czechy
+  1 XI–31 III przy śniegu, lodzie lub szronie i na drogach ze znakiem „Zimní výbava”; Austria 1 XI–15 IV przy warunkach zimowych; Niemcy – przy
+  gołoledzi, śniegu, błocie pośniegowym lub szronie opony 3PMSF; Słowacja – przy warstwie śniegu, lodzie lub szronie; Słowenia 15 XI–15 III – zimowe
+  albo letnie z łańcuchami; Litwa 10 XI–31 III; Węgry i Szwajcaria – bez zasady); zimą ramka rozwinięta, poza zimą zwinięta (dotknięcie rozwija);
+  data – godzina wyjazdu z planera albo teraz; kraje bez daty w przepisach (Niemcy, Słowacja) – od 1 XI do 15 IV. Źródła: § 40a ustawy 361/2000 Sb.
+  (Czechy, policie.gov.cz), § 38 ustawy 8/2009 Z.z. (Słowacja), KET pkt 230 (Litwa), Pravilnik o zimski opremi vozil (Słowenia, uradni-list.si),
+  w Niemczech i Austrii – zasady sytuacyjne według komunikatów (StVO, KFG). Przy okazji usunięcie trasy czyści też notatki o e-winiecie, czynnej
+  aptece/stacji i przystankach (zostawały ze starej trasy). Bez przeglądarki: `pwt/x691node/zima.js`
+- 699 `jz/patch699.py`, `pwt/t_v699.py`: przejazdy kolejowe za granicą i przy granicy (`xAbrK`: 'ab' – kraj z obrysów 691 inny niż Polska, 'bd' – do
+  ok. 2 km od granicy lądowej po obu stronach: 12 punktów na okręgu 2 km, morze się nie liczy; obrysy mylą się do ok. 1 km – np. Český Těšín
+  wychodzi w Polsce – a przy granicy jeżdżą też pociągi sąsiadów, np. niemieckie do Świnoujścia) – rozkład jazdy w aplikacji jest tylko polski, więc gdy nie widać pociągów, zamiast
+  „brak pociągów” jest „za granicą – bez rozkładu jazdy” albo „przy granicy – rozkład może być niepełny”: pasek przy dojeździe do przejazdu (dotąd
+  „Brak pociągów pasażerskich w najbliższych 3 godzinach”), tablica przejazdu (dotąd „W ciągu 3 godzin nie ma kursów…” i „żaden pociąg … w ciągu
+  20 minut”; z pociągiem z polskiego rozkładu – dopisek), obserwowane przejazdy, planer („Przejazdy kolejowe na trasie: 4 · za granicą: 2 – bez
+  rozkładu jazdy”, prognoza tylko dla pozostałych), głos („kiedy najbliższy pociąg”, „kiedy najlepiej wyjechać”, „czy będę czekać na przejeździe”)
+- 700 `jz/patch700.py`, `pwt/t_v700.py`: fotoradary w Niemczech i Szwajcarii – kierowcy nie wolno tam korzystać z ostrzeżeń o fotoradarach (Niemcy:
+  § 23 ust. 1c StVO, 75 € i punkt, według ADAC dotyczy także nawigacji w telefonie; Szwajcaria – zakaz także ostrzegania), więc aplikacja ich tam nie
+  pokazuje i nie ostrzega (`camBan` – kraj z obrysów 691): warstwa fotoradarów (mapa, „Przed nami”, zapowiedzi głosem), okienko znaku „Za 300 m
+  fotoradar”; przed granicą (696) i w ramce „Przepisy za granicą” (698) – zdanie o zakazie; „czy są fotoradary?” w Niemczech – odpowiedź o zakazie.
+  Przy okazji: wyłączone „Pokazuj fotoradary na mapie i ostrzegaj” wyłącza też okienko znaku fotoradaru (dotąd pokazywało się mimo wyłączenia)
+- Zmiana testu `pwt/t_v698.py`: od 700 w ramce przy Niemczech i Szwajcarii jest też zdanie o fotoradarach
+- 701 `jz/patch701.py`, `pwt/t_v701.py`: „Co nowego” (696–700)
+- Zdjęcia `pwt/x698shots.py`: ramka „Przepisy za granicą” na 320×568, 390×844 (dzień i noc), 844×390 (dzień i noc) i przy największym interfejsie –
+  nic nie wystaje, nagłówek ma 44 px wysokości (na 701: wszystkie OK)
+
+Wynik regresji na 701: 4066/4066 (478 testów, ok. 3 h); wcześniej podzbiór 103 testów – 1036/1036; axe dzień i noc – bez uwag (7 sprawdzeń × 2, w tym nowy x701axe: planer z ramkami, tablice przejazdów za granicą i przy granicy, przypomnienie przed granicą); próba 26 km (x266soak) – 0 błędów; pamięć (x689mem, 3 okrążenia po 26 km) – przyrost sterty 2,3 MB, DOM +2 – bez wycieku.
