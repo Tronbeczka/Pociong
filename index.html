@@ -3145,7 +3145,7 @@ body.night #histbox .chk.bad>i{background:#4a1f1d;color:#f28b82}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 695</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 696</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -5184,6 +5184,7 @@ function routeUpdate(p){
   barTrip();
   try{sctAhead(r.along)}catch(e){}   // Wersja 610: strefa czystego transportu przed nami
   try{vgAhead(r.along)}catch(e){}   // Wersja 683: płatna droga z e-winietą przed nami
+  try{bdAhead(r.along)}catch(e){}   // Wersja 696: granica państwa przed nami – limity prędkości kraju
   try{ohArrive()}catch(e){}   // Wersja 633: cel zamknięty, gdy dojedziemy
   const nearR=(r.off||0)<100;   // Wersja 277: przyjazd tylko przy trasie (rzut auta dalekiego od trasy potrafi wypaść na jej końcu)
   if(rem<40&&nearR&&pkGoal){   // Wersja 258: dojazd na parking obok celu
@@ -7702,7 +7703,7 @@ function evActive(){
   return out;
 }
 // rodzaj powiadomienia wynika z emoji na początku tytułu (tak wołają je wszystkie wywołania) – na ekranie zamiast niego jest ikona SVG w kolorowej plakietce
-const EVK=[['📡','gpsoff','warn'],['💡','bulb','info'],['🅿','park','info'],['🧭','nav','info'],['📍','pin','info'],['🚆','train','info'],['★','star','warn'],['📋','copy','info'],['🔒','lock','mute'],['🏆','trophy','gold'],['🎯','target','ok'],['📅','cal','info'],['🪫','bat','warn'],['⛽','fuel','info'],['🔌','bolt','info'],['🛣','mop','info'],['🏥','hosp','info'],['💊','pill','info'],['📲','down','info'],['🕘','hist','info'],['⏰','clock','warn'],['🌿','leaf','ok'],['🎫','toll','warn']];   /* 683: płatna droga z e-winietą */   // 489: spóźnienie (przyjazd na godzinę)
+const EVK=[['📡','gpsoff','warn'],['💡','bulb','info'],['🅿','park','info'],['🧭','nav','info'],['📍','pin','info'],['🚆','train','info'],['★','star','warn'],['📋','copy','info'],['🔒','lock','mute'],['🏆','trophy','gold'],['🎯','target','ok'],['📅','cal','info'],['🪫','bat','warn'],['⛽','fuel','info'],['🔌','bolt','info'],['🛣','mop','info'],['🏥','hosp','info'],['💊','pill','info'],['📲','down','info'],['🕘','hist','info'],['⏰','clock','warn'],['🌿','leaf','ok'],['🎫','toll','warn'],['🏁','flag','info']];   /* 696: granica państwa */   /* 683: płatna droga z e-winietą */   // 489: spóźnienie (przyjazd na godzinę)
 const EVC={info:['#2f7be5','#fff'],warn:['#f5a524','#2a1b00'],ok:['#1fa25a','#fff'],mute:['#6b7686','#fff'],gold:['#e0a100','#2a1b00']};
 function evKind(t1){
   const s=String(t1==null?'':t1).replace(/\uFE0F/g,''),cut=(i,n)=>(s.slice(0,i)+s.slice(i+n)).replace(/\s{2,}/g,' ').trim();
@@ -9123,6 +9124,21 @@ function slBorders(R){   // Wersja 693: przejścia granic na trasie [{al, from, 
     const O=[];for(let i=0;i<B.length;i++){if(i+1<B.length&&B[i+1].al-B[i].al<2000&&B[i].from===B[i+1].to){i++;continue}O.push(B[i])}   // tam i z powrotem w odstępie < 2 km (droga wzdłuż granicy) – pomijamy
     R._bd=O}
   const al=R.along||0;return R._bd.filter(x=>x.al>al+10).slice(0,3);
+}
+const CTRY_LIM={PL:'50 w zabudowie, 90 poza, 120 na drogach ekspresowych, 140 na autostradach',CZ:'50 w zabudowie, 90 poza, 130 na autostradach',   // Wersja 696: domyślne limity (wiki OSM)
+  SK:'50 w zabudowie, 90 poza, 130 na autostradach',DE:'50 w zabudowie, 100 poza, na autostradach zwykle bez limitu (zalecane 130)',AT:'50 w zabudowie, 100 poza, 130 na autostradach',
+  HU:'50 w zabudowie, 90 poza, 110 na drogach ekspresowych, 130 na autostradach',SI:'50 w zabudowie, 90 poza, 110 na drogach ekspresowych, 130 na autostradach',
+  CH:'50 w zabudowie, 80 poza, 100 na drogach ekspresowych, 120 na autostradach',LT:'50 w zabudowie, 90 poza, 130 na autostradach (od listopada do marca 110)'};
+function bdAhead(al){   // Wersja 696: ok. 3 km przed granicą – przypomnienie z limitami prędkości kraju (raz na każde przejście na trasie)
+  const R=route;if(!R||!nav||window.preview||window.browse)return;
+  const x=slBorders(R)[0];if(!x||!CTRY_LIM[x.to])return;const d=x.al-al;if(d>3000||d<150)return;
+  const k=Math.round(x.al/100);R.bdSaid=R.bdSaid||{};if(R.bdSaid[k])return;
+  const on=id=>{const e=$(id);return !!e&&getComputedStyle(e).display!=='none'};
+  if(on('alarm')||on('wait')||$('dlg').classList.contains('open')||/\bbad\b/.test($('banner').className)||$('evToast').style.display==='block')return;   // ważniejsze na ekranie albo inny komunikat (np. o e-winiecie) – przy następnym odczycie
+  R.bdSaid[k]=1;
+  evToast('🏁 Za '+fmtD(d)+': '+(CTRY_NM[x.to]||x.to),'Limity prędkości: '+CTRY_LIM[x.to]+'.',null,9000);
+  try{say('bd'+R.sid+'.'+k,'Za '+sayDist(d)+' wjazd do '+(CTRY_GEN[x.to]||'')+'.',[40],'Wjazd do '+(CTRY_GEN[x.to]||'')+' za '+sayDist(d)+'.')}catch(e){}
+  try{bbEv('granica',(x.from||'?')+'→'+x.to+' za '+Math.round(d)+' m')}catch(e){}
 }
 function vgAhead(al){   // Wersja 683: ok. 20 km przed płatną drogą z e-winietą – przypomnienie (raz na trasę; ta sama droga – nie częściej niż co 3 h)
   const R=route;if(!R||!nav||window.preview||window.browse||R.vgSaid||!featOn('vigWarn'))return;   // 690: można wyłączyć w ustawieniach
