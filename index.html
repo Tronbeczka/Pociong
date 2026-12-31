@@ -3159,7 +3159,7 @@ body.night #histbox .chk.bad>i{background:#4a1f1d;color:#f28b82}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 700</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 701</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -18657,6 +18657,11 @@ setInterval(()=>verCheck(false),3*3600e3);
 setInterval(verAsk,60e3);   // po zakończeniu nawigacji
 // ---- Wersja 280: „Co nowego” ----
 const NEWS=[   // [wersja, nowość] – na liście najnowsze pierwsze, najwyżej 7
+ [700,'W Niemczech i Szwajcarii aplikacja nie pokazuje fotoradarów i nie ostrzega przed nimi – korzystanie z takich ostrzeżeń jest tam zakazane (informacja przed granicą i w planerze)'],
+ [699,'Przejazdy kolejowe za granicą: zamiast „brak pociągów” – „za granicą – bez rozkładu jazdy” (aplikacja zna tylko polski rozkład), a tuż przy granicy – „rozkład może być niepełny”; na pasku, na tablicy przejazdu i w planerze'],
+ [698,'Planer: przy trasie za granicę – ramka „Przepisy za granicą” z limitami prędkości w każdym kraju, a od listopada do połowy kwietnia także z zasadami jazdy na oponach zimowych'],
+ [697,'Planer: przy trasie przez granicę – kraje na trasie po kolei, np. „kraje: Polska → Czechy → Austria”'],
+ [696,'Ok. 3 km przed granicą państwa – przypomnienie o limitach prędkości w kraju, do którego wjeżdżamy (np. w Czechach 130 na autostradach)'],
  [694,'Za granicą znak ograniczenia prędkości z limitami danego kraju (np. autostrada w Czechach 130, w Niemczech bez limitu), gdy mapa nie podaje własnego'],
  [693,'Lista „Przed nami”: granice państw na trasie – np. „Wjazd do Czech”'],
  [692,'Winiety także w Austrii, Słowenii i Szwajcarii – informacja w planerze z oficjalnym sklepem, znaczek na karcie trasy i przypomnienie w czasie jazdy'],
