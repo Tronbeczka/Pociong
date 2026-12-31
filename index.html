@@ -3159,7 +3159,7 @@ body.night #histbox .chk.bad>i{background:#4a1f1d;color:#f28b82}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 706</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 707</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -4987,6 +4987,7 @@ function spMatch(D,x,y,hd,maxd){   // Wersja 250: najbliższa droga zgodna z kie
 }
 function spPick(D,x,y,hd,maxd){
   const m=spMatch(D,x,y,hd,maxd);if(!m)return undefined;const w=m.w,sbB=m.sbB;
+  {const cv=spCondV(w);if(cv!==undefined)return cv}   // Wersja 707: limit zależny od pory dnia
   if(w.vf!=null||w.vb!=null){
     let fw=true;if(hd!=null){const df=Math.abs(sbB-hd)%360,a=df>180?360-df:df;fw=a<90}
     if(w.ow<0)fw=!fw;
@@ -11005,12 +11006,25 @@ function limDefCtry(cc,k,urb){   // Wersja 694: limit domyślny (szary znak) wed
   if(urb||k==='rs')return 50;
   return cc==='DE'||cc==='AT'?100:cc==='CH'||cc==='BA'||cc==='RS'?80:90;   // 703: Bośnia i Serbia – 80
 }
+function spCond(s){   // Wersja 707: maxspeed:conditional → [{v, P}] – tylko warunki czasowe („100 @ (06:00-19:00)”, „30 @ (Mo-Fr 07:00-17:00)”); null – brak
+  if(!s)return null;const out=[];
+  for(const part of String(s).split(/;(?![^(]*\))/)){const m=part.match(/^\s*([^@]+?)\s*@\s*\(?\s*(.+?)\s*\)?\s*$/);if(!m)continue;
+    const v=parseMaxL(m[1]),c=m[2];if(v==null)continue;
+    if(!/\d{1,2}:\d{2}/.test(c)||/\b(wet|snow|AND|OR|weight|hgv|trailer|caravan|maxweight|length)\b/i.test(c))continue;   // pogoda, rodzaj pojazdu – nie wiemy
+    let P=null;try{P=ohP(c)}catch(e){}if(P)out.push({v,P})}
+  return out.length?out:null;
+}
+function spCondV(w){   // Wersja 707: limit z warunku czasowego, gdy teraz obowiązuje (stan najwyżej co 30 s); undefined – żaden
+  if(!w||!w.vc)return undefined;const n=Date.now();
+  for(const r of w.vc){if(!r._t||Math.abs(n-r._t)>30000){let st=null;try{st=ohState(r.P,n)}catch(e){}r._o=!!(st&&st.open);r._t=n}if(r._o)return r.v}
+  return undefined;
+}
 function spEntry(t,pts,cc){   // 694: cc – kraj drogi (domyślny limit autostrady)
   if(!t||!t.highway||pts.length<2||/^(footway|path|cycleway|steps|pedestrian|bridleway|construction|proposed|corridor|elevator|track|raceway|platform|busway)$/.test(t.highway))return null;
   const mv=t.maxspeed?parseMaxL(t.maxspeed):(t.highway==='motorway'?limMw(cc,t.ref):null);   // 694: według kraju   // 687: bez ograniczenia → 0; autostrady D… (Czechy, Słowacja) i M… (Węgry) – 130
   if(mv==null&&t.highway==='service')return null;
   const f=t['maxspeed:forward'],b=t['maxspeed:backward'];
-  return {nm:t.name||'',ref:t.ref||'',jn:(t.junction==='roundabout'||t.junction==='circular')?1:0,p:pts,v:mv,vf:f?parseMaxL(f):null,vb:b?parseMaxL(b):null,ow:(t.oneway==='-1'||t.oneway==='reverse')?-1:(t.oneway==='yes'||t.oneway==='1'||t.junction==='roundabout'||t.highway==='motorway')?1:0};
+  return {nm:t.name||'',ref:t.ref||'',jn:(t.junction==='roundabout'||t.junction==='circular')?1:0,p:pts,v:mv,vf:f?parseMaxL(f):null,vb:b?parseMaxL(b):null,vc:spCond(t['maxspeed:conditional']),ow:(t.oneway==='-1'||t.oneway==='reverse')?-1:(t.oneway==='yes'||t.oneway==='1'||t.junction==='roundabout'||t.highway==='motorway')?1:0};
 }
 function buildVec(j,lat,lon){
   const kx=111195*Math.cos(rad(lat)),ky=111195,P={},LB=[],SP=[];
