@@ -3173,7 +3173,7 @@ body.night #histbox .chk.bad>i{background:#4a1f1d;color:#f28b82}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 717</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 718</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -3645,6 +3645,7 @@ function navSay(st){
    case 'off ramp':return 'Proszę zjechać zjazdem '+slight+side;
    case 'end of road':return 'Na końcu drogi proszę skręcić '+side;
    case 'ferry':return 'Proszę wjechać na prom';
+   case 'ferry_out':return 'Proszę zjechać z promu';   // Wersja 718
   }
   if(m==='uturn')return 'Proszę zawrócić';
   if(L||R)return 'Proszę skręcić '+slight+side;
@@ -4650,6 +4651,7 @@ function navStep(st,far){   // far: do tego manewru jest jeszcze kawałek drogi 
    case 'off ramp':txt='Zjedź zjazdem '+adv;ic=L?'rampL':'rampR';break;
    case 'end of road':txt='Na końcu drogi skręć '+adv;ic=sharp?(L?'shleft':'shright'):(L?'left':'right');break;
    case 'ferry':txt='Wjedź na prom';ic='straight';break;   // Wersja 263 (TomTom: TAKE_FERRY)
+   case 'ferry_out':txt='Zjedź z promu';ic='straight';break;   // Wersja 718 (OSRM: pierwszy krok po rejsie)
    default:
     if(m==='uturn'){txt='Zawróć';ic='uturn'}
     else if(L||R){txt='Skręć '+adv;ic=slight?(L?'sleft':'sright'):sharp?(L?'shleft':'shright'):(L?'left':'right')}   // Wersja 251: ostry skręt – własna ikona
@@ -5230,10 +5232,11 @@ function routeUpdate(p){
   // równoległa droga tuż obok trasy (do ~100 m) i jazda zgodnie z jej kierunkiem to nie zjechanie z trasy (błąd GPS, inny pas, dojazd do skrzyżowania)
   let along_ok=false;
   if(r.off>45&&r.off<100&&(p.speed||0)>2&&p.heading!=null){const a=routeAt(route,Math.max(0,r.along-15)),b=routeAt(route,Math.min(route.len,r.along+15));along_ok=angDiff(bear(a[0],a[1],b[0],b[1]),lastH)<35}
-  route.offN=(r.off>55&&!along_ok&&(p.speed||0)>2)?route.offN+1:0;
+  const onFer=r.off<20000&&ferAt(route,r.along);   // Wersja 718: rejs promem – linia promu na mapie bywa daleko od kursu statku: bez przeliczania trasy
+  route.offN=(r.off>55&&!along_ok&&(p.speed||0)>2&&!onFer)?route.offN+1:0;
   // Wersja 272: jazda trasą pod prąd (zawrócenie, druga jezdnia) – ok. 60 m wstecz trasy z kierunkiem przeciwnym do niej
   let wrong=false;
-  if((p.speed||0)>4&&r.off<100){
+  if((p.speed||0)>4&&r.off<100&&!onFer){
     const a=routeAt(route,Math.max(0,r.along-15)),b=routeAt(route,Math.min(route.len,r.along+15)),hh=p.heading!=null?p.heading:lastH;
     if(angDiff(bear(a[0],a[1],b[0],b[1]),hh)>135&&!(route.steps||[]).some(q=>/uturn/.test(q.mod||'')&&Math.abs(q.off-r.along)<400)){
       if(route.wwA==null||r.along>route.wwA)route.wwA=r.along;   // najdalszy punkt trasy, od którego jedziemy wstecz
@@ -5345,7 +5348,9 @@ async function fetchRouteOsrm(a,b,hdg,alt){
   }
   if(j.code!=='Ok'||!j.routes||!j.routes[0])throw new Error(rtErr(j.code)||'nie znaleziono trasy ('+(j.code||'brak odpowiedzi')+')');
   const tlOf=x=>{const I=x.intersections;if(!Array.isArray(I)||!I.length)return null;return I.filter(i=>i&&Array.isArray(i.classes)&&i.classes.includes('toll')).length/I.length};   /* Wersja 552: część kroku po drodze płatnej */
-  const mapSt=rt=>{rt.steps=fixSteps([].concat(...(rt.legs||[]).map(l=>(l.steps||[]).map(x=>({type:x.maneuver.type,mod:x.maneuver.modifier||'',exit:x.maneuver.exit,name:x.name||'',ref:x.ref||'',dest:x.destinations||'',dist:x.distance,dur:x.duration,tl:tlOf(x)})))));rt.tollKm=tollKmOf(rt.steps)};
+  const mapSt=rt=>{let pf=false;   // Wersja 718: prom (mode „ferry”) – wjazd: „ferry”, pierwszy krok po nim: „ferry_out”; kroki rejsu – fe: 1
+    const ty=x=>{const t=x.maneuver.type,fe=x.mode==='ferry',o=t==='depart'||t==='arrive'?t:fe&&!pf?'ferry':!fe&&pf?'ferry_out':t;pf=fe;return o};
+    rt.steps=fixSteps([].concat(...(rt.legs||[]).map(l=>(l.steps||[]).map(x=>{const o={type:ty(x),mod:x.maneuver.modifier||'',exit:x.maneuver.exit,name:x.name||'',ref:x.ref||'',dest:x.destinations||'',dist:x.distance,dur:x.duration,tl:tlOf(x)};if(x.mode==='ferry')o.fe=1;return o}))));rt.tollKm=tollKmOf(rt.steps)};
   const rt=j.routes[0];mapSt(rt);   // Wersja 250: ref – numer drogi, destinations – kierunki z drogowskazu
   // Wersja 252: trasy alternatywne (jak z TomTom: alts – wszystkie trasy, najszybsza pierwsza); pomijamy niemal takie same jak wcześniejsze
   if(alt&&j.routes.length>1){
@@ -7165,11 +7170,11 @@ function fuelAdvice(){   // {range, rem, short, best}
 // ---- Wersja 665: paliwo (energia) na resztę trasy i jego koszt ----
 function fuelNeed(){   // {q – litry albo kWh, zl – koszt albo null}; null – brak spalania albo trasy
   if(!(fuel.cons>0)||!route||!isFinite(route.len))return null;
-  const q=Math.max(0,route.len-(route.along||0))/1000*fuel.cons/100;if(!(q>0))return null;
+  const q=Math.max(0,route.len-(route.along||0)-ferRem(route,route.along||0))/1000*fuel.cons/100;if(!(q>0))return null;   // 718: bez rejsów promem
   return {q,zl:fuel.price>0?q*fuel.price:null};
 }
 function altFuel(r){   // Wersja 669: „ · paliwo ok. 58 zł” przy trasie w planerze (długość trasy × spalanie × cena); '' – brak spalania albo ceny
-  if(!(fuel.cons>0&&fuel.price>0)||!r||!(r.distance>0))return '';const z=r.distance/1000*fuel.cons/100*fuel.price;
+  if(!(fuel.cons>0&&fuel.price>0)||!r||!(r.distance>0))return '';const fe=ferOf(r),z=Math.max(0,r.distance-(fe?fe.m:0))/1000*fuel.cons/100*fuel.price;   // 718: bez rejsów promem
   return ' · '+(fuel.ev?'prąd':'paliwo')+' ok. '+(z<10?z.toFixed(1).replace('.',','):String(Math.round(z)))+' zł'}
 function fuelNeedTxt(n){if(!n)return '';const f=x=>x<10?x.toFixed(1).replace('.',','):String(Math.round(x));return 'na trasę ok. '+f(n.q)+(fuel.ev?' kWh':' l')+(n.zl!=null?' (ok. '+f(n.zl)+' zł)':'')}
 function fuelPlan(){
@@ -9254,15 +9259,29 @@ function ctryList(r){   // Wersja 697: kraje na trasie po kolei – {L: [„PL�
     while(next<=acc+d){const f=d>0?(next-acc)/d:0;at(a[1]+(b[1]-a[1])*f,a[0]+(b[0]-a[0])*f);next+=1000}
     acc+=d}
   const e=co[co.length-1];at(e[1],e[0]);
-  const R=[];for(const k of S){const l=R[R.length-1];if(l&&l.k===k)l.n++;else R.push({k,n:1})}
+  const R=[];S.forEach((k,j)=>{const l=R[R.length-1];if(l&&l.k===k)l.n++;else R.push({k,n:1,j})});const F=ferOf(r);   // 718: j – pierwsza próbka (co 1 km)
   // odcinek liczy się od ok. 2 km drogi (3 próbki z rzędu); krótszy – tylko na końcu, gdy cel na pewno leży w tym kraju (ponad 1,5 km od granicy)
   const C=[];let unk=false;
   for(let i=0;i<R.length;i++){const x=R[i];
     if(!(x.n>=3||(i===R.length-1&&x.k&&ctrySure(e[1],e[0])===x.k)))continue;
-    if(!x.k){unk=true;continue}
+    if(!x.k){const m=(x.j+x.n/2)*1000;if(F&&F.L.some(([a,b])=>m>=a-3000&&m<=b+3000))continue;unk=true;continue}   // 718: morze pod promem – nie „nieznany kraj”
     if(!C.includes(x.k))C.push(x.k)}
   return r._cl={L:C,unk};
 }
+function ferOf(r){   // Wersja 718: odcinki promowe trasy z planera – {L: [[od, do]] w metrach od startu (według długości kroków), dur: czas rejsów (s), m: ich długość}; null – bez promu
+  if(!r||!Array.isArray(r.steps))return null;if(r._fe!==undefined)return r._fe;
+  const L=[];let a=0,dur=0,m=0;
+  for(const q of r.steps){const d=+q.dist||0;if(q.fe||q.type==='ferry'){const l=L[L.length-1];if(l&&Math.abs(l[1]-a)<1)l[1]=a+d;else L.push([a,a+d]);dur+=+q.dur||0;m+=d}a+=d}
+  return r._fe=L.length?{L,dur,m}:null;
+}
+function ferAt(R,al){   // Wersja 718: miejsce trasy w czasie jazdy (al – metry od startu) leży na odcinku promowym (±500 m)
+  return !!(R&&R.steps)&&R.steps.some(q=>(q.fe||q.type==='ferry')&&q.off!=null&&al>=q.off-500&&al<=q.off+(+q.dist||0)+500);
+}
+function ferRem(R,al){   // Wersja 718: metry rejsów promem na trasie przed nami
+  let s=0;if(R&&R.steps)for(const q of R.steps){if(!(q.fe||q.type==='ferry')||q.off==null)continue;const a=Math.max(q.off,al),b=Math.min(q.off+(+q.dist||0),R.len||Infinity);if(b>a)s+=b-a}
+  return s;
+}
+function ferTx(r){const f=ferOf(r);return f?' · prom'+(f.dur>=60?' '+fmtMin(f.dur/60):''):''}   // Wersja 718: na karcie trasy
 function ctryVia(r){   // Wersja 697: „ · kraje: Polska → Czechy → Austria” – tylko przez granicę i gdy cała trasa w znanych krajach (inaczej lista byłaby niepełna)
   const c=ctryList(r);return c&&!c.unk&&c.L.length>1?' · kraje: '+c.L.map(k=>CTRY_NM[k]).join(' → '):'';
 }
@@ -9683,7 +9702,7 @@ function renderAlts(){try{pkMapUpd()}catch(e){}
     const b=document.createElement(multi?'button':'div');if(multi)b.type='button';b.className='alt rc'+(multi?'':' one')+(r===sel?' on':'');
     const mn=Math.round(r.duration/60),d=Math.round((r.duration-fast)/60),ev=altEvents(r),xs=r.xsN,nb=xs?xs.filter(x=>x.nb).length:0;
     const vr=viaRoad(r),vrH=String(vr).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);   // Wersja 411: nazwa jako tekst
-    const km=(vr?(/^(A|S|DK|DW|E)\d/.test(vr)?'przez ':'przez: ')+vrH+' · ':'')+(r.distance/1000).toFixed(1).replace('.',',')+' km'+(r.delay>=180?' · korki +'+Math.round(r.delay/60)+' min':'')+
+    const km=(vr?(/^(A|S|DK|DW|E)\d/.test(vr)?'przez ':'przez: ')+vrH+' · ':'')+(r.distance/1000).toFixed(1).replace('.',',')+' km'+ferTx(r)+(r.delay>=180?' · korki +'+Math.round(r.delay/60)+' min':'')+
       (isFinite(r.duration)?' · <span class="arr" data-dur="'+Math.round(r.duration)+'">przyjazd '+altArr(r.duration)+'</span>':'')+altFuel(r);   // Wersja 400; 411: odświeżana; 669: koszt paliwa
     const tags=(multi?'<em class="tg'+(r===fastR?' fast':'')+'">'+(r===fastR?'Najszybsza':d<=0?'Podobny czas':'+'+d+' min')+'</em>':'')+(shortest===r&&r!==fastR?'<em class="tg">Najkrótsza</em>':'')+(fewest===r?'<em class="tg few">Mniej przejazdów</em>':'')+(vgT=>((r.tollKm||0)-(vgT?vgT.km:0)>=1?'<em class="tg toll" title="Odcinki płatne: ok. '+Math.round((r.tollKm||0)-(vgT?vgT.km:0))+' km">Opłaty</em>':'')+(vgT?'<em class="tg toll" title="Płatne drogi z e-winietą: '+vgT.cs.concat(vgT.hu,vgT.at||[],vgT.si||[],vgT.ch||[]).join(', ')+'">E-winieta</em>':vgRB(r).length?'<em class="tg toll" title="E-winieta: '+vgRB(r).map(k=>CTRY_NM[k]).join(', ')+'">E-winieta</em>':''))(vigOf(r))+(sctAv.includes(r)?'<em class="tg sct" title="Trasa omija strefę czystego transportu">'+icoSvg('leaf')+'Omija strefę</em>':'');   /* 552; 623 */
     b.innerHTML=(multi?'<span class="lt">'+(i+1)+'</span>':'<span class="lt one">'+icoSvg('route')+'</span>')+
