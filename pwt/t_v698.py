@@ -29,7 +29,8 @@ CASES=[('Racibórz → Wiedeń, 15 stycznia',(50.09,18.22),(48.21,16.37),[('',Fa
 VN=int(VER.split()[-1]) if VER.split()[-1].isdigit() else 0
 ALC={'CZ':'0,0 ‰ – nie wolno prowadzić po jakimkolwiek alkoholu.','SK':'0,0 ‰ – nie wolno prowadzić po jakimkolwiek alkoholu.','HU':'0,0 ‰ – nie wolno prowadzić po jakimkolwiek alkoholu.',
      'DE':'limit 0,5 ‰ (kierowcy do 21 lat i w okresie próbnym – 0,0 ‰).','AT':'limit 0,5 ‰ (początkujący – 0,1 ‰).','LT':'limit 0,4 ‰ (początkujący – 0,0 ‰).'}
-def want(ks,ws):   # od 700 – zdanie o fotoradarach w Niemczech i Szwajcarii; od 702 – alkohol i (Litwa) różnica czasu
+LEZ={'DE':'w wielu miastach (m.in. Berlin, Monachium, Stuttgart, Kolonia, Frankfurt nad Menem) strefy ekologiczne (Umweltzone) – wjazd tylko z zieloną naklejką (Umweltplakette), także autem z Polski.'}   # od 709
+def want(ks,ws):   # od 700 – zdanie o fotoradarach w Niemczech i Szwajcarii; od 702 – alkohol i (Litwa) różnica czasu; od 709 – strefy w miastach (Niemcy)
     out=[]
     for k in ks:
         L=[NM[k],'Limity prędkości: '+LIM[k]+'.']
@@ -37,6 +38,7 @@ def want(ks,ws):   # od 700 – zdanie o fotoradarach w Niemczech i Szwajcarii; 
         if VN>=702:L.append('Alkohol: '+ALC[k])
         if k in ws:L.append('Opony zimowe: '+W[k])
         if VN>=702 and k=='LT':L.append('Czas: o godzinę później niż w Polsce.')
+        if VN>=709 and k in LEZ:L.append('Strefy w miastach: '+LEZ[k])
         out.append(L)
     return out
 ZG="()=>{const e=$('zginfo');if(!e)return null;const d=e.querySelector('details');return {sum:d?d.querySelector('summary').textContent:'',open:d?d.open:null,C:[...e.querySelectorAll('.zgC')].map(c=>[...c.children].map(x=>x.textContent)),vis:getComputedStyle(e).display!=='none',ov:e.scrollWidth>e.clientWidth+1,sh:d?Math.round(d.querySelector('summary').getBoundingClientRect().height):0}}"

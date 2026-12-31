@@ -73,6 +73,7 @@ async def main():
             await pg.wait_for_timeout(400)
         L=await pg.evaluate("()=>(window.__ts||[]).filter(x=>x.t1.includes('Niemcy'))")
         exp='Limity prędkości: 50 w zabudowie, 100 poza, na autostradach zwykle bez limitu (zalecane 130). Fotoradarów aplikacja tu nie pokazuje – w Niemczech korzystanie z ostrzeżeń o nich jest zakazane.'
+        if (int(VER.split()[-1]) if VER.split()[-1].isdigit() else 0)>=705:exp='Limity: 50 w zabudowie, 100 poza, autostrady zwykle bez limitu. Fotoradary: bez ostrzeżeń (zakaz).'   # od 705 krótszy tekst
         t('przed granicą z Niemcami: przypomnienie z limitami i zdaniem o fotoradarach',ok and bd is not None and len(L)==1 and L[0]['t2']==exp,(ok,bd,L))
         err=[l for l in logs if 'pageerror' in l];t('bez błędów strony (jazda)',not err,err[:3])
         await br.close()

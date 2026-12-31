@@ -11,3 +11,8 @@ Wersja 698: przepisy za granicą – opony zimowe (WT_C, wtIn)
   node zima.js /tmp/app/v698.html  – okresy w każdym kraju (dzień przed, pierwszy, ostatni, dzień po, 23:59, rok przestępny) i kraje z ramki na 9 trasach
 Wersja 699: przejazdy za granicą i przy granicy (xAbrK)
   node przejazdy_granica.js /tmp/app/v699.html  – 15 miejsc (za granicą, przy granicy po obu stronach, Polska, morze; Świnoujście – obrysy Uznamu niedokładne), szybkość
+Wersja 702: alkohol i różnica czasu w ramce „Przepisy za granicą”
+  node czas.js /tmp/app/v702.html  – Litwa o godzinę później przez cały rok (także w dni zmiany czasu), inne kraje bez dopisku
+Wersja 703: nowe kraje (HR, IT, BA, RS, RO, BG) i pas morza przy brzegu
+  obrysy_build2.py 0.045  – obrysy z /tmp/ne/ne10.geojson z pasem morza (bufor minus ląd innych krajów), zapis do /tmp/ctry3/ctry.json
+  node kraje2.js /tmp/app/v703.html  – miasta i wybrzeża nowych krajów, trasy (Split, Wenecja, Sofia, Warna, Dubrownik przez Bośnię), limity, czas

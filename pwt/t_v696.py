@@ -28,7 +28,7 @@ async def main():
         await drive(pg,bd-4000,bd-2000,0)
         await pg.wait_for_timeout(500)
         L=await pg.evaluate("()=>(window.__ts||[]).filter(x=>x.t1.includes('Czechy'))")
-        ok1=len(L)==1 and re.search(r'Za \d,\d km: Czechy$',L[0]['t1'].replace('\u00a0',' ')) is not None and L[0]['t2']=='Limity prędkości: 50 w zabudowie, 90 poza, 130 na autostradach.' and L[0]['n']==0 and bd-3050<=L[0]['al']<=bd-150
+        ok1=len(L)==1 and re.search(r'Za \d,\d km: Czechy$',L[0]['t1'].replace('\u00a0',' ')) is not None and L[0]['t2']==('Limity: 50 w zabudowie, 90 poza, 130 na autostradach.' if (int(VER.split()[-1]) if VER.split()[-1].isdigit() else 0)>=705 else 'Limity prędkości: 50 w zabudowie, 90 poza, 130 na autostradach.') and L[0]['n']==0 and bd-3050<=L[0]['al']<=bd-150
         t('ok. 3 km przed granicą: „Za 2,9 km: Czechy” · „Limity prędkości: 50 w zabudowie, 90 poza, 130 na autostradach.”',ok1,(bd,L))
         if L:await pg.screenshot(path=f'{OUT}/toast_{VER.split()[-1]}.png')
         await drive(pg,bd-2000,bd-300,99)

@@ -2064,3 +2064,34 @@ Wynik regresji na 695: 4003/4003 (473 testy, ok. 3 h); axe dzień i noc – bez 
   nic nie wystaje, nagłówek ma 44 px wysokości (na 701: wszystkie OK)
 
 Wynik regresji na 701: 4066/4066 (478 testów, ok. 3 h); wcześniej podzbiór 103 testów – 1036/1036; axe dzień i noc – bez uwag (7 sprawdzeń × 2, w tym nowy x701axe: planer z ramkami, tablice przejazdów za granicą i przy granicy, przypomnienie przed granicą); próba 26 km (x266soak) – 0 błędów; pamięć (x689mem, 3 okrążenia po 26 km) – przyrost sterty 2,3 MB, DOM +2 – bez wycieku.
+
+## Wersje 702–706 – „Przepisy za granicą”: alkohol i czas; nowe kraje (Chorwacja, Włochy, Bośnia, Serbia, Rumunia, Bułgaria); e-winiety w Rumunii i Bułgarii; krótsze przypomnienie przed granicą
+
+- 702 `jz/patch702.py`, `pwt/t_v702.py`: w ramce „Przepisy za granicą” (698) dla każdego kraju limit alkoholu (Czechy, Słowacja, Węgry – 0,0 ‰;
+  Niemcy – 0,5 ‰, do 21 lat i w okresie próbnym 0,0 ‰; Austria i Szwajcaria – 0,5 ‰, początkujący 0,1 ‰; Słowenia – 0,5 ‰, początkujący 0,0 ‰;
+  Litwa – 0,4 ‰, początkujący 0,0 ‰ – według zestawień z 2026 r.) i różnica czasu – Litwa „o godzinę później niż w Polsce” (liczona dla daty wyjazdu
+  ze stref czasowych przeglądarki: Europe/Vilnius i Europe/Warsaw, więc zgadza się też w dni zmiany czasu); bez przeglądarki: `pwt/x691node/czas.js`
+- Zmiana testu `pwt/t_v698.py`: od 702 w ramce także wiersz o alkoholu (i przy Litwie – o czasie)
+- 703 `jz/patch703.py`, `pwt/t_v703.py`: więcej krajów w obrysach (Natural Earth 1:10m, tolerancja jak w 691): Chorwacja, Włochy, Bośnia i Hercegowina,
+  Serbia, Rumunia, Bułgaria – nazwy („Wjazd do Chorwacji”), kraje na trasie, limity prędkości (przed granicą, w ramce, autostrada bez tagu: HR/IT/BA/RS/RO 130,
+  BG 140; poza zabudową BA i RS 80; Serbia – 130 na autostradach według ustawy z 2018 r., wiki OSM podaje jeszcze 120), oznaczenia „IT:urban” itp.,
+  alkohol (Chorwacja 0,5 ‰, do 24 lat 0,0 ‰; Włochy 0,5 ‰, początkujący i do 21 lat 0,0 ‰; Bośnia 0,3 ‰; Serbia 0,2 ‰; Rumunia 0,0 ‰; Bułgaria
+  0,5 ‰ – Your Europe i zestawienia z 2026 r.), opony zimowe w ramce (Włochy i Chorwacja 15 XI–15 IV na oznaczonych drogach, Serbia 1 XI–1 IV przy śniegu
+  i lodzie, Rumunia przy śniegu, lodzie lub szronie, Bułgaria – bieżnik co najmniej 4 mm 15 XI–1 III; Bośnia – źródła podają różne daty, bez zdania),
+  różnica czasu (Rumunia, Bułgaria – o godzinę później). Wszystkie obrysy z pasem morza ok. 4–5 km przy
+  brzegu (bufor 0,045° minus ląd innych krajów z buforem 0,0225°, `pwt/x691node/obrysy_build2.py`): uproszczony brzeg nie „ucina” Splitu, Wenecji,
+  Konstancy ani Helu; granice lądowe jak w 691 (przy granicy dokładność ok. 1 km – np. Gorizia wychodzi w Słowenii). Bez przeglądarki:
+  `pwt/x691node/kraje2.js` (miasta, wybrzeża, trasy, limity, czas)
+- Zmiana testów `pwt/t_v691.py` (od 703 Vipiteno – Włochy, Zagrzeb – Chorwacja) i `pwt/t_v697.py` (od 703 Wrocław → Wenecja: „kraje: … → Włochy”)
+- 704 `jz/patch704.py`, `pwt/t_v704.py`: e-winiety w Rumunii (rovinieta – drogi krajowe, erovinieta.ro) i Bułgarii (autostrady i drogi krajowe, bgtoll.bg) –
+  kraj z obrysów: w planerze zdanie z oficjalnym sklepem (bez przycisku „Trasa bez dróg płatnych” – winieta obowiązuje na całej sieci dróg krajowych),
+  znaczek „E-winieta” na karcie trasy, przed granicą w przypomnieniu (696) – zdanie o e-winiecie (od 1 X 2026 w Rumunii ciężarówki płacą za kilometry –
+  TollRo; auta osobowe nadal z rovinietą)
+- 705 `jz/patch705.py`, `pwt/t_v705.py`: przypomnienie przed granicą (696) krótsze – okienko ma najwyżej 4 linie, a przy limitach Rumunii z e-winietą
+  i przy Niemczech z fotoradarami koniec był ucięty („…”; testy 696 i 700 sprawdzały tylko tekst przekazany do okienka, nie to, co widać). Teraz
+  `bdTx`: „Limity: 50 w zabudowie, 90 poza, 130 na autostradach.” (bez dróg ekspresowych – pełne limity w ramce w planerze) i „Potrzebna e‑winieta
+  (rovinieta).” albo „Fotoradary: bez ostrzeżeń (zakaz).”; test sprawdza okienko dla 15 krajów na ekranach 320×568 i 390×844 (scrollHeight)
+- Zmiana testów `pwt/t_v696.py`, `pwt/t_v700.py`, `pwt/t_v703.py`, `pwt/t_v704.py`: od 705 krótszy tekst przypomnienia
+- 706 `jz/patch706.py`, `pwt/t_v706.py`: „Co nowego” (702–705)
+
+Wynik regresji na 706: 4100/4100 (483 testy, ok. 3 h); wcześniej podzbiór 24 testów – 189/189; axe dzień i noc – bez uwag (7 sprawdzeń × 2); próba 26 km (x266soak) – 0 błędów; pamięć (x689mem, 3 okrążenia po 26 km) – sterta bez przyrostu (−4,5 MB), DOM +2 – bez wycieku.
