@@ -3159,7 +3159,7 @@ body.night #histbox .chk.bad>i{background:#4a1f1d;color:#f28b82}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 703</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 704</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -9179,7 +9179,7 @@ function bdAhead(al){   // Wersja 696: ok. 3 km przed granicą – przypomnienie
   const on=id=>{const e=$(id);return !!e&&getComputedStyle(e).display!=='none'};
   if(on('alarm')||on('wait')||$('dlg').classList.contains('open')||/\bbad\b/.test($('banner').className)||$('evToast').style.display==='block')return;   // ważniejsze na ekranie albo inny komunikat (np. o e-winiecie) – przy następnym odczycie
   R.bdSaid[k]=1;
-  evToast('🏁 Za '+fmtD(d)+': '+(CTRY_NM[x.to]||x.to),'Limity prędkości: '+CTRY_LIM[x.to]+'.'+(CAM_BAN[x.to]?' Fotoradarów aplikacja tu nie pokazuje – '+CAM_BAN[x.to]+' korzystanie z ostrzeżeń o nich jest zakazane.':''),null,9000);   // 700: zakaz ostrzeżeń o fotoradarach
+  evToast('🏁 Za '+fmtD(d)+': '+(CTRY_NM[x.to]||x.to),'Limity prędkości: '+CTRY_LIM[x.to]+'.'+(VIG_RB[x.to]?' '+VIG_RB[x.to].dr.charAt(0).toUpperCase()+VIG_RB[x.to].dr.slice(1)+' potrzebna jest e‑winieta'+VIG_RB[x.to].ex+'.':'')+(CAM_BAN[x.to]?' Fotoradarów aplikacja tu nie pokazuje – '+CAM_BAN[x.to]+' korzystanie z ostrzeżeń o nich jest zakazane.':''),null,9000);   // 700: zakaz ostrzeżeń o fotoradarach
   try{say('bd'+R.sid+'.'+k,'Za '+sayDist(d)+' wjazd do '+(CTRY_GEN[x.to]||'')+'.',[40],'Wjazd do '+(CTRY_GEN[x.to]||'')+' za '+sayDist(d)+'.')}catch(e){}
   try{bbEv('granica',(x.from||'?')+'→'+x.to+' za '+Math.round(d)+' m')}catch(e){}
 }
@@ -9260,17 +9260,22 @@ function vgAhead(al){   // Wersja 683: ok. 20 km przed płatną drogą z e-winie
   try{say('vig'+R.sid,'Za '+sayDist(d)+' płatna droga – potrzebna '+(VIG_C[x.c]?VIG_C[x.c].w:'e-winieta')+'.',[60],'Płatna droga '+x.ref+' za '+sayDist(d)+'.')}catch(e){}
   try{bbEv('vig',x.ref+' za '+Math.round(d)+' m')}catch(e){}
 }
+const VIG_RB={   // Wersja 704: e-winieta na drogach krajowych – całe kraje (bez rozróżniania odcinków płatnych)
+  RO:{kr:'W Rumunii',dr:'na drogach krajowych',ex:' (rovinieta)',h:'https://www.erovinieta.ro/',ht:'erovinieta.ro'},
+  BG:{kr:'W Bułgarii',dr:'na autostradach i drogach krajowych',ex:'',h:'https://www.bgtoll.bg/',ht:'bgtoll.bg'}};
+function vgRB(r){const c=ctryList(r);return c?c.L.filter(k=>VIG_RB[k]):[]}   // Wersja 704: kraje z e-winietą na całej sieci dróg krajowych, po kolei
 function vgNote(r){   // notatka pod kartami (wybrana trasa)
-  const el=$('vginfo');if(!el)return;el.textContent='';const v=vigOf(r);if(!v)return;
+  const el=$('vginfo');if(!el)return;el.textContent='';const v=vigOf(r),RB=vgRB(r);if(!v&&!RB.length)return;   // 704: także Rumunia i Bułgaria
   const lst=L=>L.length>1?L.slice(0,-1).join(', ')+' i '+L[L.length-1]:L[0],B=t=>{const b=document.createElement('b');b.textContent=t;return b},
     A=(h,t)=>{const a=document.createElement('a');a.href=h;a.target='_blank';a.rel='noopener';a.textContent=t;return a};
-  if(v.cs.length)el.append('Trasa prowadzi płatn'+(v.cs.length>1?'ymi drogami ':'ą drogą ')+lst(v.cs)+' za granicą – w Czechach i na Słowacji potrzebna jest ',B('e‑winieta'),
+  if(v&&v.cs.length)el.append('Trasa prowadzi płatn'+(v.cs.length>1?'ymi drogami ':'ą drogą ')+lst(v.cs)+' za granicą – w Czechach i na Słowacji potrzebna jest ',B('e‑winieta'),
     ', kupiona przed wjazdem na płatny odcinek. Oficjalne sklepy: ',A('https://edalnice.cz/','edalnice.cz'),' (Czechy), ',A('https://eznamka.sk/','eznamka.sk'),' (Słowacja).');
-  if(v.hu.length)el.append((v.cs.length?' ':'')+'Na Węgrzech (autostrad'+(v.hu.length>1?'y ':'a ')+lst(v.hu)+') potrzebna jest ',B('e‑winieta'),' (e‑matrica), kupiona przed wjazdem na autostradę.');
+  if(v&&v.hu.length)el.append((v.cs.length?' ':'')+'Na Węgrzech (autostrad'+(v.hu.length>1?'y ':'a ')+lst(v.hu)+') potrzebna jest ',B('e‑winieta'),' (e‑matrica), kupiona przed wjazdem na autostradę.');
   for(const [k,kr,h,ht,ex] of [['at','W Austrii','https://shop.asfinag.at/','shop.asfinag.at',' Uwaga: roczna i dwumiesięczna kupione przez internet są ważne dopiero od 18. dnia.'],   // Wersja 692
     ['si','W Słowenii','https://evinjeta.dars.si/','evinjeta.dars.si',''],['ch','W Szwajcarii','https://www.e-vignette.ch/','e-vignette.ch','']])
-    if(v[k]&&v[k].length)el.append((el.childNodes.length?' ':'')+kr+' ('+lst(v[k])+') potrzebna jest ',B(k==='si'?'e‑winieta':'winieta'),', kupiona przed wjazdem na autostradę. Oficjalny sklep: ',A(h,ht),'.'+ex);
-  const av=$('avToll');if(av&&!av.checked){const b=document.createElement('button');b.type='button';b.className='vgAv';b.textContent='Trasa bez dróg płatnych';   // Wersja 685
+    if(v&&v[k]&&v[k].length)el.append((el.childNodes.length?' ':'')+kr+' ('+lst(v[k])+') potrzebna jest ',B(k==='si'?'e‑winieta':'winieta'),', kupiona przed wjazdem na autostradę. Oficjalny sklep: ',A(h,ht),'.'+ex);
+  for(const k of RB){const q=VIG_RB[k];el.append((el.childNodes.length?' ':'')+q.kr+' '+q.dr+' potrzebna jest ',B('e‑winieta'),q.ex+', kupiona przed wjazdem. Oficjalny sklep: ',A(q.h,q.ht),'.')}   // Wersja 704
+  const av=$('avToll');if(v&&av&&!av.checked){const b=document.createElement('button');b.type='button';b.className='vgAv';b.textContent='Trasa bez dróg płatnych';   // Wersja 685; 704: tylko przy odcinkach płatnych
     b.onclick=()=>{av.checked=true;try{av.onchange()}catch(e){}};el.append(b)}
 }
 function sctNote(r){   // notatka pod kartami (wybrana trasa): wymagania i link do zasad miasta
@@ -9588,7 +9593,7 @@ function renderAlts(){try{pkMapUpd()}catch(e){}
     const vr=viaRoad(r),vrH=String(vr).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);   // Wersja 411: nazwa jako tekst
     const km=(vr?(/^(A|S|DK|DW|E)\d/.test(vr)?'przez ':'przez: ')+vrH+' · ':'')+(r.distance/1000).toFixed(1).replace('.',',')+' km'+(r.delay>=180?' · korki +'+Math.round(r.delay/60)+' min':'')+
       (isFinite(r.duration)?' · <span class="arr" data-dur="'+Math.round(r.duration)+'">przyjazd '+altArr(r.duration)+'</span>':'')+altFuel(r);   // Wersja 400; 411: odświeżana; 669: koszt paliwa
-    const tags=(multi?'<em class="tg'+(r===fastR?' fast':'')+'">'+(r===fastR?'Najszybsza':d<=0?'Podobny czas':'+'+d+' min')+'</em>':'')+(shortest===r&&r!==fastR?'<em class="tg">Najkrótsza</em>':'')+(fewest===r?'<em class="tg few">Mniej przejazdów</em>':'')+(vgT=>((r.tollKm||0)-(vgT?vgT.km:0)>=1?'<em class="tg toll" title="Odcinki płatne: ok. '+Math.round((r.tollKm||0)-(vgT?vgT.km:0))+' km">Opłaty</em>':'')+(vgT?'<em class="tg toll" title="Płatne drogi z e-winietą: '+vgT.cs.concat(vgT.hu,vgT.at||[],vgT.si||[],vgT.ch||[]).join(', ')+'">E-winieta</em>':''))(vigOf(r))+(sctAv.includes(r)?'<em class="tg sct" title="Trasa omija strefę czystego transportu">'+icoSvg('leaf')+'Omija strefę</em>':'');   /* 552; 623 */
+    const tags=(multi?'<em class="tg'+(r===fastR?' fast':'')+'">'+(r===fastR?'Najszybsza':d<=0?'Podobny czas':'+'+d+' min')+'</em>':'')+(shortest===r&&r!==fastR?'<em class="tg">Najkrótsza</em>':'')+(fewest===r?'<em class="tg few">Mniej przejazdów</em>':'')+(vgT=>((r.tollKm||0)-(vgT?vgT.km:0)>=1?'<em class="tg toll" title="Odcinki płatne: ok. '+Math.round((r.tollKm||0)-(vgT?vgT.km:0))+' km">Opłaty</em>':'')+(vgT?'<em class="tg toll" title="Płatne drogi z e-winietą: '+vgT.cs.concat(vgT.hu,vgT.at||[],vgT.si||[],vgT.ch||[]).join(', ')+'">E-winieta</em>':vgRB(r).length?'<em class="tg toll" title="E-winieta: '+vgRB(r).map(k=>CTRY_NM[k]).join(', ')+'">E-winieta</em>':''))(vigOf(r))+(sctAv.includes(r)?'<em class="tg sct" title="Trasa omija strefę czystego transportu">'+icoSvg('leaf')+'Omija strefę</em>':'');   /* 552; 623 */
     b.innerHTML=(multi?'<span class="lt">'+(i+1)+'</span>':'<span class="lt one">'+icoSvg('route')+'</span>')+
       '<span class="rcm"><span class="rct"><b>'+fmtMin(mn)+'</b>'+tags+'</span>'+
       '<span class="rcs"><span>'+km+'</span>'+(ev?'<span class="rcw">'+icoSvg('warn')+'zgłoszenia kierowców: '+ev+'</span>':'')+'</span>'+
