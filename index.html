@@ -2852,6 +2852,20 @@ body.night #pick #vginfo .vgAv{color:#0b1220}
 #pick #vginfo a{color:#1558b0}
 body.night #pick #vginfo a{color:var(--u-acc)}
 /* ===== END Wersja 685 ===== */
+/* ===== Wersja 698: przepisy za granicą – rozwijana ramka w planerze ===== */
+#pick #zginfo{margin:10px 2px 0;padding:0 12px;border-radius:14px;background:var(--u-surf2);color:var(--u-ink);font-size:.88rem;line-height:1.38}
+#pick #zginfo:empty{display:none}
+#pick #zginfo summary{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;font-weight:700;cursor:pointer;list-style:none;-webkit-tap-highlight-color:transparent}
+#pick #zginfo summary::-webkit-details-marker{display:none}
+#pick #zginfo summary::after{content:"";flex:none;width:7px;height:7px;margin:0 4px 4px 0;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);transition:transform .2s}
+#pick #zginfo details[open] summary::after{margin:4px 4px 0 0;transform:rotate(225deg)}
+#pick #zginfo summary:focus-visible{outline:2px solid var(--u-acc);outline-offset:2px;border-radius:8px}
+#pick #zginfo .zgC{padding-bottom:10px}
+#pick #zginfo .zgC b,#pick #zginfo .zgC span{display:block}
+#pick #zginfo .zgC span{margin-top:2px}
+#pick #zginfo .zgC em{font-style:normal;font-weight:600;color:var(--u-ink)}
+@media (prefers-reduced-motion:reduce){#pick #zginfo summary::after{transition:none}}
+/* ===== END Wersja 698 ===== */
 /* ===== Wersja 689: „Przed nami” – wkrótce zamknięcie celu ===== */
 #stepList .oh[data-soon]{color:#a15c00;font-weight:600}
 body.night #stepList .oh[data-soon]{color:#f5b14c}
@@ -3140,12 +3154,12 @@ body.night #histbox .chk.bad>i{background:#4a1f1d;color:#f28b82}
     <button id="cmpdep" class="sec" type="button">Porównaj godziny wyjazdu (teraz, +20, +40, +60, +90, +120 min)</button>
     <div id="depcmp"></div>
     </details>
-    </div><div id="rtR"><div id="rinfo" role="status" aria-live="polite"></div><div id="altlist"></div><button id="pkMap" class="sec" type="button" data-ic="map" style="display:none">Pokaż trasę na mapie</button><div id="sctinfo"></div><div id="vginfo"></div><div id="ohinfo"></div><div id="ohalt"></div><div id="ohvia"></div><div id="fuelInfo"></div><div id="rxinfo"></div><div id="rxList"></div><div id="relev"></div><div id="evinfo"></div><div id="wxinfo"></div>
+    </div><div id="rtR"><div id="rinfo" role="status" aria-live="polite"></div><div id="altlist"></div><button id="pkMap" class="sec" type="button" data-ic="map" style="display:none">Pokaż trasę na mapie</button><div id="sctinfo"></div><div id="vginfo"></div><div id="zginfo"></div><div id="ohinfo"></div><div id="ohalt"></div><div id="ohvia"></div><div id="fuelInfo"></div><div id="rxinfo"></div><div id="rxList"></div><div id="relev"></div><div id="evinfo"></div><div id="wxinfo"></div>
     <button id="dlmap" class="sec" style="display:none;margin-top:6px" data-ic="down">Pobierz mapę trasy (offline)</button><small id="dlst"></small></div>
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 697</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 698</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -5137,7 +5151,7 @@ $('dlmap').onclick=async()=>{   // Wersja 215: to samo co „Pobierz trasę offl
   $('dlmap').disabled=false;
 };
 function clearRoute(){window.planPend=false;window.arrGoal=null;try{planRoute.seq=(planRoute.seq||0)+1;planRoute.cur=Promise.resolve(false)}catch(e){}   /* Wersja 421: trwające wyznaczanie – porzucone */pkGoal=null;dropResume();planRoute.alts=null;planRoute.choice=null;nav=null;try{const T=$('evToast'),B=[...$('evB').children].map(x=>x.textContent);if(T.style.display==='block'&&(B.includes('Dodaj przystanek')||B.includes('Wróć do przystanku')))T.style.display='none'}catch(e){}   /* Wersja 613: propozycje dla zakończonej trasy */rerouting=false;route=null;viaPt=null;viaList=[];poi=[];wxTxt='';routeSeg=null;endPt=null;rCase.setLatLngs([]);rLine.setLatLngs([]);document.body.classList.remove('navr');if(ovw&&!window.preview)recenter();else ovwOff();
-  try{['altlist','rxinfo','rxList','evinfo','wxinfo','dlst','relev','sctinfo','ohinfo'].forEach(id=>{const e=$(id);if(e)e.innerHTML=''});$('rxList').dataset.open='';$('rinfo').textContent='';$('dlmap').style.display='none';pkMapClose(false);pkMapUpd();fuelPlan()}catch(e){}barTrip()}   /* Wersja 423: dolny pasek bez opisu usuniętej trasy */   // Wersja 414: bez trasy – bez jej opisu w planerze   // bez trasy nie ma przeglądu trasy: kamera wraca do auta
+  try{['altlist','rxinfo','rxList','evinfo','wxinfo','dlst','relev','sctinfo','ohinfo','vginfo','zginfo','ohalt','ohvia'].forEach(id=>{const e=$(id);if(e)e.innerHTML=''});$('rxList').dataset.open='';$('rinfo').textContent='';$('dlmap').style.display='none';pkMapClose(false);pkMapUpd();fuelPlan()}catch(e){}barTrip()}   /* Wersja 423: dolny pasek bez opisu usuniętej trasy */   // Wersja 414: bez trasy – bez jej opisu w planerze   // bez trasy nie ma przeglądu trasy: kamera wraca do auta
 function routeCross(c){
   let r=route.memo.get(c.id);
   if(!r){r=projRoute(route,c.lat,c.lon,0,route.pts.length-2);route.memo.set(c.id,r)}
@@ -9160,6 +9174,29 @@ function ctryList(r){   // Wersja 697: kraje na trasie po kolei – {L: [„PL�
 function ctryVia(r){   // Wersja 697: „ · kraje: Polska → Czechy → Austria” – tylko przez granicę i gdy cała trasa w znanych krajach (inaczej lista byłaby niepełna)
   const c=ctryList(r);return c&&!c.unk&&c.L.length>1?' · kraje: '+c.L.map(k=>CTRY_NM[k]).join(' → '):'';
 }
+const WT_C={   // Wersja 698: opony zimowe – [od, do] (miesiąc·100 + dzień: okres, w którym zasada jest w ramce), zasada kraju
+  CZ:[1101,331,'od 1 listopada do 31 marca obowiązkowe, gdy na drodze leży śnieg, lód lub szron albo można się ich spodziewać, a także na drogach ze znakiem „Zimní výbava”.'],
+  AT:[1101,415,'od 1 listopada do 15 kwietnia obowiązkowe przy śniegu, błocie pośniegowym lub lodzie na drodze.'],
+  DE:[1101,415,'obowiązkowe przy gołoledzi, śniegu, błocie pośniegowym lub szronie – z symbolem góry z płatkiem śniegu (3PMSF); samo oznaczenie M+S nie wystarcza.'],
+  SK:[1101,415,'obowiązkowe, gdy na drodze leży warstwa śniegu, lód lub szron.'],
+  SI:[1115,315,'od 15 listopada do 15 marca obowiązkowe (co najmniej 3 mm bieżnika) – albo opony letnie i łańcuchy w aucie.'],
+  LT:[1110,331,'od 10 listopada do 31 marca obowiązkowe, niezależnie od pogody.']};
+function wtIn(k,d){   // Wersja 698: czy data mieści się w okresie zasady zimowej kraju
+  const c=WT_C[k];if(!c||!(d instanceof Date)||isNaN(d.getTime()))return false;const x=(d.getMonth()+1)*100+d.getDate();
+  return c[0]<=c[1]?x>=c[0]&&x<=c[1]:x>=c[0]||x<=c[1];
+}
+function zgNote(r,d){   // Wersja 698: ramka „Przepisy za granicą” pod kartami tras (wybrana trasa) – kraje poza Polską w kolejności jazdy
+  const el=$('zginfo');if(!el)return;el.textContent='';const c=ctryList(r);if(!c)return;
+  if(!(d instanceof Date))d=planRoute.dt instanceof Date?planRoute.dt:new Date();
+  const L=c.L.filter(k=>k!=='PL'&&CTRY_LIM[k]);if(!L.length)return;
+  const dt=document.createElement('details'),sm=document.createElement('summary');sm.textContent='Przepisy za granicą: '+L.map(k=>CTRY_NM[k]).join(', ');dt.append(sm);
+  let w=false;const lab=(t,x)=>{const s=document.createElement('span'),e=document.createElement('em');e.textContent=t;s.append(e,' '+x);return s};   // „Limity prędkości:” wytłuszczone
+  for(const k of L){const C=document.createElement('div');C.className='zgC';const b=document.createElement('b');b.textContent=CTRY_NM[k];C.append(b);
+    const s1=lab('Limity prędkości:',CTRY_LIM[k]+'.');C.append(s1);
+    if(wtIn(k,d)){w=true;const s2=lab('Opony zimowe:',WT_C[k][2]);s2.className='wt';C.append(s2)}
+    dt.append(C)}
+  dt.open=w;el.append(dt);   // zimą rozwinięta (zasady o oponach), poza zimą zwinięta – same limity
+}
 function vgAhead(al){   // Wersja 683: ok. 20 km przed płatną drogą z e-winietą – przypomnienie (raz na trasę; ta sama droga – nie częściej niż co 3 h)
   const R=route;if(!R||!nav||window.preview||window.browse||R.vgSaid||!featOn('vigWarn'))return;   // 690: można wyłączyć w ustawieniach
   const x=slVig(R)[0];if(!x)return;const d=x.al-al;if(d>20000)return;
@@ -9510,6 +9547,7 @@ function renderAlts(){try{pkMapUpd()}catch(e){}
   });
   try{sctNote(sel)}catch(e){}   // Wersja 609
   try{vgNote(sel)}catch(e){}   // Wersja 682: e-winieta
+  try{zgNote(sel)}catch(e){}   // Wersja 698: przepisy za granicą
   try{ohDest(sel)}catch(e){}   // Wersja 628: godziny otwarcia celu w chwili przyjazdu
   try{ohVia(sel)}catch(e){}   // Wersja 662: godziny otwarcia przystanków
   // zgłoszenia na wybranej trasie
