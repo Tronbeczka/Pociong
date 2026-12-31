@@ -3145,7 +3145,7 @@ body.night #histbox .chk.bad>i{background:#4a1f1d;color:#f28b82}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 696</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 697</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -5585,7 +5585,7 @@ async function planRouteRun(seq){
     places.recent=[{label:F.to.el.value,lat:b.lat,lon:b.lon,osm:osmOk(b.osm)}].concat(places.recent.filter(x=>x.label!==F.to.el.value)).slice(0,6);savePlaces();
     loadWeather(route);loadPoi(route);renderChips();$('dlmap').style.display='block';
     startTrip(a,b,r);loadRouteCrossings(route,planRoute.dt);loadZones(route);fuelPlan();offAutoStart(route);   // Wersja 215: mapa trasy w telefonie sama
-    info((arrNote||(planRoute.dt?'Prognoza na '+dayPfx(planRoute.dt)+planRoute.dt.toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'})+' · ':''))+'Trasa: '+fmtMin(r.duration/60)+' · '+(r.distance/1000).toFixed(1).replace('.',',')+' km'+typicalTxt(a,b,r.duration)+pickNote+(()=>{const n=(r.inc||[]).filter(x=>x.kind==='accident').length,w=(r.inc||[]).filter(x=>x.kind==='works').length;return (n?' · wypadki na trasie: '+n:'')+(w?' · roboty drogowe: '+w:'')})()+(r.tollKm>=1?' · odcinki płatne: ok. '+Math.round(r.tollKm)+' km':'')+(r.traffic?(r.delay>=120?' · korki +'+Math.round(r.delay/60)+' min':' · bez korków'):(ttKey?' · bez danych o ruchu ('+ttErrTxt(ttErr)+')':' · (korki: dodaj klucz TomTom w ustawieniach)')));
+    info((arrNote||(planRoute.dt?'Prognoza na '+dayPfx(planRoute.dt)+planRoute.dt.toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'})+' · ':''))+'Trasa: '+fmtMin(r.duration/60)+' · '+(r.distance/1000).toFixed(1).replace('.',',')+' km'+typicalTxt(a,b,r.duration)+pickNote+ctryVia(r)+(()=>{const n=(r.inc||[]).filter(x=>x.kind==='accident').length,w=(r.inc||[]).filter(x=>x.kind==='works').length;return (n?' · wypadki na trasie: '+n:'')+(w?' · roboty drogowe: '+w:'')})()+(r.tollKm>=1?' · odcinki płatne: ok. '+Math.round(r.tollKm)+' km':'')+(r.traffic?(r.delay>=120?' · korki +'+Math.round(r.delay/60)+' min':' · bez korków'):(ttKey?' · bez danych o ruchu ('+ttErrTxt(ttErr)+')':' · (korki: dodaj klucz TomTom w ustawieniach)')));
     planRoute.r=r;planRoute.ab={a,b,sig};planRoute.alts=(r.alts&&r.alts.length>1)?r.alts.slice(0,3):null;
     if(!chosen)planRoute.choice=null;
     renderAlts();evScanRoutes();
@@ -9140,6 +9140,26 @@ function bdAhead(al){   // Wersja 696: ok. 3 km przed granicą – przypomnienie
   try{say('bd'+R.sid+'.'+k,'Za '+sayDist(d)+' wjazd do '+(CTRY_GEN[x.to]||'')+'.',[40],'Wjazd do '+(CTRY_GEN[x.to]||'')+' za '+sayDist(d)+'.')}catch(e){}
   try{bbEv('granica',(x.from||'?')+'→'+x.to+' za '+Math.round(d)+' m')}catch(e){}
 }
+function ctryList(r){   // Wersja 697: kraje na trasie po kolei – {L: [„PL”, „CZ”…], unk: dłuższy odcinek poza znanymi krajami}; null – brak geometrii
+  const co=r&&r.geometry&&r.geometry.coordinates;if(!Array.isArray(co)||co.length<2)return null;
+  if(r._cl)return r._cl;
+  const S=[],at=(x,y)=>S.push(ctryAt(x,y));let acc=0,next=0;   // próbki co 1 km
+  for(let i=1;i<co.length;i++){const a=co[i-1],b=co[i],d=dist(a[1],a[0],b[1],b[0]);
+    while(next<=acc+d){const f=d>0?(next-acc)/d:0;at(a[1]+(b[1]-a[1])*f,a[0]+(b[0]-a[0])*f);next+=1000}
+    acc+=d}
+  const e=co[co.length-1];at(e[1],e[0]);
+  const R=[];for(const k of S){const l=R[R.length-1];if(l&&l.k===k)l.n++;else R.push({k,n:1})}
+  // odcinek liczy się od ok. 2 km drogi (3 próbki z rzędu); krótszy – tylko na końcu, gdy cel na pewno leży w tym kraju (ponad 1,5 km od granicy)
+  const C=[];let unk=false;
+  for(let i=0;i<R.length;i++){const x=R[i];
+    if(!(x.n>=3||(i===R.length-1&&x.k&&ctrySure(e[1],e[0])===x.k)))continue;
+    if(!x.k){unk=true;continue}
+    if(!C.includes(x.k))C.push(x.k)}
+  return r._cl={L:C,unk};
+}
+function ctryVia(r){   // Wersja 697: „ · kraje: Polska → Czechy → Austria” – tylko przez granicę i gdy cała trasa w znanych krajach (inaczej lista byłaby niepełna)
+  const c=ctryList(r);return c&&!c.unk&&c.L.length>1?' · kraje: '+c.L.map(k=>CTRY_NM[k]).join(' → '):'';
+}
 function vgAhead(al){   // Wersja 683: ok. 20 km przed płatną drogą z e-winietą – przypomnienie (raz na trasę; ta sama droga – nie częściej niż co 3 h)
   const R=route;if(!R||!nav||window.preview||window.browse||R.vgSaid||!featOn('vigWarn'))return;   // 690: można wyłączyć w ustawieniach
   const x=slVig(R)[0];if(!x)return;const d=x.al-al;if(d>20000)return;
@@ -9502,7 +9522,7 @@ function applyAlt(i){
   r.alts=L;planRoute.r=r;planRoute.choice={sig:ab.sig,dist:r.distance,dur:r.duration,t:Date.now()};
   setRoute(r.geometry.coordinates,r.duration,r.steps,r.jam,r.delay,r.inc);
   loadWeather(route);loadPoi(route);startTrip(ab.a,ab.b,r);loadRouteCrossings(route,planRoute.dt);loadZones(route);fuelPlan();offAutoStart(route);
-  $('rinfo').textContent='Wybrana trasa: '+fmtMin(r.duration/60)+' · '+(r.distance/1000).toFixed(1).replace('.',',')+' km';
+  $('rinfo').textContent='Wybrana trasa: '+fmtMin(r.duration/60)+' · '+(r.distance/1000).toFixed(1).replace('.',',')+' km'+ctryVia(r);   // 697: kraje na trasie
   if(window.preview&&!window.browse)enterPreview(r);
   renderAlts();
 }
