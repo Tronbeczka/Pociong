@@ -3159,7 +3159,7 @@ body.night #histbox .chk.bad>i{background:#4a1f1d;color:#f28b82}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 708</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 709</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -9241,6 +9241,13 @@ const ALC_C={   // Wersja 702: dopuszczalne stężenie alkoholu we krwi kierowcy
   RS:'limit 0,2 ‰ (początkujący – 0,0 ‰).',RO:'0,0 ‰ – nie wolno prowadzić po jakimkolwiek alkoholu.',BG:'limit 0,5 ‰.',
   NL:'limit 0,5 ‰ (prawo jazdy krócej niż 5 lat – 0,2 ‰).',BE:'limit 0,5 ‰ (kierowcy zawodowi – 0,2 ‰).',LU:'limit 0,5 ‰ (początkujący i kierowcy zawodowi – 0,2 ‰).',   // 708
   DK:'limit 0,5 ‰.',FR:'limit 0,5 ‰ (prawo jazdy krócej niż 3 lata – 0,2 ‰).'};
+const LEZ_C={   // Wersja 709: strefy w miastach – co zrobić przed wjazdem (ramka „Przepisy za granicą”); Polska – osobno (strefy czystego transportu)
+  DE:'w wielu miastach (m.in. Berlin, Monachium, Stuttgart, Kolonia, Frankfurt nad Menem) strefy ekologiczne (Umweltzone) – wjazd tylko z zieloną naklejką (Umweltplakette), także autem z Polski.',
+  FR:'w strefach ZFE (m.in. Paryż, Lyon, Grenoble, Strasburg) potrzebna naklejka Crit’Air, zamawiana wcześniej tylko na certificat-air.gouv.fr; starsze auta mogą mieć zakaz wjazdu.',
+  BE:'w Antwerpii, Gandawie i Brukseli strefy LEZ – auto z polską rejestracją trzeba przed wjazdem bezpłatnie zarejestrować przez internet (Antwerpia i Gandawa – wspólnie, Bruksela – osobno), inaczej grozi mandat.',
+  NL:'w Amsterdamie, Arnhem, Hadze i Utrechcie strefy ekologiczne dla aut z silnikiem Diesla – wjazd tylko od normy Euro 4 albo Euro 5 (zależnie od miasta).',
+  DK:'w Kopenhadze, Frederiksbergu, Aarhus, Odense i Aalborgu strefy ekologiczne – auto z silnikiem Diesla musi mieć filtr cząstek stałych albo normę Euro 5, a zarejestrowane pierwszy raz przed 2011 r. trzeba wcześniej zgłosić (miljoezoner.dk).',
+  IT:'w centrach wielu miast strefy ZTL (zona traffico limitato) – wjazd bez zezwolenia rejestrują kamery i grozi mandat; trasa może przez nie prowadzić, więc warto patrzeć na znaki.'};
 const CTRY_TZ={LT:'Europe/Vilnius',RO:'Europe/Bucharest',BG:'Europe/Sofia'};   // 703: Rumunia, Bułgaria   // Wersja 702: kraje ze strefą czasową inną niż w Polsce
 function tzMin(z,d){   // przesunięcie strefy z względem UTC (min) w chwili d; null – przeglądarka nie zna strefy
   try{const p={};for(const x of new Intl.DateTimeFormat('en-GB',{timeZone:z,hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}).formatToParts(d))p[x.type]=x.value;
@@ -9266,6 +9273,7 @@ function zgNote(r,d){   // Wersja 698: ramka „Przepisy za granicą” pod kart
     if(ALC_C[k]){const s4=lab('Alkohol:',ALC_C[k]);s4.className='al';C.append(s4)}   // Wersja 702
     if(wtIn(k,d)){w=true;const s2=lab('Opony zimowe:',WT_C[k][2]);s2.className='wt';C.append(s2)}
     {const tz=tzTx(k,d);if(tz){const s5=lab('Czas:',tz+'.');s5.className='tz';C.append(s5)}}   // Wersja 702
+    if(LEZ_C[k]){const s6=lab('Strefy w miastach:',LEZ_C[k]);s6.className='lz';C.append(s6)}   // Wersja 709
     dt.append(C)}
   dt.open=w;el.append(dt);   // zimą rozwinięta (zasady o oponach), poza zimą zwinięta – same limity
 }
