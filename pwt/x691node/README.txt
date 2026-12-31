@@ -16,3 +16,9 @@ Wersja 702: alkohol i różnica czasu w ramce „Przepisy za granicą”
 Wersja 703: nowe kraje (HR, IT, BA, RS, RO, BG) i pas morza przy brzegu
   obrysy_build2.py 0.045  – obrysy z /tmp/ne/ne10.geojson z pasem morza (bufor minus ląd innych krajów), zapis do /tmp/ctry3/ctry.json
   node kraje2.js /tmp/app/v703.html  – miasta i wybrzeża nowych krajów, trasy (Split, Wenecja, Sofia, Warna, Dubrownik przez Bośnię), limity, czas
+Wersja 707 i 710: limity.js dołącza też spCond i lanesDir (wołane przez spEntry)
+Wersja 708: nowe kraje (NL, BE, LU, DK, FR)
+  W708=1 OUTJ=/tmp/ctry4/ctry.json python3 obrysy_build2.py 0.045  – 20 krajów (Francja i Holandia – tylko część europejska); obrysy 15 wcześniejszych bez zmian
+  node kraje3.js /tmp/app/v708.html  – miasta i wybrzeża nowych krajów, miejsca tuż przy granicach (informacyjnie: Vaals i Kerkrade wychodzą w Niemczech,
+    Menton – poza obrysem), trasy po prostej (Amsterdam, Bruksela–Paryż, Luksemburg, Aarhus, prom do Danii), limity, oznaczenia „BE-VLG:rural” itp., alkohol,
+    zima, fotoradary (Francja), czas, przejazdy za granicą, szybkość

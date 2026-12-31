@@ -2095,3 +2095,37 @@ Wynik regresji na 701: 4066/4066 (478 testów, ok. 3 h); wcześniej podzbiór 10
 - 706 `jz/patch706.py`, `pwt/t_v706.py`: „Co nowego” (702–705)
 
 Wynik regresji na 706: 4100/4100 (483 testy, ok. 3 h); wcześniej podzbiór 24 testów – 189/189; axe dzień i noc – bez uwag (7 sprawdzeń × 2); próba 26 km (x266soak) – 0 błędów; pamięć (x689mem, 3 okrążenia po 26 km) – sterta bez przyrostu (−4,5 MB), DOM +2 – bez wycieku.
+
+## Wersje 707–711
+
+- 707 `jz/patch707.py`, `pwt/t_v707.py`: ograniczenia prędkości zależne od pory dnia – `maxspeed:conditional` z warunkiem czasowym (np. holenderskie
+  autostrady „100 @ (06:00-19:00)”, ulice przy szkołach „30 @ (Mo-Fr 07:00-17:00)”, niemieckie „120 @ (22:00-06:00)”): `spCond` (parser godzin otwarcia
+  `ohP`), `spCondV` (stan co najwyżej co 30 s), `spPick` – najpierw limit z warunku, który obowiązuje teraz; warunki pogodowe i dla rodzaju pojazdu
+  („wet”, „hgv”, „trailer”…) – pomijane
+- 708 `jz/patch708.py`, `pwt/t_v708.py`: kraje na drodze na zachód i północ – Holandia, Belgia, Luksemburg, Dania, Francja (Natural Earth 1:10m, ta sama
+  tolerancja 0,003° i pas morza jak w 703; Francja i Holandia – tylko część europejska; obrysy 15 wcześniejszych krajów – bez zmian, sprawdzone):
+  `W708=1 OUTJ=… python3 pwt/x691node/obrysy_build2.py 0.045`. Nazwy, kraje na trasie, granice i przypomnienie przed granicą, limity w ramce i w okienku
+  (Holandia: 130 na autostradach, w godz. 6–19 zwykle 100 – Rijkswaterstaat; Belgia: poza zabudową 70 we Flandrii i 90 w Walonii, w Brukseli 30;
+  Luksemburg: w deszczu 110; Dania: 80 na drogach ekspresowych, 130 na autostradach – færdselsloven § 42; Francja: 80 poza zabudową, w deszczu 110 na
+  autostradach), autostrada bez tagu maxspeed (Belgia 120; Luksemburg, Dania, Francja 130; Holandia – bez znaku, bo limit zależy od pory i znaków), poza
+  zabudową bez tagu (Holandia, Dania, Francja 80; Luksemburg 90; Belgia – bez znaku: region nieznany; w Brukseli i do 10 km od centrum – bez szarego znaku
+  w zabudowie, bo zwykle 30), oznaczenia „BE-VLG:rural” (70), „BE-WAL:rural” (90), „BE-BRU:urban” (30), „FR:zone30”, „DK:rural” itp., alkohol (Your Europe:
+  Holandia 0,5 ‰, prawo jazdy krócej niż 5 lat – 0,2 ‰; Belgia 0,5 ‰, zawodowi 0,2 ‰; Luksemburg 0,5 ‰, początkujący i zawodowi 0,2 ‰; Dania 0,5 ‰;
+  Francja 0,5 ‰, prawo jazdy krócej niż 3 lata – 0,2 ‰), opony zimowe (Luksemburg – przy warunkach zimowych, M+S albo symbol alpejski, guichet.public.lu;
+  Francja – 1 XI–31 III w górach na drogach ze znakiem: 3PMSF albo łańcuchy/skarpety), fotoradary (Francja – zakaz ostrzeżeń o miejscach fotoradarów,
+  dozwolone tylko ogólne „strefy niebezpieczne”; w Holandii, Belgii, Luksemburgu i Danii ostrzeżenia dozwolone). Bez przeglądarki:
+  `pwt/x691node/kraje3.js` (miasta, wybrzeża, miejsca przy granicach – informacyjnie, trasy, limity, alkohol, zima, fotoradary, czas, przejazdy za granicą)
+- 709 `jz/patch709.py`, `pwt/t_v709.py`: ramka „Przepisy za granicą” – wiersz „Strefy w miastach:” (`LEZ_C`): Niemcy – Umweltzone, zielona naklejka
+  (UBA: ok. 35 stref), Francja – ZFE, Crit’Air tylko z certificat-air.gouv.fr (likwidację stref uchylił Conseil constitutionnel 21 V 2026), Belgia – LEZ
+  w Antwerpii, Gandawie i Brukseli, bezpłatna rejestracja auta z zagraniczną rejestracją (stad.gent), Holandia – strefy dla aut z silnikiem Diesla
+  (Amsterdam, Arnhem, Haga, Utrecht), Dania – Diesel: filtr albo Euro 5, auta sprzed 2011 r. – zgłoszenie (miljoezoner.dk), Włochy – ZTL
+- Zmiana testów `pwt/t_v698.py` (od 709 – wiersz o strefach przy Niemczech) i `pwt/t_v702.py` (ramka według wersji pod testem, nie stale 702)
+- 710 `jz/patch710.py`, `pwt/t_v710.py`: korytarz życia – `lanesDir` (pasy w kierunku jazdy z tagów lanes, lanes:forward/backward; autostrada bez tagu
+  – 2), `rgCheck` (w `follow`): na autostradzie albo drodze ekspresowej (trunk z motorroad=yes) z co najmniej 2 pasami w naszym kierunku – po szybkiej jeździe (≥ 50 km/h w ciągu
+  3 min) co najmniej 12 s poniżej 15 km/h: okienko „🚑 Korek – korytarz życia” i głos; nie częściej niż co 20 min; do 1,5 km od bramek znanych z trasy – bez (kolejka do bramek); tylko Polska (od 6 XII 2019 –
+  GDDKiA), Niemcy, Austria, Słowenia, Słowacja, Węgry, Luksemburg (ÖAMTC, ADAC – lewy pas do lewej, pozostałe do prawej; w Czechach, Szwajcarii,
+  Chorwacji i Belgii źródła się różnią – bez okienka); ustawienie „Przypominaj o korytarzu życia w korku na autostradzie” (Jazda i bateria)
+- 711 `jz/patch711.py`, `pwt/t_v711.py`: „Co nowego” (707–710)
+- `pwt/x691node/limity.js` – od 707 i 710 dołącza `spCond` i `lanesDir` (wołane przez `spEntry`)
+
+Wynik regresji na 711: 4152/4153 (488 testów, ok. 3,3 h) – jedyny błąd: t_v243 (jedna klatka animacji przy oddalaniu w 3D+ pokazała 8 px nieba), po powtórzeniu dwa razy 31/31 – zmiany 707–711 nie dotyczą rysowania mapy; wcześniej podzbiór 41 testów – 389/389; axe dzień i noc – bez uwag (7 sprawdzeń × 2); próba 26 km (x266soak) – 0 błędów.
