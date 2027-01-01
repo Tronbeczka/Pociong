@@ -15,6 +15,8 @@ src=open('/tmp/pwt/t_v703.py').read();i=src.index('\nasync def main(');Q={};exec
 Q['K']=K
 N723=str(VER).split()[-1].isdigit() and int(str(VER).split()[-1])>=723   # od 723 – Czarnogóra i Albania w obrysach
 N726=str(VER).split()[-1].isdigit() and int(str(VER).split()[-1])>=726   # od 726 – Kosowo w obrysach
+N732=str(VER).split()[-1].isdigit() and int(str(VER).split()[-1])>=732   # od 732 – Grecja: w zabudowie 30 (od 1 I 2026)
+GRL=('Limity prędkości: 30 w zabudowie (na ulicach z co najmniej 2 pasami w jednym kierunku – 50), 90 poza, 110 na drogach ekspresowych, 130 na autostradach.' if N732 else 'Limity prędkości: 50 w zabudowie, 90 poza, 110 na drogach ekspresowych, 130 na autostradach.')
 PTS=[['Ateny',37.984,23.728,'GR'],['Saloniki (nad morzem)',40.640,22.944,'GR'],['Patras (nad morzem)',38.246,21.735,'GR'],['Joannina',39.665,20.853,'GR'],['Larisa',39.639,22.419,'GR'],
      ['Heraklion (Kreta)',35.339,25.144,'GR'],['Rodos (wyspa)',36.434,28.217,'GR'],['Korfu (wyspa)',39.624,19.921,'GR'],['Aleksandropolis',40.849,25.874,'GR'],
      ['Skopje',41.998,21.425,'MK'],['Ochryda',41.117,20.802,'MK'],['Bitola',41.031,21.334,'MK'],['Kumanowo',42.132,21.714,'MK'],['Nisz (RS)',43.320,21.896,'RS'],['Sofia (BG)',42.698,23.322,'BG'],
@@ -37,7 +39,7 @@ async def main():
         q=await pg.evaluate("""()=>[limMw('GR','A1'),limMw('MK','A1'),limDefCtry('GR','pr',false,40,22),limDefCtry('MK','pr',false,41.5,21.5),limDefCtry('MK','pr',true,42,21.4),limDefCtry('GR','rs',false,40,22),
           CTRY_NM.GR,CTRY_NM.MK,CTRY_GEN.GR,CTRY_GEN.MK]""")
         t('limity: autostrada bez tagu GR i MK 130; poza zabudową GR 90, MK – bez znaku (80 albo 90), w zabudowie 50; „Grecja”, „Macedonia Północna”, „Grecji”, „Macedonii Północnej”',
-          q==[130,130,90,None,50,50,'Grecja','Macedonia Północna','Grecji','Macedonii Północnej'],q)
+          q==[130,130,90,None,50,30 if N732 else 50,'Grecja','Macedonia Północna','Grecji','Macedonii Północnej'],q)   # 732: ulica osiedlowa w Grecji – 30
         q=await pg.evaluate("""()=>{const g=(la,lo)=>[{lat:la,lon:lo},{lat:la+0.01,lon:lo}];
           return buildSP({elements:[{type:'way',id:1,tags:{highway:'motorway',ref:'A1'},geometry:g(40.20,22.50)},{type:'way',id:2,tags:{highway:'motorway',ref:'A1'},geometry:g(41.60,21.90)},
             {type:'way',id:3,tags:{highway:'secondary',maxspeed:'GR:rural'},geometry:g(39.60,22.40)},{type:'way',id:4,tags:{highway:'residential',maxspeed:'MK:urban'},geometry:g(42.00,21.43)}]},41,22).map(e=>e.v)}""")
@@ -53,7 +55,7 @@ async def main():
                                    'Alkohol: limit 0,5 ‰ (prawo jazdy krócej niż 2 lata i kierowcy zawodowi – 0,0 ‰).',
                                    'Opony zimowe: od 15 listopada do 15 marca obowiązkowe opony zimowe (co najmniej 4 mm bieżnika) albo letnie z łańcuchami w aucie.'],(ok,op,ri[:240],z))
         t('Grecja (styczeń): limity, alkohol 0,5 ‰ (początkujący 0,2 ‰), łańcuchy przy śniegu i lodzie, „Czas: o godzinę później”; Zielona Karta tylko przy Macedonii Północnej',
-          bool(gr) and gr[0]==['Grecja','Limity prędkości: 50 w zabudowie, 90 poza, 110 na drogach ekspresowych, 130 na autostradach.','Alkohol: limit 0,5 ‰ (początkujący i kierowcy zawodowi – 0,2 ‰).',
+          bool(gr) and gr[0]==['Grecja',GRL,'Alkohol: limit 0,5 ‰ (początkujący i kierowcy zawodowi – 0,2 ‰).',
                                'Opony zimowe: nie ma ogólnego obowiązku; przy śniegu lub lodzie na drodze, a od października do kwietnia także tam, gdzie zarządzą to władze, potrzebne łańcuchy albo opony zimowe.',CZ]
           and sum(1 for c in z['C'] for x in c if x.startswith('Zielona Karta:'))==1,z)
         await pg.evaluate("()=>{const e=$('zginfo');const d=e.querySelector('details');if(d)d.open=true;const c=[...e.querySelectorAll('.zgC')].find(x=>x.firstChild&&x.firstChild.textContent==='Macedonia Północna');if(c)c.scrollIntoView({block:'center'})}");await pg.wait_for_timeout(150)
@@ -64,7 +66,7 @@ async def main():
         gr=[c for c in z['C'] if c and c[0]=='Grecja']
         t('Sofia → Kulata → Saloniki (lipiec): „kraje: Bułgaria → Grecja”, ramka zwinięta, Grecja bez opon zimowych',
           ok and not op and ' · kraje: Bułgaria → Grecja' in ri and z['sum']=='Przepisy za granicą: Bułgaria, Grecja' and bool(gr)
-          and gr[0]==['Grecja','Limity prędkości: 50 w zabudowie, 90 poza, 110 na drogach ekspresowych, 130 na autostradach.','Alkohol: limit 0,5 ‰ (początkujący i kierowcy zawodowi – 0,2 ‰).',CZ],(ok,op,ri[:220],z))
+          and gr[0]==['Grecja',GRL,'Alkohol: limit 0,5 ‰ (początkujący i kierowcy zawodowi – 0,2 ‰).',CZ],(ok,op,ri[:220],z))
         err=[l for l in logs if 'pageerror' in l];t('bez błędów strony',not err,err[:3])
         await b.close()
         for (w,h) in ((320,568),(390,844)):

@@ -2185,3 +2185,23 @@ Wynik regresji na 711: 4152/4153 (488 testów, ok. 3,3 h) – jedyny błąd: t_v
 - 725 `jz/patch725.py`, `pwt/t_v725.py`: „Co nowego” (723–724)
 
 Regresja na v725: 502 testy, 4292/4293 (t_v527 – jedno sprawdzenie zależne od czasu, przy powtórce 10/10); axe (dzień i noc) bez naruszeń; soak 0 błędów.
+
+## Wersje 726–731
+
+- 726 `jz/patch726.py`, `pwt/t_v726.py`: Kosowo – obrys (Natural Earth 1:10m, `obrysy_build2.py` z `W726=1`); limity 50/80/110/130 (RAC, ACV),
+  autostrada bez tagu 130, poza zabudową 80; alkohol i zima – bez wiersza (źródła się różnią); nowe wiersze ramki: „Ubezpieczenie:” (`INS_C` – Kosowo poza
+  systemem Zielonej Karty, ubezpieczenie graniczne – Rzecznik Finansowy) i „Uwaga:” (`WARN_C` – Serbia nie uznaje przejść Kosowa); przypomnienie przed
+  granicą – „Potrzebne ubezpieczenie graniczne.”, Kosowo → Serbia – „Serbia może nie wpuścić z Kosowa…” (`bdTx(k, f)`); karta trasy – znaczek
+  „Ubezpieczenie graniczne”; node: `pwt/x691node/kraje7.js`; t_v703, t_v720, t_v723, kraje2/5/6.js – od 726 Prisztina i Prizren w obrysach
+- 727 `jz/patch727.py`, `pwt/t_v727.py`: „Przed nami” – przy „Wjedź na prom” czas rejsu (suma kolejnych kroków promowych z serwera tras)
+- 728 `jz/patch728.py`, `pwt/t_v728.py`: jazda z przyczepą (Ustawienia → Samochód, domyślnie wyłączona; „Zestaw cięższy niż 3,5 t”): znak z limitem
+  zestawu (`TRL_C`: Polska – art. 20 ust. 3 PoRD, 80 na autostradach, ekspresowych i dwujezdniowych z ≥ 2 pasami, 70 na innych; Niemcy, Czechy, Słowacja,
+  Austria, Węgry, Słowenia, Chorwacja, Włochy – ÖAMTC, ADAC, ARBÖ) i znaczkiem przyczepy; w innych krajach – limit dla samochodu na szaro; upomnienia,
+  zapowiedzi (`limAt`), przypomnienie przed granicą („Limity z przyczepą: …”) i wiersz „Z przyczepą:” w planerze; node: `pwt/x691node/przyczepa.js`
+- 729 `jz/patch729.py`, `pwt/t_v729.py`: jazda z przyczepą – czas przejazdu (`trlDur`, `trlDurAll`): na każdym kroku średnia prędkość nie większa niż
+  limit zestawu na autostradzie w kraju środka kroku (prom, kraj bez danych – bez zmian), trasy alternatywne od nowa po kolei; OSRM i TomTom
+- 730 `jz/patch730.py`, `pwt/t_v730.py`: jazda z przyczepą – także Szwajcaria (80; 100 tylko z dopuszczeniem), Francja (do 3,5 t jak samochód – `a: null`;
+  cięższy 80/90/90), Dania (80; cięższy 70 poza zabudową, ostrożnie 70 na ekspresowych), Holandia (80/90/90) – ÖAMTC, ADAC, france.fr
+- 731 `jz/patch731.py`, `pwt/t_v731.py`: „Co nowego” (726–730)
+
+Regresja na v731: 508 testów, 4366/4366; axe (dzień i noc) bez naruszeń; soak 0 błędów.

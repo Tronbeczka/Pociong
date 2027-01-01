@@ -9,6 +9,7 @@ fs.writeFileSync('/tmp/nodect/kraje5_m.js',L.slice(a,b).join('\n')+'\n'+grab('fu
   (L.some(l=>l.startsWith('const GC_C='))?'\n'+grab('const GC_C='):'\nconst GC_C={};')+(L.some(l=>l.startsWith('const INS_C='))?'\n'+grab('const INS_C=')+'\n'+grab('const WARN_C='):'\nconst INS_C={},WARN_C={};')+(L.some(l=>l.startsWith('const TRL_C='))?'\n'+grab('const TRL_C=')+'\n'+['trlOn','trlHv','trlCC','trlCls','trlCap','trlTx'].map(n=>grab('function '+n+'(')).join('\n'):'\nconst TRL_C={};function trlOn(){return false}')+'\nmodule.exports={GC_C,INS_C,WARN_C,TRL_C,ctryAt,ctrySure,ctryBd,ctryList,ctryVia,limMw,limDefCtry,parseMax,CTRY_LIM,CTRY_LIM_T,CTRY_NM,CTRY_GEN,ALC_C,WT_C,CAM_BAN,camBanAt,wtIn,bdTx,tzTx};');
 const N723=L.some(l=>l.includes("ME:'Czarnogóra'"));   // od 723 – Czarnogóra i Albania w obrysach
 const N726=L.some(l=>l.includes("XK:'Kosowo'"));   // od 726 – Kosowo w obrysach
+const N732=L.some(l=>l.includes("'gr:urban':30"));   // od 732 – Grecja: w zabudowie 30 (od 1 I 2026)
 const C=require('/tmp/nodect/kraje5_m.js');let bad=0;const ok=(c,m)=>{if(!c)bad++;console.log((c?'OK   ':'BŁĄD ')+m)};
 
 const P=[['Ateny',37.984,23.728,'GR'],['Saloniki (nad morzem)',40.640,22.944,'GR'],['Patras (nad morzem)',38.246,21.735,'GR'],['Joannina',39.665,20.853,'GR'],['Larisa',39.639,22.419,'GR'],
@@ -23,15 +24,16 @@ for(const [n,Q,exp] of [['Wrocław→Ostrawa→Budapeszt→Belgrad→Nisz→Skop
   ['Sofia→Kulata→Saloniki',[[42.70,23.32],[42.02,23.10],[41.42,23.35],[41.39,23.37],[41.08,23.55],[40.64,22.94]],' · kraje: Bułgaria → Grecja'],
   ['Saloniki→Ateny (tylko Grecja)',[[40.64,22.94],[39.64,22.42],[38.90,22.43],[38.40,23.20],[37.98,23.73]],'']]){const v=C.ctryVia(line(Q));ok(v===exp,n+' '+JSON.stringify(v))}
 for(const [cc,exp] of [['GR',130],['MK',130]]){const v=C.limMw(cc,'A1');ok(v===exp,'limMw '+cc+' '+v)}
-for(const [cc,urb,exp] of [['GR',false,90],['GR',true,50],['MK',false,null],['MK',true,50]]){const v=C.limDefCtry(cc,'pr',urb,41,22);ok(v===exp,'limDefCtry '+cc+(urb?' w zabudowie ':' poza zabudową ')+v)}
-for(const [t,exp] of [['GR:urban',50],['GR:rural',90],['GR:motorway',130],['MK:urban',50],['MK:motorway',130],['MK:rural',null]]){const v=C.parseMax(t);ok(v===exp,'parseMax '+t+' '+v)}
+for(const [cc,urb,exp] of [['GR',false,90],['GR',true,N732?null:50],['MK',false,null],['MK',true,50]]){const v=C.limDefCtry(cc,'pr',urb,41,22);ok(v===exp,'limDefCtry '+cc+(urb?' w zabudowie ':' poza zabudową ')+v)}
+for(const [t,exp] of [['GR:urban',N732?30:50],['GR:rural',90],['GR:motorway',130],['MK:urban',50],['MK:motorway',130],['MK:rural',null]]){const v=C.parseMax(t);ok(v===exp,'parseMax '+t+' '+v)}
 for(const k of ['GR','MK'])ok(C.CTRY_LIM[k]&&C.CTRY_LIM_T[k]&&C.CTRY_NM[k]&&C.CTRY_GEN[k]&&C.ALC_C[k]&&C.WT_C[k],'dane '+k+': '+C.CTRY_NM[k]+' / do '+C.CTRY_GEN[k]+' / '+C.CTRY_LIM_T[k]+' / '+C.ALC_C[k]);
 ok(!!C.GC_C.MK&&!C.GC_C.GR&&Object.keys(C.GC_C).length===(N723?2:1),'Zielona Karta: Macedonia Północna (od 723 także Albania), nie Grecja');
 ok(C.bdTx('MK')==='Limity: 50 w zabudowie, 80–90 poza, 130 na autostradach. Potrzebna Zielona Karta.','przypomnienie MK: '+JSON.stringify(C.bdTx('MK')));
-ok(C.bdTx('GR')==='Limity: 50 w zabudowie, 90 poza, 130 na autostradach.','przypomnienie GR: '+JSON.stringify(C.bdTx('GR')));
+ok(C.bdTx('GR')===(N732?'Limity: 30 w zabudowie (szersze ulice 50), 90 poza, 130 na autostradach.':'Limity: 50 w zabudowie, 90 poza, 130 na autostradach.'),'przypomnienie GR: '+JSON.stringify(C.bdTx('GR')));
 for(const [k,d,exp] of [['GR','2026-09-30',false],['GR','2026-10-01',true],['GR','2027-04-30',true],['GR','2027-05-01',false],['MK','2026-11-14',false],['MK','2026-11-15',true],['MK','2027-03-15',true],['MK','2027-03-16',false]]){const v=C.wtIn(k,new Date(d+'T12:00:00'));ok(v===exp,'zima '+k+' '+d+' '+v)}
 for(const [k,exp] of [['GR','o godzinę później niż w Polsce'],['MK','']])for(const d of ['2027-01-15T10:00:00Z','2027-07-15T10:00:00Z','2027-03-28T01:30:00Z','2027-10-31T01:30:00Z']){const v=C.tzTx(k,new Date(d));ok(v===exp,'czas '+k+' '+d+' '+JSON.stringify(v))}
 for(const k of ['GR','MK'])ok(!/Fotoradary/.test(C.bdTx(k)),'fotoradary bez zakazu: '+k);
+if(N732)for(const [k,urb,exp] of [['rs',false,30],['rs',true,30],['tr',true,30],['sc',true,null],['pr',false,90]]){const v=C.limDefCtry('GR',k,urb,38,23.7);ok(v===exp,'732 Grecja limDefCtry '+k+(urb?' w zabudowie ':' poza zabudową ')+v)}   // 732
 let t0=Date.now();for(let i=0;i<20000;i++)C.ctryAt(35+Math.random()*36,-5+Math.random()*36);console.log('ctryAt ×20000:',Date.now()-t0,'ms');
 t0=Date.now();for(let i=0;i<20000;i++)C.ctryAt(49+Math.random()*6,14+Math.random()*10);console.log('ctryAt ×20000 (Polska i okolice):',Date.now()-t0,'ms');
 t0=Date.now();for(let i=0;i<2000;i++)C.ctryBd(35+Math.random()*36,-5+Math.random()*36);console.log('ctryBd ×2000:',Date.now()-t0,'ms');

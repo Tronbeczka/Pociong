@@ -34,7 +34,7 @@ ok(C.bdTx('DE')==='Limity z przyczepą: 80 poza zabudową i na autostradach. Fot
 ok(C.bdTx('HR')==='Limity z przyczepą: 80 poza zabudową, 90 na autostradach.','przypomnienie HR z przyczepą: '+JSON.stringify(C.bdTx('HR')));
 ok(C.bdTx('PL')==='Limity z przyczepą: 70 poza zabudową, 80 na autostradach.','przypomnienie PL z przyczepą: '+JSON.stringify(C.bdTx('PL')));
 ok(C.bdTx('FR')==='Limity: '+C.CTRY_LIM_T.FR+'. Fotoradary: bez ostrzeżeń (zakaz).','przypomnienie FR z przyczepą (bez danych – jak bez przyczepy): '+JSON.stringify(C.bdTx('FR')));
-ok(C.bdTx('MK')==='Limity: 50 w zabudowie, 80–90 poza, 130 na autostradach. Potrzebna Zielona Karta.','przypomnienie MK z przyczepą: '+JSON.stringify(C.bdTx('MK')));
+ok(C.bdTx('MK')===(C.TRL_C.MK?'Limity z przyczepą: 80 poza zabudową i na autostradach. Potrzebna Zielona Karta.':'Limity: 50 w zabudowie, 80–90 poza, 130 na autostradach. Potrzebna Zielona Karta.'),'przypomnienie MK z przyczepą (od 733 z danymi): '+JSON.stringify(C.bdTx('MK')));
 OFF();
 ok(C.bdTx('DE')==='Limity: 50 w zabudowie, 100 poza, autostrady zwykle bez limitu. Fotoradary: bez ostrzeżeń (zakaz).','bez przyczepy – DE bez zmian: '+JSON.stringify(C.bdTx('DE')));
 ok(C.bdTx('HR')==='Limity: '+C.CTRY_LIM_T.HR+'.','bez przyczepy – HR bez zmian');
@@ -81,5 +81,25 @@ if(C.TRL_C.CH){   // Wersja 730: Szwajcaria, Francja, Dania, Holandia
   if(C.trlDur){const co=[[2.20,48.80],[3.00,48.50]];let L=0;for(let i=1;i<co.length;i++)L+=dist(co[i-1][1],co[i-1][0],co[i][1],co[i][0]);
     const r={geometry:{coordinates:co},distance:L,duration:L/36,steps:[{type:'depart',dist:L,dur:L/36}]};C.trlDur(r);ok(Math.abs(r.duration-L/36)<1e-6,'Francja, zestaw do 3,5 t – czas bez zmian');
     ON(true);const r2={geometry:{coordinates:co},distance:L,duration:L/36,steps:[{type:'depart',dist:L,dur:L/36}]};C.trlDur(r2);ok(Math.abs(r2.duration-L/25)<1e-6,'Francja, zestaw cięższy – 130 → 90 km/h');ON(false)}
+}
+if(C.TRL_C.RO){   // Wersja 733: Bośnia i Hercegowina, Serbia, Czarnogóra, Macedonia Północna, Bułgaria, Rumunia
+  ON(false);
+  for(const [n,w,cc,exp] of [['BA autostrada',W({mo:1,mw:1,ow:1}),'BA',80],['BA zwykła',W({}),'BA',80],['RS autostrada',W({mo:1,mw:1,ow:1}),'RS',80],['RS ekspresowa',W({mw:1,ow:1}),'RS',80],['ME zwykła',W({}),'ME',80],
+    ['MK autostrada',W({mo:1,mw:1,ow:1}),'MK',80],['BG autostrada',W({mo:1,mw:1,ow:1}),'BG',100],['BG ekspresowa (ostrożnie)',W({mw:1,ow:1}),'BG',70],['BG zwykła',W({}),'BG',70],
+    ['RO autostrada',W({mo:1,mw:1,ow:1}),'RO',120],['RO ekspresowa',W({mw:1,ow:1}),'RO',90],['RO zwykła',W({}),'RO',80],['XK (bez danych)',W({mo:1,mw:1,ow:1}),'XK',null],['GR (bez danych)',W({mo:1,mw:1,ow:1}),'GR',null]]){const v=C.trlCap(cc,C.trlCls(w,cc));ok(v===exp,'733 '+n.padEnd(34)+' '+v)}
+  for(const [k,exp] of [['BG','Limity z przyczepą: 70 poza zabudową, 100 na autostradach. Potrzebna e‑winieta.'],['RO','Limity z przyczepą: 80 poza zabudową, 120 na autostradach. Potrzebna e‑winieta (rovinieta).'],
+    ['RS','Limity z przyczepą: 80 poza zabudową i na autostradach.'],['BA','Limity z przyczepą: 80 poza zabudową i na autostradach.']])ok(C.bdTx(k)===exp,'733 przypomnienie '+k+': '+JSON.stringify(C.bdTx(k)));
+  ok(C.bdTx('RS','XK')==='Limity z przyczepą: 80 poza zabudową i na autostradach. Serbia może nie wpuścić z Kosowa.','733 Kosowo → Serbia z przyczepą: '+JSON.stringify(C.bdTx('RS','XK')));
+}
+if(C.TRL_C.BE){   // Wersja 733: Litwa, Szwecja, Belgia (krótki opis sb)
+  ON(false);
+  for(const [n,w,cc,exp] of [['LT autostrada',W({mo:1,mw:1,ow:1}),'LT',90],['LT zwykła',W({}),'LT',90],['LV ekspresowa',W({mw:1,ow:1}),'LV',90],['LV zwykła',W({}),'LV',80],['LU autostrada',W({mo:1,mw:1,ow:1}),'LU',90],['LU ekspresowa (ostrożnie)',W({mw:1,ow:1}),'LU',75],['LU zwykła',W({}),'LU',75],['SE autostrada',W({mo:1,mw:1,ow:1}),'SE',80],['SE zwykła',W({}),'SE',80],['NO autostrada',W({mo:1,mw:1,ow:1}),'NO',80],['FI autostrada',W({mo:1,mw:1,ow:1}),'FI',80],['FI zwykła',W({}),'FI',80],['BE autostrada (do 3,5 t – jak samochód)',W({mo:1,mw:1,ow:1}),'BE',null],['BE zwykła',W({}),'BE',null]]){const v=C.trlCap(cc,C.trlCls(w,cc));ok(v===exp,'733 '+n.padEnd(40)+' '+v)}
+  ok(C.trlTx('BE')===''&&C.bdTx('BE')==='Limity: '+C.CTRY_LIM_T.BE+'.','733 Belgia do 3,5 t – przypomnienie jak bez przyczepy: '+JSON.stringify(C.bdTx('BE')));
+  ok(C.bdTx('LT')==='Limity z przyczepą: 90 poza zabudową i na autostradach.'&&C.bdTx('SE')==='Limity z przyczepą: 80 poza zabudową i na autostradach.','733 Litwa, Szwecja: '+C.bdTx('LT')+' / '+C.bdTx('SE'));
+  ON(true);
+  for(const [n,w,cc,exp] of [['BE autostrada',W({mo:1,mw:1,ow:1}),'BE',90],['BE ekspresowa',W({mw:1,ow:1}),'BE',90],['BE zwykła (jak samochód, najwyżej 90)',W({}),'BE',90]]){const v=C.trlCap(cc,C.trlCls(w,cc));ok(v===exp,'733 cięższy '+n.padEnd(38)+' '+v)}
+  ok(C.trlTx('BE')==='90 na autostradach i drogach ekspresowych'&&C.bdTx('BE')==='Limity z przyczepą: 90 na autostradach i drogach ekspresowych.','733 Belgia, cięższy – własny krótki opis: '+JSON.stringify(C.bdTx('BE')));
+  ok(C.trlTx('AT')==='70 poza zabudową, 80 na autostradach','733 Austria, cięższy – opis z liczb (bez s/sb): '+C.trlTx('AT'));
+  ON(false);
 }
 console.log(bad?'BŁĘDÓW: '+bad:'WSZYSTKO OK');

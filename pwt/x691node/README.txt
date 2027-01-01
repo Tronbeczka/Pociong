@@ -56,3 +56,7 @@ Wersja 729: jazda z przyczepą – czas przejazdu
     krok bez czasu), trlDurAll (kolejność tras po poprawce, alts tylko przy pierwszej, przyczepa wyłączona – bez zmian)
 Wersja 730: przyczepa – Szwajcaria, Francja, Dania, Holandia
   node przyczepa.js /tmp/app/v730.html  – limity zestawu (Francja do 3,5 t – jak samochód: TRL_C.FR.a = null), przypomnienia, czas (Francja cięższy 130 → 90)
+Wersja 732: Grecja – w zabudowie 30 (od 1 I 2026)
+  node kraje5.js /tmp/app/v732.html  – N732: limDefCtry GR w zabudowie (ulice osiedlowe i lokalne 30, główne – bez znaku), „GR:urban” 30, przypomnienie GR
+Wersja 733: przyczepa – Bośnia i Hercegowina, Serbia, Czarnogóra, Macedonia Północna, Bułgaria, Rumunia
+  node przyczepa.js /tmp/app/v733.html  – limity zestawu i przypomnienia (także Kosowo → Serbia), Kosowo i Grecja – nadal bez danych
