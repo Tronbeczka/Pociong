@@ -2174,3 +2174,14 @@ Wynik regresji na 711: 4152/4153 (488 testów, ok. 3,3 h) – jedyny błąd: t_v
 - 722 `jz/patch722.py`, `pwt/t_v722.py`: „Co nowego” (720–721)
 
 - Regresja na v722: 499 testów, 4268/4268 sprawdzeń (podzbiór 24 testów – 229/229); axe (dzień i noc) – bez uwag; długa jazda – 0 błędów (1 złapany błąd sieci Photon).
+
+## Wersje 723–725
+
+- 723 `jz/patch723.py`, `pwt/t_v723.py`: Czarnogóra i Albania – obrysy (Natural Earth 1:10m; Kosowo poza obsługiwanymi); Czarnogóra: 50/80/100,
+  autostrada według znaków (źródła się różnią – bez szarego znaku), alkohol 0,3 ‰, zima 15 XI – koniec III, Zielona Karta niepotrzebna (od 2 VIII
+  2021); Albania: 40 w zabudowie (szary znak 40), 80 poza (główne drogi 90), 90 / 110, alkohol 0,1 ‰, zima XI–IV, Zielona Karta potrzebna (`GC_C`);
+  node: `pwt/x691node/kraje6.js`; t_v720 – od 723 Tirana i Podgorica w obrysach
+- 724 `jz/patch724.py`, `pwt/t_v724.py`: karta trasy w planerze – znaczek „Zielona Karta” (styl jak „E-winieta”, podpowiedź z krajami z `GC_C`)
+- 725 `jz/patch725.py`, `pwt/t_v725.py`: „Co nowego” (723–724)
+
+Regresja na v725: 502 testy, 4292/4293 (t_v527 – jedno sprawdzenie zależne od czasu, przy powtórce 10/10); axe (dzień i noc) bez naruszeń; soak 0 błędów.

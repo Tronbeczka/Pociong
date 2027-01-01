@@ -1,17 +1,19 @@
 // Wersja 723: Czarnogóra i Albania – miasta i wybrzeża, Kosowo poza obsługiwanymi, przejścia (informacyjnie), trasy (Dubrownik → Kotor, Podgorica → Tirana, Skopje → Tirana), limity (Albania w zabudowie 40), alkohol, zima, Zielona Karta (Albania – tak, Czarnogóra – nie)
+global.$=id=>(global.__el||{})[id]||null;
 global.dist=(a,b,c,d)=>{const R=6371000,r=x=>x*Math.PI/180,dl=r(c-a),dn=r(d-b);const x=Math.sin(dl/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(x))};
 const fs=require('fs');const L=fs.readFileSync(process.argv[2],'utf8').split('\n');
 const grab=(start)=>{const a=L.findIndex(l=>l.startsWith(start));if(a<0)throw new Error('brak '+start);let depth=0,b=a;for(;b<L.length;b++){for(const ch of L[b]){if(ch==='{')depth++;else if(ch==='}')depth--}if(depth===0)break}return L.slice(a,b+1).join('\n')};
 const a=L.findIndex(l=>l.startsWith('const CTRY_D=')),b=L.findIndex(l=>l.startsWith('function vigOf('));
 fs.writeFileSync('/tmp/nodect/kraje6_m.js',L.slice(a,b).join('\n')+'\n'+grab('function ctryList(')+(L.some(l=>l.startsWith('function ferOf('))?'\n'+grab('function ferOf('):'')+'\n'+grab('function ctryVia(')+'\n'+grab('function limMw(')+'\n'+grab('function limDefCtry(')+'\n'+grab('function parseMax(')+'\n'+
   grab('const CTRY_LIM=')+'\n'+grab('const CTRY_LIM_T=')+'\n'+grab('const ALC_C=')+'\n'+grab('const WT_C=')+'\n'+grab('const VIG_RB=')+'\n'+grab('function wtIn(')+'\n'+grab('function bdTx(')+'\n'+L.find(l=>l.startsWith('const CTRY_TZ='))+'\n'+grab('function tzMin(')+'\n'+grab('function tzTx(')+
-  (L.some(l=>l.startsWith('const GC_C='))?'\n'+grab('const GC_C='):'\nconst GC_C={};')+'\nmodule.exports={GC_C,ctryAt,ctrySure,ctryBd,ctryList,ctryVia,limMw,limDefCtry,parseMax,CTRY_LIM,CTRY_LIM_T,CTRY_NM,CTRY_GEN,ALC_C,WT_C,CAM_BAN,camBanAt,wtIn,bdTx,tzTx};');
+  (L.some(l=>l.startsWith('const GC_C='))?'\n'+grab('const GC_C='):'\nconst GC_C={};')+(L.some(l=>l.startsWith('const INS_C='))?'\n'+grab('const INS_C=')+'\n'+grab('const WARN_C='):'\nconst INS_C={},WARN_C={};')+(L.some(l=>l.startsWith('const TRL_C='))?'\n'+grab('const TRL_C=')+'\n'+['trlOn','trlHv','trlCC','trlCls','trlCap','trlTx'].map(n=>grab('function '+n+'(')).join('\n'):'\nconst TRL_C={};function trlOn(){return false}')+'\nmodule.exports={GC_C,INS_C,WARN_C,TRL_C,ctryAt,ctrySure,ctryBd,ctryList,ctryVia,limMw,limDefCtry,parseMax,CTRY_LIM,CTRY_LIM_T,CTRY_NM,CTRY_GEN,ALC_C,WT_C,CAM_BAN,camBanAt,wtIn,bdTx,tzTx};');
+const N726=L.some(l=>l.includes("XK:'Kosowo'"));   // od 726 – Kosowo w obrysach
 const C=require('/tmp/nodect/kraje6_m.js');let bad=0;const ok=(c,m)=>{if(!c)bad++;console.log((c?'OK   ':'BŁĄD ')+m)};
 
 
 const P=[['Podgorica',42.441,19.263,'ME'],['Kotor (nad zatoką)',42.425,18.771,'ME'],['Budva (nad morzem)',42.287,18.840,'ME'],['Bar (nad morzem)',42.093,19.100,'ME'],['Żabljak',43.154,19.123,'ME'],['Herceg Novi',42.453,18.537,'ME'],
  ['Tirana',41.327,19.819,'AL'],['Szkodra',42.068,19.512,'AL'],['Durrës (nad morzem)',41.324,19.452,'AL'],['Wlora (nad morzem)',40.466,19.490,'AL'],['Saranda (nad morzem)',39.875,20.005,'AL'],['Korcza',40.618,20.781,'AL'],
- ['Prisztina (Kosowo – poza)',42.663,21.166,null],['Prizren (Kosowo – poza)',42.213,20.740,null],['Dubrownik (HR)',42.650,18.094,'HR'],['Trebinje (BA)',42.712,18.344,'BA'],['Ochryda (MK)',41.117,20.802,'MK'],['Joannina (GR)',39.665,20.853,'GR'],
+ ['Prisztina (Kosowo – poza; od 726 – w obrysach)',42.663,21.166,N726?'XK':null],['Prizren (Kosowo – poza; od 726 – w obrysach)',42.213,20.740,N726?'XK':null],['Dubrownik (HR)',42.650,18.094,'HR'],['Trebinje (BA)',42.712,18.344,'BA'],['Ochryda (MK)',41.117,20.802,'MK'],['Joannina (GR)',39.665,20.853,'GR'],
  ['Morze Adriatyckie',42.0,18.0,null],['Korfu (GR)',39.624,19.921,'GR']];
 for(const [n,la,lo,exp] of P){const k=C.ctryAt(la,lo);ok(k===exp,n.padEnd(28)+' '+JSON.stringify(k)+' oczekiwane '+JSON.stringify(exp))}
 for(const [n,la,lo] of [['Debeli Brijeg HR/ME',42.474,18.452],['Hani i Hotit ME/AL',42.322,19.441],['Qafë Thanë MK/AL',41.140,20.605],['Kakavia AL/GR',39.924,20.322],['Murino ME / Kosowo',42.66,19.90]]){console.log('  inf  przejście: '+n.padEnd(26)+' '+JSON.stringify(C.ctryAt(la,lo))+' pewny: '+JSON.stringify(C.ctrySure(la,lo)))}

@@ -43,3 +43,16 @@ Wersja 723: Czarnogóra i Albania
   node kraje6.js /tmp/app/v723.html  – miasta i wybrzeża, Kosowo poza, przejścia (informacyjnie), trasy Dubrownik → Kotor, Podgorica → Tirana,
     Skopje → Tirana, limity (Albania w zabudowie 40, Czarnogóra – autostrada bez zgadywania), Zielona Karta (AL – tak, ME – nie), zima
   kraje2.js, kraje5.js – od 723 Podgorica (ME) i Tirana (AL) w obrysach
+Wersja 726: Kosowo
+  W708=1 W715=1 W720=1 W723=1 W726=1 OUTJ=/tmp/ctry8/ctry.json python3 obrysy_build2.py 0.045  – 30 krajów (29 wcześniejszych bez zmian)
+  node kraje7.js /tmp/app/v726.html  – miasta w Kosowie i sąsiedzi, przejścia (informacyjnie), trasy Skopje → Prisztina, Kukës → Prizren → Prisztina,
+    Prisztina → Nisz, Nisz → Skopje (bez Kosowa), limity, INS_C (ubezpieczenie graniczne), WARN_C, bdTx(k, f) – Kosowo → Serbia
+  kraje2.js, kraje5.js, kraje6.js – od 726 Prisztina i Prizren w obrysach; kraje3–7.js dołączają INS_C, WARN_C i (od 728) TRL_C z funkcjami trl…
+Wersja 728: jazda z przyczepą
+  node przyczepa.js /tmp/app/v728.html  – limity zestawu (trlCap, trlCls: autostrada, ekspresowa, w Polsce dwujezdniowa z ≥ 2 pasami, inna),
+    zestaw cięższy niż 3,5 t, krótkie opisy (trlTx), bdTx z przyczepą i bez, dane TRL_C, kraj (trlCC); przełączniki – global.__el zamiast $
+Wersja 729: jazda z przyczepą – czas przejazdu
+  node przyczepa.js /tmp/app/v729.html  – także trlDur (krok 120 km/h → 80 w Polsce, prom i kraj bez danych – bez zmian, drugi raz – bez podwójnej poprawki,
+    krok bez czasu), trlDurAll (kolejność tras po poprawce, alts tylko przy pierwszej, przyczepa wyłączona – bez zmian)
+Wersja 730: przyczepa – Szwajcaria, Francja, Dania, Holandia
+  node przyczepa.js /tmp/app/v730.html  – limity zestawu (Francja do 3,5 t – jak samochód: TRL_C.FR.a = null), przypomnienia, czas (Francja cięższy 130 → 90)

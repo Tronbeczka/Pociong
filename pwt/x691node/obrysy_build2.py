@@ -10,6 +10,7 @@ if os.environ.get('W708'):W.update({'NLD':'NL','BEL':'BE','LUX':'LU','DNK':'DK',
 if os.environ.get('W715'):W.update({'LVA':'LV','EST':'EE','FIN':'FI','SWE':'SE','NOR':'NO'})   # Wersja 715 (razem z W708)
 if os.environ.get('W720'):W.update({'GRC':'GR','MKD':'MK'})   # Wersja 720: Grecja, Macedonia Północna (razem z W708 i W715)
 if os.environ.get('W723'):W.update({'MNE':'ME','ALB':'AL'})   # Wersja 723: Czarnogóra, Albania (Kosowo – nadal poza obsługiwanymi)
+if os.environ.get('W726'):W.update({'KOS':'XK'})   # Wersja 726: Kosowo (ubezpieczenie graniczne, uwaga o wjeździe do Serbii)
 tol=0.003;BUF=float(sys.argv[1]) if len(sys.argv)>1 else 0.045
 EU=box(-12,33,45,72)
 G={};O=[]
