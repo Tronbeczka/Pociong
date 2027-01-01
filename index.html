@@ -3173,7 +3173,7 @@ body.night #histbox .chk.bad>i{background:#4a1f1d;color:#f28b82}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 726</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 727</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -5835,6 +5835,8 @@ function stepListOpen(){
       const b=document.createElement('b');b.textContent=via?(vp&&vp.label?'Przystanek: '+(String(vp.label).split(',')[0].trim()||vp.label):'Przystanek po drodze'):n.vb;T.append(b);
       if(it.st.type==='arrive'){const sm=document.createElement('small');T.append(sm);ar={S:sm,dest:!via,v:vp};slArrUpd(ar,it.al)}   // Wersja 290: godzina przyjazdu; 512: dest – cel podróży
       if(!via&&((n.sh&&n.sh.length)||n.lb)){const sm=document.createElement('small');(n.sh||[]).forEach((q,j)=>{if(j)sm.append(' ');sm.append(mk('rsh '+refCls(q),q))});if(n.lb)sm.append(((n.sh||[]).length?' ':'')+n.lb);T.append(sm)}
+      if(it.st.type==='ferry'){let du=0;for(let j=it.i;j<route.steps.length&&(j===it.i||route.steps[j].fe);j++)du+=+route.steps[j].dur||0;   // Wersja 727: czas rejsu (kolejne kroki promowe)
+        if(du>=60){const q=T.querySelector('small'),tx='rejs ok. '+fmtMin(du/60);if(q)q.append(' · '+tx);else{const sm=document.createElement('small');sm.textContent=tx;T.append(sm)}}}
     }else if(it.k==='c'){   // Wersja 267: fotoradar / odcinkowy pomiar prędkości
       const c=it.c;I.className='slI cam';I.innerHTML=icoSvg('cam');
       const b=document.createElement('b');b.textContent=c.avg?'Odcinkowy pomiar prędkości':'Fotoradar';T.append(b);
