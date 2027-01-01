@@ -12,7 +12,7 @@ D['APP']=APP
 PTS=[['Zagrzeb',45.815,15.982,'HR'],['Split (nad morzem)',43.508,16.440,'HR'],['Dubrownik',42.650,18.094,'HR'],['Neum',42.923,17.616,'BA'],['Sarajewo',43.856,18.413,'BA'],
      ['Belgrad',44.817,20.457,'RS'],['Bukareszt',44.427,26.103,'RO'],['Konstanca (nad morzem)',44.173,28.638,'RO'],['Sofia',42.698,23.322,'BG'],['Warna',43.214,27.915,'BG'],
      ['Rzym',41.903,12.496,'IT'],['Wenecja (laguna)',45.438,12.336,'IT'],['Vipiteno',46.897,11.430,'IT'],['Hel (od 703 – pas morza)',54.608,18.801,'PL'],['Gdańsk',54.352,18.646,'PL'],
-     ['Prisztina (Kosowo – poza obsługiwanymi)',42.663,21.165,None],['Saloniki (Grecja – poza)',40.640,22.944,None],['Bałtyk',55.0,17.0,None],['Kaliningrad',54.71,20.51,None]]
+     ['Prisztina (Kosowo – poza obsługiwanymi)',42.663,21.165,None],['Saloniki (Grecja – poza; od 720 – w obrysach)',40.640,22.944,'GR' if str(VER).split()[-1].isdigit() and int(str(VER).split()[-1])>=720 else None],['Bałtyk',55.0,17.0,None],['Kaliningrad',54.71,20.51,None]]
 SPLIT=[(51.10,17.03),(48.21,16.37),(46.06,14.51),(45.81,15.98),(45.49,15.55),(44.55,15.37),(44.12,15.45),(43.51,16.44)]
 VARNA=[(47.50,19.04),(46.19,21.31),(44.43,26.10),(43.21,27.92)]
 ZC="()=>({sum:($('zginfo').querySelector('summary')||{}).textContent||'',C:[...$('zginfo').querySelectorAll('.zgC')].map(c=>[...c.children].map(x=>x.textContent))})"

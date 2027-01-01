@@ -2161,3 +2161,16 @@ Wynik regresji na 711: 4152/4153 (488 testów, ok. 3,3 h) – jedyny błąd: t_v
 - 719 `jz/patch719.py`, `pwt/t_v719.py`: „Co nowego” (715–718)
 
 - Regresja na v719: 496 testów, 4243/4243 sprawdzeń (wcześniej podzbiór 39 testów 413/413); axe (dzień i noc) – bez uwag; długa jazda – 0 błędów (1 złapany błąd sieci Photon).
+
+## Wersje 720–722
+
+- 720 `jz/patch720.py`, `pwt/t_v720.py`: Grecja i Macedonia Północna – obrysy (Natural Earth 1:10m, Grecja z większymi wyspami); limity (Grecja – Your
+  Europe; Macedonia Północna – poza zabudową 80 albo 90, źródła się różnią: bez szarego znaku), alkohol, zima (Grecja – łańcuchy przy śniegu i lodzie,
+  X–IV gdzie zarządzą władze; Macedonia 15 XI–15 III opony zimowe albo łańcuchy), czas (Grecja +1 h); `GC_C` – Zielona Karta (Macedonia Północna
+  poza porozumieniem o tablicach – MSZ Serbii, RAC): wiersz w ramce i „Potrzebna Zielona Karta.” w przypomnieniu przed granicą; node:
+  `pwt/x691node/kraje5.js`
+- 721 `jz/patch721.py`, `pwt/t_v721.py`: `slBorders` – przerwa nad morzem pod odcinkiem promowym daje przejście granicy (fe: 1) przy pierwszym punkcie
+  kraju docelowego; „Przed nami”: „prom: Polska – Szwecja”; przypomnienie ok. 3 km wcześniej
+- 722 `jz/patch722.py`, `pwt/t_v722.py`: „Co nowego” (720–721)
+
+- Regresja na v722: 499 testów, 4268/4268 sprawdzeń (podzbiór 24 testów – 229/229); axe (dzień i noc) – bez uwag; długa jazda – 0 błędów (1 złapany błąd sieci Photon).

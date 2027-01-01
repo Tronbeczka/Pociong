@@ -38,3 +38,8 @@ Wersja 720: Grecja i Macedonia Północna
   node kraje5.js /tmp/app/v720.html  – miasta, wybrzeża i wyspy, poza obsługiwanymi (Albania, Kosowo, Turcja, Czarnogóra), przejścia graniczne
     (informacyjnie), trasy Wrocław → Skopje → Saloniki i Sofia → Saloniki, limity (Macedonia poza zabudową – bez znaku), Zielona Karta, zima, czas
   kraje2.js – od 720 Skopje (MK) i Saloniki (GR) w obrysach; kraje3.js, kraje4.js, kraje5.js – dołączają GC_C (bdTx), gdy jest w pliku
+Wersja 723: Czarnogóra i Albania
+  W708=1 W715=1 W720=1 W723=1 OUTJ=/tmp/ctry7/ctry.json python3 obrysy_build2.py 0.045  – 29 krajów; Kosowo nadal poza obsługiwanymi
+  node kraje6.js /tmp/app/v723.html  – miasta i wybrzeża, Kosowo poza, przejścia (informacyjnie), trasy Dubrownik → Kotor, Podgorica → Tirana,
+    Skopje → Tirana, limity (Albania w zabudowie 40, Czarnogóra – autostrada bez zgadywania), Zielona Karta (AL – tak, ME – nie), zima
+  kraje2.js, kraje5.js – od 723 Podgorica (ME) i Tirana (AL) w obrysach
