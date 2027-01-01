@@ -3173,7 +3173,7 @@ body.night #histbox .chk.bad>i{background:#4a1f1d;color:#f28b82}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 723</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 724</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -9721,7 +9721,8 @@ function renderAlts(){try{pkMapUpd()}catch(e){}
     const vr=viaRoad(r),vrH=String(vr).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);   // Wersja 411: nazwa jako tekst
     const km=(vr?(/^(A|S|DK|DW|E)\d/.test(vr)?'przez ':'przez: ')+vrH+' · ':'')+(r.distance/1000).toFixed(1).replace('.',',')+' km'+ferTx(r)+(r.delay>=180?' · korki +'+Math.round(r.delay/60)+' min':'')+
       (isFinite(r.duration)?' · <span class="arr" data-dur="'+Math.round(r.duration)+'">przyjazd '+altArr(r.duration)+'</span>':'')+altFuel(r);   // Wersja 400; 411: odświeżana; 669: koszt paliwa
-    const tags=(multi?'<em class="tg'+(r===fastR?' fast':'')+'">'+(r===fastR?'Najszybsza':d<=0?'Podobny czas':'+'+d+' min')+'</em>':'')+(shortest===r&&r!==fastR?'<em class="tg">Najkrótsza</em>':'')+(fewest===r?'<em class="tg few">Mniej przejazdów</em>':'')+(vgT=>((r.tollKm||0)-(vgT?vgT.km:0)>=1?'<em class="tg toll" title="Odcinki płatne: ok. '+Math.round((r.tollKm||0)-(vgT?vgT.km:0))+' km">Opłaty</em>':'')+(vgT?'<em class="tg toll" title="Płatne drogi z e-winietą: '+vgT.cs.concat(vgT.hu,vgT.at||[],vgT.si||[],vgT.ch||[]).join(', ')+'">E-winieta</em>':vgRB(r).length?'<em class="tg toll" title="E-winieta: '+vgRB(r).map(k=>CTRY_NM[k]).join(', ')+'">E-winieta</em>':''))(vigOf(r))+(sctAv.includes(r)?'<em class="tg sct" title="Trasa omija strefę czystego transportu">'+icoSvg('leaf')+'Omija strefę</em>':'');   /* 552; 623 */
+    const tags=(multi?'<em class="tg'+(r===fastR?' fast':'')+'">'+(r===fastR?'Najszybsza':d<=0?'Podobny czas':'+'+d+' min')+'</em>':'')+(shortest===r&&r!==fastR?'<em class="tg">Najkrótsza</em>':'')+(fewest===r?'<em class="tg few">Mniej przejazdów</em>':'')+(vgT=>((r.tollKm||0)-(vgT?vgT.km:0)>=1?'<em class="tg toll" title="Odcinki płatne: ok. '+Math.round((r.tollKm||0)-(vgT?vgT.km:0))+' km">Opłaty</em>':'')+(vgT?'<em class="tg toll" title="Płatne drogi z e-winietą: '+vgT.cs.concat(vgT.hu,vgT.at||[],vgT.si||[],vgT.ch||[]).join(', ')+'">E-winieta</em>':vgRB(r).length?'<em class="tg toll" title="E-winieta: '+vgRB(r).map(k=>CTRY_NM[k]).join(', ')+'">E-winieta</em>':''))(vigOf(r))+(sctAv.includes(r)?'<em class="tg sct" title="Trasa omija strefę czystego transportu">'+icoSvg('leaf')+'Omija strefę</em>':'')+
+      (g=>g?'<em class="tg toll" title="Zielona Karta: '+g+'">Zielona Karta</em>':'')(((ctryList(r)||{}).L||[]).filter(k=>GC_C[k]).map(k=>CTRY_NM[k]).join(', '));   /* 552; 623; 724: Zielona Karta */
     b.innerHTML=(multi?'<span class="lt">'+(i+1)+'</span>':'<span class="lt one">'+icoSvg('route')+'</span>')+
       '<span class="rcm"><span class="rct"><b>'+fmtMin(mn)+'</b>'+tags+'</span>'+
       '<span class="rcs"><span>'+km+'</span>'+(ev?'<span class="rcw">'+icoSvg('warn')+'zgłoszenia kierowców: '+ev+'</span>':'')+'</span>'+
