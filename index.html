@@ -2996,7 +2996,7 @@ body.night #histbox .chk.bad>i{background:#4a1f1d;color:#f28b82}
 <div class="sInfo" id="dtInfo">Przypomnienie 14 dni przed terminem, potem raz dziennie – nie w czasie jazdy.</div>
 <label style="font-size:.9rem"><input type="checkbox" id="trlOn"> Jazda z przyczepą – limity prędkości dla zestawu</label>
 <label style="font-size:.9rem" id="trlHvL" class="trlOff"><input type="checkbox" id="trlHv"> Zestaw cięższy niż 3,5 t (suma dopuszczalnych mas auta i przyczepy)</label>
-<div class="sInfo" id="trlInfo">W Polsce auto z przyczepą może jechać najwyżej 80 km/h na autostradach, drogach ekspresowych i dwujezdniowych (co najmniej 2 pasy w każdą stronę), a na innych drogach poza obszarem zabudowanym – 70. Znak z przyczepką pokazuje limit dla zestawu. Limity zestawu aplikacja zna też w Niemczech, Czechach, na Słowacji, w Austrii, na Węgrzech, w Słowenii, Chorwacji i we Włoszech – w innych krajach znak z limitem dla samochodu jest szary.</div>
+<div class="sInfo" id="trlInfo">W Polsce auto z przyczepą może jechać najwyżej 80 km/h na autostradach, drogach ekspresowych i dwujezdniowych (co najmniej 2 pasy w każdą stronę), a na innych drogach poza obszarem zabudowanym – 70. Znak z przyczepką pokazuje limit dla zestawu, a czas przejazdu uwzględnia wolniejszą jazdę. Limity zestawu aplikacja zna też w Niemczech, Czechach, na Słowacji, w Austrii, na Węgrzech, w Słowenii, Chorwacji i we Włoszech – w innych krajach znak z limitem dla samochodu jest szary.</div>
 <label><span>Ślad za autem</span><select id="trailSel"></select></label>
 <label><span>Wygląd pociągów na mapie</span><select id="trainSel"></select></label></div></section>
 <section><h3><i>🔋</i>Jazda i bateria</h3><div class="sc" data-g="drive"></div></section>
@@ -3178,7 +3178,7 @@ body.night #histbox .chk.bad>i{background:#4a1f1d;color:#f28b82}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 728</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 729</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -5339,9 +5339,25 @@ function fixSteps(st){
   return out;
 }
 async function fetchRoute(a,b,hdg,alt){   // alt: także trasy alternatywne (planowanie; TomTom podaje je zawsze)
-  if(ttKey){try{const r=await fetchTT(a,b,hdg);ttSt='trasa OK';return r}catch(e){ttErr=e.message;ttSt='błąd trasy: '+e.message}}
-  return fetchRouteOsrm(a,b,hdg,alt);
+  if(ttKey){try{const r=await fetchTT(a,b,hdg);ttSt='trasa OK';return trlDurAll(r)}catch(e){ttErr=e.message;ttSt='błąd trasy: '+e.message}}
+  return trlDurAll(await fetchRouteOsrm(a,b,hdg,alt));   // Wersja 729: z przyczepą – czasy tras
 }
+function trlDur(r){   // Wersja 729: jazda z przyczepą – na każdym kroku średnia prędkość nie większa niż limit zestawu na autostradzie w kraju środka kroku (prom, kraj bez danych – bez zmian); d0 – czas bez poprawki
+  if(!r||r.d0!=null||!Array.isArray(r.steps)||!r.geometry||!Array.isArray(r.geometry.coordinates)||r.geometry.coordinates.length<2||!(r.duration>0))return;
+  const co=r.geometry.coordinates,cum=[0];for(let i=1;i<co.length;i++)cum.push(cum[i-1]+dist(co[i-1][1],co[i-1][0],co[i][1],co[i][0]));
+  const k=r.distance>0&&cum[cum.length-1]>0?cum[cum.length-1]/r.distance:1;let a=0,j=0,add=0;   // k – długości kroków w skali geometrii
+  for(const q of r.steps){const d=+q.dist||0,du=q.dur==null?NaN:+q.dur;
+    if(d>0&&isFinite(du)&&!(q.fe||q.type==='ferry')){const m=(a+d/2)*k;while(j<cum.length-2&&cum[j+1]<m)j++;const p=co[j],cc=p&&ctryAt(p[1],p[0]),T=cc&&TRL_C[cc];
+      if(T){const t=d/(((trlHv()&&T.b)||T.a)[0]/3.6);if(t>du){add+=t-du;q.dur=t}}}
+    a+=d}
+  r.d0=r.duration;r.duration+=add;
+}
+function trlDurAll(r){   // Wersja 729: z przyczepą – czasy wszystkich tras; najszybsza (po poprawce) – pierwsza, z listą alts
+  try{if(!r||!trlOn())return r;
+    const L=Array.isArray(r.alts)&&r.alts.length?r.alts:[r];for(const x of L)trlDur(x);
+    if(L.length>1){const S=L.slice().sort((u,v)=>u.duration-v.duration);for(const x of S)delete x.alts;S[0].alts=S;return S[0]}
+  }catch(e){}
+  return r}
 var ttErr='',ttSt='',flSt='';
 async function fetchRouteOsrm(a,b,hdg,alt){
   const base=($('osrm').value.trim()||'https://router.project-osrm.org').replace(/\/$/,'');
@@ -9027,7 +9043,7 @@ const CAM_DLAT=.1,CAM_DLON=.15;
  ['sctOn',()=>{try{renderAlts()}catch(e){}try{if(route)sctRouteSet(route)}catch(e){}}],['sctWarn',()=>{}],['vigWarn',()=>{}],['rgWarn',()=>{}]].forEach(([id,f])=>{const e=$(id);if(!e)return;e.checked=LSget(id,true);e.onchange=()=>{LSput(id,e.checked);f()}});
 {const a=$('trlOn'),h=$('trlHv'),hl=$('trlHvL');   // Wersja 728: jazda z przyczepą – domyślnie wyłączona; „cięższy niż 3,5 t” widać tylko przy włączonej
   if(a&&h&&hl){a.checked=LSget('trlOn',false);h.checked=LSget('trlHv',false);hl.classList.toggle('trlOff',!a.checked);
-    const u=()=>{LSput('trlOn',a.checked);LSput('trlHv',h.checked);hl.classList.toggle('trlOff',!a.checked);try{if(planRoute&&planRoute.r)renderAlts()}catch(e){}};
+    const u=()=>{LSput('trlOn',a.checked);LSput('trlHv',h.checked);hl.classList.toggle('trlOff',!a.checked);try{if(planRoute&&planRoute.r)renderAlts()}catch(e){}try{if(window.viaReplan)window.viaReplan()}catch(e){}};   // 729: otwarty planer – trasa od nowa (czasy z przyczepą)
     a.onchange=u;h.onchange=u}}
 function featOn(id){const e=$(id);return !e||e.checked}
 // ================= Wersja 609: strefy czystego transportu (SCT) =================
@@ -12141,7 +12157,7 @@ async function fasterCheck(){
   if(!ttKey||!route||!endPt||demo||sim||rerouting||!last||Date.now()-trChk<150000||Date.now()-route.lastRr<60000)return;
   trChk=Date.now();const old=route,rem=Math.max(0,old.len-old.along);if(rem<800)return;
   try{
-    const x=await fetchTT({lat:last.lat,lon:last.lon},endPt,(gpsOk&&gpsOk.speed>2)?lastH:null);
+    const x=trlDurAll(await fetchTT({lat:last.lat,lon:last.lon},endPt,(gpsOk&&gpsOk.speed>2)?lastH:null));   // 729: z przyczepą
     if(route!==old||rerouting)return;
     const cur=x.alts.find(a=>sameAsRoute(old,a)),curT=cur?cur.duration:routeRem(old);
     // zmiana trasy w czasie jazdy tylko z uzasadnieniem: na obecnej trasie jest korek/zamknięcie, a nowa jest wyraźnie szybsza (albo zysk jest bardzo duży),
