@@ -2996,7 +2996,7 @@ body.night #histbox .chk.bad>i{background:#4a1f1d;color:#f28b82}
 <div class="sInfo" id="dtInfo">Przypomnienie 14 dni przed terminem, potem raz dziennie – nie w czasie jazdy.</div>
 <label style="font-size:.9rem"><input type="checkbox" id="trlOn"> Jazda z przyczepą – limity prędkości dla zestawu</label>
 <label style="font-size:.9rem" id="trlHvL" class="trlOff"><input type="checkbox" id="trlHv"> Zestaw cięższy niż 3,5 t (suma dopuszczalnych mas auta i przyczepy)</label>
-<div class="sInfo" id="trlInfo">W Polsce auto z przyczepą może jechać najwyżej 80 km/h na autostradach, drogach ekspresowych i dwujezdniowych (co najmniej 2 pasy w każdą stronę), a na innych drogach poza obszarem zabudowanym – 70. Znak z przyczepką pokazuje limit dla zestawu, a czas przejazdu uwzględnia wolniejszą jazdę. Limity zestawu aplikacja zna też w Niemczech, Czechach, na Słowacji, w Austrii, na Węgrzech, w Słowenii, Chorwacji i we Włoszech – w innych krajach znak z limitem dla samochodu jest szary.</div>
+<div class="sInfo" id="trlInfo">W Polsce auto z przyczepą może jechać najwyżej 80 km/h na autostradach, drogach ekspresowych i dwujezdniowych (co najmniej 2 pasy w każdą stronę), a na innych drogach poza obszarem zabudowanym – 70. Znak z przyczepką pokazuje limit dla zestawu, a czas przejazdu uwzględnia wolniejszą jazdę. Limity zestawu aplikacja zna też w Niemczech, Czechach, na Słowacji, w Austrii, na Węgrzech, w Słowenii, Chorwacji, we Włoszech, w Szwajcarii, Francji, Danii i Holandii – w innych krajach znak z limitem dla samochodu jest szary.</div>
 <label><span>Ślad za autem</span><select id="trailSel"></select></label>
 <label><span>Wygląd pociągów na mapie</span><select id="trainSel"></select></label></div></section>
 <section><h3><i>🔋</i>Jazda i bateria</h3><div class="sc" data-g="drive"></div></section>
@@ -3178,7 +3178,7 @@ body.night #histbox .chk.bad>i{background:#4a1f1d;color:#f28b82}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 729</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 730</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -5348,7 +5348,7 @@ function trlDur(r){   // Wersja 729: jazda z przyczepą – na każdym kroku śr
   const k=r.distance>0&&cum[cum.length-1]>0?cum[cum.length-1]/r.distance:1;let a=0,j=0,add=0;   // k – długości kroków w skali geometrii
   for(const q of r.steps){const d=+q.dist||0,du=q.dur==null?NaN:+q.dur;
     if(d>0&&isFinite(du)&&!(q.fe||q.type==='ferry')){const m=(a+d/2)*k;while(j<cum.length-2&&cum[j+1]<m)j++;const p=co[j],cc=p&&ctryAt(p[1],p[0]),T=cc&&TRL_C[cc];
-      if(T){const t=d/(((trlHv()&&T.b)||T.a)[0]/3.6);if(t>du){add+=t-du;q.dur=t}}}
+      const A=T&&((trlHv()&&T.b)||T.a);if(A){const t=d/(A[0]/3.6);if(t>du){add+=t-du;q.dur=t}}}   // 730: A = null – jak samochód
     a+=d}
   r.d0=r.duration;r.duration+=add;
 }
@@ -6897,7 +6897,7 @@ function limAt(lat,lon,hd){
   const D=vecData;if(!D||!D.SP||!D.SP.length)return null;
   const kx=111195*Math.cos(rad(D.lat)),x=(lon-D.lon)*kx,y=(lat-D.lat)*111195;
   const v=spPick(D,x,y,hd,16);let r=v==null||v===0||spUnc?null:v;
-  if(trlOn()&&v!==undefined){const tr=trlCC(lat,lon);if(!TRL_C[tr])return null;const c=trlCap(tr,trlCls(spW,tr));if(v===0||(r!=null&&r>c))r=c}   // Wersja 728: z przyczepą – limit zestawu; w kraju bez danych – bez zapowiedzi
+  if(trlOn()&&v!==undefined){const tr=trlCC(lat,lon);if(!TRL_C[tr])return null;const c=trlCap(tr,trlCls(spW,tr));if(c!=null&&(v===0||(r!=null&&r>c)))r=c}   // Wersja 728: z przyczepą – limit zestawu; w kraju bez danych – bez zapowiedzi
   return r;   // 717: niepewny limit sezonowy – bez zapowiedzi   // droga bez tagu: nie zapowiadamy zmiany limitu; 687: bez ograniczenia – też nie
 }
 let limAheadAt=0,limAheadSaid={},limNext=null;
@@ -9261,7 +9261,7 @@ const CTRY_LIM_T={PL:'50 w zabudowie, 90 poza, 140 na autostradach',CZ:'50 w zab
   GR:'50 w zabudowie, 90 poza, 130 na autostradach',MK:'50 w zabudowie, 80–90 poza, 130 na autostradach',   // 720
   ME:'50 w zabudowie, 80 poza, 100 na drogach ekspresowych',AL:'40 w zabudowie, 80–90 poza, 110 na autostradach',XK:'50 w zabudowie, 80 poza, 130 na autostradach'};   // 723; 726
 function bdTx(k,f){   // 726: f – kraj, z którego wjeżdżamy (Kosowo → Serbia)   // Wersja 705: drugi wiersz przypomnienia przed granicą – limity i (Rumunia, Bułgaria) e-winieta albo (Niemcy, Szwajcaria) fotoradary
-  return (trlOn()&&TRL_C[k]?'Limity z przyczepą: '+trlTx(k)+'.':'Limity: '+(CTRY_LIM_T[k]||CTRY_LIM[k]||'')+'.')+(VIG_RB[k]?' Potrzebna e‑winieta'+VIG_RB[k].ex+'.':'')+(CAM_BAN[k]?' Fotoradary: bez ostrzeżeń (zakaz).':'')+(GC_C[k]?' Potrzebna Zielona Karta.':'')+(INS_C[k]?' Potrzebne ubezpieczenie graniczne.':'')+(f==='XK'&&k==='RS'?' Serbia może nie wpuścić z Kosowa.':'');   // 720: Zielona Karta   // szczegóły – w planerze
+  return (trlOn()&&trlTx(k)?'Limity z przyczepą: '+trlTx(k)+'.':'Limity: '+(CTRY_LIM_T[k]||CTRY_LIM[k]||'')+'.')+(VIG_RB[k]?' Potrzebna e‑winieta'+VIG_RB[k].ex+'.':'')+(CAM_BAN[k]?' Fotoradary: bez ostrzeżeń (zakaz).':'')+(GC_C[k]?' Potrzebna Zielona Karta.':'')+(INS_C[k]?' Potrzebne ubezpieczenie graniczne.':'')+(f==='XK'&&k==='RS'?' Serbia może nie wpuścić z Kosowa.':'');   // 720: Zielona Karta   // szczegóły – w planerze
 }
 const TRL_C={   // Wersja 728: auto osobowe z przyczepą – a: [autostrada, droga ekspresowa, inne drogi poza obszarem zabudowanym]; b – zestaw cięższy niż 3,5 t (gdy inne); t – opis do planera
   PL:{a:[80,80,70],t:'80 na autostradach, drogach ekspresowych i dwujezdniowych (co najmniej 2 pasy w każdą stronę), 70 na innych drogach poza obszarem zabudowanym'},   // art. 20 ust. 3 PoRD; 80 także na dwujezdniowej – trlCls
@@ -9272,13 +9272,17 @@ const TRL_C={   // Wersja 728: auto osobowe z przyczepą – a: [autostrada, dro
   HU:{a:[80,70,70],t:'70 poza obszarem zabudowanym i na drogach ekspresowych, 80 na autostradach'},
   SI:{a:[100,100,90],b:[80,80,80],t:'zestaw do 3,5 t – 90 poza obszarem zabudowanym, 100 na drogach ekspresowych i autostradach; cięższy – 80'},
   HR:{a:[90,80,80],t:'80 poza obszarem zabudowanym i na drogach ekspresowych, 90 na autostradach'},
-  IT:{a:[80,70,70],t:'70 poza obszarem zabudowanym i na drogach ekspresowych, 80 na autostradach'}};
+  IT:{a:[80,70,70],t:'70 poza obszarem zabudowanym i na drogach ekspresowych, 80 na autostradach'},
+  CH:{a:[80,80,80],t:'80 poza obszarem zabudowanym, także na drogach ekspresowych i autostradach (100 tylko dla zestawu z takim dopuszczeniem)'},   // Wersja 730: ÖAMTC, ADAC
+  FR:{a:null,b:[90,90,80],t:'zestaw do 3,5 t – jak samochód; cięższy – 80 poza obszarem zabudowanym, 90 na drogach ekspresowych i autostradach'},   // 730: ÖAMTC, france.fr; a: null – jak samochód
+  DK:{a:[80,80,80],b:[80,70,70],t:'80 poza obszarem zabudowanym, także na autostradach (100 tylko z duńską plakietką po badaniu zestawu); zestaw cięższy niż 3,5 t – 70 poza obszarem zabudowanym, 80 na autostradach (na drogach ekspresowych źródła się różnią)'},   // 730: ADAC
+  NL:{a:[90,90,80],t:'80 poza obszarem zabudowanym, 90 na drogach ekspresowych i autostradach'}};   // 730: ADAC
 function trlOn(){const e=$('trlOn');return !!(e&&e.checked)}   // Wersja 728: jazda z przyczepą (Ustawienia → Samochód)
 function trlHv(){const e=$('trlHv');return !!(e&&e.checked)}   // zestaw cięższy niż 3,5 t
 function trlCC(la,lo){const c=ctryAt(la,lo);return c||(isFinite(la)&&isFinite(lo)&&ctryBd(la,lo)<=3000?'PL':null)}   // kraj; przy granicy (do 3 km) – jak w Polsce (jak limDefCtry); dalej poza obsługiwanymi – null
 function trlCls(w,cc){return w.mo?'mo':w.mw?'ex':cc==='PL'&&w.ow&&!w.jn&&w.ln>=2?'ex':'r'}   // klasa drogi: autostrada, droga ekspresowa (w Polsce też dwujezdniowa z ≥ 2 pasami w naszą stronę), inna
-function trlCap(cc,c){const T=TRL_C[cc];if(!T)return null;const A=(trlHv()&&T.b)||T.a;return c==='mo'?A[0]:c==='ex'?A[1]:A[2]}
-function trlTx(k){const T=TRL_C[k];if(!T)return '';const A=(trlHv()&&T.b)||T.a;return A[2]===A[0]?A[2]+' poza zabudową i na autostradach':A[2]+' poza zabudową, '+A[0]+' na autostradach'}   // krótko – do przypomnienia przed granicą
+function trlCap(cc,c){const T=TRL_C[cc];if(!T)return null;const A=(trlHv()&&T.b)||T.a;if(!A)return null;return c==='mo'?A[0]:c==='ex'?A[1]:A[2]}   // 730: A = null – jak samochód
+function trlTx(k){const T=TRL_C[k];if(!T)return '';const A=(trlHv()&&T.b)||T.a;if(!A)return '';return A[2]===A[0]?A[2]+' poza zabudową i na autostradach':A[2]+' poza zabudową, '+A[0]+' na autostradach'}   // krótko – do przypomnienia przed granicą
 const RG_C={PL:1,DE:1,AT:1,SI:1,SK:1,HU:1,LU:1};   // Wersja 710: kraje z obowiązkiem korytarza życia: lewy pas – do lewej, pozostałe – do prawej (w Czechach, Szwajcarii, Chorwacji i Belgii źródła się różnią – bez okienka)
 function rgCheck(p){   // Wersja 710: korek na autostradzie albo drodze ekspresowej z ≥ 2 pasami w naszym kierunku – przypomnienie o korytarzu życia (nie częściej niż co 20 min)
   if(window.preview||window.browse||demo||!p)return;
