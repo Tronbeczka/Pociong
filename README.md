@@ -2205,3 +2205,18 @@ Regresja na v725: 502 testy, 4292/4293 (t_v527 – jedno sprawdzenie zależne od
 - 731 `jz/patch731.py`, `pwt/t_v731.py`: „Co nowego” (726–730)
 
 Regresja na v731: 508 testów, 4366/4366; axe (dzień i noc) bez naruszeń; soak 0 błędów.
+
+## Wersje 732–735
+
+- 732 `jz/patch732.py`, `pwt/t_v732.py`: Grecja – od 1 I 2026 w zabudowie 30 km/h (ustawa 5209/2025; 50 na ulicach z co najmniej 2 pasami w jednym
+  kierunku): `CTRY_LIM`, `CTRY_LIM_T`, `limDefCtry` (ulice osiedlowe i lokalne 30, główne w zabudowie – bez znaku), „GR:urban” → 30; node: kraje5.js (N732);
+  t_v720 – od 732 nowe limity Grecji
+- 733 `jz/patch733.py`, `pwt/t_v733.py`: jazda z przyczepą – Bośnia i Hercegowina, Serbia, Czarnogóra, Macedonia Północna (80; ARBÖ, ADAC, ACV), Bułgaria
+  (70 / 100, ekspresowe ostrożnie 70; ACE, ADAC), Rumunia (80 / 90 / 120; ACE, ADAC), Litwa (90; Your Europe, ADAC, ACV), Łotwa (80 / 90; ACE, ACV, ADAC), Szwecja (80; ACE, Your Europe, ACV), Norwegia (80; ACE, ARBÖ, ADAC),
+  Finlandia (80; ACE, ACV, karavaanarit.fi),
+  Belgia (do 3,5 t jak samochód, cięższy 90 na autostradach – ACE, ACV; krótki opis `sb`), Luksemburg (75 / 90, ekspresowe ostrożnie 75 –
+  visitluxembourg.com, ACL, ADAC, ACV); opis w ustawieniach – „w prawie wszystkich obsługiwanych krajach – poza Estonią, Grecją, Albanią i Kosowem”; node: przyczepa.js; t_v730 – od 733 nowy opis w ustawieniach
+- 734 `jz/patch734.py`, `pwt/t_v734.py`: planer – „Trasa: … z przyczepą · …” (także „Wybrana trasa: …”)
+- 735 `jz/patch735.py`, `pwt/t_v735.py`: „Co nowego” (732–734)
+
+Regresja na wersji 735: 512 testów, 4393/4393; axe (dzień i noc) bez uwag; soak – 0 błędów (1 złapany błąd sieci Photon).
