@@ -3178,7 +3178,7 @@ body.night #histbox .chk.bad>i{background:#4a1f1d;color:#f28b82}
   </div>
   <div class="row" id="goRow"><button id="go" type="button">Jedź</button></div>
   <div id="ttstat"></div>
-  <p class="pkFoot"><span id="ver">wersja 733</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
+  <p class="pkFoot"><span id="ver">wersja 734</span> · Adresy: Photon / TomTom · © OpenStreetMap · trasy: TomTom / OSRM</p>
 </div></div>
 <div id="sig"><span id="sigi"></span><span id="sigt"></span></div>
 <div id="tcard"><div id="tarr"><svg viewBox="0 0 24 24"><path d="M12 3l7 15-7-4-7 4z" fill="#fff"/></svg></div><div class="tx"><b id="tname"></b><span id="tdist"></span><small id="tmeta"></small><small id="tmeta2"></small></div></div>
@@ -5651,7 +5651,7 @@ async function planRouteRun(seq){
     places.recent=[{label:F.to.el.value,lat:b.lat,lon:b.lon,osm:osmOk(b.osm)}].concat(places.recent.filter(x=>x.label!==F.to.el.value)).slice(0,6);savePlaces();
     loadWeather(route);loadPoi(route);renderChips();$('dlmap').style.display='block';
     startTrip(a,b,r);loadRouteCrossings(route,planRoute.dt);loadZones(route);fuelPlan();offAutoStart(route);   // Wersja 215: mapa trasy w telefonie sama
-    info((arrNote||(planRoute.dt?'Prognoza na '+dayPfx(planRoute.dt)+planRoute.dt.toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'})+' · ':''))+'Trasa: '+fmtMin(r.duration/60)+' · '+(r.distance/1000).toFixed(1).replace('.',',')+' km'+typicalTxt(a,b,r.duration)+pickNote+ctryVia(r)+(()=>{const n=(r.inc||[]).filter(x=>x.kind==='accident').length,w=(r.inc||[]).filter(x=>x.kind==='works').length;return (n?' · wypadki na trasie: '+n:'')+(w?' · roboty drogowe: '+w:'')})()+(r.tollKm>=1?' · odcinki płatne: ok. '+Math.round(r.tollKm)+' km':'')+(r.traffic?(r.delay>=120?' · korki +'+Math.round(r.delay/60)+' min':' · bez korków'):(ttKey?' · bez danych o ruchu ('+ttErrTxt(ttErr)+')':' · (korki: dodaj klucz TomTom w ustawieniach)')));
+    info((arrNote||(planRoute.dt?'Prognoza na '+dayPfx(planRoute.dt)+planRoute.dt.toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'})+' · ':''))+'Trasa: '+fmtMin(r.duration/60)+(trlOn()?' z przyczepą':'')+' · '+(r.distance/1000).toFixed(1).replace('.',',')+' km'+typicalTxt(a,b,r.duration)+pickNote+ctryVia(r)+(()=>{const n=(r.inc||[]).filter(x=>x.kind==='accident').length,w=(r.inc||[]).filter(x=>x.kind==='works').length;return (n?' · wypadki na trasie: '+n:'')+(w?' · roboty drogowe: '+w:'')})()+(r.tollKm>=1?' · odcinki płatne: ok. '+Math.round(r.tollKm)+' km':'')+(r.traffic?(r.delay>=120?' · korki +'+Math.round(r.delay/60)+' min':' · bez korków'):(ttKey?' · bez danych o ruchu ('+ttErrTxt(ttErr)+')':' · (korki: dodaj klucz TomTom w ustawieniach)')));
     planRoute.r=r;planRoute.ab={a,b,sig};planRoute.alts=(r.alts&&r.alts.length>1)?r.alts.slice(0,3):null;
     if(!chosen)planRoute.choice=null;
     renderAlts();evScanRoutes();
@@ -9824,7 +9824,7 @@ function applyAlt(i){
   r.alts=L;planRoute.r=r;planRoute.choice={sig:ab.sig,dist:r.distance,dur:r.duration,t:Date.now()};
   setRoute(r.geometry.coordinates,r.duration,r.steps,r.jam,r.delay,r.inc);
   loadWeather(route);loadPoi(route);startTrip(ab.a,ab.b,r);loadRouteCrossings(route,planRoute.dt);loadZones(route);fuelPlan();offAutoStart(route);
-  $('rinfo').textContent='Wybrana trasa: '+fmtMin(r.duration/60)+' · '+(r.distance/1000).toFixed(1).replace('.',',')+' km'+ctryVia(r);   // 697: kraje na trasie
+  $('rinfo').textContent='Wybrana trasa: '+fmtMin(r.duration/60)+(trlOn()?' z przyczepą':'')+' · '+(r.distance/1000).toFixed(1).replace('.',',')+' km'+ctryVia(r);   // 697: kraje na trasie; 734: czas dla zestawu z przyczepą
   if(window.preview&&!window.browse)enterPreview(r);
   renderAlts();
 }
